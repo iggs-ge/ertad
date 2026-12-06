@@ -1,0 +1,1045 @@
+[
+  {
+    "id": 1505,
+    "kind": "plusCharged",
+    "at": "2026-12-18T05:30:00Z",
+    "title": "Plus renewed",
+    "lines": [
+      "4.00 ₾ charged. Plus until Sun 17 Jan, 09:30."
+    ],
+    "link": "/plus",
+    "read": false
+  },
+  {
+    "id": 1493,
+    "kind": "notOrdered",
+    "at": "2026-12-17T16:00:00Z",
+    "title": "Sunflower oil: not ordered for you",
+    "lines": [
+      "Sunflower oil: No supplier made a bid. Nothing was taken. Your wish ended."
+    ],
+    "link": "/list",
+    "read": false
+  },
+  {
+    "id": 1485,
+    "kind": "payNeeded",
+    "at": "2026-12-17T16:00:00Z",
+    "title": "2 prices to pay",
+    "lines": [
+      "2.99 per l, 11.96 in total. Pay until Fri 18 Dec, 20:00 to say yes. No answer means no.",
+      "4.31 per pack, 8.62 in total. Pay until Fri 18 Dec, 20:00 to say yes. No answer means no."
+    ],
+    "link": "/pay",
+    "read": false
+  },
+  {
+    "id": 1480,
+    "kind": "yesForYou",
+    "at": "2026-12-17T16:00:00Z",
+    "title": "3 automatic yeses",
+    "lines": [
+      "Yes, because 1.40 is at or below your 1.80. 2.80 is held on your test card, not taken. Sunny Pantry delivers on Wed 23 Dec. You can change to no until Fri 18 Dec, 20:00.",
+      "Yes, because 2.81 is at or below your 3.50. 2.81 is held on your test card, not taken. Sunny Pantry delivers on Wed 23 Dec. You can change to no until Fri 18 Dec, 20:00.",
+      "Yes, because 2.02 is at or below your 2.50. 2.02 is held on your test card, not taken. Sunny Pantry delivers on Wed 23 Dec. You can change to no until Fri 18 Dec, 20:00."
+    ],
+    "link": "/pay",
+    "read": false
+  },
+  {
+    "id": 1463,
+    "kind": "readyForPickup",
+    "at": "2026-12-16T06:05:00Z",
+    "title": "Apples is ready for pickup",
+    "lines": [
+      "Apples is ready at Kartli Fields shop, 5 Market Street, Green Hill (made up), Every day 9:00 to 20:00. Collect by Sat 19 Dec, 00:00. Your code: 865 066"
+    ],
+    "link": "/orders/246",
+    "read": false
+  },
+  {
+    "id": 1459,
+    "kind": "subscriptionSoon",
+    "at": "2026-12-15T16:00:00Z",
+    "title": "Next delivery Wed 23 Dec",
+    "lines": [
+      "Family basics: 6 products. Change it until Thu 17 Dec, 20:00."
+    ],
+    "link": "/subscriptions/2",
+    "read": true
+  },
+  {
+    "id": 1444,
+    "kind": "auctionOpened",
+    "at": "2026-12-15T16:00:00Z",
+    "title": "6 live auctions",
+    "lines": [
+      "Suppliers now bid for Bread flour. The auction ends Thu 17 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Milk. The auction ends Thu 17 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Rice. The auction ends Thu 17 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Sunflower oil. The auction ends Thu 17 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Eggs. The auction ends Thu 17 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Sugar. The auction ends Thu 17 Dec, 20:00 or a little later."
+    ],
+    "link": "/g/c2wg4dymmd",
+    "read": true
+  },
+  {
+    "id": 1433,
+    "kind": "tomorrow",
+    "at": "2026-12-15T06:00:00Z",
+    "title": "Apples comes tomorrow",
+    "lines": [
+      "Kartli Fields: Wed 16 Dec, 17–20 at your door. Your code: 018 273.",
+      "Kartli Fields: Wed 16 Dec, 17–20 at your door. Your code: 483 155.",
+      "White Cow Dairy: Wed 16 Dec, 17–20 at your door. Your code: 208 097.",
+      "White Cow Dairy: Wed 16 Dec, 17–20 at your door. Your code: 490 755.",
+      "Kartli Fields: Wed 16 Dec at Kartli Fields shop. Your code: 865 066."
+    ],
+    "link": "/orders/246",
+    "read": true
+  },
+  {
+    "id": 1423,
+    "kind": "ordered",
+    "at": "2026-12-11T17:00:00Z",
+    "title": "Apples: ordered",
+    "lines": [
+      "Bright Screen House brings Television, 55 inch: Wed 23 Dec, 17–20 at your door. Your code: 815 498.",
+      "Kartli Fields brings Potatoes: Wed 16 Dec, 17–20 at your door. Your code: 018 273.",
+      "Kartli Fields brings Onions: Wed 16 Dec, 17–20 at your door. Your code: 483 155.",
+      "White Cow Dairy brings Milk: Wed 16 Dec, 17–20 at your door. Your code: 208 097.",
+      "White Cow Dairy brings Eggs: Wed 16 Dec, 17–20 at your door. Your code: 490 755.",
+      "Kartli Fields brings Apples: Wed 16 Dec at Kartli Fields shop, 5 Market Street, Green Hill (made up). Your code: 865 066."
+    ],
+    "link": "/orders/246",
+    "read": true
+  },
+  {
+    "id": 1410,
+    "kind": "paid",
+    "at": "2026-12-11T16:00:00Z",
+    "title": "5 products paid",
+    "lines": [
+      "Potatoes: 14.00 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Onions: 2.64 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Milk: 11.96 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Eggs: 8.62 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Apples: 4.56 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/246",
+    "read": true
+  },
+  {
+    "id": 1407,
+    "kind": "paid",
+    "at": "2026-12-11T16:00:00Z",
+    "title": "Television, 55 inch: paid",
+    "lines": [
+      "Television, 55 inch: 1,319.12 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/240",
+    "read": true
+  },
+  {
+    "id": 1399,
+    "kind": "paidOut",
+    "at": "2026-12-11T14:00:00Z",
+    "title": "9 Plus returns",
+    "lines": [
+      "Potatoes: 0.11 ₾ of Ertad's commission went back to your card with Plus.",
+      "Milk: 0.11 ₾ of Ertad's commission went back to your card with Plus.",
+      "Bread flour: 0.02 ₾ of Ertad's commission went back to your card with Plus.",
+      "Bread flour: 0.05 ₾ of Ertad's commission went back to your card with Plus.",
+      "Rice: 0.05 ₾ of Ertad's commission went back to your card with Plus.",
+      "Sugar: 0.04 ₾ of Ertad's commission went back to your card with Plus.",
+      "Milk: 0.23 ₾ of Ertad's commission went back to your card with Plus.",
+      "Eggs: 0.17 ₾ of Ertad's commission went back to your card with Plus.",
+      "Sunflower oil: 0.09 ₾ of Ertad's commission went back to your card with Plus."
+    ],
+    "link": "/orders/229",
+    "read": true
+  },
+  {
+    "id": 1386,
+    "kind": "notOrdered",
+    "at": "2026-12-10T16:00:00Z",
+    "title": "4 products not ordered for you",
+    "lines": [
+      "Bread flour: No supplier made a bid. Nothing was taken. Your wish ended.",
+      "Rice: No supplier made a bid. Nothing was taken. Your wish ended.",
+      "Sunflower oil: No supplier made a bid. Nothing was taken. Your wish ended.",
+      "Sugar: No supplier made a bid. Nothing was taken. Your wish ended."
+    ],
+    "link": "/list",
+    "read": true
+  },
+  {
+    "id": 1384,
+    "kind": "payNeeded",
+    "at": "2026-12-10T16:00:00Z",
+    "title": "2 prices to pay",
+    "lines": [
+      "2.99 per l, 11.96 in total. Pay until Fri 11 Dec, 20:00 to say yes. No answer means no.",
+      "4.31 per pack, 8.62 in total. Pay until Fri 11 Dec, 20:00 to say yes. No answer means no."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 1378,
+    "kind": "yesForYou",
+    "at": "2026-12-10T16:00:00Z",
+    "title": "3 automatic yeses",
+    "lines": [
+      "Yes, because 1.40 is at or below your 1.60. 14.00 is held on your test card, not taken. Kartli Fields delivers on Wed 16 Dec. You can change to no until Fri 11 Dec, 20:00.",
+      "Yes, because 1.32 is at or below your 2.00. 2.64 is held on your test card, not taken. Kartli Fields delivers on Wed 16 Dec. You can change to no until Fri 11 Dec, 20:00.",
+      "Yes, because 2.28 is at or below your 2.60. 4.56 is held on your test card, not taken. Kartli Fields delivers on Wed 16 Dec. You can change to no until Fri 11 Dec, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 1375,
+    "kind": "yesForYou",
+    "at": "2026-12-10T16:00:00Z",
+    "title": "1,319.12 ₾ held for television, 55 inch",
+    "lines": [
+      "Yes, because 1319.12 is at or below your 1600.00. 1319.12 is held on your test card, not taken. Bright Screen House delivers on Wed 23 Dec. You can change to no until Fri 11 Dec, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 1368,
+    "kind": "subscriptionSoon",
+    "at": "2026-12-08T16:00:00Z",
+    "title": "Next delivery Wed 16 Dec",
+    "lines": [
+      "My 2-week list: 2 products. Change it until Thu 10 Dec, 20:00.",
+      "Family basics: 6 products. Change it until Thu 10 Dec, 20:00."
+    ],
+    "link": "/subscriptions/2",
+    "read": true
+  },
+  {
+    "id": 1354,
+    "kind": "auctionOpened",
+    "at": "2026-12-08T16:00:00Z",
+    "title": "9 live auctions",
+    "lines": [
+      "Suppliers now bid for Potatoes. The auction ends Thu 10 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Onions. The auction ends Thu 10 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Milk. The auction ends Thu 10 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Bread flour. The auction ends Thu 10 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Rice. The auction ends Thu 10 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Sunflower oil. The auction ends Thu 10 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Eggs. The auction ends Thu 10 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Sugar. The auction ends Thu 10 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Apples. The auction ends Thu 10 Dec, 20:00 or a little later."
+    ],
+    "link": "/g/ck26dqw7rs",
+    "read": true
+  },
+  {
+    "id": 1352,
+    "kind": "auctionOpened",
+    "at": "2026-12-08T16:00:00Z",
+    "title": "Live auction: Television, 55 inch",
+    "lines": [
+      "Suppliers now bid for Television, 55 inch. The auction ends Thu 10 Dec, 20:00 or a little later."
+    ],
+    "link": "/g/76qxcta5sh",
+    "read": true
+  },
+  {
+    "id": 1329,
+    "kind": "tomorrow",
+    "at": "2026-12-08T06:00:00Z",
+    "title": "Bread flour comes tomorrow",
+    "lines": [
+      "Sunny Pantry: Wed 9 Dec, 17–20 at your door. Your code: 480 019.",
+      "Sunny Pantry: Wed 9 Dec, 17–20 at your door. Your code: 356 114.",
+      "Kartli Fields: Wed 9 Dec, 17–20 at your door. Your code: 922 873.",
+      "White Cow Dairy: Wed 9 Dec, 17–20 at your door. Your code: 371 761.",
+      "White Cow Dairy: Wed 9 Dec, 17–20 at your door. Your code: 147 047.",
+      "White Cow Dairy: Wed 9 Dec, 17–20 at your door. Your code: 957 405.",
+      "Sunny Pantry: Wed 9 Dec, 17–20 at your door. Your code: 275 189.",
+      "Sunny Pantry: Wed 9 Dec, 17–20 at your door. Your code: 517 132.",
+      "Sunny Pantry: Wed 9 Dec, 17–20 at your door. Your code: 330 235."
+    ],
+    "link": "/orders/222",
+    "read": true
+  },
+  {
+    "id": 1319,
+    "kind": "supplierChanged",
+    "at": "2026-12-05T05:00:00Z",
+    "title": "Bread flour: your supplier changed",
+    "lines": [
+      "Sunny Pantry now brings Bread flour: Wed 9 Dec, 17–20 at your door. Your code: 517 132.",
+      "Sunny Pantry now brings Bread flour: Wed 9 Dec, 17–20 at your door. Your code: 330 235."
+    ],
+    "link": "/orders/222",
+    "read": true
+  },
+  {
+    "id": 1305,
+    "kind": "ordered",
+    "at": "2026-12-04T17:00:00Z",
+    "title": "Sugar: ordered",
+    "lines": [
+      "Kartli Fields brings Potatoes: Wed 9 Dec, 17–20 at your door. Your code: 922 873.",
+      "White Cow Dairy brings Milk: Wed 9 Dec, 17–20 at your door. Your code: 371 761.",
+      "White Cow Dairy brings Milk: Wed 9 Dec, 17–20 at your door. Your code: 147 047.",
+      "Sunny Pantry brings Rice: Wed 9 Dec, 17–20 at your door. Your code: 480 019.",
+      "Sunny Pantry brings Sunflower oil: Wed 9 Dec, 17–20 at your door. Your code: 356 114.",
+      "White Cow Dairy brings Eggs: Wed 9 Dec, 17–20 at your door. Your code: 957 405.",
+      "Sunny Pantry brings Sugar: Wed 9 Dec, 17–20 at your door. Your code: 275 189."
+    ],
+    "link": "/orders/226",
+    "read": true
+  },
+  {
+    "id": 1273,
+    "kind": "paid",
+    "at": "2026-12-04T16:00:00Z",
+    "title": "9 products paid",
+    "lines": [
+      "Potatoes: 4.59 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Milk: 5.78 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Milk: 11.56 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Bread flour: 1.36 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Bread flour: 2.72 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Rice: 2.81 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Sunflower oil: 4.75 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Eggs: 8.62 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Sugar: 2.02 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/226",
+    "read": true
+  },
+  {
+    "id": 1266,
+    "kind": "paidOut",
+    "at": "2026-12-04T14:00:00Z",
+    "title": "3 Plus returns",
+    "lines": [
+      "Onions: 0.09 ₾ of Ertad's commission went back to your card with Plus.",
+      "Eggs: 0.16 ₾ of Ertad's commission went back to your card with Plus.",
+      "Dish soap: 0.17 ₾ of Ertad's commission went back to your card with Plus."
+    ],
+    "link": "/orders/192",
+    "read": true
+  },
+  {
+    "id": 1249,
+    "kind": "payNeeded",
+    "at": "2026-12-03T16:00:00Z",
+    "title": "3 prices to pay",
+    "lines": [
+      "2.89 per l, 11.56 in total. Pay until Fri 4 Dec, 20:00 to say yes. No answer means no.",
+      "4.75 per l, 4.75 in total. Pay until Fri 4 Dec, 20:00 to say yes. No answer means no.",
+      "4.31 per pack, 8.62 in total. Pay until Fri 4 Dec, 20:00 to say yes. No answer means no."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 1233,
+    "kind": "yesForYou",
+    "at": "2026-12-03T16:00:00Z",
+    "title": "6 automatic yeses",
+    "lines": [
+      "Yes, because 1.53 is at or below your 1.80. 4.59 is held on your test card, not taken. Kartli Fields delivers on Wed 9 Dec. You can change to no until Fri 4 Dec, 20:00.",
+      "Yes, because 2.89 is at or below your 3.40. 5.78 is held on your test card, not taken. White Cow Dairy delivers on Wed 9 Dec. You can change to no until Fri 4 Dec, 20:00.",
+      "Yes, because 1.36 is at or below your 1.60. 1.36 is held on your test card, not taken. Big Barn Wholesale delivers on Wed 9 Dec. You can change to no until Fri 4 Dec, 20:00.",
+      "Yes, because 1.36 is at or below your 1.80. 2.72 is held on your test card, not taken. Big Barn Wholesale delivers on Wed 9 Dec. You can change to no until Fri 4 Dec, 20:00.",
+      "Yes, because 2.81 is at or below your 3.50. 2.81 is held on your test card, not taken. Sunny Pantry delivers on Wed 9 Dec. You can change to no until Fri 4 Dec, 20:00.",
+      "Yes, because 2.02 is at or below your 2.50. 2.02 is held on your test card, not taken. Sunny Pantry delivers on Wed 9 Dec. You can change to no until Fri 4 Dec, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 1223,
+    "kind": "subscriptionSoon",
+    "at": "2026-12-02T06:00:00Z",
+    "title": "Next delivery Wed 9 Dec",
+    "lines": [
+      "Family basics: 6 products. Change it until Thu 3 Dec, 20:00."
+    ],
+    "link": "/subscriptions/2",
+    "read": true
+  },
+  {
+    "id": 1218,
+    "kind": "auctionOpened",
+    "at": "2026-12-02T06:00:00Z",
+    "title": "4 live auctions",
+    "lines": [
+      "Suppliers now bid for Rice. The auction ends Thu 3 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Sunflower oil. The auction ends Thu 3 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Eggs. The auction ends Thu 3 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Sugar. The auction ends Thu 3 Dec, 20:00 or a little later."
+    ],
+    "link": "/g/75kp47hbgu",
+    "read": true
+  },
+  {
+    "id": 1190,
+    "kind": "auctionOpened",
+    "at": "2026-12-01T16:00:00Z",
+    "title": "3 live auctions",
+    "lines": [
+      "Suppliers now bid for Potatoes. The auction ends Thu 3 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Milk. The auction ends Thu 3 Dec, 20:00 or a little later.",
+      "Suppliers now bid for Bread flour. The auction ends Thu 3 Dec, 20:00 or a little later."
+    ],
+    "link": "/g/paq7juui8i",
+    "read": true
+  },
+  {
+    "id": 1170,
+    "kind": "tomorrow",
+    "at": "2026-12-01T06:00:00Z",
+    "title": "Dish soap comes tomorrow",
+    "lines": [
+      "Kartli Fields: Wed 2 Dec, 17–20 at your door. Your code: 298 359.",
+      "White Cow Dairy: Wed 2 Dec, 17–20 at your door. Your code: 512 279.",
+      "Clean Corner Supply: Wed 2 Dec, 17–20 at your door. Your code: 909 636."
+    ],
+    "link": "/orders/192",
+    "read": true
+  },
+  {
+    "id": 1145,
+    "kind": "ordered",
+    "at": "2026-11-27T17:00:00Z",
+    "title": "Dish soap: ordered",
+    "lines": [
+      "Kartli Fields brings Onions: Wed 2 Dec, 17–20 at your door. Your code: 298 359.",
+      "White Cow Dairy brings Eggs: Wed 2 Dec, 17–20 at your door. Your code: 512 279.",
+      "Clean Corner Supply brings Dish soap: Wed 2 Dec, 17–20 at your door. Your code: 909 636."
+    ],
+    "link": "/orders/192",
+    "read": true
+  },
+  {
+    "id": 1120,
+    "kind": "paid",
+    "at": "2026-11-27T16:00:00Z",
+    "title": "3 products paid",
+    "lines": [
+      "Onions: 3.81 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Eggs: 8.32 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Dish soap: 5.86 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/192",
+    "read": true
+  },
+  {
+    "id": 1112,
+    "kind": "paidOut",
+    "at": "2026-11-27T14:00:00Z",
+    "title": "3 Plus returns",
+    "lines": [
+      "Carrots: 0.07 ₾ of Ertad's commission went back to your card with Plus.",
+      "Yoghurt: 0.15 ₾ of Ertad's commission went back to your card with Plus.",
+      "Floor cleaner: 0.19 ₾ of Ertad's commission went back to your card with Plus."
+    ],
+    "link": "/orders/163",
+    "read": true
+  },
+  {
+    "id": 1079,
+    "kind": "yesForYou",
+    "at": "2026-11-26T16:00:00Z",
+    "title": "3 automatic yeses",
+    "lines": [
+      "Yes, because 1.27 is at or below your 1.50. 3.81 is held on your test card, not taken. Kartli Fields delivers on Wed 2 Dec. You can change to no until Fri 27 Nov, 20:00.",
+      "Yes, because 4.16 is at or below your 4.90. 8.32 is held on your test card, not taken. White Cow Dairy delivers on Wed 2 Dec. You can change to no until Fri 27 Nov, 20:00.",
+      "Yes, because 5.86 is at or below your 6.90. 5.86 is held on your test card, not taken. Clean Corner Supply delivers on Wed 2 Dec. You can change to no until Fri 27 Nov, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 1076,
+    "kind": "refunded",
+    "at": "2026-11-25T14:00:00Z",
+    "title": "Carrots: 1.44 ₾ refunded",
+    "lines": [
+      "Carrots: less was handed over. 1.44 ₾ refunded to your card."
+    ],
+    "link": "/orders/150",
+    "read": true
+  },
+  {
+    "id": 1044,
+    "kind": "auctionOpened",
+    "at": "2026-11-24T16:00:00Z",
+    "title": "3 live auctions",
+    "lines": [
+      "Suppliers now bid for Onions. The auction ends Thu 26 Nov, 20:00 or a little later.",
+      "Suppliers now bid for Eggs. The auction ends Thu 26 Nov, 20:00 or a little later.",
+      "Suppliers now bid for Dish soap. The auction ends Thu 26 Nov, 20:00 or a little later."
+    ],
+    "link": "/g/7r7zj29ecb",
+    "read": true
+  },
+  {
+    "id": 1025,
+    "kind": "tomorrow",
+    "at": "2026-11-24T06:00:00Z",
+    "title": "Carrots comes tomorrow",
+    "lines": [
+      "White Cow Dairy: Wed 25 Nov, 17–20 at your door. Your code: 908 264.",
+      "Clean Corner Supply: Wed 25 Nov, 17–20 at your door. Your code: 303 078.",
+      "Kartli Fields: Wed 25 Nov, 17–20 at your door. Your code: 310 078."
+    ],
+    "link": "/orders/150",
+    "read": true
+  },
+  {
+    "id": 997,
+    "kind": "ordered",
+    "at": "2026-11-20T17:00:00Z",
+    "title": "Floor cleaner: ordered",
+    "lines": [
+      "Kartli Fields brings Carrots: Wed 25 Nov, 17–20 at your door. Your code: 310 078.",
+      "White Cow Dairy brings Yoghurt: Wed 25 Nov, 17–20 at your door. Your code: 908 264.",
+      "Clean Corner Supply brings Floor cleaner: Wed 25 Nov, 17–20 at your door. Your code: 303 078."
+    ],
+    "link": "/orders/163",
+    "read": true
+  },
+  {
+    "id": 966,
+    "kind": "paid",
+    "at": "2026-11-20T16:00:00Z",
+    "title": "3 products paid",
+    "lines": [
+      "Carrots: 4.32 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Yoghurt: 7.82 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Floor cleaner: 6.37 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/163",
+    "read": true
+  },
+  {
+    "id": 958,
+    "kind": "paidOut",
+    "at": "2026-11-20T14:00:00Z",
+    "title": "3 Plus returns",
+    "lines": [
+      "Cabbage: 0.07 ₾ of Ertad's commission went back to your card with Plus.",
+      "Cheese: 0.56 ₾ of Ertad's commission went back to your card with Plus.",
+      "Toilet paper: 0.25 ₾ of Ertad's commission went back to your card with Plus."
+    ],
+    "link": "/orders/135",
+    "read": true
+  },
+  {
+    "id": 924,
+    "kind": "yesForYou",
+    "at": "2026-11-19T16:00:00Z",
+    "title": "3 automatic yeses",
+    "lines": [
+      "Yes, because 1.44 is at or below your 1.70. 4.32 is held on your test card, not taken. Kartli Fields delivers on Wed 25 Nov. You can change to no until Fri 20 Nov, 20:00.",
+      "Yes, because 3.91 is at or below your 4.60. 7.82 is held on your test card, not taken. White Cow Dairy delivers on Wed 25 Nov. You can change to no until Fri 20 Nov, 20:00.",
+      "Yes, because 6.37 is at or below your 7.50. 6.37 is held on your test card, not taken. Clean Corner Supply delivers on Wed 25 Nov. You can change to no until Fri 20 Nov, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 910,
+    "kind": "plusCharged",
+    "at": "2026-11-18T05:30:00Z",
+    "title": "Plus renewed",
+    "lines": [
+      "4.00 ₾ charged. Plus until Fri 18 Dec, 09:30."
+    ],
+    "link": "/plus",
+    "read": true
+  },
+  {
+    "id": 877,
+    "kind": "auctionOpened",
+    "at": "2026-11-17T16:00:00Z",
+    "title": "3 live auctions",
+    "lines": [
+      "Suppliers now bid for Carrots. The auction ends Thu 19 Nov, 20:00 or a little later.",
+      "Suppliers now bid for Yoghurt. The auction ends Thu 19 Nov, 20:00 or a little later.",
+      "Suppliers now bid for Floor cleaner. The auction ends Thu 19 Nov, 20:00 or a little later."
+    ],
+    "link": "/g/7mu46zpqqe",
+    "read": true
+  },
+  {
+    "id": 851,
+    "kind": "tomorrow",
+    "at": "2026-11-17T06:00:00Z",
+    "title": "Cabbage comes tomorrow",
+    "lines": [
+      "White Cow Dairy: Wed 18 Nov, 17–20 at your door. Your code: 597 266.",
+      "Clean Corner Supply: Wed 18 Nov, 17–20 at your door. Your code: 368 139.",
+      "Kartli Fields: Wed 18 Nov, 17–20 at your door. Your code: 235 709."
+    ],
+    "link": "/orders/122",
+    "read": true
+  },
+  {
+    "id": 830,
+    "kind": "ordered",
+    "at": "2026-11-13T17:00:00Z",
+    "title": "Toilet paper: ordered",
+    "lines": [
+      "Kartli Fields brings Cabbage: Wed 18 Nov, 17–20 at your door. Your code: 235 709.",
+      "White Cow Dairy brings Cheese: Wed 18 Nov, 17–20 at your door. Your code: 597 266.",
+      "Clean Corner Supply brings Toilet paper: Wed 18 Nov, 17–20 at your door. Your code: 368 139."
+    ],
+    "link": "/orders/135",
+    "read": true
+  },
+  {
+    "id": 803,
+    "kind": "paid",
+    "at": "2026-11-13T16:00:00Z",
+    "title": "3 products paid",
+    "lines": [
+      "Cabbage: 3.06 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Cheese: 28.04 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Toilet paper: 8.33 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/135",
+    "read": true
+  },
+  {
+    "id": 795,
+    "kind": "paidOut",
+    "at": "2026-11-13T14:00:00Z",
+    "title": "3 Plus returns",
+    "lines": [
+      "Microwave: 2.45 ₾ of Ertad's commission went back to your card with Plus.",
+      "Lemons: 0.16 ₾ of Ertad's commission went back to your card with Plus.",
+      "Rice: 0.05 ₾ of Ertad's commission went back to your card with Plus."
+    ],
+    "link": "/orders/107",
+    "read": true
+  },
+  {
+    "id": 763,
+    "kind": "yesForYou",
+    "at": "2026-11-12T16:00:00Z",
+    "title": "3 automatic yeses",
+    "lines": [
+      "Yes, because 1.02 is at or below your 1.20. 3.06 is held on your test card, not taken. Kartli Fields delivers on Wed 18 Nov. You can change to no until Fri 13 Nov, 20:00.",
+      "Yes, because 14.02 is at or below your 16.50. 28.04 is held on your test card, not taken. White Cow Dairy delivers on Wed 18 Nov. You can change to no until Fri 13 Nov, 20:00.",
+      "Yes, because 8.33 is at or below your 9.80. 8.33 is held on your test card, not taken. Clean Corner Supply delivers on Wed 18 Nov. You can change to no until Fri 13 Nov, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 728,
+    "kind": "auctionOpened",
+    "at": "2026-11-10T16:00:00Z",
+    "title": "3 live auctions",
+    "lines": [
+      "Suppliers now bid for Cabbage. The auction ends Thu 12 Nov, 20:00 or a little later.",
+      "Suppliers now bid for Cheese. The auction ends Thu 12 Nov, 20:00 or a little later.",
+      "Suppliers now bid for Toilet paper. The auction ends Thu 12 Nov, 20:00 or a little later."
+    ],
+    "link": "/g/keutmjwytf",
+    "read": true
+  },
+  {
+    "id": 702,
+    "kind": "tomorrow",
+    "at": "2026-11-10T06:00:00Z",
+    "title": "Rice comes tomorrow",
+    "lines": [
+      "Bright Screen House: Wed 11 Nov, 17–20 at your door. Your code: 222 920.",
+      "Mountain Root: Wed 11 Nov, 17–20 at your door. Your code: 404 523.",
+      "Sunny Pantry: Wed 11 Nov, 17–20 at your door. Your code: 217 281."
+    ],
+    "link": "/orders/107",
+    "read": true
+  },
+  {
+    "id": 686,
+    "kind": "ordered",
+    "at": "2026-11-06T17:00:00Z",
+    "title": "Rice: ordered",
+    "lines": [
+      "Mountain Root brings Lemons: Wed 11 Nov, 17–20 at your door. Your code: 404 523.",
+      "Sunny Pantry brings Rice: Wed 11 Nov, 17–20 at your door. Your code: 217 281."
+    ],
+    "link": "/orders/107",
+    "read": true
+  },
+  {
+    "id": 660,
+    "kind": "paid",
+    "at": "2026-11-06T16:00:00Z",
+    "title": "2 products paid",
+    "lines": [
+      "Lemons: 8.16 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Rice: 2.72 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/107",
+    "read": true
+  },
+  {
+    "id": 649,
+    "kind": "paidOut",
+    "at": "2026-11-06T14:00:00Z",
+    "title": "2 Plus returns",
+    "lines": [
+      "Carrots: 0.06 ₾ of Ertad's commission went back to your card with Plus.",
+      "Sugar: 0.04 ₾ of Ertad's commission went back to your card with Plus."
+    ],
+    "link": "/orders/80",
+    "read": true
+  },
+  {
+    "id": 625,
+    "kind": "yesForYou",
+    "at": "2026-11-05T16:00:00Z",
+    "title": "2 automatic yeses",
+    "lines": [
+      "Yes, because 4.08 is at or below your 4.80. 8.16 is held on your test card, not taken. Mountain Root delivers on Wed 11 Nov. You can change to no until Fri 6 Nov, 20:00.",
+      "Yes, because 2.72 is at or below your 3.20. 2.72 is held on your test card, not taken. Sunny Pantry delivers on Wed 11 Nov. You can change to no until Fri 6 Nov, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 597,
+    "kind": "auctionOpened",
+    "at": "2026-11-03T16:00:00Z",
+    "title": "2 live auctions",
+    "lines": [
+      "Suppliers now bid for Lemons. The auction ends Thu 5 Nov, 20:00 or a little later.",
+      "Suppliers now bid for Rice. The auction ends Thu 5 Nov, 20:00 or a little later."
+    ],
+    "link": "/g/mv2ucgsymx",
+    "read": true
+  },
+  {
+    "id": 567,
+    "kind": "tomorrow",
+    "at": "2026-11-03T06:00:00Z",
+    "title": "Sugar comes tomorrow",
+    "lines": [
+      "Mountain Root: Wed 4 Nov, 17–20 at your door. Your code: 211 877.",
+      "Sunny Pantry: Wed 4 Nov, 17–20 at your door. Your code: 755 120."
+    ],
+    "link": "/orders/80",
+    "read": true
+  },
+  {
+    "id": 553,
+    "kind": "ordered",
+    "at": "2026-10-30T17:00:00Z",
+    "title": "Microwave: ordered",
+    "lines": [
+      "Mountain Root brings Carrots: Wed 4 Nov, 17–20 at your door. Your code: 211 877.",
+      "Sunny Pantry brings Sugar: Wed 4 Nov, 17–20 at your door. Your code: 755 120.",
+      "Bright Screen House brings Microwave: Wed 11 Nov, 17–20 at your door. Your code: 222 920."
+    ],
+    "link": "/orders/84",
+    "read": true
+  },
+  {
+    "id": 542,
+    "kind": "paid",
+    "at": "2026-10-30T16:00:00Z",
+    "title": "Microwave: paid",
+    "lines": [
+      "Microwave: 245.65 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/84",
+    "read": true
+  },
+  {
+    "id": 524,
+    "kind": "paid",
+    "at": "2026-10-30T16:00:00Z",
+    "title": "2 products paid",
+    "lines": [
+      "Carrots: 2.88 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Sugar: 1.95 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/80",
+    "read": true
+  },
+  {
+    "id": 508,
+    "kind": "paidOut",
+    "at": "2026-10-30T14:00:00Z",
+    "title": "3 Plus returns",
+    "lines": [
+      "Tomatoes: 0.18 ₾ of Ertad's commission went back to your card with Plus.",
+      "Milk: 0.06 ₾ of Ertad's commission went back to your card with Plus.",
+      "Nappies: 3.67 ₾ of Ertad's commission went back to your card with Plus."
+    ],
+    "link": "/orders/57",
+    "read": true
+  },
+  {
+    "id": 500,
+    "kind": "yesForYou",
+    "at": "2026-10-29T16:00:00Z",
+    "title": "245.65 ₾ held for microwave",
+    "lines": [
+      "Yes, because 245.65 is at or below your 289.00. 245.65 is held on your test card, not taken. Bright Screen House delivers on Wed 11 Nov. You can change to no until Fri 30 Oct, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 480,
+    "kind": "yesForYou",
+    "at": "2026-10-29T16:00:00Z",
+    "title": "2 automatic yeses",
+    "lines": [
+      "Yes, because 1.44 is at or below your 1.70. 2.88 is held on your test card, not taken. Mountain Root delivers on Wed 4 Nov. You can change to no until Fri 30 Oct, 20:00.",
+      "Yes, because 1.95 is at or below your 2.30. 1.95 is held on your test card, not taken. Sunny Pantry delivers on Wed 4 Nov. You can change to no until Fri 30 Oct, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 462,
+    "kind": "auctionOpened",
+    "at": "2026-10-27T16:00:00Z",
+    "title": "Live auction: Microwave",
+    "lines": [
+      "Suppliers now bid for Microwave. The auction ends Thu 29 Oct, 20:00 or a little later."
+    ],
+    "link": "/g/4j8a9wvwns",
+    "read": true
+  },
+  {
+    "id": 443,
+    "kind": "auctionOpened",
+    "at": "2026-10-27T16:00:00Z",
+    "title": "2 live auctions",
+    "lines": [
+      "Suppliers now bid for Carrots. The auction ends Thu 29 Oct, 20:00 or a little later.",
+      "Suppliers now bid for Sugar. The auction ends Thu 29 Oct, 20:00 or a little later."
+    ],
+    "link": "/g/pc8w4wnpqx",
+    "read": true
+  },
+  {
+    "id": 414,
+    "kind": "tomorrow",
+    "at": "2026-10-27T06:00:00Z",
+    "title": "Nappies comes tomorrow",
+    "lines": [
+      "Kartli Fields: Wed 28 Oct, 17–20 at your door. Your code: 227 761.",
+      "White Cow Dairy: Wed 28 Oct, 17–20 at your door. Your code: 671 916.",
+      "Clean Corner Supply: Wed 28 Oct, 17–20 at your door. Your code: 259 238."
+    ],
+    "link": "/orders/57",
+    "read": true
+  },
+  {
+    "id": 389,
+    "kind": "ordered",
+    "at": "2026-10-23T17:00:00Z",
+    "title": "Nappies: ordered",
+    "lines": [
+      "Kartli Fields brings Tomatoes: Wed 28 Oct, 17–20 at your door. Your code: 227 761.",
+      "White Cow Dairy brings Milk: Wed 28 Oct, 17–20 at your door. Your code: 671 916.",
+      "Clean Corner Supply brings Nappies: Wed 28 Oct, 17–20 at your door. Your code: 259 238."
+    ],
+    "link": "/orders/57",
+    "read": true
+  },
+  {
+    "id": 364,
+    "kind": "paid",
+    "at": "2026-10-23T16:00:00Z",
+    "title": "3 products paid",
+    "lines": [
+      "Tomatoes: 7.14 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Milk: 2.89 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Nappies: 122.40 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/57",
+    "read": true
+  },
+  {
+    "id": 332,
+    "kind": "yesForYou",
+    "at": "2026-10-22T16:00:00Z",
+    "title": "3 automatic yeses",
+    "lines": [
+      "Yes, because 3.57 is at or below your 4.20. 7.14 is held on your test card, not taken. Kartli Fields delivers on Wed 28 Oct. You can change to no until Fri 23 Oct, 20:00.",
+      "Yes, because 2.89 is at or below your 3.40. 2.89 is held on your test card, not taken. White Cow Dairy delivers on Wed 28 Oct. You can change to no until Fri 23 Oct, 20:00.",
+      "Yes, because 40.80 is at or below your 48.00. 122.40 is held on your test card, not taken. Clean Corner Supply delivers on Wed 28 Oct. You can change to no until Fri 23 Oct, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 301,
+    "kind": "auctionOpened",
+    "at": "2026-10-20T16:00:00Z",
+    "title": "3 live auctions",
+    "lines": [
+      "Suppliers now bid for Tomatoes. The auction ends Thu 22 Oct, 20:00 or a little later.",
+      "Suppliers now bid for Milk. The auction ends Thu 22 Oct, 20:00 or a little later.",
+      "Suppliers now bid for Nappies. The auction ends Thu 22 Oct, 20:00 or a little later."
+    ],
+    "link": "/g/6ybcra3nqe",
+    "read": true
+  },
+  {
+    "id": 287,
+    "kind": "tomorrow",
+    "at": "2026-10-20T06:00:00Z",
+    "title": "Eggs comes tomorrow",
+    "lines": [
+      "Kartli Fields: Wed 21 Oct, 17–20 at your door. Your code: 548 933.",
+      "White Cow Dairy: Wed 21 Oct, 17–20 at your door. Your code: 140 555."
+    ],
+    "link": "/orders/35",
+    "read": true
+  },
+  {
+    "id": 278,
+    "kind": "plusCharged",
+    "at": "2026-10-19T05:30:00Z",
+    "title": "Plus started",
+    "lines": [
+      "4.00 ₾ charged to your test card. Plus until Wed 18 Nov, 09:30."
+    ],
+    "link": "/plus",
+    "read": true
+  },
+  {
+    "id": 259,
+    "kind": "ordered",
+    "at": "2026-10-16T17:00:00Z",
+    "title": "Eggs: ordered",
+    "lines": [
+      "Kartli Fields brings Bananas: Wed 21 Oct, 17–20 at your door. Your code: 548 933.",
+      "White Cow Dairy brings Eggs: Wed 21 Oct, 17–20 at your door. Your code: 140 555."
+    ],
+    "link": "/orders/35",
+    "read": true
+  },
+  {
+    "id": 237,
+    "kind": "paid",
+    "at": "2026-10-16T16:00:00Z",
+    "title": "2 products paid",
+    "lines": [
+      "Bananas: 3.74 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Eggs: 12.48 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/35",
+    "read": true
+  },
+  {
+    "id": 212,
+    "kind": "yesForYou",
+    "at": "2026-10-15T16:00:00Z",
+    "title": "2 automatic yeses",
+    "lines": [
+      "Yes, because 3.74 is at or below your 4.40. 3.74 is held on your test card, not taken. Kartli Fields delivers on Wed 21 Oct. You can change to no until Fri 16 Oct, 20:00.",
+      "Yes, because 4.16 is at or below your 4.90. 12.48 is held on your test card, not taken. White Cow Dairy delivers on Wed 21 Oct. You can change to no until Fri 16 Oct, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 183,
+    "kind": "auctionOpened",
+    "at": "2026-10-13T16:00:00Z",
+    "title": "2 live auctions",
+    "lines": [
+      "Suppliers now bid for Bananas. The auction ends Thu 15 Oct, 20:00 or a little later.",
+      "Suppliers now bid for Eggs. The auction ends Thu 15 Oct, 20:00 or a little later."
+    ],
+    "link": "/g/ww23s2eqhe",
+    "read": true
+  },
+  {
+    "id": 171,
+    "kind": "tomorrow",
+    "at": "2026-10-13T06:00:00Z",
+    "title": "Baby soap comes tomorrow",
+    "lines": [
+      "Kartli Fields: Wed 14 Oct, 17–20 at your door. Your code: 641 892.",
+      "Clean Corner Supply: Wed 14 Oct, 17–20 at your door. Your code: 184 310."
+    ],
+    "link": "/orders/18",
+    "read": true
+  },
+  {
+    "id": 149,
+    "kind": "ordered",
+    "at": "2026-10-09T17:00:00Z",
+    "title": "Baby soap: ordered",
+    "lines": [
+      "Kartli Fields brings Lemons: Wed 14 Oct, 17–20 at your door. Your code: 641 892.",
+      "Clean Corner Supply brings Baby soap: Wed 14 Oct, 17–20 at your door. Your code: 184 310."
+    ],
+    "link": "/orders/18",
+    "read": true
+  },
+  {
+    "id": 126,
+    "kind": "paid",
+    "at": "2026-10-09T16:00:00Z",
+    "title": "2 products paid",
+    "lines": [
+      "Lemons: 12.24 ₾ taken from your test card. We wait for the supplier to confirm.",
+      "Baby soap: 5.26 ₾ taken from your test card. We wait for the supplier to confirm."
+    ],
+    "link": "/orders/18",
+    "read": true
+  },
+  {
+    "id": 100,
+    "kind": "yesForYou",
+    "at": "2026-10-08T16:00:00Z",
+    "title": "2 automatic yeses",
+    "lines": [
+      "Yes, because 4.08 is at or below your 4.80. 12.24 is held on your test card, not taken. Kartli Fields delivers on Wed 14 Oct. You can change to no until Fri 9 Oct, 20:00.",
+      "Yes, because 2.63 is at or below your 3.10. 5.26 is held on your test card, not taken. Clean Corner Supply delivers on Wed 14 Oct. You can change to no until Fri 9 Oct, 20:00."
+    ],
+    "link": "/pay",
+    "read": true
+  },
+  {
+    "id": 68,
+    "kind": "auctionOpened",
+    "at": "2026-10-06T16:00:00Z",
+    "title": "2 live auctions",
+    "lines": [
+      "Suppliers now bid for Lemons. The auction ends Thu 8 Oct, 20:00 or a little later.",
+      "Suppliers now bid for Baby soap. The auction ends Thu 8 Oct, 20:00 or a little later."
+    ],
+    "link": "/g/xqknqzf42e",
+    "read": true
+  },
+  {
+    "id": 33,
+    "kind": "tomorrow",
+    "at": "2026-09-29T06:00:00Z",
+    "title": "Kettle comes tomorrow",
+    "lines": [
+      "Bright Screen House: Wed 30 Sep, 17–20 at your door. Your code: 660 285."
+    ],
+    "link": "/orders/1",
+    "read": true
+  }
+]

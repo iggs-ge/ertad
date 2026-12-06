@@ -1,0 +1,349 @@
+[
+  {
+    "id": 1,
+    "name": "Family basics",
+    "rhythm": "weekly",
+    "suggestFor": "everyone",
+    "items": [
+      {
+        "product": {
+          "id": 18,
+          "name": "Milk",
+          "category": "dairyBreakfast",
+          "unit": "l",
+          "smallest": 1.000,
+          "most": 40.000,
+          "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+        },
+        "amount": 1.000,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 1,
+          "name": "Bread flour",
+          "category": "foodBasics",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 50.000,
+          "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+        },
+        "amount": 0.500,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 2,
+          "name": "Rice",
+          "category": "foodBasics",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 30.000,
+          "accept": "Long or round grain, 1 kg bags"
+        },
+        "amount": 0.250,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 3,
+          "name": "Sunflower oil",
+          "category": "foodBasics",
+          "unit": "l",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Refined, 1 l bottles"
+        },
+        "amount": 0.250,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 19,
+          "name": "Eggs",
+          "category": "dairyBreakfast",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Pack of 10, medium or large"
+        },
+        "amount": 0.500,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 4,
+          "name": "Sugar",
+          "category": "foodBasics",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 50.000,
+          "accept": "White, 1 kg bags"
+        },
+        "amount": 0.250,
+        "perPerson": true
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Cleaning",
+    "rhythm": "every4Weeks",
+    "suggestFor": "cleaning",
+    "items": [
+      {
+        "product": {
+          "id": 25,
+          "name": "Washing powder",
+          "category": "cleaning",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "Pack of 3 kg, for white and colours"
+        },
+        "amount": 1.000,
+        "perPerson": false
+      },
+      {
+        "product": {
+          "id": 26,
+          "name": "Dish soap",
+          "category": "cleaning",
+          "unit": "l",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "Any scent, 0.5 l to 1 l bottles"
+        },
+        "amount": 1.000,
+        "perPerson": false
+      },
+      {
+        "product": {
+          "id": 27,
+          "name": "Floor cleaner",
+          "category": "cleaning",
+          "unit": "l",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "For tiles and wood"
+        },
+        "amount": 1.000,
+        "perPerson": false
+      },
+      {
+        "product": {
+          "id": 28,
+          "name": "Toilet paper",
+          "category": "cleaning",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Pack of 8 rolls, 2 or 3 layers"
+        },
+        "amount": 1.000,
+        "perPerson": false
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Baby",
+    "rhythm": "every2Weeks",
+    "suggestFor": "baby",
+    "items": [
+      {
+        "product": {
+          "id": 31,
+          "name": "Nappies",
+          "category": "baby",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "Pack of 60, size 3 to 5"
+        },
+        "amount": 1.000,
+        "perPerson": false
+      },
+      {
+        "product": {
+          "id": 32,
+          "name": "Wet wipes",
+          "category": "baby",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Pack of 72, without perfume"
+        },
+        "amount": 2.000,
+        "perPerson": false
+      },
+      {
+        "product": {
+          "id": 33,
+          "name": "Baby soap",
+          "category": "baby",
+          "unit": "piece",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "Mild, 90 g"
+        },
+        "amount": 1.000,
+        "perPerson": false
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Pets",
+    "rhythm": "every4Weeks",
+    "suggestFor": "pets",
+    "items": [
+      {
+        "product": {
+          "id": 35,
+          "name": "Cat food",
+          "category": "pets",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Dry, for grown cats"
+        },
+        "amount": 2.000,
+        "perPerson": false
+      },
+      {
+        "product": {
+          "id": 36,
+          "name": "Cat litter",
+          "category": "pets",
+          "unit": "kg",
+          "smallest": 4.000,
+          "most": 40.000,
+          "accept": "Clumping, bags of 4 to 10 kg"
+        },
+        "amount": 8.000,
+        "perPerson": false
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Breakfast",
+    "rhythm": "weekly",
+    "suggestFor": "dairyBreakfast",
+    "items": [
+      {
+        "product": {
+          "id": 20,
+          "name": "Yoghurt",
+          "category": "dairyBreakfast",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 20.000,
+          "accept": "Plain, 2 to 4 % fat"
+        },
+        "amount": 0.500,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 21,
+          "name": "Cheese",
+          "category": "dairyBreakfast",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 10.000,
+          "accept": "Imeretian or similar, fresh"
+        },
+        "amount": 0.250,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 23,
+          "name": "Oats",
+          "category": "dairyBreakfast",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 10.000,
+          "accept": "Rolled oats, fine or coarse"
+        },
+        "amount": 0.250,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 24,
+          "name": "Honey",
+          "category": "dairyBreakfast",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 10.000,
+          "accept": "Flower or linden honey, this year's"
+        },
+        "amount": 0.100,
+        "perPerson": true
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Fresh fruit and vegetables",
+    "rhythm": "weekly",
+    "suggestFor": "freshProduce",
+    "items": [
+      {
+        "product": {
+          "id": 9,
+          "name": "Potatoes",
+          "category": "freshProduce",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 100.000,
+          "accept": "Washed, 5 cm or larger, no green ones"
+        },
+        "amount": 1.000,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 10,
+          "name": "Onions",
+          "category": "freshProduce",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 50.000,
+          "accept": "Yellow, dry, 5 cm or larger"
+        },
+        "amount": 0.500,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 11,
+          "name": "Tomatoes",
+          "category": "freshProduce",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 40.000,
+          "accept": "Ripe and firm, any red kind"
+        },
+        "amount": 0.750,
+        "perPerson": true
+      },
+      {
+        "product": {
+          "id": 15,
+          "name": "Apples",
+          "category": "freshProduce",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 50.000,
+          "accept": "Red or green, sweet, 6 cm or larger"
+        },
+        "amount": 1.000,
+        "perPerson": true
+      }
+    ]
+  }
+]

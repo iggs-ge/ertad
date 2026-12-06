@@ -1,0 +1,200 @@
+{
+  "isOwnList": true,
+  "about": 21.00,
+  "items": [
+    {
+      "product": {
+        "id": 10,
+        "name": "Onions",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Yellow, dry, 5 cm or larger"
+      },
+      "amount": 2.000,
+      "maxPrice": 2.00,
+      "autoBuy": true,
+      "shopPrice": {
+        "price": 1.50,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      }
+    },
+    {
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones"
+      },
+      "amount": 10.000,
+      "maxPrice": 1.60,
+      "autoBuy": true,
+      "shopPrice": {
+        "price": 1.80,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      }
+    }
+  ],
+  "days": [
+    {
+      "day": "2026-12-30",
+      "changeBy": "2026-12-24T16:00:00Z",
+      "sayNoUntil": "2026-12-25T16:00:00Z",
+      "skipped": false,
+      "canSkip": true,
+      "canUnskip": false,
+      "wishes": [
+        {
+          "id": 313,
+          "state": "inGroup",
+          "status": {
+            "tone": "neutral",
+            "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 2.00. You then have 24 hours to change it. Otherwise we ask you."
+          },
+          "product": {
+            "id": 10,
+            "name": "Onions",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 50.000,
+            "accept": "Yellow, dry, 5 cm or larger"
+          },
+          "freeText": null,
+          "freeAmount": null,
+          "matchedFrom": null,
+          "amount": 2.000,
+          "maxPrice": 2.00,
+          "autoBuy": true,
+          "neededBy": null,
+          "lastsUntil": null,
+          "subscription": {
+            "id": 1,
+            "name": "My 2-week list"
+          },
+          "group": {
+            "code": "3sxqanr43h",
+            "state": "open",
+            "day": "2026-12-30",
+            "closesAt": "2026-12-24T16:00:00Z",
+            "endsAt": null,
+            "price": {
+              "kind": "none",
+              "opensAt": "2026-12-22T16:00:00Z",
+              "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+            }
+          },
+          "orderId": null,
+          "endReason": null,
+          "endText": null,
+          "endedAt": null,
+          "can": {
+            "change": true,
+            "limits": true,
+            "lower": false,
+            "leave": true,
+            "keep": false,
+            "pay": false,
+            "sayNo": false,
+            "wishAgain": false
+          }
+        },
+        {
+          "id": 312,
+          "state": "inGroup",
+          "status": {
+            "tone": "neutral",
+            "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 1.60. You then have 24 hours to change it. Otherwise we ask you."
+          },
+          "product": {
+            "id": 9,
+            "name": "Potatoes",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 100.000,
+            "accept": "Washed, 5 cm or larger, no green ones"
+          },
+          "freeText": null,
+          "freeAmount": null,
+          "matchedFrom": null,
+          "amount": 10.000,
+          "maxPrice": 1.60,
+          "autoBuy": true,
+          "neededBy": null,
+          "lastsUntil": null,
+          "subscription": {
+            "id": 1,
+            "name": "My 2-week list"
+          },
+          "group": {
+            "code": "nxmxdru3xz",
+            "state": "open",
+            "day": "2026-12-30",
+            "closesAt": "2026-12-24T16:00:00Z",
+            "endsAt": null,
+            "price": {
+              "kind": "none",
+              "opensAt": "2026-12-22T16:00:00Z",
+              "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+            }
+          },
+          "orderId": null,
+          "endReason": null,
+          "endText": null,
+          "endedAt": null,
+          "can": {
+            "change": true,
+            "limits": true,
+            "lower": false,
+            "leave": true,
+            "keep": false,
+            "pay": false,
+            "sayNo": false,
+            "wishAgain": false
+          }
+        }
+      ],
+      "unavailable": []
+    },
+    {
+      "day": "2027-01-13",
+      "changeBy": "2027-01-07T16:00:00Z",
+      "sayNoUntil": "2027-01-08T16:00:00Z",
+      "skipped": false,
+      "canSkip": true,
+      "canUnskip": false,
+      "wishes": [],
+      "unavailable": []
+    },
+    {
+      "day": "2027-01-27",
+      "changeBy": "2027-01-21T16:00:00Z",
+      "sayNoUntil": "2027-01-22T16:00:00Z",
+      "skipped": false,
+      "canSkip": true,
+      "canUnskip": false,
+      "wishes": [],
+      "unavailable": []
+    }
+  ],
+  "lastEffect": null,
+  "id": 1,
+  "name": "My 2-week list",
+  "rhythm": "every2Weeks",
+  "state": "active",
+  "pausedUntil": null,
+  "products": 2,
+  "nextDay": "2026-12-30",
+  "changeBy": "2026-12-24T16:00:00Z",
+  "status": {
+    "tone": "neutral",
+    "text": "Next delivery Wed 30 Dec. Change it until Thu 24 Dec, 20:00."
+  }
+}

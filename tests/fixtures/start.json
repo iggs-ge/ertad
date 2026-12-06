@@ -1,0 +1,126 @@
+{
+  "areas": [
+    {
+      "id": 1,
+      "name": "Green Hill",
+      "nextDeliveryDay": "2026-12-23"
+    },
+    {
+      "id": 2,
+      "name": "River Side",
+      "nextDeliveryDay": "2026-12-18"
+    }
+  ],
+  "groups": [
+    {
+      "code": "hxizyzjbrp",
+      "product": {
+        "id": 2,
+        "name": "Rice",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Long or round grain, 1 kg bags"
+      },
+      "areaName": "River Side",
+      "day": "2026-12-25",
+      "deliveryText": "Delivery between Wed 23 Dec and Fri 25 Dec; the day and time are known after the auction",
+      "state": "auction",
+      "stateText": "Live price 2.79. You can join until Sat 19 Dec, 20:00 (a little later if bids come at the end).",
+      "closesAt": "2026-12-19T16:00:00Z",
+      "endsAt": "2026-12-19T16:00:00Z",
+      "households": 4,
+      "quantity": 14.000,
+      "price": {
+        "kind": "live",
+        "price": 2.79,
+        "bids": 2,
+        "ceiling": 3.20,
+        "next": null
+      },
+      "shopPrice": {
+        "price": 3.20,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "comparison": {
+        "price": 3.20,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08",
+        "percentBelow": 12,
+        "difference": 0.41,
+        "forAmount": null
+      },
+      "mine": null
+    },
+    {
+      "code": "3b8fh7x848",
+      "product": {
+        "id": 35,
+        "name": "Cat food",
+        "category": "pets",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Dry, for grown cats"
+      },
+      "areaName": "River Side",
+      "day": "2026-12-25",
+      "deliveryText": "Delivery between Wed 23 Dec and Fri 25 Dec; the day and time are known after the auction",
+      "state": "auction",
+      "stateText": "Waiting for the first bid. You can join until Sat 19 Dec, 20:00 (a little later if bids come at the end).",
+      "closesAt": "2026-12-19T16:00:00Z",
+      "endsAt": "2026-12-19T16:00:00Z",
+      "households": 2,
+      "quantity": 4.000,
+      "price": {
+        "kind": "live",
+        "price": null,
+        "bids": 0,
+        "ceiling": 9.50,
+        "next": null
+      },
+      "shopPrice": {
+        "price": 9.50,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "comparison": null,
+      "mine": null
+    },
+    {
+      "code": "nxmxdru3xz",
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones"
+      },
+      "areaName": "Green Hill",
+      "day": "2026-12-30",
+      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+      "state": "open",
+      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+      "closesAt": "2026-12-24T16:00:00Z",
+      "endsAt": null,
+      "households": 13,
+      "quantity": 110.000,
+      "price": {
+        "kind": "none",
+        "opensAt": "2026-12-22T16:00:00Z",
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+      },
+      "shopPrice": {
+        "price": 1.80,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "comparison": null,
+      "mine": null
+    }
+  ]
+}

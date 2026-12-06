@@ -1,0 +1,121 @@
+{
+  "id": 1,
+  "name": "Kartli Fields",
+  "categories": [
+    "freshProduce"
+  ],
+  "areas": [
+    "Green Hill"
+  ],
+  "ways": [
+    "door",
+    "pickup"
+  ],
+  "delivered": 12,
+  "onTimePercent": 100,
+  "rating": 4.7,
+  "ratings": 66,
+  "isNew": false,
+  "texts": [
+    {
+      "stars": 5,
+      "text": "Good quality, will order again.",
+      "day": "2026-12-17"
+    },
+    {
+      "stars": 4,
+      "text": "Friendly and quick.",
+      "day": "2026-12-17"
+    },
+    {
+      "stars": 5,
+      "text": "Fresh and on time.",
+      "day": "2026-12-17"
+    },
+    {
+      "stars": 4,
+      "text": "Good quality, will order again.",
+      "day": "2026-12-17"
+    },
+    {
+      "stars": 4,
+      "text": "Friendly and quick.",
+      "day": "2026-12-17"
+    },
+    {
+      "stars": 5,
+      "text": "Fresh and on time.",
+      "day": "2026-12-17"
+    },
+    {
+      "stars": 5,
+      "text": "Friendly and quick.",
+      "day": "2026-12-10"
+    },
+    {
+      "stars": 5,
+      "text": "Fresh and on time.",
+      "day": "2026-12-10"
+    },
+    {
+      "stars": 5,
+      "text": "Good quality, will order again.",
+      "day": "2026-12-10"
+    },
+    {
+      "stars": 5,
+      "text": "Good quality, will order again.",
+      "day": "2026-12-03"
+    },
+    {
+      "stars": 5,
+      "text": "Fresh and on time.",
+      "day": "2026-12-03"
+    },
+    {
+      "stars": 4,
+      "text": "Friendly and quick.",
+      "day": "2026-12-03"
+    },
+    {
+      "stars": 4,
+      "text": "Friendly and quick.",
+      "day": "2026-11-26"
+    },
+    {
+      "stars": 5,
+      "text": "Friendly and quick.",
+      "day": "2026-11-26"
+    },
+    {
+      "stars": 5,
+      "text": "Good quality, will order again.",
+      "day": "2026-11-26"
+    },
+    {
+      "stars": 5,
+      "text": "Fresh and on time.",
+      "day": "2026-11-26"
+    },
+    {
+      "stars": 4,
+      "text": "Friendly and quick.",
+      "day": "2026-11-19"
+    },
+    {
+      "stars": 4,
+      "text": "Good quality, will order again.",
+      "day": "2026-11-19"
+    },
+    {
+      "stars": 5,
+      "text": "Fresh and on time.",
+      "day": "2026-11-19"
+    },
+    {
+      "stars": 4,
+      "text": "Friendly and quick.",
+      "day": "2026-11-12"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "product": {
+      "id": 9,
+      "name": "Potatoes",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 100.000,
+      "accept": "Washed, 5 cm or larger, no green ones"
+    },
+    "shopPrice": {
+      "price": 1.80,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "group": null,
+    "lastAmount": null
+  }
+]

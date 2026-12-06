@@ -1,0 +1,521 @@
+{
+  "toAccept": [],
+  "active": [
+    {
+      "id": 62,
+      "groupId": 90,
+      "product": {
+        "id": 15,
+        "name": "Apples",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Red or green, sweet, 6 cm or larger"
+      },
+      "areaName": "Green Hill",
+      "state": "delivering",
+      "takeover": false,
+      "quantity": 10.000,
+      "households": 5,
+      "price": 2.28,
+      "total": 22.80,
+      "commission": 1.15,
+      "payout": 21.65,
+      "deliveryDay": "2026-12-16",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "good",
+        "text": "Delivering: 4 of 5 done."
+      }
+    }
+  ],
+  "past": [
+    {
+      "id": 47,
+      "groupId": 68,
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 12.000,
+      "households": 6,
+      "price": 1.53,
+      "total": 18.36,
+      "commission": 0.92,
+      "payout": 17.44,
+      "deliveryDay": "2026-12-09",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 41,
+      "groupId": 55,
+      "product": {
+        "id": 10,
+        "name": "Onions",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Yellow, dry, 5 cm or larger"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 11.000,
+      "households": 5,
+      "price": 1.27,
+      "total": 13.97,
+      "commission": 0.70,
+      "payout": 13.27,
+      "deliveryDay": "2026-12-02",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 40,
+      "groupId": 51,
+      "product": {
+        "id": 10,
+        "name": "Onions",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Yellow, dry, 5 cm or larger"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 5.000,
+      "households": 2,
+      "price": 1.32,
+      "total": 6.60,
+      "commission": 0.33,
+      "payout": 6.27,
+      "deliveryDay": "2026-11-25",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 34,
+      "groupId": 45,
+      "product": {
+        "id": 13,
+        "name": "Carrots",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Washed, without leaves"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 12.000,
+      "households": 6,
+      "price": 1.44,
+      "total": 15.84,
+      "commission": 0.78,
+      "payout": 15.06,
+      "deliveryDay": "2026-11-25",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 28,
+      "groupId": 36,
+      "product": {
+        "id": 14,
+        "name": "Cabbage",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "White, 1 to 3 kg heads"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 12.000,
+      "households": 6,
+      "price": 1.02,
+      "total": 12.24,
+      "commission": 0.60,
+      "payout": 11.64,
+      "deliveryDay": "2026-11-18",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 27,
+      "groupId": 32,
+      "product": {
+        "id": 13,
+        "name": "Carrots",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Washed, without leaves"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 3.000,
+      "households": 2,
+      "price": 1.49,
+      "total": 4.47,
+      "commission": 0.22,
+      "payout": 4.25,
+      "deliveryDay": "2026-11-11",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 22,
+      "groupId": 26,
+      "product": {
+        "id": 15,
+        "name": "Apples",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Red or green, sweet, 6 cm or larger"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 7.000,
+      "households": 4,
+      "price": 2.21,
+      "total": 13.26,
+      "commission": 0.66,
+      "payout": 12.60,
+      "deliveryDay": "2026-11-11",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 16,
+      "groupId": 18,
+      "product": {
+        "id": 12,
+        "name": "Cucumbers",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 30.000,
+        "accept": "Firm, short or long"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 7.000,
+      "households": 4,
+      "price": 2.89,
+      "total": 20.23,
+      "commission": 1.00,
+      "payout": 19.23,
+      "deliveryDay": "2026-11-04",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 11,
+      "groupId": 12,
+      "product": {
+        "id": 11,
+        "name": "Tomatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 40.000,
+        "accept": "Ripe and firm, any red kind"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 11.000,
+      "households": 5,
+      "price": 3.57,
+      "total": 39.27,
+      "commission": 1.98,
+      "payout": 37.29,
+      "deliveryDay": "2026-10-28",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 7,
+      "groupId": 7,
+      "product": {
+        "id": 17,
+        "name": "Bananas",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 20.000,
+        "accept": "Yellow or nearly, no black spots"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 7.000,
+      "households": 4,
+      "price": 3.74,
+      "total": 26.18,
+      "commission": 1.31,
+      "payout": 24.87,
+      "deliveryDay": "2026-10-21",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 3,
+      "groupId": 3,
+      "product": {
+        "id": 16,
+        "name": "Lemons",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 10.000,
+        "accept": "Yellow and firm"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 12.000,
+      "households": 6,
+      "price": 4.08,
+      "total": 48.96,
+      "commission": 2.44,
+      "payout": 46.52,
+      "deliveryDay": "2026-10-14",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    },
+    {
+      "id": 2,
+      "groupId": 2,
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones"
+      },
+      "areaName": "Green Hill",
+      "state": "done",
+      "takeover": false,
+      "quantity": 11.000,
+      "households": 5,
+      "price": 1.53,
+      "total": 16.83,
+      "commission": 0.84,
+      "payout": 15.99,
+      "deliveryDay": "2026-10-07",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "neutral",
+        "text": "Done."
+      }
+    }
+  ],
+  "waitingForPayout": [
+    {
+      "id": 63,
+      "groupId": 91,
+      "product": {
+        "id": 11,
+        "name": "Tomatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 40.000,
+        "accept": "Ripe and firm, any red kind"
+      },
+      "areaName": "Green Hill",
+      "state": "delivering",
+      "takeover": false,
+      "quantity": 5.000,
+      "households": 2,
+      "price": 3.69,
+      "total": 18.45,
+      "commission": 0.92,
+      "payout": 17.53,
+      "deliveryDay": "2026-12-16",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "good",
+        "text": "All delivered. A payout of 17.53 ₾ comes by Fri 18 Dec, 18:00, if no problem is reported."
+      }
+    },
+    {
+      "id": 59,
+      "groupId": 83,
+      "product": {
+        "id": 10,
+        "name": "Onions",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Yellow, dry, 5 cm or larger"
+      },
+      "areaName": "Green Hill",
+      "state": "delivering",
+      "takeover": false,
+      "quantity": 8.000,
+      "households": 4,
+      "price": 1.32,
+      "total": 10.56,
+      "commission": 0.52,
+      "payout": 10.04,
+      "deliveryDay": "2026-12-16",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "good",
+        "text": "All delivered. A payout of 10.04 ₾ comes by Fri 18 Dec, 18:00, if no problem is reported."
+      }
+    },
+    {
+      "id": 58,
+      "groupId": 82,
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones"
+      },
+      "areaName": "Green Hill",
+      "state": "delivering",
+      "takeover": false,
+      "quantity": 10.000,
+      "households": 1,
+      "price": 1.40,
+      "total": 14.00,
+      "commission": 0.70,
+      "payout": 13.30,
+      "deliveryDay": "2026-12-16",
+      "ways": [
+        "door",
+        "pickup"
+      ],
+      "acceptUntil": null,
+      "status": {
+        "tone": "good",
+        "text": "All delivered. A payout of 13.30 ₾ comes by Fri 18 Dec, 18:00, if no problem is reported."
+      }
+    }
+  ]
+}

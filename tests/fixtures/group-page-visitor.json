@@ -1,0 +1,88 @@
+{
+  "viewer": "visitor",
+  "otherAreaText": null,
+  "canJoin": true,
+  "suggestedAmount": 1.000,
+  "myWishes": [],
+  "waitingFor": null,
+  "stopReason": null,
+  "winner": null,
+  "timeline": [
+    {
+      "key": "auctionOpens",
+      "label": "Auction opened",
+      "at": "2026-12-17T16:00:00Z",
+      "day": null,
+      "done": true
+    },
+    {
+      "key": "joiningEnds",
+      "label": "Joining until",
+      "at": "2026-12-19T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "payUntil",
+      "label": "Pay until",
+      "at": "2026-12-20T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "ordered",
+      "label": "Ordered",
+      "at": "2026-12-20T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "delivery",
+      "label": "Delivery",
+      "at": null,
+      "day": "2026-12-25",
+      "done": false
+    }
+  ],
+  "sharePath": "/g/hxizyzjbrp",
+  "code": "hxizyzjbrp",
+  "product": {
+    "id": 2,
+    "name": "Rice",
+    "category": "foodBasics",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 30.000,
+    "accept": "Long or round grain, 1 kg bags"
+  },
+  "areaName": "River Side",
+  "day": "2026-12-25",
+  "deliveryText": "Delivery between Wed 23 Dec and Fri 25 Dec; the day and time are known after the auction",
+  "state": "auction",
+  "stateText": "Live price 2.79. You can join until Sat 19 Dec, 20:00 (a little later if bids come at the end).",
+  "closesAt": "2026-12-19T16:00:00Z",
+  "endsAt": "2026-12-19T16:00:00Z",
+  "households": 4,
+  "quantity": 14.000,
+  "price": {
+    "kind": "live",
+    "price": 2.79,
+    "bids": 2,
+    "ceiling": 3.20,
+    "next": null
+  },
+  "shopPrice": {
+    "price": 3.20,
+    "source": "Demo price check",
+    "seenOn": "2026-12-08"
+  },
+  "comparison": {
+    "price": 3.20,
+    "source": "Demo price check",
+    "seenOn": "2026-12-08",
+    "percentBelow": 12,
+    "difference": 0.41,
+    "forAmount": null
+  },
+  "mine": null
+}

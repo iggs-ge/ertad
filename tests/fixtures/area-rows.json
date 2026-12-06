@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "name": "Green Hill",
+    "firstDeliveryDay": "2026-06-17",
+    "firstDayFixed": true,
+    "households": 20,
+    "suppliers": 9
+  },
+  {
+    "id": 2,
+    "name": "River Side",
+    "firstDeliveryDay": "2026-06-05",
+    "firstDayFixed": true,
+    "households": 6,
+    "suppliers": 8
+  }
+]

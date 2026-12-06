@@ -1,0 +1,584 @@
+[
+  {
+    "id": 1,
+    "name": "Family basics",
+    "rhythm": "weekly",
+    "suggested": true,
+    "forText": "for 4 people",
+    "items": [
+      {
+        "product": {
+          "id": 18,
+          "name": "Milk",
+          "category": "dairyBreakfast",
+          "unit": "l",
+          "smallest": 1.000,
+          "most": 40.000,
+          "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+        },
+        "amount": 4.000,
+        "shopPrice": {
+          "price": 3.40,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 1,
+          "name": "Bread flour",
+          "category": "foodBasics",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 50.000,
+          "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+        },
+        "amount": 2.000,
+        "shopPrice": {
+          "price": 1.60,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 2,
+          "name": "Rice",
+          "category": "foodBasics",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 30.000,
+          "accept": "Long or round grain, 1 kg bags"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 3.20,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 3,
+          "name": "Sunflower oil",
+          "category": "foodBasics",
+          "unit": "l",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Refined, 1 l bottles"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 5.40,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 19,
+          "name": "Eggs",
+          "category": "dairyBreakfast",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Pack of 10, medium or large"
+        },
+        "amount": 2.000,
+        "shopPrice": {
+          "price": 4.90,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 4,
+          "name": "Sugar",
+          "category": "foodBasics",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 50.000,
+          "accept": "White, 1 kg bags"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 2.30,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      }
+    ],
+    "about": 37.50,
+    "withoutPrice": 0,
+    "alreadyIn": [
+      {
+        "productId": 18,
+        "productName": "Milk",
+        "amount": 4.000,
+        "unit": "l",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 2,
+        "subscriptionName": "Family basics"
+      },
+      {
+        "productId": 1,
+        "productName": "Bread flour",
+        "amount": 2.000,
+        "unit": "kg",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 2,
+        "subscriptionName": "Family basics"
+      },
+      {
+        "productId": 2,
+        "productName": "Rice",
+        "amount": 1.000,
+        "unit": "kg",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 2,
+        "subscriptionName": "Family basics"
+      },
+      {
+        "productId": 3,
+        "productName": "Sunflower oil",
+        "amount": 1.000,
+        "unit": "l",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 2,
+        "subscriptionName": "Family basics"
+      },
+      {
+        "productId": 19,
+        "productName": "Eggs",
+        "amount": 2.000,
+        "unit": "pack",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 2,
+        "subscriptionName": "Family basics"
+      },
+      {
+        "productId": 4,
+        "productName": "Sugar",
+        "amount": 1.000,
+        "unit": "kg",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 2,
+        "subscriptionName": "Family basics"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Cleaning",
+    "rhythm": "every4Weeks",
+    "suggested": false,
+    "forText": "for your home",
+    "items": [
+      {
+        "product": {
+          "id": 25,
+          "name": "Washing powder",
+          "category": "cleaning",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "Pack of 3 kg, for white and colours"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 32.00,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 26,
+          "name": "Dish soap",
+          "category": "cleaning",
+          "unit": "l",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "Any scent, 0.5 l to 1 l bottles"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 6.90,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 27,
+          "name": "Floor cleaner",
+          "category": "cleaning",
+          "unit": "l",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "For tiles and wood"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 7.50,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 28,
+          "name": "Toilet paper",
+          "category": "cleaning",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Pack of 8 rolls, 2 or 3 layers"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 9.80,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      }
+    ],
+    "about": 56.20,
+    "withoutPrice": 0,
+    "alreadyIn": [
+      {
+        "productId": 25,
+        "productName": "Washing powder",
+        "amount": 1.000,
+        "unit": "pack",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 3,
+        "subscriptionName": "Cleaning"
+      },
+      {
+        "productId": 26,
+        "productName": "Dish soap",
+        "amount": 1.000,
+        "unit": "l",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 3,
+        "subscriptionName": "Cleaning"
+      },
+      {
+        "productId": 27,
+        "productName": "Floor cleaner",
+        "amount": 1.000,
+        "unit": "l",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 3,
+        "subscriptionName": "Cleaning"
+      },
+      {
+        "productId": 28,
+        "productName": "Toilet paper",
+        "amount": 1.000,
+        "unit": "pack",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 3,
+        "subscriptionName": "Cleaning"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Baby",
+    "rhythm": "every2Weeks",
+    "suggested": true,
+    "forText": "for your home",
+    "items": [
+      {
+        "product": {
+          "id": 31,
+          "name": "Nappies",
+          "category": "baby",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "Pack of 60, size 3 to 5"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 48.00,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 32,
+          "name": "Wet wipes",
+          "category": "baby",
+          "unit": "pack",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Pack of 72, without perfume"
+        },
+        "amount": 2.000,
+        "shopPrice": {
+          "price": 4.20,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 33,
+          "name": "Baby soap",
+          "category": "baby",
+          "unit": "piece",
+          "smallest": 1.000,
+          "most": 10.000,
+          "accept": "Mild, 90 g"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 3.10,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      }
+    ],
+    "about": 59.50,
+    "withoutPrice": 0,
+    "alreadyIn": []
+  },
+  {
+    "id": 4,
+    "name": "Pets",
+    "rhythm": "every4Weeks",
+    "suggested": true,
+    "forText": "for your home",
+    "items": [
+      {
+        "product": {
+          "id": 35,
+          "name": "Cat food",
+          "category": "pets",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 20.000,
+          "accept": "Dry, for grown cats"
+        },
+        "amount": 2.000,
+        "shopPrice": {
+          "price": 9.50,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 36,
+          "name": "Cat litter",
+          "category": "pets",
+          "unit": "kg",
+          "smallest": 4.000,
+          "most": 40.000,
+          "accept": "Clumping, bags of 4 to 10 kg"
+        },
+        "amount": 8.000,
+        "shopPrice": {
+          "price": 2.40,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      }
+    ],
+    "about": 38.20,
+    "withoutPrice": 0,
+    "alreadyIn": []
+  },
+  {
+    "id": 5,
+    "name": "Breakfast",
+    "rhythm": "weekly",
+    "suggested": false,
+    "forText": "for 4 people",
+    "items": [
+      {
+        "product": {
+          "id": 20,
+          "name": "Yoghurt",
+          "category": "dairyBreakfast",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 20.000,
+          "accept": "Plain, 2 to 4 % fat"
+        },
+        "amount": 2.000,
+        "shopPrice": {
+          "price": 4.60,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 21,
+          "name": "Cheese",
+          "category": "dairyBreakfast",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 10.000,
+          "accept": "Imeretian or similar, fresh"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 16.50,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 23,
+          "name": "Oats",
+          "category": "dairyBreakfast",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 10.000,
+          "accept": "Rolled oats, fine or coarse"
+        },
+        "amount": 1.000,
+        "shopPrice": {
+          "price": 4.80,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 24,
+          "name": "Honey",
+          "category": "dairyBreakfast",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 10.000,
+          "accept": "Flower or linden honey, this year's"
+        },
+        "amount": 0.500,
+        "shopPrice": null
+      }
+    ],
+    "about": 30.50,
+    "withoutPrice": 1,
+    "alreadyIn": []
+  },
+  {
+    "id": 6,
+    "name": "Fresh fruit and vegetables",
+    "rhythm": "weekly",
+    "suggested": false,
+    "forText": "for 4 people",
+    "items": [
+      {
+        "product": {
+          "id": 9,
+          "name": "Potatoes",
+          "category": "freshProduce",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 100.000,
+          "accept": "Washed, 5 cm or larger, no green ones"
+        },
+        "amount": 4.000,
+        "shopPrice": {
+          "price": 1.80,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 10,
+          "name": "Onions",
+          "category": "freshProduce",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 50.000,
+          "accept": "Yellow, dry, 5 cm or larger"
+        },
+        "amount": 2.000,
+        "shopPrice": {
+          "price": 1.50,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 11,
+          "name": "Tomatoes",
+          "category": "freshProduce",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 40.000,
+          "accept": "Ripe and firm, any red kind"
+        },
+        "amount": 3.000,
+        "shopPrice": {
+          "price": 4.20,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      },
+      {
+        "product": {
+          "id": 15,
+          "name": "Apples",
+          "category": "freshProduce",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 50.000,
+          "accept": "Red or green, sweet, 6 cm or larger"
+        },
+        "amount": 4.000,
+        "shopPrice": {
+          "price": 2.60,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        }
+      }
+    ],
+    "about": 33.20,
+    "withoutPrice": 0,
+    "alreadyIn": [
+      {
+        "productId": 9,
+        "productName": "Potatoes",
+        "amount": 10.000,
+        "unit": "kg",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 1,
+        "subscriptionName": "My 2-week list"
+      },
+      {
+        "productId": 10,
+        "productName": "Onions",
+        "amount": 2.000,
+        "unit": "kg",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 1,
+        "subscriptionName": "My 2-week list"
+      }
+    ]
+  }
+]

@@ -1,0 +1,175 @@
+{
+  "id": 1,
+  "name": "Family basics",
+  "rhythm": "weekly",
+  "suggested": true,
+  "forText": "for 4 people",
+  "items": [
+    {
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+      },
+      "amount": 4.000,
+      "shopPrice": {
+        "price": 3.40,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      }
+    },
+    {
+      "product": {
+        "id": 1,
+        "name": "Bread flour",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+      },
+      "amount": 2.000,
+      "shopPrice": {
+        "price": 1.60,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      }
+    },
+    {
+      "product": {
+        "id": 2,
+        "name": "Rice",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Long or round grain, 1 kg bags"
+      },
+      "amount": 1.000,
+      "shopPrice": {
+        "price": 3.20,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      }
+    },
+    {
+      "product": {
+        "id": 3,
+        "name": "Sunflower oil",
+        "category": "foodBasics",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Refined, 1 l bottles"
+      },
+      "amount": 1.000,
+      "shopPrice": {
+        "price": 5.40,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      }
+    },
+    {
+      "product": {
+        "id": 19,
+        "name": "Eggs",
+        "category": "dairyBreakfast",
+        "unit": "pack",
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Pack of 10, medium or large"
+      },
+      "amount": 2.000,
+      "shopPrice": {
+        "price": 4.90,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      }
+    },
+    {
+      "product": {
+        "id": 4,
+        "name": "Sugar",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "White, 1 kg bags"
+      },
+      "amount": 1.000,
+      "shopPrice": {
+        "price": 2.30,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      }
+    }
+  ],
+  "about": 37.50,
+  "withoutPrice": 0,
+  "alreadyIn": [
+    {
+      "productId": 18,
+      "productName": "Milk",
+      "amount": 4.000,
+      "unit": "l",
+      "wishId": null,
+      "day": null,
+      "subscriptionId": 2,
+      "subscriptionName": "Family basics"
+    },
+    {
+      "productId": 1,
+      "productName": "Bread flour",
+      "amount": 2.000,
+      "unit": "kg",
+      "wishId": null,
+      "day": null,
+      "subscriptionId": 2,
+      "subscriptionName": "Family basics"
+    },
+    {
+      "productId": 2,
+      "productName": "Rice",
+      "amount": 1.000,
+      "unit": "kg",
+      "wishId": null,
+      "day": null,
+      "subscriptionId": 2,
+      "subscriptionName": "Family basics"
+    },
+    {
+      "productId": 3,
+      "productName": "Sunflower oil",
+      "amount": 1.000,
+      "unit": "l",
+      "wishId": null,
+      "day": null,
+      "subscriptionId": 2,
+      "subscriptionName": "Family basics"
+    },
+    {
+      "productId": 19,
+      "productName": "Eggs",
+      "amount": 2.000,
+      "unit": "pack",
+      "wishId": null,
+      "day": null,
+      "subscriptionId": 2,
+      "subscriptionName": "Family basics"
+    },
+    {
+      "productId": 4,
+      "productName": "Sugar",
+      "amount": 1.000,
+      "unit": "kg",
+      "wishId": null,
+      "day": null,
+      "subscriptionId": 2,
+      "subscriptionName": "Family basics"
+    }
+  ]
+}

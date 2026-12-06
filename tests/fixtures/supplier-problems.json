@@ -1,0 +1,48 @@
+[
+  {
+    "id": 2,
+    "orderId": 244,
+    "product": {
+      "id": 10,
+      "name": "Onions",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 50.000,
+      "accept": "Yellow, dry, 5 cm or larger"
+    },
+    "household": "Giorgi's home",
+    "kind": "missing",
+    "quantity": 1.000,
+    "text": "One bag of onions was missing.",
+    "refundIfAccepted": 1.32,
+    "state": "disputed",
+    "answerUntil": "2026-12-18T07:00:00Z",
+    "reason": "We packed and handed over 2 kg; the household checked the bag at the door.",
+    "decision": null,
+    "canAnswer": false
+  },
+  {
+    "id": 1,
+    "orderId": 98,
+    "product": {
+      "id": 15,
+      "name": "Apples",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 50.000,
+      "accept": "Red or green, sweet, 6 cm or larger"
+    },
+    "household": "Beka's home",
+    "kind": "damaged",
+    "quantity": 1.000,
+    "text": "Some of them were bruised and soft.",
+    "refundIfAccepted": 0.00,
+    "state": "accepted",
+    "answerUntil": "2026-11-13T07:00:00Z",
+    "reason": null,
+    "decision": null,
+    "canAnswer": false
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "fee": 4.00,
+  "returnPercent": 50,
+  "member": {
+    "since": "2026-10-19",
+    "paidUntil": "2027-01-17T05:30:00Z",
+    "renews": true
+  },
+  "paid": 12.00,
+  "gotBack": 9.25,
+  "canJoin": false,
+  "needsCard": false,
+  "text": "50 % of Ertad's commission on your orders back to your card, for 4.00 ₾ per 30 days. Paid 12.00, got back 9.25.",
+  "endedText": null
+}

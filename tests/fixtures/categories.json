@@ -1,0 +1,37 @@
+[
+  {
+    "category": "baby",
+    "commissionPercent": 6.00,
+    "products": 4
+  },
+  {
+    "category": "cleaning",
+    "commissionPercent": 6.00,
+    "products": 6
+  },
+  {
+    "category": "dairyBreakfast",
+    "commissionPercent": 5.00,
+    "products": 7
+  },
+  {
+    "category": "foodBasics",
+    "commissionPercent": 4.00,
+    "products": 8
+  },
+  {
+    "category": "freshProduce",
+    "commissionPercent": 5.00,
+    "products": 9
+  },
+  {
+    "category": "homeElectronics",
+    "commissionPercent": 3.00,
+    "products": 4
+  },
+  {
+    "category": "pets",
+    "commissionPercent": 6.00,
+    "products": 3
+  }
+]

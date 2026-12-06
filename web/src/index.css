@@ -1,0 +1,203 @@
+@import 'tailwindcss';
+
+/* FiraGO: one voice for Latin and Georgian. Own copies, cut to these two scripts (licence: public/fonts/OFL.txt). */
+@font-face {
+  font-family: FiraGO;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/firago-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: FiraGO;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/firago-latin-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: FiraGO;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/firago-latin-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: FiraGO;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/firago-georgian-400.woff2') format('woff2');
+  unicode-range: U+10D0-10FF;
+}
+@font-face {
+  font-family: FiraGO;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/firago-georgian-500.woff2') format('woff2');
+  unicode-range: U+10D0-10FF;
+}
+@font-face {
+  font-family: FiraGO;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/firago-georgian-600.woff2') format('woff2');
+  unicode-range: U+10D0-10FF;
+}
+
+@theme {
+  --font-sans: FiraGO, 'Segoe UI', sans-serif;
+
+  /* Ground and surfaces */
+  --color-canvas: light-dark(#f4f1f4, #171117);
+  --color-surface: light-dark(#ffffff, #221a22);
+  --color-well: light-dark(#f1ecf0, #2e242e);
+  --color-float: light-dark(#ffffff, #2e242e);
+  --color-ink: light-dark(#2b1729, #f5eef4);
+  --color-muted: light-dark(#6b5a69, #b9a9b7);
+  --color-line: light-dark(#e3dbe2, #3d313c);
+  --color-edge: light-dark(#8c7a8a, #8a7988);
+
+  /* The house: header, rail, the wall behind the windows */
+  --color-wall: light-dark(#4a1d44, #2a1628);
+  --color-wall-more: light-dark(#63305c, #43283f);
+  --color-on-wall: #ffffff;
+  --color-on-wall-soft: #dcc6d8;
+  /* Text on the few white and yellow things that lie on the wall. */
+  --color-wall-ink: #2b1729;
+
+  /* What can be done */
+  --color-accent: light-dark(#6f2a66, #e6b5dd);
+  --color-accent-press: light-dark(#551d4e, #f3d3ed);
+  --color-on-accent: light-dark(#ffffff, #2b1729);
+  --color-accent-soft: light-dark(#f5e8f2, #3c2838);
+
+  /* A lit window: one household. Nothing else is this yellow. */
+  --color-lamp: #f7c548;
+
+  /* States, each with a soft ground. Always with an icon or a word. */
+  --color-good: light-dark(#17693d, #7ad6a0);
+  --color-good-soft: light-dark(#e3f3e9, #1d3328);
+  --color-warn: light-dark(#854800, #ffc46b);
+  --color-warn-soft: light-dark(#fdf0d9, #3a2b17);
+  --color-bad: light-dark(#b0231c, #ff9d92);
+  --color-bad-soft: light-dark(#fce9e6, #412321);
+
+  --shadow-float: 0 16px 40px -12px light-dark(rgb(43 23 41 / 0.35), rgb(0 0 0 / 0.8));
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-light: light 900ms var(--ease-out) both;
+  --animate-rise: rise 220ms var(--ease-out);
+  --animate-appear: appear 160ms var(--ease-out);
+
+  @keyframes light {
+    from {
+      background-color: var(--color-wall-more);
+      box-shadow: 0 0 0 0 transparent;
+    }
+    40% {
+      box-shadow: 0 2px 18px 4px rgb(247 197 72 / 0.7);
+    }
+  }
+  @keyframes rise {
+    from {
+      translate: 0 2rem;
+      opacity: 0;
+    }
+  }
+  @keyframes appear {
+    from {
+      scale: 0.98;
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    /* Painted walls behind the category drawings. Only there. */
+    --tile-foodBasics: light-dark(#f3dfb4, #4a3c1f);
+    --tile-freshProduce: light-dark(#cfe5c4, #2b4229);
+    --tile-dairyBreakfast: light-dark(#c9e0ee, #24404f);
+    --tile-cleaning: light-dark(#c4e6df, #1f4540);
+    --tile-baby: light-dark(#f8d3d3, #512f33);
+    --tile-pets: light-dark(#f4d2b8, #9a6c49);
+    --tile-homeElectronics: light-dark(#d9d3ee, #7f76ad);
+
+    color-scheme: light dark;
+    accent-color: var(--color-accent);
+    scrollbar-color: var(--color-edge) transparent;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  /* On a phone the header and the menu lie over the page. A field that gets the focus must not end up below them. */
+  html {
+    scroll-padding: 5rem 0 6rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-canvas text-ink text-base leading-normal antialiased lg:text-[15px];
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  /* Browsers give fieldsets a minimum width that breaks narrow screens. */
+  fieldset {
+    min-width: 0;
+  }
+  button:not(:disabled),
+  summary,
+  select,
+  label:has(input[type='checkbox'], input[type='radio']) {
+    cursor: pointer;
+  }
+  button,
+  a,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .bg-wall :focus-visible {
+    outline-color: var(--color-lamp);
+  }
+  main:focus {
+    outline: none;
+  }
+  dialog::backdrop {
+    background: rgb(28 14 27 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The pick list and the codes of the operator go on paper. */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: none;
+  }
+}

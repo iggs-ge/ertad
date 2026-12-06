@@ -1,0 +1,86 @@
+[
+  {
+    "kind": "freeText",
+    "id": 302,
+    "at": "2026-12-16T11:00:00Z",
+    "title": "Wish: \"gluten free flour\"",
+    "text": "Match it to a product, or say that we cannot get it.",
+    "refundsBy": null,
+    "link": "/admin/catalogue",
+    "problem": null,
+    "wish": {
+      "freeText": "gluten free flour",
+      "freeAmount": "2 kg",
+      "household": "Beka's home",
+      "areaName": "Green Hill"
+    },
+    "email": null
+  },
+  {
+    "kind": "freeText",
+    "id": 303,
+    "at": "2026-12-16T11:00:00Z",
+    "title": "Wish: \"Christmas tree, about 2 m\"",
+    "text": "Match it to a product, or say that we cannot get it.",
+    "refundsBy": null,
+    "link": "/admin/catalogue",
+    "problem": null,
+    "wish": {
+      "freeText": "Christmas tree, about 2 m",
+      "freeAmount": "1",
+      "household": "Nana's home",
+      "areaName": "Green Hill"
+    },
+    "email": null
+  },
+  {
+    "kind": "freeText",
+    "id": 304,
+    "at": "2026-12-16T11:00:00Z",
+    "title": "Wish: \"dish soap without smell\"",
+    "text": "Match it to a product, or say that we cannot get it.",
+    "refundsBy": null,
+    "link": "/admin/catalogue",
+    "problem": null,
+    "wish": {
+      "freeText": "dish soap without smell",
+      "freeAmount": "2 bottles",
+      "household": "Gia's home",
+      "areaName": "Green Hill"
+    },
+    "email": null
+  },
+  {
+    "kind": "disputedProblem",
+    "id": 2,
+    "at": "2026-12-17T09:00:00Z",
+    "title": "Disputed problem: Onions",
+    "text": "Giorgi's home reports 1 kg; Kartli Fields disputes it.",
+    "refundsBy": "2026-12-24T09:00:00Z",
+    "link": "/admin/cases",
+    "problem": {
+      "orderId": 244,
+      "product": "Onions",
+      "household": "Giorgi's home",
+      "supplierName": "Kartli Fields",
+      "quantity": 1.000,
+      "refundIfAll": 1.32,
+      "householdText": "One bag of onions was missing.",
+      "supplierReason": "We packed and handed over 2 kg; the household checked the bag at the door."
+    },
+    "wish": null,
+    "email": null
+  },
+  {
+    "kind": "oldShopPrice",
+    "id": 24,
+    "at": "2026-12-18T06:00:00Z",
+    "title": "Honey: no recent shop price",
+    "text": "Add a shop price of the last 45 days, so that the ceiling and the savings can use it.",
+    "refundsBy": null,
+    "link": "/admin/catalogue",
+    "problem": null,
+    "wish": null,
+    "email": null
+  }
+]

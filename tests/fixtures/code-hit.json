@@ -1,0 +1,33 @@
+{
+  "supplierOrderId": 62,
+  "product": {
+    "id": 15,
+    "name": "Apples",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 50.000,
+    "accept": "Red or green, sweet, 6 cm or larger"
+  },
+  "delivery": {
+    "orderId": 246,
+    "amount": 2.000,
+    "way": "pickup",
+    "household": "The Lomidze family",
+    "address": null,
+    "phone": null,
+    "state": "readyForPickup",
+    "status": {
+      "tone": "neutral",
+      "text": "Ready for pickup."
+    },
+    "delivered": null,
+    "secondTryDay": null,
+    "can": {
+      "handover": false,
+      "withoutCode": false,
+      "nobodyHome": false,
+      "ready": false
+    }
+  }
+}

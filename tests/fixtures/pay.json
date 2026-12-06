@@ -1,0 +1,294 @@
+{
+  "items": [
+    {
+      "wishId": 276,
+      "groupCode": "nz7t442ufy",
+      "product": {
+        "id": 19,
+        "name": "Eggs",
+        "category": "dairyBreakfast",
+        "unit": "pack",
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Pack of 10, medium or large"
+      },
+      "amount": 2.000,
+      "price": 4.31,
+      "total": 8.62,
+      "comparison": {
+        "price": 4.90,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08",
+        "percentBelow": 12,
+        "difference": 0.59,
+        "forAmount": 1.18
+      },
+      "maxPrice": null,
+      "aboveBy": null,
+      "supplier": {
+        "id": 4,
+        "name": "White Cow Dairy",
+        "rating": 4.7,
+        "ratings": 46,
+        "isNew": false
+      },
+      "deliveryDay": "2026-12-23",
+      "ways": [
+        "door"
+      ],
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "way": "door",
+      "payUntil": "2026-12-18T16:00:00Z",
+      "answer": "asked",
+      "automatic": false,
+      "status": {
+        "tone": "warn",
+        "text": "4.31 per pack, 8.62 in total. Pay until Fri 18 Dec, 20:00 to say yes. No answer means no."
+      },
+      "canPay": true,
+      "canNo": true,
+      "canLower": true,
+      "canKeepWish": false,
+      "keepWish": false,
+      "result": null
+    },
+    {
+      "wishId": 272,
+      "groupCode": "9yemeqgsik",
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+      },
+      "amount": 4.000,
+      "price": 2.99,
+      "total": 11.96,
+      "comparison": {
+        "price": 3.40,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08",
+        "percentBelow": 12,
+        "difference": 0.41,
+        "forAmount": 1.64
+      },
+      "maxPrice": null,
+      "aboveBy": null,
+      "supplier": {
+        "id": 4,
+        "name": "White Cow Dairy",
+        "rating": 4.7,
+        "ratings": 46,
+        "isNew": false
+      },
+      "deliveryDay": "2026-12-23",
+      "ways": [
+        "door"
+      ],
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "way": "door",
+      "payUntil": "2026-12-18T16:00:00Z",
+      "answer": "asked",
+      "automatic": false,
+      "status": {
+        "tone": "warn",
+        "text": "2.99 per l, 11.96 in total. Pay until Fri 18 Dec, 20:00 to say yes. No answer means no."
+      },
+      "canPay": true,
+      "canNo": true,
+      "canLower": true,
+      "canKeepWish": false,
+      "keepWish": false,
+      "result": null
+    },
+    {
+      "wishId": 273,
+      "groupCode": "itjxdjarja",
+      "product": {
+        "id": 1,
+        "name": "Bread flour",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+      },
+      "amount": 2.000,
+      "price": 1.40,
+      "total": 2.80,
+      "comparison": {
+        "price": 1.60,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08",
+        "percentBelow": 12,
+        "difference": 0.20,
+        "forAmount": 0.40
+      },
+      "maxPrice": 1.80,
+      "aboveBy": null,
+      "supplier": {
+        "id": 5,
+        "name": "Sunny Pantry",
+        "rating": 4.0,
+        "ratings": 42,
+        "isNew": false
+      },
+      "deliveryDay": "2026-12-23",
+      "ways": [
+        "door"
+      ],
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "way": "door",
+      "payUntil": "2026-12-18T16:00:00Z",
+      "answer": "yes",
+      "automatic": true,
+      "status": {
+        "tone": "good",
+        "text": "Yes, because 1.40 is at or below your 1.80. 2.80 is held."
+      },
+      "canPay": false,
+      "canNo": true,
+      "canLower": true,
+      "canKeepWish": false,
+      "keepWish": false,
+      "result": null
+    },
+    {
+      "wishId": 274,
+      "groupCode": "ma83amfqe5",
+      "product": {
+        "id": 2,
+        "name": "Rice",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Long or round grain, 1 kg bags"
+      },
+      "amount": 1.000,
+      "price": 2.81,
+      "total": 2.81,
+      "comparison": {
+        "price": 3.20,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08",
+        "percentBelow": 12,
+        "difference": 0.39,
+        "forAmount": 0.39
+      },
+      "maxPrice": 3.50,
+      "aboveBy": null,
+      "supplier": {
+        "id": 5,
+        "name": "Sunny Pantry",
+        "rating": 4.0,
+        "ratings": 42,
+        "isNew": false
+      },
+      "deliveryDay": "2026-12-23",
+      "ways": [
+        "door"
+      ],
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "way": "door",
+      "payUntil": "2026-12-18T16:00:00Z",
+      "answer": "yes",
+      "automatic": true,
+      "status": {
+        "tone": "good",
+        "text": "Yes, because 2.81 is at or below your 3.50. 2.81 is held."
+      },
+      "canPay": false,
+      "canNo": true,
+      "canLower": false,
+      "canKeepWish": false,
+      "keepWish": false,
+      "result": null
+    },
+    {
+      "wishId": 277,
+      "groupCode": "jrjg377f7d",
+      "product": {
+        "id": 4,
+        "name": "Sugar",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "White, 1 kg bags"
+      },
+      "amount": 1.000,
+      "price": 2.02,
+      "total": 2.02,
+      "comparison": {
+        "price": 2.30,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08",
+        "percentBelow": 12,
+        "difference": 0.28,
+        "forAmount": 0.28
+      },
+      "maxPrice": 2.50,
+      "aboveBy": null,
+      "supplier": {
+        "id": 5,
+        "name": "Sunny Pantry",
+        "rating": 4.0,
+        "ratings": 42,
+        "isNew": false
+      },
+      "deliveryDay": "2026-12-23",
+      "ways": [
+        "door"
+      ],
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "way": "door",
+      "payUntil": "2026-12-18T16:00:00Z",
+      "answer": "yes",
+      "automatic": true,
+      "status": {
+        "tone": "good",
+        "text": "Yes, because 2.02 is at or below your 2.50. 2.02 is held."
+      },
+      "canPay": false,
+      "canNo": true,
+      "canLower": false,
+      "canKeepWish": false,
+      "keepWish": false,
+      "result": null
+    }
+  ],
+  "toPayTotal": 20.58,
+  "held": 7.63,
+  "terms": [
+    "We hold this amount now and take it on Fri 18 Dec, 20:00 when we order. You can say no until then; the hold is let go. After the order you cannot cancel.",
+    "Be at home on the delivery day in the window (door), or collect by the time shown (pickup). If you are not at home twice or do not collect, the money is not returned.",
+    "If the goods do not come, are missing or bad, you get the money back by the rules in How it works.",
+    "Test payment: no real money moves in this version."
+  ],
+  "checkout": null,
+  "needsAddress": false
+}

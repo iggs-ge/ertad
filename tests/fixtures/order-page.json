@@ -1,0 +1,59 @@
+{
+  "groupCode": "c7mggzqc94",
+  "amount": 1.000,
+  "price": 67.15,
+  "comparison": {
+    "price": 79.00,
+    "source": "Demo price check",
+    "seenOn": "2026-08-20",
+    "percentBelow": 15,
+    "difference": 11.85,
+    "forAmount": 11.85
+  },
+  "code": null,
+  "supplierPhone": null,
+  "supplierId": 8,
+  "refunds": [],
+  "problems": [],
+  "canGotIt": false,
+  "canReport": false,
+  "reportKinds": [],
+  "reportMost": 1.000,
+  "reportUntil": "2026-10-02T14:00:00Z",
+  "canCancel": false,
+  "cancelUntil": null,
+  "cancelRefund": null,
+  "canRate": false,
+  "rateUntil": "2026-10-14T14:00:00Z",
+  "stars": 5,
+  "ratingText": "Fresh and on time.",
+  "id": 1,
+  "product": {
+    "id": 40,
+    "name": "Kettle",
+    "category": "homeElectronics",
+    "unit": "piece",
+    "smallest": 1.000,
+    "most": 2.000,
+    "accept": "1.7 l, steel or glass"
+  },
+  "supplierName": "Bright Screen House",
+  "state": "paidOut",
+  "status": {
+    "tone": "good",
+    "text": "Received."
+  },
+  "delivery": {
+    "way": "door",
+    "day": "2026-09-30",
+    "window": {
+      "from": "17:00",
+      "to": "20:00"
+    },
+    "point": null,
+    "collectUntil": null,
+    "text": "Wed 30 Sep, 17–20 at your door"
+  },
+  "total": 67.15,
+  "refunded": 0.00
+}

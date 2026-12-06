@@ -1,0 +1,223 @@
+[
+  {
+    "id": 3,
+    "name": "Big Barn Wholesale",
+    "companyCode": "000100004",
+    "plan": "free",
+    "state": "suspended",
+    "record": {
+      "state": "suspended",
+      "tone": "bad",
+      "missed": 2,
+      "late": 0,
+      "lateOf": 2,
+      "rating": null,
+      "ratings": 0,
+      "thresholds": [
+        "Missed: 2 of at most 1 in 90 days.",
+        "Late: 0 of your last 2 (at most 2).",
+        "Rating: none yet (suspended below 3.0 with at least 5 ratings)."
+      ],
+      "warning": "One more missed order in 90 days and your account is suspended for 30 days.",
+      "suspended": {
+        "reason": "2 missed orders in the last 90 days",
+        "until": "2027-01-04T04:00:00Z",
+        "byAdmin": false,
+        "lifts": "Your account is active again on Mon 4 Jan, 08:00. Ertad can lift it earlier."
+      }
+    },
+    "joined": "2026-08-20"
+  },
+  {
+    "id": 8,
+    "name": "Bright Screen House",
+    "companyCode": "000100009",
+    "plan": "pro",
+    "state": "active",
+    "record": {
+      "state": "active",
+      "tone": "good",
+      "missed": 0,
+      "late": 0,
+      "lateOf": 4,
+      "rating": 4.7,
+      "ratings": 10,
+      "thresholds": [
+        "Missed: 0 of at most 1 in 90 days.",
+        "Late: 0 of your last 4 (at most 2).",
+        "Rating: 4.7 from 10 (suspended below 3.0 with at least 5 ratings)."
+      ],
+      "warning": null,
+      "suspended": null
+    },
+    "joined": "2026-08-20"
+  },
+  {
+    "id": 6,
+    "name": "Clean Corner Supply",
+    "companyCode": "000100007",
+    "plan": "free",
+    "state": "active",
+    "record": {
+      "state": "active",
+      "tone": "good",
+      "missed": 0,
+      "late": 0,
+      "lateOf": 9,
+      "rating": 4.6,
+      "ratings": 10,
+      "thresholds": [
+        "Missed: 0 of at most 1 in 90 days.",
+        "Late: 0 of your last 9 (at most 2).",
+        "Rating: 4.6 from 10 (suspended below 3.0 with at least 5 ratings)."
+      ],
+      "warning": null,
+      "suspended": null
+    },
+    "joined": "2026-08-20"
+  },
+  {
+    "id": 1,
+    "name": "Kartli Fields",
+    "companyCode": "000100001",
+    "plan": "free",
+    "state": "active",
+    "record": {
+      "state": "active",
+      "tone": "good",
+      "missed": 0,
+      "late": 0,
+      "lateOf": 10,
+      "rating": 4.7,
+      "ratings": 10,
+      "thresholds": [
+        "Missed: 0 of at most 1 in 90 days.",
+        "Late: 0 of your last 10 (at most 2).",
+        "Rating: 4.7 from 10 (suspended below 3.0 with at least 5 ratings)."
+      ],
+      "warning": null,
+      "suspended": null
+    },
+    "joined": "2026-08-20"
+  },
+  {
+    "id": 7,
+    "name": "Little Steps Trade",
+    "companyCode": "000100008",
+    "plan": "free",
+    "state": "active",
+    "record": {
+      "state": "active",
+      "tone": "good",
+      "missed": 0,
+      "late": 0,
+      "lateOf": 2,
+      "rating": 4.4,
+      "ratings": 10,
+      "thresholds": [
+        "Missed: 0 of at most 1 in 90 days.",
+        "Late: 0 of your last 2 (at most 2).",
+        "Rating: 4.4 from 10 (suspended below 3.0 with at least 5 ratings)."
+      ],
+      "warning": null,
+      "suspended": null
+    },
+    "joined": "2026-08-20"
+  },
+  {
+    "id": 2,
+    "name": "Mountain Root",
+    "companyCode": "000100002",
+    "plan": "pro",
+    "state": "active",
+    "record": {
+      "state": "active",
+      "tone": "good",
+      "missed": 0,
+      "late": 1,
+      "lateOf": 8,
+      "rating": 4.2,
+      "ratings": 10,
+      "thresholds": [
+        "Missed: 0 of at most 1 in 90 days.",
+        "Late: 1 of your last 8 (at most 2).",
+        "Rating: 4.2 from 10 (suspended below 3.0 with at least 5 ratings)."
+      ],
+      "warning": null,
+      "suspended": null
+    },
+    "joined": "2026-08-20"
+  },
+  {
+    "id": 5,
+    "name": "Sunny Pantry",
+    "companyCode": "000100006",
+    "plan": "free",
+    "state": "active",
+    "record": {
+      "state": "active",
+      "tone": "warn",
+      "missed": 0,
+      "late": 2,
+      "lateOf": 10,
+      "rating": 4.1,
+      "ratings": 10,
+      "thresholds": [
+        "Missed: 0 of at most 1 in 90 days.",
+        "Late: 2 of your last 10 (at most 2).",
+        "Rating: 4.1 from 10 (suspended below 3.0 with at least 5 ratings)."
+      ],
+      "warning": "One more late order among your last 10 and your account is suspended for 30 days.",
+      "suspended": null
+    },
+    "joined": "2026-08-20"
+  },
+  {
+    "id": 9,
+    "name": "Valley Harvest",
+    "companyCode": "000100003",
+    "plan": "free",
+    "state": "active",
+    "record": {
+      "state": "active",
+      "tone": "good",
+      "missed": 0,
+      "late": 0,
+      "lateOf": 0,
+      "rating": null,
+      "ratings": 0,
+      "thresholds": [
+        "Missed: 0 of at most 1 in 90 days.",
+        "Late: 0 of your last 0 (at most 2).",
+        "Rating: none yet (suspended below 3.0 with at least 5 ratings)."
+      ],
+      "warning": null,
+      "suspended": null
+    },
+    "joined": "2026-12-17"
+  },
+  {
+    "id": 4,
+    "name": "White Cow Dairy",
+    "companyCode": "000100005",
+    "plan": "pro",
+    "state": "active",
+    "record": {
+      "state": "active",
+      "tone": "good",
+      "missed": 0,
+      "late": 0,
+      "lateOf": 10,
+      "rating": 4.5,
+      "ratings": 10,
+      "thresholds": [
+        "Missed: 0 of at most 1 in 90 days.",
+        "Late: 0 of your last 10 (at most 2).",
+        "Rating: 4.5 from 10 (suspended below 3.0 with at least 5 ratings)."
+      ],
+      "warning": null,
+      "suspended": null
+    },
+    "joined": "2026-08-20"
+  }
+]

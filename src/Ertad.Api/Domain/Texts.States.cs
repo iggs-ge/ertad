@@ -1,0 +1,159 @@
+using Ertad.Contract;
+using Ertad.Data;
+using Group = Ertad.Data.Group;
+using Wish = Ertad.Data.Wish;
+
+namespace Ertad.Domain;
+
+/// <summary>The sentences of the states (product 7) and of money back (product 5.5).</summary>
+public static partial class Texts
+{
+    public static string Stopped(StopReason reason) => reason switch
+    {
+        StopReason.NoSupplier => "No supplier for this yet.",
+        StopReason.NoPriceLimit => "Nobody gave a highest price, so no auction could start.",
+        StopReason.NoWishes => "Nobody wanted it any more.",
+        StopReason.NoValidBid => "No supplier made a bid.",
+        StopReason.NobodyPaid => "Nobody paid.",
+        StopReason.BelowMinimum => "Too little was paid for the supplier's minimum.",
+        StopReason.SupplierFailed => "The supplier could not deliver and nobody took over.",
+        _ => "It became too late to deliver on time.",
+    };
+
+    public static string Waiting(WaitingFor reason) => reason == WaitingFor.NoSupplier
+        ? "No supplier for this yet."
+        : "Suppliers can bid once someone gives a highest price. Add yours?";
+
+    public static string RefundName(RefundReason reason) => reason switch
+    {
+        RefundReason.ShortHandover => "less was handed over",
+        RefundReason.Problem => "problem",
+        RefundReason.NotDelivered => "not delivered",
+        RefundReason.SupplierCancelled => "the supplier cancelled",
+        RefundReason.NoSupplier => "no supplier took the order",
+        RefundReason.CancelledAfterTakeover => "you cancelled after the supplier changed",
+        RefundReason.BelowMinimum => "too little was paid for the supplier's minimum",
+        _ => "it became too late to deliver on time",
+    };
+
+    public static string OrderStateName(OrderState state) => state switch
+    {
+        OrderState.Held => "held",
+        OrderState.Released => "let go",
+        OrderState.Ordered => "ordered",
+        OrderState.ReadyForPickup => "ready for pickup",
+        OrderState.HandedOver => "handed over",
+        OrderState.NobodyHome => "marked nobody at home",
+        OrderState.Confirmed => "confirmed",
+        OrderState.NotCollected => "not collected",
+        OrderState.PaidOut => "paid out",
+        _ => "refunded",
+    };
+
+    public static string WayText(Way way, DateOnly day, TimeOnly? from, TimeOnly? to, string? point) => way == Way.Door
+        ? $"{Day(day)}, {(from is { } f && to is { } t ? Window(f, t) + " " : "")}at your door"
+        : $"{Day(day)} at {point ?? "the pickup point"}";
+
+    public static string PayNeeded(Group group, decimal amount) =>
+        $"{group.Product.Name}: {PricePer(group.Price!.Value, group.Product.Unit)}, {Price(Domain.Money.Line(group.Price.Value, amount))} in total. Pay until {Time(group.AnswerUntil!.Value)} to say yes. No answer means no.";
+
+    public static string YesForYou(Group group, Wish wish, decimal total, Bid bid, Supplier supplier, Rules rules) =>
+        $"{group.Product.Name}: yes, because {Price(group.Price!.Value)} is at or below your {Price(wish.MaxPrice!.Value)}. {Price(total)} is held on your test card, not taken. {supplier.Name} delivers on {Day(bid.DeliveryDay)}. You can change to no until {Time(group.AnswerUntil!.Value)}.";
+
+    public static string NobodyHome(string supplier, Order order, string phone) =>
+        $"{supplier} came and nobody was at home. They try again on {Day(order.SecondTryDay!.Value)}. Call {phone} to agree a time. If nobody is at home again, the money is not refunded.";
+
+    /// <summary>The status of a wish for its household (product 7.1).</summary>
+    public static Status WishStatus(Wish wish, Group? group, Order? order, DateTimeOffset now)
+    {
+        var price = group?.Price;
+        switch (wish.State)
+        {
+            case WishState.Waiting:
+                if (wish.ProductId is null)
+                    return new(Tone.Neutral, "We are looking for this. You are not bound.");
+                return new(Tone.Neutral, "Waiting for a group. You are not bound.");
+            case WishState.InGroup when group is not null:
+                if (group.State == GroupState.Open && group.WaitingFor is { } waiting)
+                    return new(Tone.Warn, Waiting(waiting));
+                var end = Time(group.JoinUntil);
+                if (wish.AutoBuy && wish.MaxPrice is { } max)
+                    return new(Tone.Neutral, $"You are not bound yet. When the auction ends on {end} or a little later, we hold the price on your saved test card if it is at or below {Price(max)}. You then have 24 hours to change it. Otherwise we ask you.");
+                return new(Tone.Neutral, $"You are not bound. The auction ends {end} (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you.");
+            case WishState.Asked when group is not null && price is not null:
+                return new(Tone.Warn, $"{PricePer(price.Value, group.Product.Unit)}, {Price(Domain.Money.Line(price.Value, wish.Amount!.Value))} in total. Pay until {Time(group.AnswerUntil!.Value)} to say yes. No answer means no."
+                    + (wish.AskedReason is { } why ? $" {why}." : ""));
+            case WishState.Yes when group is not null:
+                var held = Price(order?.Total ?? Domain.Money.Line(price ?? 0, wish.Amount ?? 0));
+                var change = $"You can change to no until {Time(group.AnswerUntil!.Value)}; the hold is then let go.";
+                return SaidYesForYou(wish, order) && price is { } p && wish.MaxPrice is { } highest
+                    ? new(Tone.Good, $"We said yes for you at {Price(p)} (your highest {Price(highest)}). {held} is held on your test card, not taken. {change}")
+                    : new(Tone.Good, $"You said yes. {held} is held on your test card, not taken. {change}");
+            case WishState.No:
+                return new(Tone.Neutral, "You said no. Nothing is held. " + (wish.KeepWish && wish.SubscriptionId is null ? "Your wish waits for the next group." : "Your wish ends."));
+            case WishState.Ordered:
+                // The order's own sentence (My list, Home and the order page say the same) is used where the order is loaded: WishViews.
+                return new(Tone.Good, order is null ? "Ordered." : $"Ordered. {Price(order.Total)} paid.");
+            case WishState.Received:
+                return new(Tone.Good, "Received");
+            case WishState.Ended:
+                return new(Tone.Neutral, wish.EndText ?? EndName(wish.EndReason));
+        }
+        return new(Tone.Neutral, "Waiting for a group. You are not bound.");
+    }
+
+    /// <summary>The household did not answer itself: Ertad held the price automatically at the end of the auction (product 7.1), and nothing changed since.</summary>
+    public static bool SaidYesForYou(Wish wish, Order? order) =>
+        wish is { State: WishState.Yes, AutoBuy: true, AskedReason: null } && order is { HoldNumber: 1 };
+
+    public static string EndName(WishEnd? reason) => reason switch
+    {
+        WishEnd.Cancelled => "Cancelled.",
+        WishEnd.LeftGroup => "You left the group.",
+        WishEnd.SaidNo => "You said no.",
+        WishEnd.NoAnswer => "There was no payment.",
+        WishEnd.GroupStopped => "The group stopped. You owe nothing.",
+        WishEnd.DatePassed => "The time for this wish passed.",
+        WishEnd.CannotGet => "We cannot get this.",
+        WishEnd.Refunded => "Refunded in full.",
+        WishEnd.NotCollected => "Not collected.",
+        WishEnd.Skipped => "Skipped.",
+        WishEnd.MovedArea => "You moved to another area.",
+        _ => "Ended.",
+    };
+
+    /// <summary>The state of a group on the auction page of a supplier, who bids and cannot join. After the auction as for members.</summary>
+    public static string SupplierGroupText(Group group, decimal? live, int bids, Rules rules, string afterAuction) => group.State switch
+    {
+        Data.GroupState.Open => group.WaitingFor == WaitingFor.NoPriceLimit
+            ? "Bidding opens once a household gives a highest price."
+            : $"Bidding opens {Time(group.OpensAt)}.",
+        Data.GroupState.Auction => $"{(bids == 0 || live is null ? "No bids yet" : $"Lowest price {PricePer(live.Value, group.Product.Unit)}")}. Ends {Time(group.EndsAt!.Value)}, later if bids come in the last {rules.AntiSnipingMinutes} minutes.",
+        Data.GroupState.Answering => $"Ended at {PricePer(group.Price!.Value, group.Product.Unit)}. Households pay until {Time(group.AnswerUntil!.Value)}.",
+        _ => afterAuction,
+    };
+
+    /// <summary>The state of a group for members (product 7.2). The supplier's name only for viewers that may see it.</summary>
+    public static string GroupText(Group group, decimal? live, int bids, string? supplierName, DateTimeOffset? acceptUntil)
+    {
+        switch (group.State)
+        {
+            case Data.GroupState.Open:
+                return group.WaitingFor is { } waiting ? Waiting(waiting) : $"No price yet. You can join until {Time(group.ClosesAt)}.";
+            case Data.GroupState.Auction:
+                return bids == 0 || live is null
+                    ? $"Waiting for the first bid. You can join until {Time(group.JoinUntil)} (a little later if bids come at the end)."
+                    : $"Live price {PricePer(live.Value, group.Product.Unit)}. You can join until {Time(group.JoinUntil)} (a little later if bids come at the end).";
+            case Data.GroupState.Answering:
+                return $"Final price {PricePer(group.Price!.Value, group.Product.Unit)}. Pay until {Time(group.AnswerUntil!.Value)}.";
+            case Data.GroupState.Ordered:
+                if (acceptUntil is { } until)
+                    return $"Paid. Waiting for the supplier to confirm by {Time(until)}.";
+                return supplierName is null ? $"Ordered. Delivery on {Day(group.Day)}" : $"Ordered. {supplierName} delivers on {Day(group.WinningBid?.DeliveryDay ?? group.Day)}";
+            case Data.GroupState.Done:
+                return "Delivered.";
+            default:
+                return $"Stopped. {Stopped(group.StopReason ?? StopReason.NoWishes)}";
+        }
+    }
+}

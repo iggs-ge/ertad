@@ -1,0 +1,127 @@
+using Ertad.Data;
+using Ertad.Domain;
+using Ertad.Payments;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ertad.Flow;
+
+/// <summary>One run of the writer: the database after the lock, the time, who acts, the rules, the payments, and what is told to whom.</summary>
+public sealed class Work(AppDb db, DateTimeOffset now, Actor actor, Settings settings, IPaymentProvider provider, bool sendsEmail)
+{
+    /// <summary>Things of the same kind and day that happen within this time are one notification.</summary>
+    private static readonly TimeSpan Together = TimeSpan.FromMinutes(5);
+
+    private readonly Dictionary<int, List<int>> _members = [];
+
+    public AppDb Db { get; } = Stamp(db, now);
+    public DateTimeOffset Now => now;
+    public DateOnly Today => Calendar.Day(now);
+    /// <summary>Set again when a visitor becomes a member or supplier in this run.</summary>
+    public Actor Actor { get; set; } = actor;
+    public Settings Settings => settings;
+    /// <summary>The rules now. A group uses its own copy from the opening of its auction on.</summary>
+    public Rules Rules => settings.Rules;
+    public Payments.Payments Payments { get; } = new(db, provider);
+
+    private static AppDb Stamp(AppDb db, DateTimeOffset now)
+    {
+        db.Now = now;
+        return db;
+    }
+
+    /// <summary>Queries see only what is saved, so each step saves before the next one asks.</summary>
+    public Task Save() => Db.SaveChangesAsync();
+
+    public void History(string text, int? group = null, int? household = null, int? order = null, int? supplier = null) => Db.Add(new History
+    {
+        GroupId = group, HouseholdId = household, OrderId = order, SupplierId = supplier, ActorKind = Actor.Kind, ActorUserId = Actor.UserId, Text = text,
+    });
+
+    // ---- Notifications (TECHNICAL.md 11) ----
+
+    /// <summary>Tells all members of a household. An unread row of the same kind and day of the last minutes gets the new line.</summary>
+    /// <param name="many">The title when several things come together.</param>
+    public async Task Member(int householdId, NotificationKind kind, DateOnly? day, string title, Func<int, string> many, string line, string link)
+    {
+        if (!_members.TryGetValue(householdId, out var members))
+            _members[householdId] = members = await Db.Users.Where(u => u.HouseholdId == householdId && u.DeletedAt == null).Select(u => u.Id).ToListAsync();
+        foreach (var user in members)
+            await Add(user, householdId, kind, day, title, many, line, link, Together);
+    }
+
+    /// <summary>Only for titles that name no single thing: several together keep this title.</summary>
+    public Task Member(int householdId, NotificationKind kind, DateOnly? day, string title, string line, string link) =>
+        Member(householdId, kind, day, title, _ => title, line, link);
+
+    /// <summary>Tells a supplier in the app, and by email when email is set up and the demo is off; else the copy is kept as "not sent".</summary>
+    /// <param name="sameDay">All of the same kind and day are one notification (auctions opened: one per day).</param>
+    public async Task Supplier(int supplierId, NotificationKind kind, DateOnly? day, string title, Func<int, string> many, string line, string link, bool sameDay = false)
+    {
+        var (user, email) = await Db.Suppliers.Where(s => s.Id == supplierId).Select(s => new ValueTuple<int, string?>(s.UserId, s.User.Email)).SingleAsync();
+        var row = await Add(user, null, kind, day, title, many, line, link, sameDay ? TimeSpan.FromDays(2) : Together);
+        var sends = sendsEmail && email is not null;
+        Db.Add(new Message
+        {
+            SupplierId = supplierId, ToEmail = email, Subject = $"Ertad: {title}", Body = $"{line}\n\n{LocalOnly.Address}{link}",
+            State = sends ? MessageState.Waiting : MessageState.NotSent, NextTryAt = sends ? now : null,
+        });
+        _ = row;
+    }
+
+    /// <summary>Only for titles that name no single thing: several together keep this title.</summary>
+    public Task Supplier(int supplierId, NotificationKind kind, DateOnly? day, string title, string line, string link, bool sameDay = false) =>
+        Supplier(supplierId, kind, day, title, _ => title, line, link, sameDay);
+
+    private async Task<Notification> Add(int user, int? householdId, NotificationKind kind, DateOnly? day, string title, Func<int, string> many, string line, string link, TimeSpan within)
+    {
+        var since = now - within;
+        var row = Db.Notifications.Local.FirstOrDefault(n => n.UserId == user && n.Kind == kind && n.Day == day && n.ReadAt == null && n.UpdatedAt >= since)
+            ?? await Db.Notifications.Where(n => n.UserId == user && n.Kind == kind && n.Day == day && n.ReadAt == null && n.UpdatedAt >= since)
+                .OrderByDescending(n => n.Id).FirstOrDefaultAsync();
+        if (row is null)
+        {
+            row = new Notification { UserId = user, HouseholdId = householdId, Kind = kind, Day = day, Title = title, Lines = [line], Link = link, UpdatedAt = now };
+            Db.Add(row);
+            return row;
+        }
+        if (!row.Lines.Contains(line))
+        {
+            row.Lines = [.. row.Lines, line];
+            row.Title = many(row.Lines.Count);
+            row.Link = row.Lines.Count > 1 && link.StartsWith("/supplier") ? row.Link : link;
+        }
+        row.UpdatedAt = now;
+        return row;
+    }
+
+    public void ForgetMembers(int householdId) => _members.Remove(householdId);
+
+    // ---- Loading, always after the lock ----
+
+    public async Task<Group> Group(int id) =>
+        await Db.Groups.Include(g => g.Product).Include(g => g.Area).Include(g => g.WinningBid).SingleOrDefaultAsync(g => g.Id == id) ?? throw DomainException.NotFound();
+
+    /// <summary>The rules of a group: its copy from the opening on, the rules now before.</summary>
+    public Rules RulesOf(Group group) => group.Rules ?? Rules;
+
+    /// <summary>The wishes of a group in these states, in the order in which they joined.</summary>
+    public Task<List<Wish>> Wishes(Group group, params WishState[] states) =>
+        Db.Wishes.Include(w => w.Household).Include(w => w.Product).Include(w => w.Subscription)
+            .Where(w => w.GroupId == group.Id && states.Contains(w.State)).OrderBy(w => w.JoinedGroupAt).ThenBy(w => w.Id).ToListAsync();
+
+    /// <summary>Q: the amounts of the wishes InGroup.</summary>
+    public async Task<decimal> Quantity(Group group) =>
+        await Db.Wishes.Where(w => w.GroupId == group.Id && w.State == WishState.InGroup).SumAsync(w => w.Amount ?? 0);
+
+    public async Task<Household> Household(int id) =>
+        await Db.Households.Include(h => h.Area).Include(h => h.Members).SingleOrDefaultAsync(h => h.Id == id) ?? throw DomainException.NotFound();
+
+    public async Task<Supplier> SupplierRow(int id) =>
+        await Db.Suppliers.Include(s => s.PickupPoints).Include(s => s.User).SingleOrDefaultAsync(s => s.Id == id) ?? throw DomainException.NotFound();
+
+    public Task<Subscription?> FindSubscription(int id) =>
+        Db.Subscriptions.Include(s => s.Household.Area).Include(s => s.Days).Include(s => s.Items).ThenInclude(i => i.Product).SingleOrDefaultAsync(s => s.Id == id);
+
+    public async Task<decimal> CategoryPercent(Category category) =>
+        await Db.Categories.Where(c => c.Key == category).Select(c => (decimal?)c.CommissionPercent).SingleOrDefaultAsync() ?? 0;
+}

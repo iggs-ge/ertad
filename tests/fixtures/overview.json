@@ -1,0 +1,98 @@
+{
+  "from": "2026-11-19",
+  "to": "2026-12-18",
+  "numbers": [
+    {
+      "key": "householdsWithOrder",
+      "label": "Households with an order",
+      "value": 19,
+      "unit": "number",
+      "how": "Households whose money was taken in this time."
+    },
+    {
+      "key": "groupsOrdered",
+      "label": "Groups ordered",
+      "value": 30,
+      "unit": "number",
+      "how": "Groups whose orders were placed in this time."
+    },
+    {
+      "key": "groupsStopped",
+      "label": "Groups stopped",
+      "value": 26,
+      "unit": "number",
+      "how": "Groups that stopped in this time, for any reason."
+    },
+    {
+      "key": "bidsPerAuction",
+      "label": "Bids per auction",
+      "value": 0.9,
+      "unit": "number",
+      "how": "Suppliers that bid, per auction that ended in this time."
+    },
+    {
+      "key": "suppliersActive",
+      "label": "Suppliers active",
+      "value": 8,
+      "unit": "number",
+      "how": "Now."
+    },
+    {
+      "key": "suppliersSuspended",
+      "label": "Suppliers suspended",
+      "value": 1,
+      "unit": "number",
+      "how": "Now."
+    },
+    {
+      "key": "taken",
+      "label": "Taken",
+      "value": 2534.76,
+      "unit": "money",
+      "how": "Money taken from households at the pay deadlines."
+    },
+    {
+      "key": "refunded",
+      "label": "Refunded",
+      "value": 1.44,
+      "unit": "money",
+      "how": "Refunds to households, without Plus returns."
+    },
+    {
+      "key": "paidOut",
+      "label": "Paid out",
+      "value": 1374.79,
+      "unit": "money",
+      "how": "Payouts to suppliers."
+    },
+    {
+      "key": "saved",
+      "label": "Saved by households",
+      "value": 253.13,
+      "unit": "money",
+      "how": "Shop price minus price, times the amount kept, of orders paid out in this time."
+    }
+  ],
+  "stops": [
+    {
+      "reason": "nobodyPaid",
+      "count": 15
+    },
+    {
+      "reason": "noValidBid",
+      "count": 9
+    },
+    {
+      "reason": "noWishes",
+      "count": 2
+    }
+  ],
+  "revenue": {
+    "commission": 62.38,
+    "plans": 147.00,
+    "plusFees": 4.00,
+    "plusReturns": -2.58,
+    "total": 210.80,
+    "how": "Commission of orders paid out, plus plan and Plus fees charged, minus Plus returns. All through the test provider."
+  }
+}

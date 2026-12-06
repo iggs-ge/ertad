@@ -1,0 +1,777 @@
+[
+  {
+    "name": "Baby shampoo",
+    "searchWords": "ბავშვის შამპუნი",
+    "category": "baby",
+    "unit": "piece",
+    "smallest": 1.000,
+    "most": 5.000,
+    "accept": "No tears, 300 ml",
+    "active": true,
+    "id": 34,
+    "unitFixed": false,
+    "shopPrice": {
+      "price": 9.90,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Baby soap",
+    "searchWords": "ბავშვის საპონი",
+    "category": "baby",
+    "unit": "piece",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "Mild, 90 g",
+    "active": true,
+    "id": 33,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 3.10,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Nappies",
+    "searchWords": "diapers, pampers, პამპერსი, საფენი",
+    "category": "baby",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "Pack of 60, size 3 to 5",
+    "active": true,
+    "id": 31,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 48.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Wet wipes",
+    "searchWords": "სველი ხელსახოცი",
+    "category": "baby",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 20.000,
+    "accept": "Pack of 72, without perfume",
+    "active": true,
+    "id": 32,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 4.20,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Bin bags",
+    "searchWords": "garbage, trash, ნაგვის პარკი",
+    "category": "cleaning",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "Pack of 30, 35 l",
+    "active": true,
+    "id": 30,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 4.90,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Dish soap",
+    "searchWords": "washing up liquid, ჭურჭლის სარეცხი",
+    "category": "cleaning",
+    "unit": "l",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "Any scent, 0.5 l to 1 l bottles",
+    "active": true,
+    "id": 26,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 6.90,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Floor cleaner",
+    "searchWords": "იატაკის საწმენდი",
+    "category": "cleaning",
+    "unit": "l",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "For tiles and wood",
+    "active": true,
+    "id": 27,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 7.50,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Kitchen paper",
+    "searchWords": "towels, სამზარეულოს ქაღალდი",
+    "category": "cleaning",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "Pack of 4 rolls",
+    "active": true,
+    "id": 29,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 7.20,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Toilet paper",
+    "searchWords": "ტუალეტის ქაღალდი",
+    "category": "cleaning",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 20.000,
+    "accept": "Pack of 8 rolls, 2 or 3 layers",
+    "active": true,
+    "id": 28,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 9.80,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Washing powder",
+    "searchWords": "laundry, detergent, სარეცხი ფხვნილი",
+    "category": "cleaning",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "Pack of 3 kg, for white and colours",
+    "active": true,
+    "id": 25,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 32.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Butter",
+    "searchWords": "კარაქი",
+    "category": "dairyBreakfast",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 10.000,
+    "accept": "82 % fat, 200 g to 500 g pieces",
+    "active": true,
+    "id": 22,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 24.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Cheese",
+    "searchWords": "imeretian, sulguni, ყველი, იმერული, სულგუნი",
+    "category": "dairyBreakfast",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 10.000,
+    "accept": "Imeretian or similar, fresh",
+    "active": true,
+    "id": 21,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 16.50,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Eggs",
+    "searchWords": "egg, კვერცხი",
+    "category": "dairyBreakfast",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 20.000,
+    "accept": "Pack of 10, medium or large",
+    "active": true,
+    "id": 19,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 4.90,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Honey",
+    "searchWords": "თაფლი",
+    "category": "dairyBreakfast",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 10.000,
+    "accept": "Flower or linden honey, this year's",
+    "active": true,
+    "id": 24,
+    "unitFixed": true,
+    "shopPrice": null,
+    "shopPriceIsOld": true,
+    "openGroups": 1
+  },
+  {
+    "name": "Milk",
+    "searchWords": "რძე",
+    "category": "dairyBreakfast",
+    "unit": "l",
+    "smallest": 1.000,
+    "most": 40.000,
+    "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+    "active": true,
+    "id": 18,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 3.40,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Oats",
+    "searchWords": "porridge, oatmeal, შვრია",
+    "category": "dairyBreakfast",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 10.000,
+    "accept": "Rolled oats, fine or coarse",
+    "active": true,
+    "id": 23,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 4.80,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Yoghurt",
+    "searchWords": "yogurt, matsoni, მაწონი, იოგურტი",
+    "category": "dairyBreakfast",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 20.000,
+    "accept": "Plain, 2 to 4 % fat",
+    "active": true,
+    "id": 20,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 4.60,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Bread flour",
+    "searchWords": "ფქვილი, პურის ფქვილი",
+    "category": "foodBasics",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 50.000,
+    "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+    "active": true,
+    "id": 1,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 1.60,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Buckwheat",
+    "searchWords": "წიწიბურა",
+    "category": "foodBasics",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 20.000,
+    "accept": "Roasted, 1 kg bags",
+    "active": true,
+    "id": 7,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 4.20,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Pasta",
+    "searchWords": "spaghetti, noodles, macaroni, მაკარონი, სპაგეტი",
+    "category": "foodBasics",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 20.000,
+    "accept": "Durum wheat, any shape",
+    "active": true,
+    "id": 6,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 3.60,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Red beans",
+    "searchWords": "kidney, lobio, ლობიო",
+    "category": "foodBasics",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 20.000,
+    "accept": "Dry, this year's harvest",
+    "active": true,
+    "id": 8,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 5.80,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Rice",
+    "searchWords": "ბრინჯი",
+    "category": "foodBasics",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 30.000,
+    "accept": "Long or round grain, 1 kg bags",
+    "active": true,
+    "id": 2,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 3.20,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 2
+  },
+  {
+    "name": "Salt",
+    "searchWords": "მარილი",
+    "category": "foodBasics",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "Fine table salt with iodine",
+    "active": true,
+    "id": 5,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 0.90,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Sugar",
+    "searchWords": "შაქარი",
+    "category": "foodBasics",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 50.000,
+    "accept": "White, 1 kg bags",
+    "active": true,
+    "id": 4,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 2.30,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Sunflower oil",
+    "searchWords": "ზეთი, მზესუმზირის ზეთი",
+    "category": "foodBasics",
+    "unit": "l",
+    "smallest": 1.000,
+    "most": 20.000,
+    "accept": "Refined, 1 l bottles",
+    "active": true,
+    "id": 3,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 5.40,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Apples",
+    "searchWords": "apple, ვაშლი",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 50.000,
+    "accept": "Red or green, sweet, 6 cm or larger",
+    "active": true,
+    "id": 15,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 2.60,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Bananas",
+    "searchWords": "banana, ბანანი",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 20.000,
+    "accept": "Yellow or nearly, no black spots",
+    "active": true,
+    "id": 17,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 4.40,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Cabbage",
+    "searchWords": "კომბოსტო",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 40.000,
+    "accept": "White, 1 to 3 kg heads",
+    "active": true,
+    "id": 14,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 1.20,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Carrots",
+    "searchWords": "carrot, სტაფილო",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 30.000,
+    "accept": "Washed, without leaves",
+    "active": true,
+    "id": 13,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 1.70,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Cucumbers",
+    "searchWords": "cucumber, კიტრი",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 30.000,
+    "accept": "Firm, short or long",
+    "active": true,
+    "id": 12,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 3.40,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Lemons",
+    "searchWords": "lemon, ლიმონი",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 10.000,
+    "accept": "Yellow and firm",
+    "active": true,
+    "id": 16,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 4.80,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Onions",
+    "searchWords": "onion, ხახვი",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 50.000,
+    "accept": "Yellow, dry, 5 cm or larger",
+    "active": true,
+    "id": 10,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 1.50,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Potatoes",
+    "searchWords": "potato, კარტოფილი",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 100.000,
+    "accept": "Washed, 5 cm or larger, no green ones",
+    "active": true,
+    "id": 9,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 1.80,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Tomatoes",
+    "searchWords": "tomato, პომიდორი",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 40.000,
+    "accept": "Ripe and firm, any red kind",
+    "active": true,
+    "id": 11,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 4.20,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Kettle",
+    "searchWords": "ჩაიდანი",
+    "category": "homeElectronics",
+    "unit": "piece",
+    "smallest": 1.000,
+    "most": 2.000,
+    "accept": "1.7 l, steel or glass",
+    "active": true,
+    "id": 40,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 79.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Microwave",
+    "searchWords": "oven, მიკროტალღური",
+    "category": "homeElectronics",
+    "unit": "piece",
+    "smallest": 1.000,
+    "most": 2.000,
+    "accept": "20 l or more, 2 years guarantee",
+    "active": true,
+    "id": 41,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 289.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Television, 55 inch",
+    "searchWords": "tv, ტელევიზორი",
+    "category": "homeElectronics",
+    "unit": "piece",
+    "smallest": 1.000,
+    "most": 2.000,
+    "accept": "4K, smart, 2 years guarantee",
+    "active": true,
+    "id": 38,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 1499.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Vacuum cleaner",
+    "searchWords": "hoover, მტვერსასრუტი",
+    "category": "homeElectronics",
+    "unit": "piece",
+    "smallest": 1.000,
+    "most": 2.000,
+    "accept": "700 W or more, 2 years guarantee",
+    "active": true,
+    "id": 39,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 389.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Cat food",
+    "searchWords": "კატის საკვები",
+    "category": "pets",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 20.000,
+    "accept": "Dry, for grown cats",
+    "active": true,
+    "id": 35,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 9.50,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1
+  },
+  {
+    "name": "Cat litter",
+    "searchWords": "კატის ქვიშა, cat sand",
+    "category": "pets",
+    "unit": "kg",
+    "smallest": 4.000,
+    "most": 40.000,
+    "accept": "Clumping, bags of 4 to 10 kg",
+    "active": true,
+    "id": 36,
+    "unitFixed": false,
+    "shopPrice": {
+      "price": 2.40,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  },
+  {
+    "name": "Dog food",
+    "searchWords": "ძაღლის საკვები",
+    "category": "pets",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 30.000,
+    "accept": "Dry, for grown dogs",
+    "active": true,
+    "id": 37,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 7.80,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 0
+  }
+]

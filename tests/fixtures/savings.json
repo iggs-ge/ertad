@@ -1,0 +1,103 @@
+{
+  "thisMonth": 11.59,
+  "total": 104.89,
+  "months": [
+    {
+      "month": "2026-01",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-02",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-03",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-04",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-05",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-06",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-07",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-08",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-09",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-10",
+      "saved": 45.11,
+      "plusFees": -4.00
+    },
+    {
+      "month": "2026-11",
+      "saved": 60.19,
+      "plusFees": -4.00
+    },
+    {
+      "month": "2026-12",
+      "saved": 11.59,
+      "plusFees": -4.00
+    }
+  ],
+  "categories": [
+    {
+      "category": "homeElectronics",
+      "saved": 55.20
+    },
+    {
+      "category": "baby",
+      "saved": 22.54
+    },
+    {
+      "category": "dairyBreakfast",
+      "saved": 14.79
+    },
+    {
+      "category": "freshProduce",
+      "saved": 8.60
+    },
+    {
+      "category": "cleaning",
+      "saved": 3.64
+    },
+    {
+      "category": "foodBasics",
+      "saved": 2.87
+    }
+  ],
+  "plusReturns": 9.25,
+  "plusFees": -12.00,
+  "costMore": 0,
+  "notCompared": 0,
+  "method": [
+    "For each order we compare the price you paid with the normal shop price that we noted with its source and date.",
+    "The difference times the amount you kept is what you saved. It can be below zero.",
+    "It counts in the month in which the supplier was paid.",
+    "Plus returns count as saved; Plus fees you paid are subtracted from the total and shown apart for each month.",
+    "Orders without a shop price of the last 45 days are listed, but not compared."
+  ]
+}

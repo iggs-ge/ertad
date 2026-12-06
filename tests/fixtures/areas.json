@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "name": "Green Hill",
+    "nextDeliveryDay": "2026-12-23"
+  },
+  {
+    "id": 2,
+    "name": "River Side",
+    "nextDeliveryDay": "2026-12-18"
+  }
+]

@@ -1,0 +1,291 @@
+{
+  "people": 4,
+  "hasBaby": true,
+  "hasPets": true,
+  "saveOn": [],
+  "address": "14 Vine Street, flat 3, Green Hill (made up)",
+  "phone": "555 100 200",
+  "prefers": "door",
+  "area": {
+    "id": 1,
+    "name": "Green Hill",
+    "nextDeliveryDay": "2026-12-23"
+  },
+  "card": {
+    "savedAt": "2026-08-20T04:00:00Z"
+  },
+  "persons": [
+    {
+      "id": 2,
+      "name": "Nino Lomidze",
+      "isOwner": true,
+      "isMe": true,
+      "since": "2026-08-20",
+      "canRemove": false
+    },
+    {
+      "id": 3,
+      "name": "Levan Lomidze",
+      "isOwner": false,
+      "isMe": false,
+      "since": "2026-08-20",
+      "canRemove": true
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 pack of Toilet paper, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 l of Floor cleaner, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 l of Dish soap, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 pack of Washing powder, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 kg of Sugar, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 2 packs of Eggs, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 l of Sunflower oil, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 kg of Rice, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 2 kg of Bread flour, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 4 l of Milk, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 2 kg of Onions, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 10 kg of Potatoes, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Sugar at 2.02"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "2.02 ₾ held for Sugar"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Rice at 2.81"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "2.81 ₾ held for Rice"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Bread flour at 1.40"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "2.80 ₾ held for Bread flour"
+    },
+    {
+      "at": "2026-12-16T14:00:00Z",
+      "who": "Supplier",
+      "text": "handed over 2 packs with the code"
+    },
+    {
+      "at": "2026-12-16T14:00:00Z",
+      "who": "Supplier",
+      "text": "handed over 4 l with the code"
+    },
+    {
+      "at": "2026-12-16T14:00:00Z",
+      "who": "Supplier",
+      "text": "handed over 2 kg with the code"
+    },
+    {
+      "at": "2026-12-16T14:00:00Z",
+      "who": "Supplier",
+      "text": "handed over 10 kg with the code"
+    },
+    {
+      "at": "2026-12-16T06:05:00Z",
+      "who": "Supplier",
+      "text": "ready for pickup"
+    },
+    {
+      "at": "2026-12-11T14:00:00Z",
+      "who": "By time",
+      "text": "paid out 11.10 ₾ to White Cow Dairy"
+    },
+    {
+      "at": "2026-12-11T14:00:00Z",
+      "who": "By time",
+      "text": "paid out 4.56 ₾ to Sunny Pantry"
+    },
+    {
+      "at": "2026-12-11T14:00:00Z",
+      "who": "By time",
+      "text": "paid out 8.28 ₾ to White Cow Dairy"
+    },
+    {
+      "at": "2026-12-11T14:00:00Z",
+      "who": "By time",
+      "text": "paid out 1.94 ₾ to Sunny Pantry"
+    },
+    {
+      "at": "2026-12-11T14:00:00Z",
+      "who": "By time",
+      "text": "paid out 2.70 ₾ to Sunny Pantry"
+    },
+    {
+      "at": "2026-12-11T14:00:00Z",
+      "who": "By time",
+      "text": "paid out 2.61 ₾ to Sunny Pantry"
+    },
+    {
+      "at": "2026-12-11T14:00:00Z",
+      "who": "By time",
+      "text": "paid out 1.31 ₾ to Sunny Pantry"
+    },
+    {
+      "at": "2026-12-11T14:00:00Z",
+      "who": "By time",
+      "text": "paid out 5.55 ₾ to White Cow Dairy"
+    },
+    {
+      "at": "2026-12-11T14:00:00Z",
+      "who": "By time",
+      "text": "paid out 4.36 ₾ to Kartli Fields"
+    },
+    {
+      "at": "2026-12-10T17:00:00Z",
+      "who": "Nino Lomidze",
+      "text": "paid for 2 packs of Eggs"
+    },
+    {
+      "at": "2026-12-10T17:00:00Z",
+      "who": "Nino Lomidze",
+      "text": "8.62 ₾ held for Eggs"
+    },
+    {
+      "at": "2026-12-10T17:00:00Z",
+      "who": "Nino Lomidze",
+      "text": "paid for 4 l of Milk"
+    },
+    {
+      "at": "2026-12-10T17:00:00Z",
+      "who": "Nino Lomidze",
+      "text": "11.96 ₾ held for Milk"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 kg of Sugar, delivery Wed 23 Dec"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 2 packs of Eggs, delivery Wed 23 Dec"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 l of Sunflower oil, delivery Wed 23 Dec"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 1 kg of Rice, delivery Wed 23 Dec"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 2 kg of Bread flour, delivery Wed 23 Dec"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "joined with 4 l of Milk, delivery Wed 23 Dec"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Apples at 2.28"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "4.56 ₾ held for Apples"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Onions at 1.32"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "2.64 ₾ held for Onions"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Potatoes at 1.40"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "14.00 ₾ held for Potatoes"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Television, 55 inch at 1319.12"
+    },
+    {
+      "at": "2026-12-10T16:00:00Z",
+      "who": "By time",
+      "text": "1,319.12 ₾ held for Television, 55 inch"
+    }
+  ],
+  "id": 1,
+  "name": "The Lomidze family",
+  "areaId": 1,
+  "areaName": "Green Hill"
+}

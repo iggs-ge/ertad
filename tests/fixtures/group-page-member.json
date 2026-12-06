@@ -1,0 +1,135 @@
+{
+  "viewer": "ownArea",
+  "otherAreaText": null,
+  "canJoin": true,
+  "suggestedAmount": 10.000,
+  "myWishes": [
+    {
+      "id": 312,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 1.60. You then have 24 hours to change it. Otherwise we ask you."
+      },
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones"
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 10.000,
+      "maxPrice": 1.60,
+      "autoBuy": true,
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 1,
+        "name": "My 2-week list"
+      },
+      "group": {
+        "code": "nxmxdru3xz",
+        "state": "open",
+        "day": "2026-12-30",
+        "closesAt": "2026-12-24T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-22T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    }
+  ],
+  "waitingFor": null,
+  "stopReason": null,
+  "winner": null,
+  "timeline": [
+    {
+      "key": "auctionOpens",
+      "label": "Auction opens",
+      "at": "2026-12-22T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "joiningEnds",
+      "label": "Joining until",
+      "at": "2026-12-24T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "payUntil",
+      "label": "Pay until",
+      "at": "2026-12-25T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "ordered",
+      "label": "Ordered",
+      "at": "2026-12-25T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "delivery",
+      "label": "Delivery",
+      "at": null,
+      "day": "2026-12-30",
+      "done": false
+    }
+  ],
+  "sharePath": "/g/nxmxdru3xz",
+  "code": "nxmxdru3xz",
+  "product": {
+    "id": 9,
+    "name": "Potatoes",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 100.000,
+    "accept": "Washed, 5 cm or larger, no green ones"
+  },
+  "areaName": "Green Hill",
+  "day": "2026-12-30",
+  "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+  "state": "open",
+  "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+  "closesAt": "2026-12-24T16:00:00Z",
+  "endsAt": null,
+  "households": 13,
+  "quantity": 110.000,
+  "price": {
+    "kind": "none",
+    "opensAt": "2026-12-22T16:00:00Z",
+    "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+  },
+  "shopPrice": {
+    "price": 1.80,
+    "source": "Demo price check",
+    "seenOn": "2026-12-08"
+  },
+  "comparison": null,
+  "mine": 10.000
+}

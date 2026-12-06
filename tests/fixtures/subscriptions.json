@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "name": "My 2-week list",
+    "rhythm": "every2Weeks",
+    "state": "active",
+    "pausedUntil": null,
+    "products": 2,
+    "nextDay": "2026-12-30",
+    "changeBy": "2026-12-24T16:00:00Z",
+    "status": {
+      "tone": "neutral",
+      "text": "Next delivery Wed 30 Dec. Change it until Thu 24 Dec, 20:00."
+    }
+  },
+  {
+    "id": 2,
+    "name": "Family basics",
+    "rhythm": "weekly",
+    "state": "active",
+    "pausedUntil": null,
+    "products": 6,
+    "nextDay": "2026-12-30",
+    "changeBy": "2026-12-24T16:00:00Z",
+    "status": {
+      "tone": "warn",
+      "text": "Delivery Wed 23 Dec: 2 prices need your answer by Fri 18 Dec, 20:00."
+    }
+  },
+  {
+    "id": 3,
+    "name": "Cleaning",
+    "rhythm": "every4Weeks",
+    "state": "active",
+    "pausedUntil": null,
+    "products": 4,
+    "nextDay": "2026-12-30",
+    "changeBy": "2026-12-24T16:00:00Z",
+    "status": {
+      "tone": "neutral",
+      "text": "Next delivery Wed 30 Dec. Change it until Thu 24 Dec, 20:00."
+    }
+  }
+]

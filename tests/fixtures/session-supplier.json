@@ -1,0 +1,32 @@
+{
+  "now": "2026-12-18T06:00:00Z",
+  "today": "2026-12-18",
+  "user": {
+    "id": 28,
+    "name": "Mamuka Kartvelishvili",
+    "role": "supplier"
+  },
+  "household": null,
+  "supplier": {
+    "id": 1,
+    "name": "Kartli Fields",
+    "state": "active",
+    "plan": "free",
+    "payoutConnected": true
+  },
+  "unread": 1,
+  "help": {
+    "phone": "555 000 000",
+    "email": "help@example.com"
+  },
+  "plusOn": true,
+  "plansOn": true,
+  "demo": {
+    "people": [
+      "nino",
+      "keti",
+      "kartli",
+      "admin"
+    ]
+  }
+}

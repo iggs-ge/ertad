@@ -1,0 +1,173 @@
+{
+  "isNew": false,
+  "toPay": {
+    "count": 2,
+    "until": "2026-12-18T16:00:00Z",
+    "text": "2 prices to pay by Fri 18 Dec, 20:00"
+  },
+  "deliveries": [
+    {
+      "id": 246,
+      "product": {
+        "id": 15,
+        "name": "Apples",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Red or green, sweet, 6 cm or larger"
+      },
+      "supplierName": "Kartli Fields",
+      "state": "readyForPickup",
+      "status": {
+        "tone": "good",
+        "text": "Ready for pickup. Collect by Sat 19 Dec, 00:00."
+      },
+      "delivery": {
+        "way": "pickup",
+        "day": "2026-12-16",
+        "window": null,
+        "point": {
+          "id": 1,
+          "name": "Kartli Fields shop",
+          "address": "5 Market Street, Green Hill (made up)",
+          "hours": "Every day 9:00 to 20:00"
+        },
+        "collectUntil": "2026-12-18T20:00:00Z",
+        "text": "Wed 16 Dec at Kartli Fields shop, 5 Market Street, Green Hill (made up)"
+      },
+      "total": 4.56,
+      "refunded": 0.00
+    },
+    {
+      "id": 240,
+      "product": {
+        "id": 38,
+        "name": "Television, 55 inch",
+        "category": "homeElectronics",
+        "unit": "piece",
+        "smallest": 1.000,
+        "most": 2.000,
+        "accept": "4K, smart, 2 years guarantee"
+      },
+      "supplierName": "Bright Screen House",
+      "state": "ordered",
+      "status": {
+        "tone": "good",
+        "text": "Ordered. 1319.12 paid. Bright Screen House brings it: Wed 23 Dec, 17–20 at your door."
+      },
+      "delivery": {
+        "way": "door",
+        "day": "2026-12-23",
+        "window": {
+          "from": "17:00",
+          "to": "20:00"
+        },
+        "point": null,
+        "collectUntil": null,
+        "text": "Wed 23 Dec, 17–20 at your door"
+      },
+      "total": 1319.12,
+      "refunded": 0.00
+    }
+  ],
+  "savedThisMonth": 7.59,
+  "live": [],
+  "groups": [
+    {
+      "code": "wvna5t85fc",
+      "product": {
+        "id": 7,
+        "name": "Buckwheat",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Roasted, 1 kg bags"
+      },
+      "areaName": "Green Hill",
+      "day": "2026-12-30",
+      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+      "state": "open",
+      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+      "closesAt": "2026-12-24T16:00:00Z",
+      "endsAt": null,
+      "households": 2,
+      "quantity": 4.000,
+      "price": {
+        "kind": "none",
+        "opensAt": "2026-12-22T16:00:00Z",
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+      },
+      "shopPrice": {
+        "price": 4.20,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "comparison": null,
+      "mine": null
+    },
+    {
+      "code": "q7drn4a9bt",
+      "product": {
+        "id": 24,
+        "name": "Honey",
+        "category": "dairyBreakfast",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 10.000,
+        "accept": "Flower or linden honey, this year's"
+      },
+      "areaName": "Green Hill",
+      "day": "2026-12-30",
+      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+      "state": "open",
+      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+      "closesAt": "2026-12-24T16:00:00Z",
+      "endsAt": null,
+      "households": 1,
+      "quantity": 1.000,
+      "price": {
+        "kind": "none",
+        "opensAt": "2026-12-22T16:00:00Z",
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+      },
+      "shopPrice": null,
+      "comparison": null,
+      "mine": null
+    },
+    {
+      "code": "p4ti24v85f",
+      "product": {
+        "id": 11,
+        "name": "Tomatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 40.000,
+        "accept": "Ripe and firm, any red kind"
+      },
+      "areaName": "Green Hill",
+      "day": "2026-12-30",
+      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+      "state": "open",
+      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+      "closesAt": "2026-12-24T16:00:00Z",
+      "endsAt": null,
+      "households": 1,
+      "quantity": 2.000,
+      "price": {
+        "kind": "none",
+        "opensAt": "2026-12-22T16:00:00Z",
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+      },
+      "shopPrice": {
+        "price": 4.20,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "comparison": null,
+      "mine": null
+    }
+  ]
+}

@@ -1,0 +1,670 @@
+[
+  {
+    "id": 1468,
+    "kind": "problemReported",
+    "at": "2026-12-17T07:00:00Z",
+    "title": "Problem: Onions",
+    "lines": [
+      "A household reports 1 kg of Onions: \"One bag of onions was missing.\". Answer by Fri 18 Dec, 11:00, else it is accepted."
+    ],
+    "link": "/supplier/problems",
+    "read": false
+  },
+  {
+    "id": 1442,
+    "kind": "deliveryTomorrow",
+    "at": "2026-12-15T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Potatoes, Green Hill: 10 kg on Wed 16 Dec.",
+      "Onions, Green Hill: 8 kg on Wed 16 Dec.",
+      "Apples, Green Hill: 10 kg on Wed 16 Dec.",
+      "Tomatoes, Green Hill: 5 kg on Wed 16 Dec."
+    ],
+    "link": "/supplier/orders/58",
+    "read": true
+  },
+  {
+    "id": 1412,
+    "kind": "orderToAccept",
+    "at": "2026-12-11T16:00:00Z",
+    "title": "Accept: Tomatoes",
+    "lines": [
+      "Potatoes, Green Hill: 10 kg at 1.40 for 1 household, delivery Wed 16 Dec. Accept by Sat 12 Dec, 08:00.",
+      "Onions, Green Hill: 8 kg at 1.32 for 4 households, delivery Wed 16 Dec. Accept by Sat 12 Dec, 08:00.",
+      "Apples, Green Hill: 10 kg at 2.28 for 5 households, delivery Wed 16 Dec. Accept by Sat 12 Dec, 08:00.",
+      "Tomatoes, Green Hill: 5 kg at 3.69 for 2 households, delivery Wed 16 Dec. Accept by Sat 12 Dec, 08:00."
+    ],
+    "link": "/supplier/orders/58",
+    "read": true
+  },
+  {
+    "id": 1401,
+    "kind": "supplierPaid",
+    "at": "2026-12-11T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Potatoes, Green Hill: 4.36 ₾ paid out (kept 4.59 ₾, commission 0.23 ₾).",
+      "Potatoes, Green Hill: 1.45 ₾ paid out (kept 1.53 ₾, commission 0.08 ₾).",
+      "Potatoes, Green Hill: 2.91 ₾ paid out (kept 3.06 ₾, commission 0.15 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 1377,
+    "kind": "auctionWon",
+    "at": "2026-12-10T16:00:00Z",
+    "title": "You won: Tomatoes",
+    "lines": [
+      "Potatoes, Green Hill: you won at 1.40 for 10 kg. Households pay until Fri 11 Dec, 20:00; then you get the order to accept.",
+      "Onions, Green Hill: you won at 1.32 for 8 kg. Households pay until Fri 11 Dec, 20:00; then you get the order to accept.",
+      "Apples, Green Hill: you won at 2.28 for 10 kg. Households pay until Fri 11 Dec, 20:00; then you get the order to accept.",
+      "Tomatoes, Green Hill: you won at 3.69 for 5 kg. Households pay until Fri 11 Dec, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/82",
+    "read": true
+  },
+  {
+    "id": 1356,
+    "kind": "auctionsOpened",
+    "at": "2026-12-08T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Potatoes, Green Hill, delivery Wed 16 Dec: ceiling 1.60, ends Thu 10 Dec, 20:00.",
+      "Onions, Green Hill, delivery Wed 16 Dec: ceiling 1.50, ends Thu 10 Dec, 20:00.",
+      "Apples, Green Hill, delivery Wed 16 Dec: ceiling 2.60, ends Thu 10 Dec, 20:00.",
+      "Tomatoes, Green Hill, delivery Wed 16 Dec: ceiling 4.20, ends Thu 10 Dec, 20:00."
+    ],
+    "link": "/supplier/auctions/82",
+    "read": true
+  },
+  {
+    "id": 1346,
+    "kind": "deliveryTomorrow",
+    "at": "2026-12-08T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Potatoes, Green Hill: 12 kg on Wed 9 Dec."
+    ],
+    "link": "/supplier/orders/47",
+    "read": true
+  },
+  {
+    "id": 1280,
+    "kind": "orderToAccept",
+    "at": "2026-12-04T16:00:00Z",
+    "title": "Accept: Potatoes",
+    "lines": [
+      "Potatoes, Green Hill: 12 kg at 1.53 for 6 households, delivery Wed 9 Dec. Accept by Sat 5 Dec, 08:00."
+    ],
+    "link": "/supplier/orders/47",
+    "read": true
+  },
+  {
+    "id": 1268,
+    "kind": "supplierPaid",
+    "at": "2026-12-04T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Onions, Green Hill: 3.62 ₾ paid out (kept 3.81 ₾, commission 0.19 ₾).",
+      "Onions, Green Hill: 2.41 ₾ paid out (kept 2.54 ₾, commission 0.13 ₾).",
+      "Onions, Green Hill: 1.21 ₾ paid out (kept 1.27 ₾, commission 0.06 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 1232,
+    "kind": "auctionWon",
+    "at": "2026-12-03T16:00:00Z",
+    "title": "You won: Potatoes",
+    "lines": [
+      "Potatoes, Green Hill: you won at 1.53 for 12 kg. Households pay until Fri 4 Dec, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/68",
+    "read": true
+  },
+  {
+    "id": 1197,
+    "kind": "auctionsOpened",
+    "at": "2026-12-01T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Potatoes, Green Hill, delivery Wed 9 Dec: ceiling 1.80, ends Thu 3 Dec, 20:00.",
+      "Tomatoes, Green Hill, delivery Wed 9 Dec: ceiling 4.20, ends Thu 3 Dec, 20:00."
+    ],
+    "link": "/supplier/auctions/68",
+    "read": true
+  },
+  {
+    "id": 1188,
+    "kind": "deliveryTomorrow",
+    "at": "2026-12-01T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Onions, Green Hill: 11 kg on Wed 2 Dec."
+    ],
+    "link": "/supplier/orders/41",
+    "read": true
+  },
+  {
+    "id": 1125,
+    "kind": "orderToAccept",
+    "at": "2026-11-27T16:00:00Z",
+    "title": "Accept: Onions",
+    "lines": [
+      "Onions, Green Hill: 11 kg at 1.27 for 5 households, delivery Wed 2 Dec. Accept by Sat 28 Nov, 08:00."
+    ],
+    "link": "/supplier/orders/41",
+    "read": true
+  },
+  {
+    "id": 1114,
+    "kind": "supplierPaid",
+    "at": "2026-11-27T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Carrots, Green Hill: 2.74 ₾ paid out (kept 2.88 ₾, commission 0.14 ₾).",
+      "Carrots, Green Hill: 1.37 ₾ paid out (kept 1.44 ₾, commission 0.07 ₾).",
+      "Carrots, Green Hill: 4.10 ₾ paid out (kept 4.32 ₾, commission 0.22 ₾).",
+      "Onions, Green Hill: 2.51 ₾ paid out (kept 2.64 ₾, commission 0.13 ₾).",
+      "Onions, Green Hill: 3.76 ₾ paid out (kept 3.96 ₾, commission 0.20 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 1078,
+    "kind": "auctionWon",
+    "at": "2026-11-26T16:00:00Z",
+    "title": "You won: Onions",
+    "lines": [
+      "Onions, Green Hill: you won at 1.27 for 11 kg. Households pay until Fri 27 Nov, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/55",
+    "read": true
+  },
+  {
+    "id": 1050,
+    "kind": "auctionsOpened",
+    "at": "2026-11-24T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Onions, Green Hill, delivery Wed 2 Dec: ceiling 1.50, ends Thu 26 Nov, 20:00.",
+      "Cucumbers, Green Hill, delivery Wed 2 Dec: ceiling 3.40, ends Thu 26 Nov, 20:00."
+    ],
+    "link": "/supplier/auctions/55",
+    "read": true
+  },
+  {
+    "id": 1042,
+    "kind": "deliveryTomorrow",
+    "at": "2026-11-24T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Onions, Green Hill: 5 kg on Wed 25 Nov.",
+      "Carrots, Green Hill: 12 kg on Wed 25 Nov."
+    ],
+    "link": "/supplier/orders/40",
+    "read": true
+  },
+  {
+    "id": 973,
+    "kind": "orderToAccept",
+    "at": "2026-11-20T16:00:00Z",
+    "title": "Accept: Onions",
+    "lines": [
+      "Carrots, Green Hill: 12 kg at 1.44 for 6 households, delivery Wed 25 Nov. Accept by Sat 21 Nov, 08:00.",
+      "Onions, Green Hill: 5 kg at 1.32 for 2 households, delivery Wed 25 Nov. Accept by Sat 21 Nov, 08:00."
+    ],
+    "link": "/supplier/orders/34",
+    "read": true
+  },
+  {
+    "id": 960,
+    "kind": "supplierPaid",
+    "at": "2026-11-20T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Cabbage, Green Hill: 2.91 ₾ paid out (kept 3.06 ₾, commission 0.15 ₾).",
+      "Cabbage, Green Hill: 0.97 ₾ paid out (kept 1.02 ₾, commission 0.05 ₾).",
+      "Cabbage, Green Hill: 1.94 ₾ paid out (kept 2.04 ₾, commission 0.10 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 923,
+    "kind": "auctionWon",
+    "at": "2026-11-19T16:00:00Z",
+    "title": "You won: Onions",
+    "lines": [
+      "Carrots, Green Hill: you won at 1.44 for 12 kg. Households pay until Fri 20 Nov, 20:00; then you get the order to accept.",
+      "Onions, Green Hill: you won at 1.32 for 5 kg. Households pay until Fri 20 Nov, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/45",
+    "read": true
+  },
+  {
+    "id": 884,
+    "kind": "auctionsOpened",
+    "at": "2026-11-17T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Carrots, Green Hill, delivery Wed 25 Nov: ceiling 1.70, ends Thu 19 Nov, 20:00.",
+      "Apples, Green Hill, delivery Wed 25 Nov: ceiling 2.60, ends Thu 19 Nov, 20:00.",
+      "Onions, Green Hill, delivery Wed 25 Nov: ceiling 1.50, ends Thu 19 Nov, 20:00."
+    ],
+    "link": "/supplier/auctions/45",
+    "read": true
+  },
+  {
+    "id": 870,
+    "kind": "deliveryTomorrow",
+    "at": "2026-11-17T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Cabbage, Green Hill: 12 kg on Wed 18 Nov."
+    ],
+    "link": "/supplier/orders/28",
+    "read": true
+  },
+  {
+    "id": 810,
+    "kind": "orderToAccept",
+    "at": "2026-11-13T16:00:00Z",
+    "title": "Accept: Cabbage",
+    "lines": [
+      "Cabbage, Green Hill: 12 kg at 1.02 for 6 households, delivery Wed 18 Nov. Accept by Sat 14 Nov, 08:00."
+    ],
+    "link": "/supplier/orders/28",
+    "read": true
+  },
+  {
+    "id": 798,
+    "kind": "supplierPaid",
+    "at": "2026-11-13T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Apples, Green Hill: 4.20 ₾ paid out (kept 4.42 ₾, commission 0.22 ₾).",
+      "Apples, Green Hill: 6.30 ₾ paid out (kept 6.63 ₾, commission 0.33 ₾).",
+      "Apples, Green Hill: 2.10 ₾ paid out (kept 2.21 ₾, commission 0.11 ₾).",
+      "Carrots, Green Hill: 1.42 ₾ paid out (kept 1.49 ₾, commission 0.07 ₾).",
+      "Carrots, Green Hill: 2.83 ₾ paid out (kept 2.98 ₾, commission 0.15 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 762,
+    "kind": "auctionWon",
+    "at": "2026-11-12T16:00:00Z",
+    "title": "You won: Cabbage",
+    "lines": [
+      "Cabbage, Green Hill: you won at 1.02 for 12 kg. Households pay until Fri 13 Nov, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/36",
+    "read": true
+  },
+  {
+    "id": 759,
+    "kind": "problemReported",
+    "at": "2026-11-12T07:00:00Z",
+    "title": "Problem: Apples",
+    "lines": [
+      "A household reports 1 kg of Apples: \"Some of them were bruised and soft.\". Answer by Fri 13 Nov, 11:00, else it is accepted."
+    ],
+    "link": "/supplier/problems",
+    "read": true
+  },
+  {
+    "id": 735,
+    "kind": "auctionsOpened",
+    "at": "2026-11-10T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Cabbage, Green Hill, delivery Wed 18 Nov: ceiling 1.20, ends Thu 12 Nov, 20:00.",
+      "Onions, Green Hill, delivery Wed 18 Nov: ceiling 1.50, ends Thu 12 Nov, 20:00."
+    ],
+    "link": "/supplier/auctions/36",
+    "read": true
+  },
+  {
+    "id": 723,
+    "kind": "deliveryTomorrow",
+    "at": "2026-11-10T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Apples, Green Hill: 7 kg on Wed 11 Nov.",
+      "Carrots, Green Hill: 3 kg on Wed 11 Nov."
+    ],
+    "link": "/supplier/orders/22",
+    "read": true
+  },
+  {
+    "id": 659,
+    "kind": "orderToAccept",
+    "at": "2026-11-06T16:00:00Z",
+    "title": "Accept: Carrots",
+    "lines": [
+      "Apples, Green Hill: 7 kg at 2.21 for 4 households, delivery Wed 11 Nov. Accept by Sat 7 Nov, 08:00.",
+      "Carrots, Green Hill: 3 kg at 1.49 for 2 households, delivery Wed 11 Nov. Accept by Sat 7 Nov, 08:00."
+    ],
+    "link": "/supplier/orders/22",
+    "read": true
+  },
+  {
+    "id": 648,
+    "kind": "supplierPaid",
+    "at": "2026-11-06T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Cucumbers, Green Hill: 2.75 ₾ paid out (kept 2.89 ₾, commission 0.14 ₾).",
+      "Cucumbers, Green Hill: 5.49 ₾ paid out (kept 5.78 ₾, commission 0.29 ₾).",
+      "Cucumbers, Green Hill: 8.24 ₾ paid out (kept 8.67 ₾, commission 0.43 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 619,
+    "kind": "auctionWon",
+    "at": "2026-11-05T16:00:00Z",
+    "title": "You won: Carrots",
+    "lines": [
+      "Apples, Green Hill: you won at 2.21 for 7 kg. Households pay until Fri 6 Nov, 20:00; then you get the order to accept.",
+      "Carrots, Green Hill: you won at 1.49 for 3 kg. Households pay until Fri 6 Nov, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/26",
+    "read": true
+  },
+  {
+    "id": 594,
+    "kind": "auctionsOpened",
+    "at": "2026-11-03T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Apples, Green Hill, delivery Wed 11 Nov: ceiling 2.60, ends Thu 5 Nov, 20:00.",
+      "Lemons, Green Hill, delivery Wed 11 Nov: ceiling 4.80, ends Thu 5 Nov, 20:00.",
+      "Carrots, Green Hill, delivery Wed 11 Nov: ceiling 1.70, ends Thu 5 Nov, 20:00."
+    ],
+    "link": "/supplier/auctions/26",
+    "read": true
+  },
+  {
+    "id": 585,
+    "kind": "deliveryTomorrow",
+    "at": "2026-11-03T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Cucumbers, Green Hill: 7 kg on Wed 4 Nov."
+    ],
+    "link": "/supplier/orders/16",
+    "read": true
+  },
+  {
+    "id": 521,
+    "kind": "orderToAccept",
+    "at": "2026-10-30T16:00:00Z",
+    "title": "Accept: Cucumbers",
+    "lines": [
+      "Cucumbers, Green Hill: 7 kg at 2.89 for 4 households, delivery Wed 4 Nov. Accept by Sat 31 Oct, 08:00."
+    ],
+    "link": "/supplier/orders/16",
+    "read": true
+  },
+  {
+    "id": 510,
+    "kind": "supplierPaid",
+    "at": "2026-10-30T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Tomatoes, Green Hill: 6.78 ₾ paid out (kept 7.14 ₾, commission 0.36 ₾).",
+      "Tomatoes, Green Hill: 10.17 ₾ paid out (kept 10.71 ₾, commission 0.54 ₾).",
+      "Tomatoes, Green Hill: 3.39 ₾ paid out (kept 3.57 ₾, commission 0.18 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 474,
+    "kind": "auctionWon",
+    "at": "2026-10-29T16:00:00Z",
+    "title": "You won: Cucumbers",
+    "lines": [
+      "Cucumbers, Green Hill: you won at 2.89 for 7 kg. Households pay until Fri 30 Oct, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/18",
+    "read": true
+  },
+  {
+    "id": 440,
+    "kind": "auctionsOpened",
+    "at": "2026-10-27T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Cucumbers, Green Hill, delivery Wed 4 Nov: ceiling 3.40, ends Thu 29 Oct, 20:00.",
+      "Carrots, Green Hill, delivery Wed 4 Nov: ceiling 1.70, ends Thu 29 Oct, 20:00."
+    ],
+    "link": "/supplier/auctions/18",
+    "read": true
+  },
+  {
+    "id": 428,
+    "kind": "deliveryTomorrow",
+    "at": "2026-10-27T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Tomatoes, Green Hill: 11 kg on Wed 28 Oct."
+    ],
+    "link": "/supplier/orders/11",
+    "read": true
+  },
+  {
+    "id": 370,
+    "kind": "orderToAccept",
+    "at": "2026-10-23T16:00:00Z",
+    "title": "Accept: Tomatoes",
+    "lines": [
+      "Tomatoes, Green Hill: 11 kg at 3.57 for 5 households, delivery Wed 28 Oct. Accept by Sat 24 Oct, 08:00."
+    ],
+    "link": "/supplier/orders/11",
+    "read": true
+  },
+  {
+    "id": 360,
+    "kind": "supplierPaid",
+    "at": "2026-10-23T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Bananas, Green Hill: 3.55 ₾ paid out (kept 3.74 ₾, commission 0.19 ₾).",
+      "Bananas, Green Hill: 7.11 ₾ paid out (kept 7.48 ₾, commission 0.37 ₾).",
+      "Bananas, Green Hill: 10.66 ₾ paid out (kept 11.22 ₾, commission 0.56 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 331,
+    "kind": "auctionWon",
+    "at": "2026-10-22T16:00:00Z",
+    "title": "You won: Tomatoes",
+    "lines": [
+      "Tomatoes, Green Hill: you won at 3.57 for 11 kg. Households pay until Fri 23 Oct, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/12",
+    "read": true
+  },
+  {
+    "id": 307,
+    "kind": "auctionsOpened",
+    "at": "2026-10-20T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Tomatoes, Green Hill, delivery Wed 28 Oct: ceiling 4.20, ends Thu 22 Oct, 20:00.",
+      "Cabbage, Green Hill, delivery Wed 28 Oct: ceiling 1.20, ends Thu 22 Oct, 20:00."
+    ],
+    "link": "/supplier/auctions/12",
+    "read": true
+  },
+  {
+    "id": 297,
+    "kind": "deliveryTomorrow",
+    "at": "2026-10-20T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Bananas, Green Hill: 7 kg on Wed 21 Oct."
+    ],
+    "link": "/supplier/orders/7",
+    "read": true
+  },
+  {
+    "id": 242,
+    "kind": "orderToAccept",
+    "at": "2026-10-16T16:00:00Z",
+    "title": "Accept: Bananas",
+    "lines": [
+      "Bananas, Green Hill: 7 kg at 3.74 for 4 households, delivery Wed 21 Oct. Accept by Sat 17 Oct, 08:00."
+    ],
+    "link": "/supplier/orders/7",
+    "read": true
+  },
+  {
+    "id": 234,
+    "kind": "supplierPaid",
+    "at": "2026-10-16T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Lemons, Green Hill: 11.63 ₾ paid out (kept 12.24 ₾, commission 0.61 ₾).",
+      "Lemons, Green Hill: 3.88 ₾ paid out (kept 4.08 ₾, commission 0.20 ₾).",
+      "Lemons, Green Hill: 7.75 ₾ paid out (kept 8.16 ₾, commission 0.41 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 211,
+    "kind": "auctionWon",
+    "at": "2026-10-15T16:00:00Z",
+    "title": "You won: Bananas",
+    "lines": [
+      "Bananas, Green Hill: you won at 3.74 for 7 kg. Households pay until Fri 16 Oct, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/7",
+    "read": true
+  },
+  {
+    "id": 188,
+    "kind": "auctionsOpened",
+    "at": "2026-10-13T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Bananas, Green Hill, delivery Wed 21 Oct: ceiling 4.40, ends Thu 15 Oct, 20:00.",
+      "Potatoes, Green Hill, delivery Wed 21 Oct: ceiling 1.80, ends Thu 15 Oct, 20:00."
+    ],
+    "link": "/supplier/auctions/7",
+    "read": true
+  },
+  {
+    "id": 180,
+    "kind": "deliveryTomorrow",
+    "at": "2026-10-13T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Lemons, Green Hill: 12 kg on Wed 14 Oct."
+    ],
+    "link": "/supplier/orders/3",
+    "read": true
+  },
+  {
+    "id": 132,
+    "kind": "orderToAccept",
+    "at": "2026-10-09T16:00:00Z",
+    "title": "Accept: Lemons",
+    "lines": [
+      "Lemons, Green Hill: 12 kg at 4.08 for 6 households, delivery Wed 14 Oct. Accept by Sat 10 Oct, 08:00."
+    ],
+    "link": "/supplier/orders/3",
+    "read": true
+  },
+  {
+    "id": 124,
+    "kind": "supplierPaid",
+    "at": "2026-10-09T14:00:00Z",
+    "title": "Payouts made",
+    "lines": [
+      "Potatoes, Green Hill: 2.91 ₾ paid out (kept 3.06 ₾, commission 0.15 ₾).",
+      "Potatoes, Green Hill: 4.36 ₾ paid out (kept 4.59 ₾, commission 0.23 ₾).",
+      "Potatoes, Green Hill: 1.45 ₾ paid out (kept 1.53 ₾, commission 0.08 ₾)."
+    ],
+    "link": "/supplier/money",
+    "read": true
+  },
+  {
+    "id": 99,
+    "kind": "auctionWon",
+    "at": "2026-10-08T16:00:00Z",
+    "title": "You won: Lemons",
+    "lines": [
+      "Lemons, Green Hill: you won at 4.08 for 12 kg. Households pay until Fri 9 Oct, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/3",
+    "read": true
+  },
+  {
+    "id": 75,
+    "kind": "auctionsOpened",
+    "at": "2026-10-06T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Lemons, Green Hill, delivery Wed 14 Oct: ceiling 4.80, ends Thu 8 Oct, 20:00."
+    ],
+    "link": "/supplier/auctions/3",
+    "read": true
+  },
+  {
+    "id": 67,
+    "kind": "deliveryTomorrow",
+    "at": "2026-10-06T06:00:00Z",
+    "title": "Deliveries tomorrow",
+    "lines": [
+      "Potatoes, Green Hill: 11 kg on Wed 7 Oct."
+    ],
+    "link": "/supplier/orders/2",
+    "read": true
+  },
+  {
+    "id": 56,
+    "kind": "orderToAccept",
+    "at": "2026-10-02T16:00:00Z",
+    "title": "Accept: Potatoes",
+    "lines": [
+      "Potatoes, Green Hill: 11 kg at 1.53 for 5 households, delivery Wed 7 Oct. Accept by Sat 3 Oct, 08:00."
+    ],
+    "link": "/supplier/orders/2",
+    "read": true
+  },
+  {
+    "id": 44,
+    "kind": "auctionWon",
+    "at": "2026-10-01T16:00:00Z",
+    "title": "You won: Potatoes",
+    "lines": [
+      "Potatoes, Green Hill: you won at 1.53 for 11 kg. Households pay until Fri 2 Oct, 20:00; then you get the order to accept."
+    ],
+    "link": "/supplier/auctions/2",
+    "read": true
+  },
+  {
+    "id": 41,
+    "kind": "auctionsOpened",
+    "at": "2026-09-29T16:00:00Z",
+    "title": "Auctions opened",
+    "lines": [
+      "Potatoes, Green Hill, delivery Wed 7 Oct: ceiling 1.80, ends Thu 1 Oct, 20:00."
+    ],
+    "link": "/supplier/auctions/2",
+    "read": true
+  }
+]

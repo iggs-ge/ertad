@@ -1,0 +1,526 @@
+[
+  {
+    "code": "a9sig5vrx6",
+    "product": {
+      "id": 1,
+      "name": "Bread flour",
+      "category": "foodBasics",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 50.000,
+      "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 2.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 1.60,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 2.000
+  },
+  {
+    "code": "wvna5t85fc",
+    "product": {
+      "id": 7,
+      "name": "Buckwheat",
+      "category": "foodBasics",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 20.000,
+      "accept": "Roasted, 1 kg bags"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 2,
+    "quantity": 4.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 4.20,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": null
+  },
+  {
+    "code": "whxj3cf7ea",
+    "product": {
+      "id": 26,
+      "name": "Dish soap",
+      "category": "cleaning",
+      "unit": "l",
+      "smallest": 1.000,
+      "most": 10.000,
+      "accept": "Any scent, 0.5 l to 1 l bottles"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 1.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 6.90,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 1.000
+  },
+  {
+    "code": "fm9qwvhvq6",
+    "product": {
+      "id": 19,
+      "name": "Eggs",
+      "category": "dairyBreakfast",
+      "unit": "pack",
+      "smallest": 1.000,
+      "most": 20.000,
+      "accept": "Pack of 10, medium or large"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 2.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 4.90,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 2.000
+  },
+  {
+    "code": "vsuj32qx97",
+    "product": {
+      "id": 27,
+      "name": "Floor cleaner",
+      "category": "cleaning",
+      "unit": "l",
+      "smallest": 1.000,
+      "most": 10.000,
+      "accept": "For tiles and wood"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 1.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 7.50,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 1.000
+  },
+  {
+    "code": "q7drn4a9bt",
+    "product": {
+      "id": 24,
+      "name": "Honey",
+      "category": "dairyBreakfast",
+      "unit": "kg",
+      "smallest": 0.500,
+      "most": 10.000,
+      "accept": "Flower or linden honey, this year's"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 1.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": null,
+    "comparison": null,
+    "mine": null
+  },
+  {
+    "code": "e3sv7v3gz5",
+    "product": {
+      "id": 18,
+      "name": "Milk",
+      "category": "dairyBreakfast",
+      "unit": "l",
+      "smallest": 1.000,
+      "most": 40.000,
+      "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 4.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 3.40,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 4.000
+  },
+  {
+    "code": "3sxqanr43h",
+    "product": {
+      "id": 10,
+      "name": "Onions",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 50.000,
+      "accept": "Yellow, dry, 5 cm or larger"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 2.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 1.50,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 2.000
+  },
+  {
+    "code": "nxmxdru3xz",
+    "product": {
+      "id": 9,
+      "name": "Potatoes",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 100.000,
+      "accept": "Washed, 5 cm or larger, no green ones"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 13,
+    "quantity": 110.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 1.80,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 10.000
+  },
+  {
+    "code": "9tydtjp649",
+    "product": {
+      "id": 2,
+      "name": "Rice",
+      "category": "foodBasics",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 30.000,
+      "accept": "Long or round grain, 1 kg bags"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 1.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 3.20,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 1.000
+  },
+  {
+    "code": "chdk9gk6aq",
+    "product": {
+      "id": 4,
+      "name": "Sugar",
+      "category": "foodBasics",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 50.000,
+      "accept": "White, 1 kg bags"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 1.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 2.30,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 1.000
+  },
+  {
+    "code": "c56xc9k6jn",
+    "product": {
+      "id": 3,
+      "name": "Sunflower oil",
+      "category": "foodBasics",
+      "unit": "l",
+      "smallest": 1.000,
+      "most": 20.000,
+      "accept": "Refined, 1 l bottles"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 3,
+    "quantity": 3.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 5.40,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 1.000
+  },
+  {
+    "code": "2k6ry4yy2h",
+    "product": {
+      "id": 28,
+      "name": "Toilet paper",
+      "category": "cleaning",
+      "unit": "pack",
+      "smallest": 1.000,
+      "most": 20.000,
+      "accept": "Pack of 8 rolls, 2 or 3 layers"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 1.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 9.80,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 1.000
+  },
+  {
+    "code": "p4ti24v85f",
+    "product": {
+      "id": 11,
+      "name": "Tomatoes",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 0.500,
+      "most": 40.000,
+      "accept": "Ripe and firm, any red kind"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 2.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 4.20,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": null
+  },
+  {
+    "code": "eywntii2ua",
+    "product": {
+      "id": 25,
+      "name": "Washing powder",
+      "category": "cleaning",
+      "unit": "pack",
+      "smallest": 1.000,
+      "most": 10.000,
+      "accept": "Pack of 3 kg, for white and colours"
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 1.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 32.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": 1.000
+  },
+  {
+    "code": "3rrjuasjr6",
+    "product": {
+      "id": 41,
+      "name": "Microwave",
+      "category": "homeElectronics",
+      "unit": "piece",
+      "smallest": 1.000,
+      "most": 2.000,
+      "accept": "20 l or more, 2 years guarantee"
+    },
+    "areaName": "Green Hill",
+    "day": "2027-01-13",
+    "deliveryText": "Delivery between Mon 11 Jan and Wed 13 Jan; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 31 Dec, 20:00.",
+    "closesAt": "2026-12-31T16:00:00Z",
+    "endsAt": null,
+    "households": 1,
+    "quantity": 1.000,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-29T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 29 Dec, 20:00."
+    },
+    "shopPrice": {
+      "price": 289.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": null
+  }
+]

@@ -1,0 +1,65 @@
+{
+  "categories": [
+    {
+      "category": "baby",
+      "commissionPercent": 6.00
+    },
+    {
+      "category": "cleaning",
+      "commissionPercent": 6.00
+    },
+    {
+      "category": "dairyBreakfast",
+      "commissionPercent": 5.00
+    },
+    {
+      "category": "foodBasics",
+      "commissionPercent": 4.00
+    },
+    {
+      "category": "freshProduce",
+      "commissionPercent": 5.00
+    },
+    {
+      "category": "homeElectronics",
+      "commissionPercent": 3.00
+    },
+    {
+      "category": "pets",
+      "commissionPercent": 6.00
+    }
+  ],
+  "commissionOn": true,
+  "plans": [
+    {
+      "plan": "free",
+      "fee": 0,
+      "auctionsPerMonth": 10,
+      "areas": 2,
+      "reduction": 0,
+      "text": "Free: bid in up to 10 auctions a month, in up to 2 areas."
+    },
+    {
+      "plan": "pro",
+      "fee": 49.00,
+      "auctionsPerMonth": null,
+      "areas": null,
+      "reduction": 1,
+      "text": "Pro: 49.00 ₾ per 30 days, no limits, 1 point lower commission."
+    }
+  ],
+  "payoutText": "You are paid per order when its report time of 48 hours after delivery ends and no problem is open: what the household paid, minus refunds, minus the commission. All payments go through the test provider in this version.",
+  "refundRules": [
+    "R-1: A household says no, or the group stops, before money is taken: the hold is let go.",
+    "R-2: You decline or cancel and nobody takes over, the order is not delivered, or the household cancels after a takeover changed its terms: full refund.",
+    "R-3: You hand over less: refund of the price times the missing amount.",
+    "R-4, R-5: A problem you accept, or do not answer in 24 hours: refund of the amount concerned.",
+    "R-6: A problem you dispute: Ertad decides within 7 days.",
+    "R-7: Not collected, or nobody at home twice: no refund; you are paid when the report time ends."
+  ],
+  "thresholds": [
+    "2 missed orders in 90 days suspend your account for 30 days.",
+    "3 late orders among your last 10 suspend your account.",
+    "An average rating below 3.0 over your last 10 rated orders, with at least 5 ratings, suspends your account."
+  ]
+}

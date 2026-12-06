@@ -1,0 +1,94 @@
+{
+  "window": {
+    "from": "17:00",
+    "to": "20:00"
+  },
+  "point": {
+    "id": 1,
+    "name": "Kartli Fields shop",
+    "address": "5 Market Street, Green Hill (made up)",
+    "hours": "Every day 9:00 to 20:00"
+  },
+  "deliveries": [
+    {
+      "orderId": 251,
+      "amount": 2.000,
+      "way": "pickup",
+      "household": "Natia's home",
+      "address": null,
+      "phone": null,
+      "state": "confirmed",
+      "status": {
+        "tone": "good",
+        "text": "Confirmed."
+      },
+      "delivered": 2.000,
+      "secondTryDay": null,
+      "can": {
+        "handover": false,
+        "withoutCode": false,
+        "nobodyHome": false,
+        "ready": false
+      }
+    },
+    {
+      "orderId": 252,
+      "amount": 3.000,
+      "way": "pickup",
+      "household": "Sandro's home",
+      "address": null,
+      "phone": null,
+      "state": "confirmed",
+      "status": {
+        "tone": "good",
+        "text": "Confirmed."
+      },
+      "delivered": 3.000,
+      "secondTryDay": null,
+      "can": {
+        "handover": false,
+        "withoutCode": false,
+        "nobodyHome": false,
+        "ready": false
+      }
+    }
+  ],
+  "can": {
+    "accept": false,
+    "decline": false,
+    "cannotDeliver": false
+  },
+  "declineText": "Declining counts as a missed order.",
+  "passedOn": null,
+  "waitingForPayout": true,
+  "id": 63,
+  "groupId": 91,
+  "product": {
+    "id": 11,
+    "name": "Tomatoes",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 40.000,
+    "accept": "Ripe and firm, any red kind"
+  },
+  "areaName": "Green Hill",
+  "state": "delivering",
+  "takeover": false,
+  "quantity": 5.000,
+  "households": 2,
+  "price": 3.69,
+  "total": 18.45,
+  "commission": 0.92,
+  "payout": 17.53,
+  "deliveryDay": "2026-12-16",
+  "ways": [
+    "door",
+    "pickup"
+  ],
+  "acceptUntil": null,
+  "status": {
+    "tone": "good",
+    "text": "All delivered. A payout of 17.53 ₾ comes by Fri 18 Dec, 18:00, if no problem is reported."
+  }
+}

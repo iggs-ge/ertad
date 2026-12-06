@@ -1,0 +1,22 @@
+{
+  "now": "2026-12-18T06:00:00Z",
+  "today": "2026-12-18",
+  "user": null,
+  "household": null,
+  "supplier": null,
+  "unread": 0,
+  "help": {
+    "phone": "555 000 000",
+    "email": "help@example.com"
+  },
+  "plusOn": true,
+  "plansOn": true,
+  "demo": {
+    "people": [
+      "nino",
+      "keti",
+      "kartli",
+      "admin"
+    ]
+  }
+}
