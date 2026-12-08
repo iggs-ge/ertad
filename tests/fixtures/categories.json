@@ -1,37 +1,132 @@
 [
   {
-    "category": "baby",
-    "commissionPercent": 6.00,
-    "products": 4
+    "key": "foodBasics",
+    "name": "Food basics",
+    "kind": "goods",
+    "drawing": "grains",
+    "commissionPercent": 4.50,
+    "newSupplierLimit": 300.00,
+    "minCommission": 0.15,
+    "longLead": false,
+    "groupsBy": "area",
+    "products": 8,
+    "lowest": 4.5
   },
   {
-    "category": "cleaning",
-    "commissionPercent": 6.00,
-    "products": 6
-  },
-  {
-    "category": "dairyBreakfast",
+    "key": "freshProduce",
+    "name": "Fresh fruit and vegetables",
+    "kind": "goods",
+    "drawing": "rootVeg",
     "commissionPercent": 5.00,
-    "products": 7
+    "newSupplierLimit": 300.00,
+    "minCommission": 0.15,
+    "longLead": false,
+    "groupsBy": "area",
+    "products": 10,
+    "lowest": 4.5
   },
   {
-    "category": "foodBasics",
-    "commissionPercent": 4.00,
-    "products": 8
-  },
-  {
-    "category": "freshProduce",
+    "key": "dairyBreakfast",
+    "name": "Dairy and breakfast",
+    "kind": "goods",
+    "drawing": "dairy",
     "commissionPercent": 5.00,
-    "products": 9
+    "newSupplierLimit": 300.00,
+    "minCommission": 0.15,
+    "longLead": false,
+    "groupsBy": "area",
+    "products": 7,
+    "lowest": 4.5
   },
   {
-    "category": "homeElectronics",
-    "commissionPercent": 3.00,
-    "products": 4
-  },
-  {
-    "category": "pets",
+    "key": "cleaning",
+    "name": "Cleaning",
+    "kind": "goods",
+    "drawing": "cleaning",
     "commissionPercent": 6.00,
-    "products": 3
+    "newSupplierLimit": 300.00,
+    "minCommission": 0.15,
+    "longLead": false,
+    "groupsBy": "area",
+    "products": 6,
+    "lowest": 4.5
+  },
+  {
+    "key": "baby",
+    "name": "Baby",
+    "kind": "goods",
+    "drawing": "baby",
+    "commissionPercent": 6.00,
+    "newSupplierLimit": 300.00,
+    "minCommission": 0.15,
+    "longLead": false,
+    "groupsBy": "area",
+    "products": 4,
+    "lowest": 4.5
+  },
+  {
+    "key": "pets",
+    "name": "Pets",
+    "kind": "goods",
+    "drawing": "pets",
+    "commissionPercent": 6.00,
+    "newSupplierLimit": 300.00,
+    "minCommission": 0.15,
+    "longLead": false,
+    "groupsBy": "area",
+    "products": 3,
+    "lowest": 4.5
+  },
+  {
+    "key": "homeElectronics",
+    "name": "Home and electronics",
+    "kind": "goods",
+    "drawing": "electronics",
+    "commissionPercent": 4.50,
+    "newSupplierLimit": 3000.00,
+    "minCommission": 0.15,
+    "longLead": true,
+    "groupsBy": "area",
+    "products": 4,
+    "lowest": 4.5
+  },
+  {
+    "key": "homeServices",
+    "name": "Home services",
+    "kind": "service",
+    "drawing": "service",
+    "commissionPercent": 8.00,
+    "newSupplierLimit": 1500.00,
+    "minCommission": 0.15,
+    "longLead": false,
+    "groupsBy": "building",
+    "products": 3,
+    "lowest": 4.5
+  },
+  {
+    "key": "fuelWater",
+    "name": "Fuel and water",
+    "kind": "goods",
+    "drawing": "fuel",
+    "commissionPercent": 4.50,
+    "newSupplierLimit": 3000.00,
+    "minCommission": 0.15,
+    "longLead": false,
+    "groupsBy": "area",
+    "products": 3,
+    "lowest": 4.5
+  },
+  {
+    "key": "feastsSchool",
+    "name": "Feasts and school",
+    "kind": "goods",
+    "drawing": "feast",
+    "commissionPercent": 5.00,
+    "newSupplierLimit": 1000.00,
+    "minCommission": 0.15,
+    "longLead": false,
+    "groupsBy": "area",
+    "products": 3,
+    "lowest": 4.5
   }
 ]

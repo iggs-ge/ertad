@@ -1,92 +1,255 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useFindCode } from '../../api/supplier'
-import { HandoverDialog } from '../../components/supplier/Deliveries'
-import { TextField } from '../../components/forms'
-import { Actions, Button, Card, linkClass, Page, StatusText } from '../../components/ui'
-import { amount } from '../../lib/format'
-import { wayName } from '../../lib/labels'
+import { useFindCode, useHandover } from '../../api/supplier'
+import type { CodeHit, HandoverDone } from '../../api/types'
+import { Checkbox, NumberField, TextField } from '../../components/forms'
+import { Actions, Button, Card, linkClass, Notice, Page } from '../../components/ui'
+import { amount, day, slot } from '../../lib/format'
 
 /**
- * /supplier/handover?code=: PRODUCT.md S-4.3. The QR code of a delivery opens this page with the code in it.
- * The code is looked up only when the supplier sends it, because each wrong code counts against the limit.
+ * /supplier/handover?code=: PRODUCT.md S-4.3. One code is one drop: a household, this supplier, one day, way and window or point.
+ * The code is looked up only when the supplier sends it, because each wrong code counts against the limit (TECHNICAL.md 10).
+ * Nothing is ticked: the supplier ticks what it hands over, shows the ticked list in large print to the household, and confirms.
+ * A code confirms in one handover only; the unticked orders get a new code that the household has.
  */
 export default function HandoverPage() {
   const [params] = useSearchParams()
   const [code, setCode] = useState(params.get('code') ?? '')
   const find = useFindCode()
-  const [open, setOpen] = useState(false)
   const [round, setRound] = useState(0) // a new, untouched field for the next household
-  const hit = find.data
+  const [done, setDone] = useState<HandoverDone | null>(null)
   const clean = code.replace(/\s/g, '')
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    setDone(null)
     find.mutate(clean)
   }
 
-  return (
-    <Page title="Hand over with a code" narrow back={{ to: '/supplier/orders', label: 'Orders' }}>
-      <form onSubmit={submit}>
-        <TextField
-          key={round}
-          label="Delivery code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          required
-          maxLength={7}
-          value={code}
-          onChange={(x) => {
-            setCode(x)
-            find.reset()
-          }}
-          check={(x) => (/^\d{3}\s?\d{3}$/.test(x.trim()) ? '' : 'The code has 6 digits.')}
-          hint="6 digits. The household reads it out, or you scan its QR code with the phone's camera."
-        />
-        <Actions error={find.error}>
-          <Button type="submit" kind="primary" busy={find.isPending}>
-            Find the order
-          </Button>
-        </Actions>
-      </form>
+  function next() {
+    find.reset()
+    setDone(null)
+    setCode('')
+    setRound((x) => x + 1)
+  }
 
-      {hit && (
-        <Card>
-          <p className="text-lg font-semibold">
-            {hit.product.name}, {amount(hit.delivery.amount, hit.product.unit)}
-          </p>
-          <p className="text-[15px]">
-            {hit.delivery.household ?? 'Household'}, {wayName[hit.delivery.way].toLowerCase()}
-          </p>
-          {hit.delivery.address && <p className="text-[15px] text-muted">{hit.delivery.address}</p>}
-          <div className="mt-2">
-            <StatusText status={hit.delivery.status} />
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-4">
-            {hit.delivery.can.handover && (
-              <Button kind="primary" onClick={() => setOpen(true)}>
-                Hand over
-              </Button>
-            )}
-            <Link to={`/supplier/orders/${hit.supplierOrderId}`} className={linkClass}>
-              Open the whole order
-            </Link>
-          </div>
-          {open && (
-            <HandoverDialog
-              row={hit.delivery}
-              product={hit.product}
-              code={clean}
-              onClose={() => setOpen(false)}
-              onDone={() => {
-                find.reset()
-                setCode('')
-                setRound((x) => x + 1)
-              }}
-            />
+  return (
+    <Page title="Hand over with a code" narrow back={{ to: '/supplier/deliveries', label: 'Delivery list' }}>
+      {done ? (
+        <Done done={done} onNext={next} />
+      ) : (
+        <>
+          {/* Once a delivery is found its card leads; its "Another code" brings the field back. */}
+          {!find.data && (
+            <form onSubmit={submit}>
+              <TextField
+                key={round}
+                label="Delivery code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                maxLength={7}
+                value={code}
+                onChange={(x) => {
+                  setCode(x)
+                  find.reset()
+                }}
+                check={(x) => (/^\d{3}\s?\d{3}$/.test(x.trim()) ? '' : 'The code has 6 digits.')}
+                hint="6 digits. The household reads it out, or you scan its QR code with the phone's camera."
+              />
+              <Actions error={find.error}>
+                <Button type="submit" kind="primary" busy={find.isPending}>
+                  Find the delivery
+                </Button>
+              </Actions>
+            </form>
           )}
-        </Card>
+          {find.data && <Drop key={find.data.dropId} hit={find.data} code={clean} onDone={setDone} onBack={next} />}
+        </>
       )}
     </Page>
+  )
+}
+
+/** Where and when the drop is: "Sat 26 Dec, to the door, 17–20". */
+function dropText(hit: CodeHit) {
+  const window = hit.window ? `, ${slot(hit.window)}` : ''
+  const place =
+    hit.way === 'door'
+      ? `to the door${window}`
+      : hit.way === 'captain'
+        ? `to the captain's door${window}`
+        : hit.way === 'visit'
+          ? `visit${window}`
+          : hit.point
+            ? `at ${hit.point.name}`
+            : 'pickup'
+  return `${day(hit.day)}, ${place}`
+}
+
+type HitOrder = CodeHit['orders'][number]
+
+/** M-13: a captain code lists its orders per flat label ("flat 5"), never a neighbour's name. Other drops have one group without a label. */
+function byFlat(orders: HitOrder[]) {
+  const groups = new Map<string | null, HitOrder[]>()
+  for (const o of orders) groups.set(o.flat ?? null, [...(groups.get(o.flat ?? null) ?? []), o])
+  return [...groups.entries()]
+}
+
+const flatLabel = (flat: string) => flat.charAt(0).toUpperCase() + flat.slice(1)
+
+function Drop({ hit, code, onDone, onBack }: { hit: CodeHit; code: string; onDone: (done: HandoverDone) => void; onBack: () => void }) {
+  const handover = useHandover()
+  // Nothing ticked (S-4.3). A ticked order starts at its ordered amount; less is allowed (R-3).
+  const [ticked, setTicked] = useState<Record<number, number | null>>({})
+  const [showing, setShowing] = useState(false)
+  // The hint comes after a tap with nothing to show, not as soon as the delivery is found (as on PriceListPage).
+  const [tried, setTried] = useState(false)
+  const chosen = hit.orders.filter((o) => o.orderId in ticked)
+  const ready = chosen.length > 0 && chosen.every((o) => ticked[o.orderId] !== null)
+
+  function confirm() {
+    handover.mutate(
+      {
+        dropId: hit.dropId,
+        code,
+        items: chosen.map((o) => ({
+          orderId: o.orderId,
+          delivered: ticked[o.orderId]!,
+        })),
+      },
+      { onSuccess: onDone },
+    )
+  }
+
+  const captain = hit.way === 'captain'
+  const visit = hit.way === 'visit'
+  if (showing)
+    return (
+      <Card>
+        <p className="text-[15px] text-muted">{captain ? `Show this to the captain, ${hit.household}. They check each flat before giving the code.` : `Show this to ${hit.household}:`}</p>
+        {/* Large print for the household, or the captain, to read at the door. */}
+        <p className="mt-2 text-lg font-semibold">{visit ? 'You confirm the worker arrived for' : 'You confirm'}</p>
+        <ul aria-label="You confirm" className="mt-1 space-y-2 text-3xl leading-tight font-semibold sm:text-4xl">
+          {byFlat(chosen).map(([flat, list]) => (
+            <li key={flat ?? 'drop'}>
+              {flat && <span className="block text-xl text-muted">{flatLabel(flat)}</span>}
+              {list.map((o) => (
+                <span key={o.orderId} className="block">
+                  {o.product.name} {amount(ticked[o.orderId]!, o.product.unit)}
+                </span>
+              ))}
+            </li>
+          ))}
+        </ul>
+        {chosen.length < hit.orders.length && (
+          <p className="mt-3 text-[15px]">
+            Not in this handover:{' '}
+            {hit.orders
+              .filter((o) => !(o.orderId in ticked))
+              .map((o) => o.product.name)
+              .join(', ')}
+            . They stay open with a new code.
+          </p>
+        )}
+        <Actions error={handover.error}>
+          <Button kind="primary" busy={handover.isPending} onClick={confirm}>
+            {visit ? 'Arrived: start the work' : 'Confirm the handover'}
+          </Button>
+          <Button onClick={() => setShowing(false)}>Change it</Button>
+        </Actions>
+      </Card>
+    )
+
+  return (
+    <Card>
+      <p className="text-lg font-semibold break-words">{captain ? `Captain: ${hit.household}` : hit.household}</p>
+      <p className="text-[15px] text-muted">{dropText(hit)}</p>
+      {/* S-9.3: the code is asked on arrival, before the work starts. */}
+      {visit && <p className="mt-2 text-[15px] font-medium">Ask for the code before you start. No code: the household is not at home for this visit.</p>}
+      <fieldset className="mt-4">
+        <legend className="mb-1 text-[15px] font-medium">{captain ? 'Tick what you hand over, flat by flat' : visit ? 'Tick the visit you start now' : 'Tick what you hand over now'}</legend>
+        {byFlat(hit.orders).map(([flat, list]) => (
+          <div key={flat ?? 'drop'} className="border-t border-line pt-2 first-of-type:border-t-0">
+            {flat && <p className="pt-1 font-semibold">{flatLabel(flat)}</p>}
+        {list.map((o) => {
+          const on = o.orderId in ticked
+          return (
+            <div key={o.orderId} className="py-1">
+              <Checkbox
+                checked={on}
+                onChange={(x) =>
+                  setTicked((t) => {
+                    const next = { ...t }
+                    if (x) next[o.orderId] = o.amount
+                    else delete next[o.orderId]
+                    return next
+                  })
+                }
+              >
+                {flat ? `${flatLabel(flat)}: ` : ''}
+                {o.product.name}, {amount(o.amount, o.product.unit)}
+              </Checkbox>
+              {on && (
+                <div className="max-w-56 pb-1 pl-8">
+                  <NumberField
+                    label={`${o.product.name} handed over`}
+                    unit={o.product.unit}
+                    decimals={3}
+                    min={0.001}
+                    max={o.amount}
+                    tooHigh={`At most the ${amount(o.amount, o.product.unit)} that were ordered.`}
+                    required
+                    value={ticked[o.orderId]}
+                    onChange={(v) => setTicked((t) => ({ ...t, [o.orderId]: v }))}
+                    hint={(ticked[o.orderId] ?? o.amount) < o.amount ? 'Less than ordered: the household gets the difference back.' : undefined}
+                  />
+                </div>
+              )}
+            </div>
+          )
+        })}
+          </div>
+        ))}
+      </fieldset>
+      <Actions>
+        <Button kind="primary" onClick={() => (ready ? setShowing(true) : setTried(true))}>
+          {captain ? 'Show the captain' : 'Show the household'}
+        </Button>
+        <Button onClick={onBack}>Another code</Button>
+      </Actions>
+      {tried && !ready && (
+        <p role="alert" className="mt-2 text-sm text-warn">
+          {chosen.length === 0 ? 'Tick at least one order.' : 'Give the amount of each ticked order.'}
+        </p>
+      )}
+    </Card>
+  )
+}
+
+/** The server's sentence of what the code confirmed, and what stays open with the household's new code. */
+function Done({ done, onNext }: { done: HandoverDone; onNext: () => void }) {
+  return (
+    <div className="space-y-4">
+      <Notice tone="good" title="Handed over">
+        {done.text}
+      </Notice>
+      {done.left && (
+        <Notice tone="warn" title="Still to hand over">
+          <p>
+            {done.left.orders.map((o) => `${o.product.name} ${amount(o.amount, o.product.unit)}`).join(', ')}: {dropText(done.left)}.
+          </p>
+          <p className="mt-1">The household got a new code for these. Ask for it at the next handover, or mark them on the delivery list.</p>
+        </Notice>
+      )}
+      <div className="flex flex-wrap items-center gap-4">
+        <Button kind="primary" onClick={onNext}>
+          Next household
+        </Button>
+        <Link to="/supplier/deliveries" className={linkClass}>
+          Delivery list
+        </Link>
+      </div>
+    </div>
   )
 }

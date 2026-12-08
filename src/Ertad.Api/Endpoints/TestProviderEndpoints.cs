@@ -52,10 +52,14 @@ public static class TestProviderEndpoints
                 lines = [new CheckoutLine($"Pro for {PeriodFlow.Days} days", c.Amount ?? 0)];
                 title = "Pro plan";
                 break;
+            case CheckoutPurpose.Debt:
+                lines = [new CheckoutLine("Owed for a card dispute", c.Amount ?? 0)];
+                title = "Pay what you owe";
+                break;
             default:
                 title = "Connect a test payout account";
                 break;
         }
-        return new TestCheckout(c.Id, c.Purpose, title, lines, c.Purpose is CheckoutPurpose.Pay or CheckoutPurpose.Pro ? c.Amount : null, c.Purpose == CheckoutPurpose.Pay, state, c.ReturnPath);
+        return new TestCheckout(c.Id, c.Purpose, title, lines, c.Purpose is CheckoutPurpose.Pay or CheckoutPurpose.Pro or CheckoutPurpose.Debt ? c.Amount : null, c.Purpose == CheckoutPurpose.Pay, state, c.ReturnPath);
     }
 }

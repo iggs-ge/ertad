@@ -4,15 +4,24 @@ import { areas } from './data'
 import type { Session } from '../../src/api/types'
 import { json, problem, renderApp, sessions, type Answers } from '../app'
 
-const keti: Session = { ...sessions.member, user: { id: 5, name: 'Keti', role: 'member' } }
+const keti: Session = {
+  ...sessions.member,
+  user: { id: 5, name: 'Keti', role: 'member' },
+}
 
-function signedInBy(call: string, session: Session): Answers {
+function signedInBy(call: string, session: Session, recoveryCode: string | null = null): Answers {
   let now: Session = sessions.visitor
-  return { 'GET /session': () => now, [call]: () => (now = session) }
+  return {
+    'GET /session': () => now,
+    [call]: () => ((now = session), recoveryCode === null ? session : { session, recoveryCode }),
+  }
 }
 
 async function writeAccount(path: string, answers: Answers) {
-  const app = renderApp(path, sessions.visitor, { 'GET /areas': areas, ...answers })
+  const app = renderApp(path, sessions.visitor, {
+    'GET /areas': areas,
+    ...answers,
+  })
   await app.user.type(await screen.findByLabelText('Your first name'), 'Keti')
   await app.user.type(screen.getByLabelText('Email'), 'keti@example.com')
   await app.user.type(screen.getByLabelText('Password'), 'long enough 1')
@@ -21,17 +30,26 @@ async function writeAccount(path: string, answers: Answers) {
 }
 
 test('sign-up from a shared link: account, home, and back at the group with the form open', async () => {
-  const { user, calls, address } = await writeAccount('/start?to=%2Fg%2Fpotatoes%3Fjoin%3D1', signedInBy('POST /account/sign-up', keti))
+  const { user, calls, address } = await writeAccount('/start?to=%2Fg%2Fpotatoes%3Fjoin%3D1', signedInBy('POST /account/sign-up', keti, 'k7Qm-2xTp-9bWe'))
   await user.click(await screen.findByLabelText(/Green Hill/))
   await user.type(screen.getByLabelText(/How many people/), '2')
   await user.click(screen.getByRole('button', { name: 'Make my account' }))
+  // M-1, v5: no recovery code at sign-up; it waits until the first join or saved list. Straight on to the group.
+  expect(screen.queryByText('k7Qm-2xTp-9bWe')).toBeNull()
   await waitFor(() => expect(address()).toBe('/g/potatoes?join=1'))
   const sent = calls.find((x) => x.path === '/account/sign-up')!
-  expect(sent.body).toEqual({ name: 'Keti', email: 'keti@example.com', password: 'long enough 1', household: { areaId: 1, people: 2, hasBaby: false, hasPets: false } })
+  expect(sent.body).toEqual({
+    name: 'Keti',
+    email: 'keti@example.com',
+    password: 'long enough 1',
+    household: { areaId: 1, kind: 'home', company: null, people: 2, hasBaby: false, hasPets: false },
+  })
 })
 
 test('a used email goes back to the account, and nothing that was written is lost', async () => {
-  const { user } = await writeAccount('/start', { 'POST /account/sign-up': problem(409, 'emailInUse', 'This email has an account already.') })
+  const { user } = await writeAccount('/start', {
+    'POST /account/sign-up': problem(409, 'emailInUse', 'This email has an account already.'),
+  })
   await user.click(await screen.findByLabelText(/River Side/))
   await user.type(screen.getByLabelText(/How many people/), '3')
   await user.click(screen.getByRole('button', { name: 'Make my account' }))
@@ -71,7 +89,18 @@ test('a wrong password keeps the email, and too many tries say when to come back
     'POST /account/sign-in': () =>
       ++tries === 1
         ? problem(401, 'wrongSignIn', 'Email and password do not fit.')
-        : json({ status: 429, title: '', detail: 'Too many tries.', code: 'tooManyTries', errors: null, retryAt: '2026-12-19T06:15:00Z', wish: null }, 429),
+        : json(
+            {
+              status: 429,
+              title: '',
+              detail: 'Too many tries.',
+              code: 'tooManyTries',
+              errors: null,
+              retryAt: '2026-12-19T06:15:00Z',
+              wish: null,
+            },
+            429,
+          ),
   })
   await user.type(await screen.findByLabelText('Email'), 'nino@example.com')
   await user.type(screen.getByLabelText('Password'), 'wrong')
@@ -83,7 +112,23 @@ test('a wrong password keeps the email, and too many tries say when to come back
 })
 
 test('an old invitation says so', async () => {
-  renderApp('/join/old', sessions.visitor, { 'GET /invitations/old': problem(404, 'linkNotFound', 'This link no longer works. Ask for a new link.') })
+  renderApp('/join/old', sessions.visitor, {
+    'GET /invitations/old': problem(404, 'linkNotFound', 'This link no longer works. Ask for a new link.'),
+  })
   await screen.findByText(/This link no longer works/)
   expect(screen.queryByRole('button', { name: /Join/ })).toBeNull()
+})
+
+test('a password link is asked once: saving uses it up and the page does not ask for it again (no 404)', async () => {
+  const { user, calls, address } = renderApp('/password/tok', sessions.visitor, {
+    'GET /password-links/tok': { name: 'Nino' },
+    ...signedInBy('POST /account/password', sessions.member),
+    'GET /member/home': problem(404, 'notFound', 'Not here.'),
+  })
+  await user.type(await screen.findByLabelText('New password'), 'a new long one')
+  await user.click(screen.getByRole('button', { name: 'Save and sign in' }))
+  await waitFor(() => expect(address()).not.toBe('/password/tok'))
+  await new Promise((done) => setTimeout(done, 20))
+  expect(calls.filter((x) => x.path === '/password-links/tok')).toHaveLength(1)
+  expect(screen.queryByText('This link no longer works')).toBeNull()
 })

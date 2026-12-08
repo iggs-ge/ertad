@@ -1,0 +1,178 @@
+{
+  "rows": [
+    {
+      "productId": 10,
+      "areaIds": [
+        1
+      ],
+      "limit": 1.10,
+      "door": true,
+      "pickupPointId": null,
+      "dayOffset": 0,
+      "minimum": null,
+      "on": true,
+      "id": 1,
+      "product": {
+        "id": 10,
+        "name": "Onions",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Yellow, dry, 5 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaNames": [
+        "Green Hill"
+      ],
+      "doorWindow": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "note": null,
+      "live": []
+    }
+  ],
+  "products": [
+    {
+      "id": 15,
+      "name": "Apples",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 50.000,
+      "accept": "Red or green, sweet, 6 cm or larger",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "fruit",
+      "season": null
+    },
+    {
+      "id": 17,
+      "name": "Bananas",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 0.500,
+      "most": 20.000,
+      "accept": "Yellow or nearly, no black spots",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "fruit",
+      "season": null
+    },
+    {
+      "id": 14,
+      "name": "Cabbage",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 40.000,
+      "accept": "White, 1 to 3 kg heads",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "rootVeg",
+      "season": null
+    },
+    {
+      "id": 13,
+      "name": "Carrots",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 30.000,
+      "accept": "Washed, without leaves",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "rootVeg",
+      "season": null
+    },
+    {
+      "id": 12,
+      "name": "Cucumbers",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 0.500,
+      "most": 30.000,
+      "accept": "Firm, short or long",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "rootVeg",
+      "season": null
+    },
+    {
+      "id": 16,
+      "name": "Lemons",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 0.500,
+      "most": 10.000,
+      "accept": "Yellow and firm",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "fruit",
+      "season": null
+    },
+    {
+      "id": 10,
+      "name": "Onions",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 50.000,
+      "accept": "Yellow, dry, 5 cm or larger",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "rootVeg",
+      "season": null
+    },
+    {
+      "id": 9,
+      "name": "Potatoes",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 1.000,
+      "most": 100.000,
+      "accept": "Washed, 5 cm or larger, no green ones",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "rootVeg",
+      "season": null
+    },
+    {
+      "id": 11,
+      "name": "Tomatoes",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 0.500,
+      "most": 40.000,
+      "accept": "Ripe and firm, any red kind",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "rootVeg",
+      "season": null
+    },
+    {
+      "id": 51,
+      "name": "Wine grapes",
+      "category": "freshProduce",
+      "unit": "kg",
+      "smallest": 10.000,
+      "most": 300.000,
+      "accept": "Rkatsiteli or Saperavi, picked this week",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "fruit",
+      "season": {
+        "id": 6,
+        "name": "Grape harvest",
+        "open": false,
+        "opensOn": "2027-09-01"
+      }
+    }
+  ],
+  "text": "When an auction for a row's product opens in its areas, the row bids just under the lowest price; with no other bid, the ceiling or the last winning price there in 90 days, whichever is lower. Each time it is outbid it bids again just under the lowest price, never under your limit. The same rules bind it as a bid by hand. Nobody ever sees your limit; a bid you change by hand stays yours.",
+  "extraWinText": "On Free, from your 6th counted win in a month (50.00 or more), 3.00 comes off its payout. Counted wins this month: 0."
+}

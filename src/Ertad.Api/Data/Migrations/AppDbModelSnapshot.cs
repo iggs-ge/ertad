@@ -210,6 +210,10 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("price");
 
+                    b.Property<int?>("PriceRowId")
+                        .HasColumnType("integer")
+                        .HasColumnName("price_row_id");
+
                     b.Property<string>("RemovedReason")
                         .HasColumnType("text")
                         .HasColumnName("removed_reason");
@@ -232,14 +236,22 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("supplier_id");
 
+                    b.Property<string>("Windows")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("windows");
+
+                    b.Property<DateTimeOffset?>("WonAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("won_at");
+
                     b.HasKey("Id")
                         .HasName("pk_bids");
 
                     b.HasIndex("PickupPointId")
                         .HasDatabaseName("ix_bids_pickup_point_id");
 
-                    b.HasIndex("SupplierId")
-                        .HasDatabaseName("ix_bids_supplier_id");
+                    b.HasIndex("PriceRowId")
+                        .HasDatabaseName("ix_bids_price_row_id");
 
                     b.HasIndex("GroupId", "State")
                         .HasDatabaseName("ix_bids_group_id_state");
@@ -248,11 +260,14 @@ namespace Ertad.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_bids_group_id_supplier_id");
 
+                    b.HasIndex("SupplierId", "State", "WonAt")
+                        .HasDatabaseName("ix_bids_supplier_id_state_won_at");
+
                     b.ToTable("bids", null, t =>
                         {
                             t.HasCheckConstraint("ck_bids_price", "price > 0");
 
-                            t.HasCheckConstraint("ck_bids_way", "door_from is not null or pickup_point_id is not null");
+                            t.HasCheckConstraint("ck_bids_way", "door_from is not null or pickup_point_id is not null or windows is not null");
                         });
                 });
 
@@ -296,7 +311,189 @@ namespace Ertad.Data.Migrations
                     b.ToTable("bid_versions", (string)null);
                 });
 
-            modelBuilder.Entity("Ertad.Data.CategoryRate", b =>
+            modelBuilder.Entity("Ertad.Data.Captain", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AreaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("area_id");
+
+                    b.Property<string>("BuildingKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("building_key");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EndReason")
+                        .HasColumnType("text")
+                        .HasColumnName("end_reason");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<int>("FreePeriods")
+                        .HasColumnType("integer")
+                        .HasColumnName("free_periods");
+
+                    b.Property<int>("HouseholdId")
+                        .HasColumnType("integer")
+                        .HasColumnName("household_id");
+
+                    b.Property<DateTimeOffset>("PeriodFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("period_from");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_captains");
+
+                    b.HasIndex("AreaId")
+                        .HasDatabaseName("ix_captains_area_id");
+
+                    b.HasIndex("HouseholdId")
+                        .HasDatabaseName("ix_captains_household_id");
+
+                    b.HasIndex(new[] { "BuildingKey" }, "ux_captains_building")
+                        .IsUnique()
+                        .HasDatabaseName("ix_captains_building_key")
+                        .HasFilter("ended_at is null");
+
+                    b.HasIndex(new[] { "HouseholdId" }, "ux_captains_household")
+                        .IsUnique()
+                        .HasDatabaseName("ix_captains_household_id1")
+                        .HasFilter("ended_at is null");
+
+                    b.ToTable("captains", (string)null);
+                });
+
+            modelBuilder.Entity("Ertad.Data.CardDispute", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AfterPayout")
+                        .HasColumnType("boolean")
+                        .HasColumnName("after_payout");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<decimal>("Asked")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("asked");
+
+                    b.Property<decimal>("Commission")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("commission");
+
+                    b.Property<bool>("CountsHousehold")
+                        .HasColumnType("boolean")
+                        .HasColumnName("counts_household");
+
+                    b.Property<bool>("CountsMissed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("counts_missed");
+
+                    b.Property<bool>("CountsPayer")
+                        .HasColumnType("boolean")
+                        .HasColumnName("counts_payer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<bool>("FromErtad")
+                        .HasColumnType("boolean")
+                        .HasColumnName("from_ertad");
+
+                    b.Property<int>("HouseholdId")
+                        .HasColumnType("integer")
+                        .HasColumnName("household_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("NotReceived")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_id");
+
+                    b.Property<int?>("PayerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("payer_id");
+
+                    b.Property<string>("ProviderRef")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provider_ref");
+
+                    b.Property<decimal>("Share")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("share");
+
+                    b.Property<bool>("Shifted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("shifted");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("integer")
+                        .HasColumnName("supplier_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_card_disputes");
+
+                    b.HasIndex("PayerId")
+                        .HasDatabaseName("ix_card_disputes_payer_id");
+
+                    b.HasIndex("HouseholdId", "DecidedAt")
+                        .HasDatabaseName("ix_card_disputes_household_id_decided_at");
+
+                    b.HasIndex("SupplierId", "State")
+                        .HasDatabaseName("ix_card_disputes_supplier_id_state");
+
+                    b.HasIndex(new[] { "OrderId" }, "ux_card_disputes_open")
+                        .IsUnique()
+                        .HasDatabaseName("ix_card_disputes_order_id")
+                        .HasFilter("state = 'Open'");
+
+                    b.ToTable("card_disputes", (string)null);
+                });
+
+            modelBuilder.Entity("Ertad.Data.Category", b =>
                 {
                     b.Property<string>("Key")
                         .HasColumnType("text")
@@ -311,12 +508,53 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("Drawing")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("letter")
+                        .HasColumnName("drawing");
+
+                    b.Property<string>("Georgian")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("")
+                        .HasColumnName("georgian");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Goods")
+                        .HasColumnName("kind");
+
+                    b.Property<bool>("LongLead")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("long_lead");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<decimal>("NewSupplierLimit")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasDefaultValue(300m)
+                        .HasColumnName("new_supplier_limit");
+
                     b.HasKey("Key")
                         .HasName("pk_categories");
 
                     b.ToTable("categories", null, t =>
                         {
                             t.HasCheckConstraint("ck_categories_commission", "commission_percent between 0 and 20");
+
+                            t.HasCheckConstraint("ck_categories_new_supplier_limit", "new_supplier_limit > 0");
                         });
                 });
 
@@ -330,6 +568,10 @@ namespace Ertad.Data.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("amount");
+
+                    b.Property<int?>("ChargeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("charge_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -350,6 +592,10 @@ namespace Ertad.Data.Migrations
                     b.Property<string>("Items")
                         .HasColumnType("jsonb")
                         .HasColumnName("items");
+
+                    b.Property<int?>("PayerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("payer_id");
 
                     b.Property<string>("Purpose")
                         .IsRequired()
@@ -376,6 +622,12 @@ namespace Ertad.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_checkouts");
+
+                    b.HasIndex("ChargeId")
+                        .HasDatabaseName("ix_checkouts_charge_id");
+
+                    b.HasIndex("PayerId")
+                        .HasDatabaseName("ix_checkouts_payer_id");
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_checkouts_user_id");
@@ -457,6 +709,103 @@ namespace Ertad.Data.Migrations
                     b.ToTable("demo_bids", (string)null);
                 });
 
+            modelBuilder.Entity("Ertad.Data.Drop", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CaptainId")
+                        .HasColumnType("integer")
+                        .HasColumnName("captain_id");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("char(6)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("DeliveryDay")
+                        .HasColumnType("date")
+                        .HasColumnName("delivery_day");
+
+                    b.Property<TimeOnly?>("DoorFrom")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("door_from");
+
+                    b.Property<TimeOnly?>("DoorTo")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("door_to");
+
+                    b.Property<int>("HouseholdId")
+                        .HasColumnType("integer")
+                        .HasColumnName("household_id");
+
+                    b.Property<int?>("NextDropId")
+                        .HasColumnType("integer")
+                        .HasColumnName("next_drop_id");
+
+                    b.Property<int?>("PickupPointId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pickup_point_id");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("integer")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<bool>("ToldDayBefore")
+                        .HasColumnType("boolean")
+                        .HasColumnName("told_day_before");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.Property<string>("Way")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("way");
+
+                    b.Property<int>("WrongCodes")
+                        .HasColumnType("integer")
+                        .HasColumnName("wrong_codes");
+
+                    b.HasKey("Id")
+                        .HasName("pk_drops");
+
+                    b.HasIndex("CaptainId")
+                        .HasDatabaseName("ix_drops_captain_id");
+
+                    b.HasIndex("NextDropId")
+                        .HasDatabaseName("ix_drops_next_drop_id");
+
+                    b.HasIndex("PickupPointId")
+                        .HasDatabaseName("ix_drops_pickup_point_id");
+
+                    b.HasIndex("HouseholdId", "DeliveryDay")
+                        .HasDatabaseName("ix_drops_household_id_delivery_day");
+
+                    b.HasIndex("SupplierId", "DeliveryDay")
+                        .HasDatabaseName("ix_drops_supplier_id_delivery_day");
+
+                    b.HasIndex(new[] { "Code" }, "ux_drops_code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_drops_code")
+                        .HasFilter("closed_at is null");
+
+                    b.ToTable("drops", (string)null);
+                });
+
             modelBuilder.Entity("Ertad.Data.Group", b =>
                 {
                     b.Property<int>("Id")
@@ -478,6 +827,10 @@ namespace Ertad.Data.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("ceiling");
+
+                    b.Property<bool>("CeilingFromShop")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ceiling_from_shop");
 
                     b.Property<DateTimeOffset>("ClosesAt")
                         .HasColumnType("timestamp with time zone")
@@ -501,11 +854,6 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("date")
                         .HasColumnName("day");
 
-                    b.PrimitiveCollection<List<int>>("Eligible")
-                        .IsRequired()
-                        .HasColumnType("integer[]")
-                        .HasColumnName("eligible");
-
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
@@ -521,6 +869,10 @@ namespace Ertad.Data.Migrations
                     b.Property<DateTimeOffset?>("OrderedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ordered_at");
+
+                    b.Property<string>("PlaceKey")
+                        .HasColumnType("text")
+                        .HasColumnName("place_key");
 
                     b.Property<decimal?>("Price")
                         .HasPrecision(12, 2)
@@ -544,6 +896,10 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("rules");
 
+                    b.Property<int?>("SeasonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("season_id");
+
                     b.Property<decimal?>("ShopPrice")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
@@ -566,6 +922,10 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("stop_reason");
 
+                    b.Property<DateTimeOffset?>("TakesPlannedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("takes_planned_at");
+
                     b.Property<string>("WaitingFor")
                         .HasColumnType("text")
                         .HasColumnName("waiting_for");
@@ -584,6 +944,12 @@ namespace Ertad.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_groups_code");
 
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_groups_product_id");
+
+                    b.HasIndex("SeasonId")
+                        .HasDatabaseName("ix_groups_season_id");
+
                     b.HasIndex("WinningBidId")
                         .HasDatabaseName("ix_groups_winning_bid_id");
 
@@ -595,11 +961,6 @@ namespace Ertad.Data.Migrations
 
                     b.HasIndex("State", "OpensAt")
                         .HasDatabaseName("ix_groups_state_opens_at");
-
-                    b.HasIndex(new[] { "ProductId", "AreaId", "Day" }, "ux_groups_open")
-                        .IsUnique()
-                        .HasDatabaseName("ix_groups_product_id_area_id_day")
-                        .HasFilter("state in ('Open', 'Auction')");
 
                     b.ToTable("groups", (string)null);
                 });
@@ -685,6 +1046,14 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("area_id");
 
+                    b.Property<string>("BuildingKey")
+                        .HasColumnType("text")
+                        .HasColumnName("building_key");
+
+                    b.Property<string>("CardFingerprint")
+                        .HasColumnType("text")
+                        .HasColumnName("card_fingerprint");
+
                     b.Property<string>("CardRef")
                         .HasColumnType("text")
                         .HasColumnName("card_ref");
@@ -697,6 +1066,14 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
 
+                    b.Property<string>("CompanyCode")
+                        .HasColumnType("char(9)")
+                        .HasColumnName("company_code");
+
+                    b.Property<string>("CompanyName")
+                        .HasColumnType("text")
+                        .HasColumnName("company_name");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -704,6 +1081,14 @@ namespace Ertad.Data.Migrations
                     b.Property<string>("DemoAnswer")
                         .HasColumnType("text")
                         .HasColumnName("demo_answer");
+
+                    b.Property<DateOnly?>("DemoByHandDay")
+                        .HasColumnType("date")
+                        .HasColumnName("demo_by_hand_day");
+
+                    b.Property<string>("Flat")
+                        .HasColumnType("text")
+                        .HasColumnName("flat");
 
                     b.Property<bool>("HasBaby")
                         .HasColumnType("boolean")
@@ -713,10 +1098,25 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("has_pets");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Home")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset?>("MaybeUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("maybe_until");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
+
+                    b.Property<string>("HouseNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("number");
 
                     b.Property<int>("People")
                         .HasColumnType("integer")
@@ -731,10 +1131,22 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("prefers");
 
-                    b.Property<string[]>("SaveOn")
+                    b.PrimitiveCollection<List<string>>("SaveOn")
                         .IsRequired()
                         .HasColumnType("text[]")
                         .HasColumnName("save_on");
+
+                    b.Property<string>("Street")
+                        .HasColumnType("text")
+                        .HasColumnName("street");
+
+                    b.Property<string>("StreetKey")
+                        .HasColumnType("text")
+                        .HasColumnName("street_key");
+
+                    b.Property<string>("UsualOrder")
+                        .HasColumnType("text")
+                        .HasColumnName("usual_order");
 
                     b.HasKey("Id")
                         .HasName("pk_households");
@@ -742,8 +1154,24 @@ namespace Ertad.Data.Migrations
                     b.HasIndex("AreaId")
                         .HasDatabaseName("ix_households_area_id");
 
+                    b.HasIndex("BuildingKey")
+                        .HasDatabaseName("ix_households_building_key");
+
+                    b.HasIndex("CardFingerprint")
+                        .HasDatabaseName("ix_households_card_fingerprint");
+
+                    b.HasIndex("CompanyCode")
+                        .IsUnique()
+                        .HasDatabaseName("ix_households_company_code")
+                        .HasFilter("company_code is not null");
+
+                    b.HasIndex("StreetKey")
+                        .HasDatabaseName("ix_households_street_key");
+
                     b.ToTable("households", null, t =>
                         {
+                            t.HasCheckConstraint("ck_households_company", "(kind = 'Business' and company_name is not null and company_code ~ '^[0-9]{9}$') or (kind = 'Home' and company_name is null and company_code is null)");
+
                             t.HasCheckConstraint("ck_households_people", "people between 1 and 8");
                         });
                 });
@@ -979,9 +1407,17 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("cancel_until");
 
-                    b.Property<string>("Code")
-                        .HasColumnType("char(6)")
-                        .HasColumnName("code");
+                    b.Property<int?>("CaptainId")
+                        .HasColumnType("integer")
+                        .HasColumnName("captain_id");
+
+                    b.Property<bool>("CaptainMiss")
+                        .HasColumnType("boolean")
+                        .HasColumnName("captain_miss");
+
+                    b.Property<string>("CardFingerprint")
+                        .HasColumnType("text")
+                        .HasColumnName("card_fingerprint");
 
                     b.Property<decimal?>("Commission")
                         .HasPrecision(12, 2)
@@ -991,6 +1427,10 @@ namespace Ertad.Data.Migrations
                     b.Property<DateTimeOffset?>("ConfirmedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("confirmed_at");
+
+                    b.Property<string>("ConfirmedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("confirmed_by");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1005,6 +1445,11 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("date")
                         .HasColumnName("delivery_day");
 
+                    b.Property<decimal>("Disputed")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("disputed");
+
                     b.Property<TimeOnly?>("DoorFrom")
                         .HasColumnType("time without time zone")
                         .HasColumnName("door_from");
@@ -1013,17 +1458,76 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("time without time zone")
                         .HasColumnName("door_to");
 
+                    b.Property<int?>("DropId")
+                        .HasColumnType("integer")
+                        .HasColumnName("drop_id");
+
+                    b.Property<decimal?>("EarlyAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("early_amount");
+
+                    b.Property<decimal?>("EarlyFee")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("early_fee");
+
+                    b.Property<int?>("EarlyPayoutId")
+                        .HasColumnType("integer")
+                        .HasColumnName("early_payout_id");
+
+                    b.Property<DateTimeOffset?>("EarlySettledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("early_settled_at");
+
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
+
+                    b.Property<decimal>("ErtadRefunded")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("ertad_refunded");
+
+                    b.Property<bool>("Foreign")
+                        .HasColumnType("boolean")
+                        .HasColumnName("foreign");
 
                     b.Property<int>("GroupId")
                         .HasColumnType("integer")
                         .HasColumnName("group_id");
 
+                    b.Property<string>("HandOn")
+                        .HasColumnType("text")
+                        .HasColumnName("hand_on");
+
+                    b.Property<string>("HandOnCode")
+                        .HasColumnType("char(6)")
+                        .HasColumnName("hand_on_code");
+
+                    b.Property<DateTimeOffset?>("HandOnUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hand_on_until");
+
+                    b.Property<int>("HandOnWrongCodes")
+                        .HasColumnType("integer")
+                        .HasColumnName("hand_on_wrong_codes");
+
+                    b.Property<DateTimeOffset?>("HandedOnAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("handed_on_at");
+
                     b.Property<DateTimeOffset?>("HandedOverAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("handed_over_at");
+
+                    b.Property<int?>("HandoverCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("handover_count");
+
+                    b.Property<int?>("HeldBy")
+                        .HasColumnType("integer")
+                        .HasColumnName("held_by");
 
                     b.Property<int>("HoldNumber")
                         .HasColumnType("integer")
@@ -1037,9 +1541,17 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("household_id");
 
+                    b.Property<bool>("LastDayTold")
+                        .HasColumnType("boolean")
+                        .HasColumnName("last_day_told");
+
                     b.Property<bool>("Late")
                         .HasColumnType("boolean")
                         .HasColumnName("late");
+
+                    b.Property<string>("NewWay")
+                        .HasColumnType("text")
+                        .HasColumnName("new_way");
 
                     b.Property<DateTimeOffset?>("NobodyHomeAt")
                         .HasColumnType("timestamp with time zone")
@@ -1053,10 +1565,18 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("paid_out_at");
 
+                    b.Property<int?>("PayerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("payer_id");
+
                     b.Property<decimal?>("Payout")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("payout");
+
+                    b.Property<int?>("PayoutId")
+                        .HasColumnType("integer")
+                        .HasColumnName("payout_id");
 
                     b.Property<string>("Phone")
                         .HasColumnType("text")
@@ -1079,6 +1599,10 @@ namespace Ertad.Data.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("price");
+
+                    b.Property<DateTimeOffset?>("RateFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rate_from");
 
                     b.Property<DateTimeOffset?>("RatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1131,6 +1655,10 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("taken_at");
 
+                    b.Property<bool>("ThreeDs")
+                        .HasColumnType("boolean")
+                        .HasColumnName("three_ds");
+
                     b.Property<bool>("ToldDayBefore")
                         .HasColumnType("boolean")
                         .HasColumnName("told_day_before");
@@ -1145,16 +1673,38 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("way");
 
+                    b.Property<int?>("WindowIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("window_index");
+
                     b.Property<int>("WishId")
                         .HasColumnType("integer")
                         .HasColumnName("wish_id");
 
-                    b.Property<int>("WrongCodes")
-                        .HasColumnType("integer")
-                        .HasColumnName("wrong_codes");
+                    b.Property<string>("WorkerName")
+                        .HasColumnType("text")
+                        .HasColumnName("worker_name");
 
                     b.HasKey("Id")
                         .HasName("pk_orders");
+
+                    b.HasIndex("CaptainId")
+                        .HasDatabaseName("ix_orders_captain_id");
+
+                    b.HasIndex("DropId")
+                        .HasDatabaseName("ix_orders_drop_id");
+
+                    b.HasIndex("EarlyPayoutId")
+                        .HasDatabaseName("ix_orders_early_payout_id");
+
+                    b.HasIndex("HeldBy")
+                        .HasDatabaseName("ix_orders_held_by");
+
+                    b.HasIndex("PayerId")
+                        .HasDatabaseName("ix_orders_payer_id");
+
+                    b.HasIndex("PayoutId")
+                        .HasDatabaseName("ix_orders_payout_id");
 
                     b.HasIndex("PickupPointId")
                         .HasDatabaseName("ix_orders_pickup_point_id");
@@ -1175,14 +1725,19 @@ namespace Ertad.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_orders_wish_id_group_id");
 
-                    b.HasIndex(new[] { "Code" }, "ux_orders_code")
-                        .IsUnique()
-                        .HasDatabaseName("ix_orders_code")
-                        .HasFilter("state in ('Ordered', 'ReadyForPickup', 'HandedOver', 'NobodyHome')");
+                    b.HasIndex(new[] { "CancelUntil" }, "ix_orders_new_way")
+                        .HasDatabaseName("ix_orders_cancel_until")
+                        .HasFilter("new_way is not null");
 
                     b.ToTable("orders", null, t =>
                         {
-                            t.HasCheckConstraint("ck_orders_refunded", "refunded >= 0 and refunded <= total");
+                            t.HasCheckConstraint("ck_orders_disputed", "disputed >= 0");
+
+                            t.HasCheckConstraint("ck_orders_hand_on_code", "hand_on_code is null or way = 'Captain'");
+
+                            t.HasCheckConstraint("ck_orders_new_way", "new_way is null or state = 'Ordered'");
+
+                            t.HasCheckConstraint("ck_orders_refunded", "refunded >= 0 and refunded + disputed <= total");
 
                             t.HasCheckConstraint("ck_orders_stars", "stars is null or stars between 1 and 5");
                         });
@@ -1225,6 +1780,10 @@ namespace Ertad.Data.Migrations
                     b.Property<int>("SupplierOrderId")
                         .HasColumnType("integer")
                         .HasColumnName("supplier_order_id");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("text")
+                        .HasColumnName("text");
 
                     b.HasKey("Id")
                         .HasName("pk_pass_ons");
@@ -1315,6 +1874,124 @@ namespace Ertad.Data.Migrations
                     b.ToTable("password_requests", (string)null);
                 });
 
+            modelBuilder.Entity("Ertad.Data.Payer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CardFingerprint")
+                        .HasColumnType("text")
+                        .HasColumnName("card_fingerprint");
+
+                    b.Property<string>("CardRef")
+                        .HasColumnType("text")
+                        .HasColumnName("card_ref");
+
+                    b.Property<DateTimeOffset?>("CardSavedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("card_saved_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payers");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payers_user_id");
+
+                    b.ToTable("payers", (string)null);
+                });
+
+            modelBuilder.Entity("Ertad.Data.PayerLink", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<string>("EndedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("ended_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<int>("HouseholdId")
+                        .HasColumnType("integer")
+                        .HasColumnName("household_id");
+
+                    b.Property<string>("InvitedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("invited_by");
+
+                    b.Property<decimal>("MonthlyLimit")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("monthly_limit");
+
+                    b.Property<int?>("PayerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("payer_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("TokenHash")
+                        .HasColumnType("text")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payer_links");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payer_links_token_hash");
+
+                    b.HasIndex(new[] { "HouseholdId" }, "ux_payer_links_active")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payer_links_household_id")
+                        .HasFilter("state = 'Active'");
+
+                    b.HasIndex(new[] { "PayerId", "HouseholdId" }, "ux_payer_links_open")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payer_links_payer_id_household_id")
+                        .HasFilter("state in ('Invited','Active') and payer_id is not null");
+
+                    b.ToTable("payer_links", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payer_links_limit", "monthly_limit > 0");
+                        });
+                });
+
             modelBuilder.Entity("Ertad.Data.Payment", b =>
                 {
                     b.Property<int>("Id")
@@ -1324,10 +2001,26 @@ namespace Ertad.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AfterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("after_id");
+
                     b.Property<decimal>("Amount")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset?>("CalledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("called_at");
+
+                    b.Property<int?>("CardDisputeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("card_dispute_id");
+
+                    b.Property<int?>("ChargeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("charge_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1351,9 +2044,17 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("kind");
 
+                    b.Property<DateTimeOffset?>("NextTryAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_try_at");
+
                     b.Property<int?>("OrderId")
                         .HasColumnType("integer")
                         .HasColumnName("order_id");
+
+                    b.Property<int?>("PayoutId")
+                        .HasColumnType("integer")
+                        .HasColumnName("payout_id");
 
                     b.Property<int?>("PeriodId")
                         .HasColumnType("integer")
@@ -1389,8 +2090,21 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("supplier_id");
 
+                    b.Property<int>("Tries")
+                        .HasColumnType("integer")
+                        .HasColumnName("tries");
+
                     b.HasKey("Id")
                         .HasName("pk_payments");
+
+                    b.HasIndex("AfterId")
+                        .HasDatabaseName("ix_payments_after_id");
+
+                    b.HasIndex("CardDisputeId")
+                        .HasDatabaseName("ix_payments_card_dispute_id");
+
+                    b.HasIndex("ChargeId")
+                        .HasDatabaseName("ix_payments_charge_id");
 
                     b.HasIndex("HouseholdId")
                         .HasDatabaseName("ix_payments_household_id");
@@ -1399,8 +2113,15 @@ namespace Ertad.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_payments_key");
 
+                    b.HasIndex("NextTryAt")
+                        .HasDatabaseName("ix_payments_next_try_at")
+                        .HasFilter("next_try_at is not null");
+
                     b.HasIndex("OrderId")
                         .HasDatabaseName("ix_payments_order_id");
+
+                    b.HasIndex("PayoutId")
+                        .HasDatabaseName("ix_payments_payout_id");
 
                     b.HasIndex("PeriodId")
                         .HasDatabaseName("ix_payments_period_id");
@@ -1417,7 +2138,78 @@ namespace Ertad.Data.Migrations
                     b.HasIndex("State", "CreatedAt")
                         .HasDatabaseName("ix_payments_state_created_at");
 
+                    b.HasIndex("State", "NextTryAt")
+                        .HasDatabaseName("ix_payments_state_next_try_at");
+
                     b.ToTable("payments", (string)null);
+                });
+
+            modelBuilder.Entity("Ertad.Data.Payout", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Covered")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("covered");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("done_at");
+
+                    b.Property<decimal>("ErtadAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("ertad_amount");
+
+                    b.Property<string>("GivenBack")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("given_back");
+
+                    b.Property<int>("Orders")
+                        .HasColumnType("integer")
+                        .HasColumnName("orders");
+
+                    b.Property<decimal>("ReturnsAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("returns_amount");
+
+                    b.Property<decimal>("SupplierAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("supplier_amount");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("integer")
+                        .HasColumnName("supplier_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payouts");
+
+                    b.HasIndex("SupplierId", "Day")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payouts_supplier_id_day");
+
+                    b.ToTable("payouts", (string)null);
                 });
 
             modelBuilder.Entity("Ertad.Data.Period", b =>
@@ -1455,6 +2247,10 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("renew");
 
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
                     b.Property<DateTimeOffset>("StartsAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("starts_at");
@@ -1467,6 +2263,10 @@ namespace Ertad.Data.Migrations
                     b.Property<int?>("SupplierId")
                         .HasColumnType("integer")
                         .HasColumnName("supplier_id");
+
+                    b.Property<bool>("Waived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("waived");
 
                     b.HasKey("Id")
                         .HasName("pk_periods");
@@ -1514,9 +2314,17 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("address");
 
+                    b.Property<TimeOnly?>("Closes")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("closes");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<bool>("DaysChecked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("days_checked");
 
                     b.Property<string>("Hours")
                         .IsRequired()
@@ -1527,6 +2335,14 @@ namespace Ertad.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
+
+                    b.Property<short?>("OpenDays")
+                        .HasColumnType("smallint")
+                        .HasColumnName("open_days");
+
+                    b.Property<TimeOnly?>("Opens")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("opens");
 
                     b.Property<int>("SupplierId")
                         .HasColumnType("integer")
@@ -1539,7 +2355,175 @@ namespace Ertad.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_pickup_points_supplier_id_name");
 
-                    b.ToTable("pickup_points", (string)null);
+                    b.ToTable("pickup_points", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pickup_points_hours", "opens is null or closes is null or opens < closes");
+
+                            t.HasCheckConstraint("ck_pickup_points_open_days", "open_days is null or open_days between 1 and 127");
+                        });
+                });
+
+            modelBuilder.Entity("Ertad.Data.PriceReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AddressKey")
+                        .HasColumnType("text")
+                        .HasColumnName("address_key");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)")
+                        .HasColumnName("amount");
+
+                    b.Property<int>("AreaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("area_id");
+
+                    b.Property<string>("CardFingerprint")
+                        .HasColumnType("text")
+                        .HasColumnName("card_fingerprint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("HouseholdId")
+                        .HasColumnType("integer")
+                        .HasColumnName("household_id");
+
+                    b.Property<decimal>("Paid")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("paid");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer")
+                        .HasColumnName("product_id");
+
+                    b.Property<DateOnly>("SeenOn")
+                        .HasColumnType("date")
+                        .HasColumnName("seen_on");
+
+                    b.Property<string>("Shop")
+                        .HasColumnType("text")
+                        .HasColumnName("shop");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("Id")
+                        .HasName("pk_price_reports");
+
+                    b.HasIndex("AreaId")
+                        .HasDatabaseName("ix_price_reports_area_id");
+
+                    b.HasIndex("ProductId", "SeenOn")
+                        .HasDatabaseName("ix_price_reports_product_id_seen_on");
+
+                    b.HasIndex("HouseholdId", "ProductId", "SeenOn")
+                        .IsUnique()
+                        .HasDatabaseName("ix_price_reports_household_id_product_id_seen_on");
+
+                    b.ToTable("price_reports", (string)null);
+                });
+
+            modelBuilder.Entity("Ertad.Data.PriceRow", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.PrimitiveCollection<List<int>>("AreaIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("area_ids");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<short>("DayOffset")
+                        .HasColumnType("smallint")
+                        .HasColumnName("day_offset");
+
+                    b.Property<bool>("Door")
+                        .HasColumnType("boolean")
+                        .HasColumnName("door");
+
+                    b.Property<decimal>("LimitPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("limit_price");
+
+                    b.Property<decimal?>("Minimum")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)")
+                        .HasColumnName("minimum");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<DateTimeOffset?>("NoteAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("note_at");
+
+                    b.Property<bool>("On")
+                        .HasColumnType("boolean")
+                        .HasColumnName("on");
+
+                    b.Property<int?>("PickupPointId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pickup_point_id");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer")
+                        .HasColumnName("product_id");
+
+                    b.Property<DateTimeOffset>("SavedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("saved_at");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("integer")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<string>("Windows")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("windows");
+
+                    b.HasKey("Id")
+                        .HasName("pk_price_rows");
+
+                    b.HasIndex("PickupPointId")
+                        .HasDatabaseName("ix_price_rows_pickup_point_id");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_price_rows_product_id")
+                        .HasFilter("\"on\"");
+
+                    b.HasIndex("SupplierId")
+                        .HasDatabaseName("ix_price_rows_supplier_id");
+
+                    b.ToTable("price_rows", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_price_rows_day_offset", "day_offset between 0 and 2");
+
+                            t.HasCheckConstraint("ck_price_rows_limit", "limit_price > 0");
+
+                            t.HasCheckConstraint("ck_price_rows_way", "door or pickup_point_id is not null or windows is not null");
+                        });
                 });
 
             modelBuilder.Entity("Ertad.Data.Problem", b =>
@@ -1563,6 +2547,14 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("answered_at");
 
+                    b.Property<bool>("CaptainClaim")
+                        .HasColumnType("boolean")
+                        .HasColumnName("captain_claim");
+
+                    b.Property<int?>("CaptainId")
+                        .HasColumnType("integer")
+                        .HasColumnName("captain_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -1574,6 +2566,10 @@ namespace Ertad.Data.Migrations
                     b.Property<DateTimeOffset?>("DecidedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("decided_by");
 
                     b.Property<decimal?>("DecidedQuantity")
                         .HasPrecision(12, 3)
@@ -1592,6 +2588,15 @@ namespace Ertad.Data.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("integer")
                         .HasColumnName("order_id");
+
+                    b.Property<decimal?>("PartQuantity")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)")
+                        .HasColumnName("part_quantity");
+
+                    b.Property<DateTimeOffset?>("PartUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("part_until");
 
                     b.Property<decimal>("Quantity")
                         .HasPrecision(12, 3)
@@ -1620,11 +2625,14 @@ namespace Ertad.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_problems");
 
-                    b.HasIndex("HouseholdId")
-                        .HasDatabaseName("ix_problems_household_id");
+                    b.HasIndex("CaptainId")
+                        .HasDatabaseName("ix_problems_captain_id");
 
                     b.HasIndex("OrderId")
                         .HasDatabaseName("ix_problems_order_id");
+
+                    b.HasIndex("HouseholdId", "DecidedAt")
+                        .HasDatabaseName("ix_problems_household_id_decided_at");
 
                     b.HasIndex("State", "AnswerUntil")
                         .HasDatabaseName("ix_problems_state_answer_until");
@@ -1632,8 +2640,13 @@ namespace Ertad.Data.Migrations
                     b.HasIndex("State", "DecideUntil")
                         .HasDatabaseName("ix_problems_state_decide_until");
 
+                    b.HasIndex("State", "PartUntil")
+                        .HasDatabaseName("ix_problems_state_part_until");
+
                     b.ToTable("problems", null, t =>
                         {
+                            t.HasCheckConstraint("ck_problems_part", "part_quantity is null or (part_quantity > 0 and part_quantity < quantity)");
+
                             t.HasCheckConstraint("ck_problems_quantity", "quantity > 0");
                         });
                 });
@@ -1665,6 +2678,17 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("Drawing")
+                        .HasColumnType("text")
+                        .HasColumnName("drawing");
+
+                    b.Property<string>("GroupsBy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Area")
+                        .HasColumnName("groups_by");
+
                     b.Property<decimal>("Most")
                         .HasPrecision(12, 3)
                         .HasColumnType("numeric(12,3)")
@@ -1679,6 +2703,10 @@ namespace Ertad.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("search_words");
+
+                    b.Property<int?>("SeasonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("season_id");
 
                     b.Property<decimal>("Smallest")
                         .HasPrecision(12, 3)
@@ -1697,10 +2725,54 @@ namespace Ertad.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_products_name");
 
+                    b.HasIndex("SeasonId")
+                        .HasDatabaseName("ix_products_season_id");
+
                     b.ToTable("products", null, t =>
                         {
                             t.HasCheckConstraint("ck_products_amounts", "smallest > 0 and most >= smallest");
                         });
+                });
+
+            modelBuilder.Entity("Ertad.Data.ReconcileMismatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("done_at");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<string>("ProviderRef")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_ref");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reconcile_mismatches");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_reconcile_mismatches_key");
+
+                    b.ToTable("reconcile_mismatches", (string)null);
                 });
 
             modelBuilder.Entity("Ertad.Data.RecordEvent", b =>
@@ -1781,6 +2853,66 @@ namespace Ertad.Data.Migrations
                     b.ToTable("request_log", (string)null);
                 });
 
+            modelBuilder.Entity("Ertad.Data.Season", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean")
+                        .HasColumnName("active");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("FromDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("from_day");
+
+                    b.Property<int?>("FromMonth")
+                        .HasColumnType("integer")
+                        .HasColumnName("from_month");
+
+                    b.Property<int?>("FromOffset")
+                        .HasColumnType("integer")
+                        .HasColumnName("from_offset");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Rule")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rule");
+
+                    b.Property<int?>("ToDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("to_day");
+
+                    b.Property<int?>("ToMonth")
+                        .HasColumnType("integer")
+                        .HasColumnName("to_month");
+
+                    b.Property<int?>("ToOffset")
+                        .HasColumnType("integer")
+                        .HasColumnName("to_offset");
+
+                    b.HasKey("Id")
+                        .HasName("pk_seasons");
+
+                    b.ToTable("seasons", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_seasons_rule", "(rule = 'Fixed' and from_month is not null and from_day is not null and to_month is not null and to_day is not null) or (rule = 'Easter' and from_offset is not null and to_offset is not null and from_offset <= to_offset)");
+                        });
+                });
+
             modelBuilder.Entity("Ertad.Data.Settings", b =>
                 {
                     b.Property<int>("Id")
@@ -1812,6 +2944,10 @@ namespace Ertad.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("phone");
+
+                    b.Property<DateTimeOffset?>("ReconciledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reconciled_at");
 
                     b.Property<string>("Rules")
                         .IsRequired()
@@ -1883,6 +3019,10 @@ namespace Ertad.Data.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AddedByPayerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("added_by_payer_id");
 
                     b.Property<int?>("BasketId")
                         .HasColumnType("integer")
@@ -1994,6 +3134,13 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("LimitFrom")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Typed")
+                        .HasColumnName("limit_from");
+
                     b.Property<decimal?>("MaxPrice")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
@@ -2020,6 +3167,8 @@ namespace Ertad.Data.Migrations
                     b.ToTable("subscription_items", null, t =>
                         {
                             t.HasCheckConstraint("ck_subscription_items_auto_buy", "not auto_buy or max_price is not null");
+
+                            t.HasCheckConstraint("ck_subscription_items_limit_from", "limit_from = 'Typed' or auto_buy");
                         });
                 });
 
@@ -2037,6 +3186,14 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("integer[]")
                         .HasColumnName("area_ids");
 
+                    b.Property<bool>("AutoAccept")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_accept");
+
+                    b.Property<string>("CardFingerprint")
+                        .HasColumnType("text")
+                        .HasColumnName("card_fingerprint");
+
                     b.Property<string>("CardRef")
                         .HasColumnType("text")
                         .HasColumnName("card_ref");
@@ -2045,7 +3202,7 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("card_saved_at");
 
-                    b.Property<string[]>("Categories")
+                    b.PrimitiveCollection<List<string>>("Categories")
                         .IsRequired()
                         .HasColumnType("text[]")
                         .HasColumnName("categories");
@@ -2084,6 +3241,10 @@ namespace Ertad.Data.Migrations
                     b.Property<TimeOnly?>("DoorTo")
                         .HasColumnType("time without time zone")
                         .HasColumnName("door_to");
+
+                    b.Property<bool>("EarlyPayout")
+                        .HasColumnType("boolean")
+                        .HasColumnName("early_payout");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2139,6 +3300,11 @@ namespace Ertad.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_suppliers_name");
 
+                    b.HasIndex("PayoutRef")
+                        .IsUnique()
+                        .HasDatabaseName("ix_suppliers_payout_ref")
+                        .HasFilter("payout_ref is not null");
+
                     b.HasIndex("State")
                         .HasDatabaseName("ix_suppliers_state");
 
@@ -2152,6 +3318,74 @@ namespace Ertad.Data.Migrations
 
                             t.HasCheckConstraint("ck_suppliers_door", "door_from is null or door_from < door_to");
                         });
+                });
+
+            modelBuilder.Entity("Ertad.Data.SupplierCharge", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<int?>("CardDisputeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("card_dispute_id");
+
+                    b.Property<decimal>("Covered")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("covered");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_id");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("integer")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<int?>("SupplierOrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("supplier_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_supplier_charges");
+
+                    b.HasIndex("CardDisputeId")
+                        .HasDatabaseName("ix_supplier_charges_card_dispute_id");
+
+                    b.HasIndex("OrderId")
+                        .HasDatabaseName("ix_supplier_charges_order_id");
+
+                    b.HasIndex("SupplierId", "EndedAt")
+                        .HasDatabaseName("ix_supplier_charges_supplier_id_ended_at");
+
+                    b.HasIndex(new[] { "SupplierOrderId" }, "ux_supplier_charges_fee")
+                        .IsUnique()
+                        .HasDatabaseName("ix_supplier_charges_supplier_order_id")
+                        .HasFilter("kind = 'ExtraWinFee'");
+
+                    b.ToTable("supplier_charges", (string)null);
                 });
 
             modelBuilder.Entity("Ertad.Data.SupplierOrder", b =>
@@ -2178,10 +3412,6 @@ namespace Ertad.Data.Migrations
                     b.Property<string>("CancelReason")
                         .HasColumnType("text")
                         .HasColumnName("cancel_reason");
-
-                    b.Property<string>("CancelText")
-                        .HasColumnType("text")
-                        .HasColumnName("cancel_text");
 
                     b.Property<DateTimeOffset?>("CancelledAt")
                         .HasColumnType("timestamp with time zone")
@@ -2259,6 +3489,15 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<bool>("Foreign")
+                        .HasColumnType("boolean")
+                        .HasColumnName("foreign");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasColumnType("text")
@@ -2273,8 +3512,15 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("removed_at");
 
+                    b.Property<bool>("ThreeDs")
+                        .HasColumnType("boolean")
+                        .HasColumnName("three_ds");
+
                     b.HasKey("Ref")
                         .HasName("pk_test_provider_methods");
+
+                    b.HasIndex("Fingerprint")
+                        .HasDatabaseName("ix_test_provider_methods_fingerprint");
 
                     b.ToTable("test_provider_methods", (string)null);
                 });
@@ -2285,6 +3531,10 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("key");
 
+                    b.Property<string>("AccountRef")
+                        .HasColumnType("text")
+                        .HasColumnName("account_ref");
+
                     b.Property<decimal>("Amount")
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
@@ -2294,9 +3544,17 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("DisputeKind")
+                        .HasColumnType("text")
+                        .HasColumnName("dispute_kind");
+
                     b.Property<string>("Error")
                         .HasColumnType("text")
                         .HasColumnName("error");
+
+                    b.Property<bool>("FromErtad")
+                        .HasColumnType("boolean")
+                        .HasColumnName("from_ertad");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -2315,10 +3573,18 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("parent_ref");
 
+                    b.Property<string>("Record")
+                        .HasColumnType("text")
+                        .HasColumnName("record");
+
                     b.Property<string>("Ref")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("ref");
+
+                    b.Property<string>("Split")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("split");
 
                     b.HasKey("Key")
                         .HasName("pk_test_provider_ops");
@@ -2368,6 +3634,14 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
 
+                    b.Property<DateTimeOffset?>("RecoveryAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recovery_at");
+
+                    b.Property<string>("RecoveryHash")
+                        .HasColumnType("text")
+                        .HasColumnName("recovery_hash");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("text")
@@ -2399,6 +3673,10 @@ namespace Ertad.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AddedByPayerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("added_by_payer_id");
+
                     b.Property<decimal?>("Amount")
                         .HasPrecision(12, 3)
                         .HasColumnType("numeric(12,3)")
@@ -2411,6 +3689,14 @@ namespace Ertad.Data.Migrations
                     b.Property<bool>("AutoBuy")
                         .HasColumnType("boolean")
                         .HasColumnName("auto_buy");
+
+                    b.Property<bool>("Bound")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bound");
+
+                    b.Property<bool?>("CountedAtEnd")
+                        .HasColumnType("boolean")
+                        .HasColumnName("counted_at_end");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -2468,6 +3754,13 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("lasts_until");
 
+                    b.Property<string>("LimitFrom")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Typed")
+                        .HasColumnName("limit_from");
+
                     b.Property<int?>("MadeBy")
                         .HasColumnType("integer")
                         .HasColumnName("made_by");
@@ -2502,6 +3795,10 @@ namespace Ertad.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("way");
 
+                    b.Property<int?>("WindowIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("window_index");
+
                     b.HasKey("Id")
                         .HasName("pk_wishes");
 
@@ -2535,6 +3832,8 @@ namespace Ertad.Data.Migrations
                             t.HasCheckConstraint("ck_wishes_auto_buy", "not auto_buy or max_price is not null");
 
                             t.HasCheckConstraint("ck_wishes_group", "group_id is not null or state not in ('InGroup', 'Asked', 'Yes', 'No', 'Ordered')");
+
+                            t.HasCheckConstraint("ck_wishes_limit_from", "limit_from = 'Typed' or auto_buy");
 
                             t.HasCheckConstraint("ck_wishes_what", "product_id is not null or free_text is not null");
                         });
@@ -2574,6 +3873,12 @@ namespace Ertad.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_bids_pickup_points_pickup_point_id");
 
+                    b.HasOne("Ertad.Data.PriceRow", null)
+                        .WithMany()
+                        .HasForeignKey("PriceRowId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_bids_price_rows_price_row_id");
+
                     b.HasOne("Ertad.Data.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
@@ -2598,8 +3903,69 @@ namespace Ertad.Data.Migrations
                         .HasConstraintName("fk_bid_versions_bids_bid_id");
                 });
 
+            modelBuilder.Entity("Ertad.Data.Captain", b =>
+                {
+                    b.HasOne("Ertad.Data.Area", null)
+                        .WithMany()
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_captains_areas_area_id");
+
+                    b.HasOne("Ertad.Data.Household", "Household")
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_captains_households_household_id");
+
+                    b.Navigation("Household");
+                });
+
+            modelBuilder.Entity("Ertad.Data.CardDispute", b =>
+                {
+                    b.HasOne("Ertad.Data.Household", null)
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_disputes_households_household_id");
+
+                    b.HasOne("Ertad.Data.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_disputes_orders_order_id");
+
+                    b.HasOne("Ertad.Data.Payer", null)
+                        .WithMany()
+                        .HasForeignKey("PayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_card_disputes_payers_payer_id");
+
+                    b.HasOne("Ertad.Data.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_disputes_suppliers_supplier_id");
+                });
+
             modelBuilder.Entity("Ertad.Data.Checkout", b =>
                 {
+                    b.HasOne("Ertad.Data.SupplierCharge", null)
+                        .WithMany()
+                        .HasForeignKey("ChargeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_checkouts_supplier_charges_charge_id");
+
+                    b.HasOne("Ertad.Data.Payer", null)
+                        .WithMany()
+                        .HasForeignKey("PayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_checkouts_payers_payer_id");
+
                     b.HasOne("Ertad.Data.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -2625,6 +3991,41 @@ namespace Ertad.Data.Migrations
                         .HasConstraintName("fk_demo_bids_suppliers_supplier_id");
                 });
 
+            modelBuilder.Entity("Ertad.Data.Drop", b =>
+                {
+                    b.HasOne("Ertad.Data.Captain", null)
+                        .WithMany()
+                        .HasForeignKey("CaptainId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_drops_captains_captain_id");
+
+                    b.HasOne("Ertad.Data.Household", null)
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_drops_households_household_id");
+
+                    b.HasOne("Ertad.Data.Drop", null)
+                        .WithMany()
+                        .HasForeignKey("NextDropId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_drops_drops_next_drop_id");
+
+                    b.HasOne("Ertad.Data.PickupPoint", null)
+                        .WithMany()
+                        .HasForeignKey("PickupPointId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_drops_pickup_points_pickup_point_id");
+
+                    b.HasOne("Ertad.Data.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_drops_suppliers_supplier_id");
+                });
+
             modelBuilder.Entity("Ertad.Data.Group", b =>
                 {
                     b.HasOne("Ertad.Data.Area", "Area")
@@ -2640,6 +4041,12 @@ namespace Ertad.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_groups_products_product_id");
+
+                    b.HasOne("Ertad.Data.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_groups_seasons_season_id");
 
                     b.HasOne("Ertad.Data.Bid", "WinningBid")
                         .WithMany()
@@ -2750,6 +4157,24 @@ namespace Ertad.Data.Migrations
 
             modelBuilder.Entity("Ertad.Data.Order", b =>
                 {
+                    b.HasOne("Ertad.Data.Captain", null)
+                        .WithMany()
+                        .HasForeignKey("CaptainId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_captains_captain_id");
+
+                    b.HasOne("Ertad.Data.Drop", "Drop")
+                        .WithMany()
+                        .HasForeignKey("DropId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_drops_drop_id");
+
+                    b.HasOne("Ertad.Data.Payout", null)
+                        .WithMany()
+                        .HasForeignKey("EarlyPayoutId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_payouts_early_payout_id");
+
                     b.HasOne("Ertad.Data.Group", "Group")
                         .WithMany()
                         .HasForeignKey("GroupId")
@@ -2757,12 +4182,30 @@ namespace Ertad.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_orders_groups_group_id");
 
+                    b.HasOne("Ertad.Data.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("HeldBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_suppliers_held_by");
+
                     b.HasOne("Ertad.Data.Household", "Household")
                         .WithMany()
                         .HasForeignKey("HouseholdId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_orders_households_household_id");
+
+                    b.HasOne("Ertad.Data.Payer", null)
+                        .WithMany()
+                        .HasForeignKey("PayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_payers_payer_id");
+
+                    b.HasOne("Ertad.Data.Payout", null)
+                        .WithMany()
+                        .HasForeignKey("PayoutId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_payouts_payout_id");
 
                     b.HasOne("Ertad.Data.PickupPoint", "PickupPoint")
                         .WithMany()
@@ -2782,6 +4225,8 @@ namespace Ertad.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_orders_wishes_wish_id");
+
+                    b.Navigation("Drop");
 
                     b.Navigation("Group");
 
@@ -2830,8 +4275,58 @@ namespace Ertad.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Ertad.Data.Payer", b =>
+                {
+                    b.HasOne("Ertad.Data.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payers_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Ertad.Data.PayerLink", b =>
+                {
+                    b.HasOne("Ertad.Data.Household", "Household")
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payer_links_households_household_id");
+
+                    b.HasOne("Ertad.Data.Payer", "Payer")
+                        .WithMany()
+                        .HasForeignKey("PayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_payer_links_payers_payer_id");
+
+                    b.Navigation("Household");
+
+                    b.Navigation("Payer");
+                });
+
             modelBuilder.Entity("Ertad.Data.Payment", b =>
                 {
+                    b.HasOne("Ertad.Data.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("AfterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_payments_payments_after_id");
+
+                    b.HasOne("Ertad.Data.CardDispute", null)
+                        .WithMany()
+                        .HasForeignKey("CardDisputeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_payments_card_disputes_card_dispute_id");
+
+                    b.HasOne("Ertad.Data.SupplierCharge", null)
+                        .WithMany()
+                        .HasForeignKey("ChargeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_payments_supplier_charges_charge_id");
+
                     b.HasOne("Ertad.Data.Household", null)
                         .WithMany()
                         .HasForeignKey("HouseholdId")
@@ -2843,6 +4338,12 @@ namespace Ertad.Data.Migrations
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_payments_orders_order_id");
+
+                    b.HasOne("Ertad.Data.Payout", null)
+                        .WithMany()
+                        .HasForeignKey("PayoutId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_payments_payouts_payout_id");
 
                     b.HasOne("Ertad.Data.Period", null)
                         .WithMany()
@@ -2867,6 +4368,16 @@ namespace Ertad.Data.Migrations
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_payments_suppliers_supplier_id");
+                });
+
+            modelBuilder.Entity("Ertad.Data.Payout", b =>
+                {
+                    b.HasOne("Ertad.Data.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payouts_suppliers_supplier_id");
                 });
 
             modelBuilder.Entity("Ertad.Data.Period", b =>
@@ -2894,8 +4405,63 @@ namespace Ertad.Data.Migrations
                         .HasConstraintName("fk_pickup_points_suppliers_supplier_id");
                 });
 
+            modelBuilder.Entity("Ertad.Data.PriceReport", b =>
+                {
+                    b.HasOne("Ertad.Data.Area", null)
+                        .WithMany()
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_price_reports_areas_area_id");
+
+                    b.HasOne("Ertad.Data.Household", null)
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_price_reports_households_household_id");
+
+                    b.HasOne("Ertad.Data.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_price_reports_products_product_id");
+                });
+
+            modelBuilder.Entity("Ertad.Data.PriceRow", b =>
+                {
+                    b.HasOne("Ertad.Data.PickupPoint", null)
+                        .WithMany()
+                        .HasForeignKey("PickupPointId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_price_rows_pickup_points_pickup_point_id");
+
+                    b.HasOne("Ertad.Data.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_price_rows_products_product_id");
+
+                    b.HasOne("Ertad.Data.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_price_rows_suppliers_supplier_id");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Ertad.Data.Problem", b =>
                 {
+                    b.HasOne("Ertad.Data.Captain", null)
+                        .WithMany()
+                        .HasForeignKey("CaptainId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_problems_captains_captain_id");
+
                     b.HasOne("Ertad.Data.Household", null)
                         .WithMany()
                         .HasForeignKey("HouseholdId")
@@ -2911,6 +4477,17 @@ namespace Ertad.Data.Migrations
                         .HasConstraintName("fk_problems_orders_order_id");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Ertad.Data.Product", b =>
+                {
+                    b.HasOne("Ertad.Data.Season", "Season")
+                        .WithMany()
+                        .HasForeignKey("SeasonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_products_seasons_season_id");
+
+                    b.Navigation("Season");
                 });
 
             modelBuilder.Entity("Ertad.Data.RecordEvent", b =>
@@ -2999,6 +4576,34 @@ namespace Ertad.Data.Migrations
                         .HasConstraintName("fk_suppliers_users_user_id");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Ertad.Data.SupplierCharge", b =>
+                {
+                    b.HasOne("Ertad.Data.CardDispute", null)
+                        .WithMany()
+                        .HasForeignKey("CardDisputeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_supplier_charges_card_disputes_card_dispute_id");
+
+                    b.HasOne("Ertad.Data.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_supplier_charges_orders_order_id");
+
+                    b.HasOne("Ertad.Data.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_supplier_charges_suppliers_supplier_id");
+
+                    b.HasOne("Ertad.Data.SupplierOrder", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_supplier_charges_supplier_orders_supplier_order_id");
                 });
 
             modelBuilder.Entity("Ertad.Data.SupplierOrder", b =>

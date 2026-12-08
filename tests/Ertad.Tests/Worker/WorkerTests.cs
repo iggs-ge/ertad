@@ -82,7 +82,7 @@ public class WorkerTests(TestDatabase database) : FlowTest(database)
         foreach (var (home, _) in buyers)
             Assert.Single(notices, n => n.HouseholdId == home.Id && n.Kind == NotificationKind.Tomorrow && n.Lines.Count == 1);
         Assert.Single(notices, n => n.Kind == NotificationKind.DeliveryTomorrow);
-        Assert.Equal(2, await db.Payments.CountAsync(p => p.Kind == PaymentKind.Payout));
+        Assert.Equal(1, await db.Payments.CountAsync(p => p.Kind == PaymentKind.Payout)); // one daily payout per supplier (6.5)
     }
 
     [Fact]

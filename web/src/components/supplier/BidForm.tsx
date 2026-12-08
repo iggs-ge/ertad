@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { ApiError } from '../../api/client'
 import { usePlaceBid, usePreviewBid } from '../../api/supplier'
-import type { AuctionPage, BidForm as Form, BidInput, BidView, Day, Unit } from '../../api/types'
+import type { AuctionPage, BidForm as Form, BidInput, BidView, Day, ErrorCode, Unit } from '../../api/types'
 import { amount, day, money } from '../../lib/format'
 import { Checkbox, ClockField, fieldError, MoneyField, NumberField, Segmented, SelectField, SuggestPrice } from '../forms'
 import { useToast } from '../toast'
-import { Actions, Button, IconButton, Notice, Sum } from '../ui'
+import { Actions, Button, ButtonLink, ConfirmDialog, IconButton, Notice, Sum } from '../ui'
 import { rate } from '../work'
+import { ServiceWindows, windowsReady, type WindowDraft } from './ServiceWindows'
 
 interface Step {
   from: number | null
@@ -15,8 +17,12 @@ interface Step {
 /**
  * S-3.2: price per unit, up to 3 lower prices for more, minimum, delivery day and ways. While typing, the server says what the bid
  * would mean (total, commission, payout) and why it would be refused (S-3.3). After a refusal the form keeps everything.
+ * P-4: a price below the floor (`minPrice`) is not sent; the server's sentence says why. A price at or below `askAtOrBelow`, or a 409
+ * `confirmNeeded`, asks once: "Place it" sends the same bid with `confirmed`, "Change it" goes back to the price.
+ * DESIGN.md 9: a bid binds, so it is never sent before its totals were shown: a tap before the answer asks for them ("Check the totals") and places nothing.
+ * `justPlaced`: a bid was placed a moment ago. The page keeps it, as the form starts anew after the own bid changed.
  */
-export function BidForm({ auction, form }: { auction: AuctionPage; form: Form }) {
+export function BidForm({ auction, form, justPlaced, onPlaced }: { auction: AuctionPage; form: Form; justPlaced: boolean; onPlaced: () => void }) {
   const unit = auction.product.unit
   const mine = auction.myBid
   const place = usePlaceBid(auction.groupId)
@@ -31,19 +37,38 @@ export function BidForm({ auction, form }: { auction: AuctionPage; form: Form })
   const [window, setWindow] = useState(mine?.door ?? form.door ?? { from: '17:00', to: '20:00' })
   const [pickup, setPickup] = useState(form.points.length > 0 && (mine ? mine.pickupPoint !== null : true))
   const [pointId, setPointId] = useState(String(mine?.pickupPoint?.id ?? form.points[0]?.id ?? ''))
+  // S-9.1: a service bids visit windows instead of a day, door and point.
+  const [windows, setWindows] = useState<WindowDraft[]>([{ day: form.days[form.days.length - 1] ?? '', from: '10:00', to: '14:00', visits: null }])
 
   const stepsDone = steps.every((x) => x.from !== null && x.price !== null)
   const input: BidInput | null =
-    price !== null && deliveryDay !== null && stepsDone && (door || pickup)
-      ? {
-          price,
-          steps: steps.map((x) => ({ from: x.from!, price: x.price! })),
-          minimum,
-          deliveryDay,
-          door: door ? window : null,
-          pickupPointId: pickup ? Number(pointId) : null,
-        }
-      : null
+    price === null || !stepsDone
+      ? null
+      : form.service
+        ? windowsReady(windows)
+          ? {
+              price,
+              steps: steps.map((x) => ({ from: x.from!, price: x.price! })),
+              minimum,
+              deliveryDay: windows[0].day,
+              door: null,
+              pickupPointId: null,
+              windows: windows.map((x) => ({ day: x.day, from: x.from, to: x.to, visits: x.visits! })),
+              confirmed: false,
+            }
+          : null
+        : deliveryDay !== null && (door || pickup)
+          ? {
+              price,
+              steps: steps.map((x) => ({ from: x.from!, price: x.price! })),
+              minimum,
+              deliveryDay,
+              door: door ? window : null,
+              pickupPointId: pickup ? Number(pointId) : null,
+              windows: null,
+              confirmed: false,
+            }
+          : null
   const text = input && JSON.stringify(input)
 
   // Ask the server what the bid would mean, a moment after the last key.
@@ -65,22 +90,46 @@ export function BidForm({ auction, form }: { auction: AuctionPage; form: Form })
   }, [text, ask])
   const shown = seen && seen.text === text ? seen.answer : null
 
-  function submit(e: FormEvent) {
-    e.preventDefault()
-    if (!input) return
-    place.mutate(input, {
+  // The button stays usable in the last minutes: a try says at the day buttons what is missing (the fields say their own).
+  const [tried, setTried] = useState(false)
+  // P-4: the question asked once before a bid far below the lowest price, in the server's words.
+  const [question, setQuestion] = useState<string | null>(null)
+  // A price below the floor: the server's sentence, from the preview of this very bid.
+  const [floor, setFloor] = useState<string | null>(null)
+  const prices = input ? [input.price, ...input.steps.map((x) => x.price)] : []
+
+  function send(bid: BidInput) {
+    place.mutate(bid, {
       onSuccess: () => {
         toast({
-          text: `Your bid of ${money(input.price)} per ${unit} is placed`,
+          text: `Your bid of ${money(bid.price)} per ${unit} is placed`,
         })
+        setQuestion(null)
         setPrice(null)
+        onPlaced()
+      },
+      onError: (error) => {
+        if (error instanceof ApiError && error.code === 'confirmNeeded') setQuestion(error.message)
       },
     })
   }
 
-  const error = place.error
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    setTried(true)
+    setFloor(null)
+    if (!input) return
+    if (!shown) return ask(input, { onSuccess: (answer) => setSeen({ text: text!, answer }) })
+    // Below the floor the server would refuse it anyway; with its sentence at hand the bid is not sent. Without it the server says it.
+    if (prices.some((x) => x < form.minPrice) && shown?.refusal) return setFloor(shown.refusal)
+    if (prices.some((x) => x <= form.askAtOrBelow) && shown?.confirm) return setQuestion(shown.confirm)
+    send(input)
+  }
+
+  // The question of confirmNeeded is shown in its dialog, not as an error under the button.
+  const error = place.error instanceof ApiError && place.error.code === 'confirmNeeded' ? null : place.error
   return (
-    <form onSubmit={submit} className="space-y-5" noValidate={false}>
+    <form onSubmit={submit} className="space-y-5">
       <div className="space-y-2">
         <MoneyField
           label={mine ? 'Your new price' : 'Your price'}
@@ -93,7 +142,9 @@ export function BidForm({ auction, form }: { auction: AuctionPage; form: Form })
           hint={<SuggestPrice price={form.maxPrice} text="The highest price allowed now is" onUse={setPrice} />}
           error={fieldError(error, 'price')}
         />
-        <p className="text-sm text-muted">All-inclusive: goods, delivery, taxes and the commission. {form.rateText}</p>
+        <p className="text-sm text-muted">
+          All-inclusive: {form.service ? 'the work, travel' : 'goods, delivery'}, taxes and the commission. Commission {form.rateText}
+        </p>
       </div>
 
       <Steps unit={unit} steps={steps} onChange={setSteps} error={error} />
@@ -111,7 +162,18 @@ export function BidForm({ auction, form }: { auction: AuctionPage; form: Form })
         error={fieldError(error, 'minimum')}
       />
 
-      <Segmented label="Delivery day" showLabel value={deliveryDay ?? ''} onChange={setDeliveryDay} options={form.days.map((x) => ({ value: x, label: day(x) }))} />
+      {form.service ? (
+        <ServiceWindows days={form.days.map((x) => ({ value: x, label: day(x) }))} value={windows} onChange={setWindows} error={error} />
+      ) : (
+        <>
+      <Segmented
+        label="Delivery day"
+        showLabel
+        value={deliveryDay ?? ''}
+        onChange={setDeliveryDay}
+        options={form.days.map((x) => ({ value: x, label: day(x) }))}
+        error={tried && deliveryDay === null ? 'Choose a delivery day.' : undefined}
+      />
 
       <fieldset className="space-y-1">
         <legend className="mb-1 text-[15px] font-medium">How you deliver</legend>
@@ -151,6 +213,8 @@ export function BidForm({ auction, form }: { auction: AuctionPage; form: Form })
         {!door && !pickup && <p className="text-sm text-bad">Choose at least one way.</p>}
         {fieldError(error, 'door') && <p className="text-sm text-bad">{fieldError(error, 'door')}</p>}
       </fieldset>
+        </>
+      )}
 
       <div role="status" aria-live="polite">
         {shown && (
@@ -162,28 +226,69 @@ export function BidForm({ auction, form }: { auction: AuctionPage; form: Form })
               lines={[
                 { label: 'Households pay', value: money(shown.total) },
                 {
-                  label: `Commission ${rate(form.commissionPercent)}`,
+                  label: `Commission ${rate(form.commissionPercent)}, at least the minimum`,
                   value: `− ${money(shown.commission)}`,
                 },
               ]}
-              total={{ label: 'You get', value: money(shown.payout) }}
+              total={{ label: shown.fee === null ? 'You get' : 'You get, before a fee', value: money(shown.payout) }}
             />
+            <p className="text-[15px]">{shown.totals}</p>
+            {/* P-21: information only; Ertad pays the provider's fees. */}
+            {form.feeGuess && <p className="text-sm text-muted">{form.feeGuess}</p>}
+            {/* P-15: the fee is the server's number; the browser does not take it off. */}
+            {shown.fee !== null && (
+              <p className="flex justify-between gap-4 text-[15px] tabular-nums">
+                <span>Extra-win fee, if this win counts as one</span>
+                <span>− {money(shown.fee)}</span>
+              </p>
+            )}
             {shown.removedSteps.length > 0 && (
-              <p className="text-sm">These lower prices are not below your new price and are left out: {shown.removedSteps.map((x) => `from ${amount(x.from, unit)} ${money(x.price)}`).join(', ')}.</p>
+              <p className="text-sm">
+                These lower prices are not below your new price and are left out: {shown.removedSteps.map((x) => `from ${amount(x.from, unit)} ${money(x.price)}`).join(', ')}.
+              </p>
             )}
             {shown.refusal && <Notice tone="warn">{shown.refusal}</Notice>}
           </div>
         )}
       </div>
 
-      <Actions error={error}>
-        <Button type="submit" kind="primary" busy={place.isPending} disabled={!input}>
-          {mine ? 'Lower my bid' : 'Place my bid'}
+      {/* P-15: on Free, whenever this win could be a counted extra win. */}
+      {(shown?.extraWinText ?? form.extraWinText) && <Notice title="Extra-win fee">{shown?.extraWinText ?? form.extraWinText}</Notice>}
+
+      {floor && <p className="text-[15px] font-medium text-bad" role="alert">{floor}</p>}
+      <Actions error={error ?? preview.error}>
+        <Button type="submit" kind="primary" busy={place.isPending || (input !== null && !shown && preview.isPending)} disabled={justPlaced}>
+          {input && !shown ? 'Check the totals' : mine ? 'Lower my bid' : 'Place my bid'}
         </Button>
+        {error instanceof ApiError && <RefusalLink text={error.message} code={error.code} />}
       </Actions>
       <p className="text-sm text-muted">A bid cannot be withdrawn. It binds until the auction ends.</p>
+      {question && input && (
+        <ConfirmDialog
+          title="Place this bid?"
+          confirm="Place it"
+          cancel="Change it"
+          busy={place.isPending}
+          error={place.error instanceof ApiError && place.error.code === 'confirmNeeded' ? null : place.error}
+          onConfirm={() => send({ ...input, confirmed: true })}
+          onClose={() => setQuestion(null)}
+        >
+          <p>{question}</p>
+        </ConfirmDialog>
+      )}
     </form>
   )
+}
+
+/**
+ * Where a refusal of 8.3 is lifted (S-1.5, S-2.2): the profile for categories, areas and the payout account, Pro for the Free win limit.
+ * The sentence is the server's; it is checked at every bid (0.5), so it may come while the form is open.
+ */
+export function RefusalLink({ text, code = null }: { text: string; code?: ErrorCode | null }) {
+  if (code === 'debtOwed') return <ButtonLink to="/supplier/money">Pay now</ButtonLink>
+  if (code === 'notEligible' || code === 'noPayoutAccount' || /your profile|payout account/i.test(text)) return <ButtonLink to="/supplier/profile">Open your profile</ButtonLink>
+  if (code === 'planLimit' || /\b(Free|Pro)\b/.test(text)) return <ButtonLink to="/supplier/profile#plan">See Pro</ButtonLink>
+  return null
 }
 
 /** The day of the own bid, or the delivery day itself when the supplier has not chosen yet. */
@@ -212,7 +317,14 @@ function Steps({ unit, steps, onChange, error }: { unit: Unit; steps: Step[]; on
               onChange={(from) => set(i, { ...x, from })}
               error={fieldError(error, `steps[${i}].from`)}
             />
-            <MoneyField label={`Price (${i + 1})`} unit={unit} required value={x.price} onChange={(price) => set(i, { ...x, price })} error={fieldError(error, `steps[${i}].price`)} />
+            <MoneyField
+              label={`Price (${i + 1})`}
+              unit={unit}
+              required
+              value={x.price}
+              onChange={(price) => set(i, { ...x, price })}
+              error={fieldError(error, `steps[${i}].price`)}
+            />
             <IconButton icon="remove" label={`Remove lower price ${i + 1}`} onClick={() => onChange(steps.filter((_, j) => j !== i))} />
           </li>
         ))}

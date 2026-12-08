@@ -22,6 +22,14 @@ public sealed partial class Validation
         return false;
     }
 
+    /// <summary>Category keys only from the categories table, each once at most (products, supplier profiles, save-on).</summary>
+    public bool Categories(IReadOnlyCollection<string>? keys, IReadOnlySet<string> known, string field) =>
+        Check(keys is not null && keys.Count <= known.Count && keys.All(known.Contains), field, "Choose categories from the list.");
+
+    /// <summary>A long-lead category (categories.long_lead, ordered long ahead) does not repeat: not in a subscription, a basket or a repeating wish.</summary>
+    public bool Repeats(Product product, IReadOnlyDictionary<string, Category> categories, string field) =>
+        categories.GetValueOrDefault(product.Category) is not { LongLead: true } category || Check(false, field, $"{category.Name} cannot repeat.");
+
     public void ThrowIfFailed()
     {
         if (_errors.Count > 0)
@@ -72,12 +80,12 @@ public sealed partial class Validation
         Check(amount > 0 && amount <= MaxNumber && decimal.Round(amount, 3) == amount, field, "Enter an amount above 0 with at most 3 decimals.");
 
     /// <summary>An amount a household can want.</summary>
-    public void AmountOf(Product product, decimal amount, string field)
+    public void AmountOf(Product product, decimal amount, string field, decimal most)
     {
         if (!Amount(amount, field))
             return;
         if (Check(amount % product.Smallest == 0, field, $"It is sold in steps of {Texts.Amount(product.Smallest, product.Unit)}."))
-            Check(amount <= product.Most, field, $"At most {Texts.Amount(product.Most, product.Unit)} for one household.");
+            Check(amount <= most, field, $"At most {Texts.Amount(most, product.Unit)} for one household.");
     }
 
     public void HighestPrice(decimal? maxPrice, bool autoBuy, string path = "")

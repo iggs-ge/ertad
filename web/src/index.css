@@ -70,6 +70,12 @@
 
   /* A lit window: one household. Nothing else is this yellow. */
   --color-lamp: #f7c548;
+  /* A window lit from abroad: a payer's home (M-12). Moonlight blue, only on the wall, always with the words "paid from abroad". */
+  --color-far: #9fd3f5;
+
+  /* The season: a seasonal event's mark and its chip (owner 3). Vine green-gold, never a state, always with the event's name. */
+  --color-season: light-dark(#5a5f0f, #d5dc7c);
+  --color-season-soft: light-dark(#eef0d6, #2c2e14);
 
   /* States, each with a soft ground. Always with an icon or a word. */
   --color-good: light-dark(#17693d, #7ad6a0);
@@ -111,14 +117,24 @@
 
 @layer base {
   :root {
-    /* Painted walls behind the category drawings. Only there. */
-    --tile-foodBasics: light-dark(#f3dfb4, #4a3c1f);
-    --tile-freshProduce: light-dark(#cfe5c4, #2b4229);
-    --tile-dairyBreakfast: light-dark(#c9e0ee, #24404f);
+    /* Painted walls behind the product drawings (G-17), one per drawing. Only there. */
+    --tile-grains: light-dark(#f3dfb4, #4a3c1f);
+    --tile-rootVeg: light-dark(#e9d9bf, #4a3a24);
+    --tile-fruit: light-dark(#cfe5c4, #2b4229);
+    --tile-honey: light-dark(#f6e2b0, #4d3b16);
+    --tile-dairy: light-dark(#c9e0ee, #24404f);
+    --tile-eggs: light-dark(#efe2d2, #46392c);
     --tile-cleaning: light-dark(#c4e6df, #1f4540);
     --tile-baby: light-dark(#f8d3d3, #512f33);
-    --tile-pets: light-dark(#f4d2b8, #9a6c49);
-    --tile-homeElectronics: light-dark(#d9d3ee, #7f76ad);
+    --tile-pets: light-dark(#f4d2b8, #6b4a33);
+    --tile-electronics: light-dark(#d9d3ee, #3f3a5c);
+    --tile-fuel: light-dark(#f1d0c4, #4c2b24);
+    --tile-water: light-dark(#d3e9f5, #213f52);
+    --tile-feast: light-dark(#eed3dc, #4a2633);
+    --tile-school: light-dark(#d2e2f0, #243a4f);
+    --tile-service: light-dark(#dde3e8, #2f3a42);
+    /* The neutral tile: the first letter, for a family without a drawing. Never a wrong picture. */
+    --tile-letter: var(--color-well);
 
     color-scheme: light dark;
     accent-color: var(--color-accent);

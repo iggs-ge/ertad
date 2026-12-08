@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router'
 import type { Session } from '../api/types'
 import { Icon, Logo } from '../components/icons'
 import { Bell, DemoMark, Main, Menu, MenuEnd, MenuLinks, SkipLink, wallButtonClass, type NavItem } from './parts'
+import { v5Live } from '../lib/v5'
 
 // G-9: Auctions, Orders, Money, Profile; bell.
 const main: NavItem[] = [
@@ -13,7 +14,10 @@ const main: NavItem[] = [
 ]
 
 const more: NavItem[] = [
-  { to: '/supplier/handover', text: 'Hand over', icon: 'deliveries' },
+  { to: '/supplier/price-list', text: 'Price list', icon: 'list' },
+  ...(v5Live ? [{ to: '/supplier/forecast', text: 'Demand ahead', icon: 'demand' } as const] : []),
+  { to: '/supplier/deliveries', text: 'Delivery list', icon: 'deliveries' },
+  { to: '/supplier/handover', text: 'Hand over', icon: 'check' },
   { to: '/supplier/problems', text: 'Problems', icon: 'problems' },
   { to: '/help', text: 'Help', icon: 'help' },
 ]

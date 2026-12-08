@@ -40,7 +40,8 @@ public static class HouseholdFlow
             throw DomainException.NotNow("You already have a household.");
         var area = await work.Db.Areas.SingleOrDefaultAsync(a => a.Id == input.AreaId);
         Validation.Run(v => Check(v, input, area is not null, path));
-        var household = new Household { Name = NameFor(user.Name), Area = area!, AreaId = area!.Id, People = input.People, HasBaby = input.HasBaby, HasPets = input.HasPets, Prefers = Way.Pickup };
+        // A new household prefers the door without address or phone (askDelivery): the first tick, Join or pay asks in place (M-3.9, M-5.7, M-6.6).
+        var household = new Household { Name = NameFor(user.Name), Area = area!, AreaId = area!.Id, People = input.People, HasBaby = input.HasBaby, HasPets = input.HasPets, Prefers = Way.Door };
         work.Db.Add(household);
         await work.Save();
         Enter(work, user, household);
@@ -244,6 +245,23 @@ public static class HouseholdFlow
         (household.Name, household.People, household.HasBaby, household.HasPets) = (input.Name.Trim(), input.People, input.HasBaby, input.HasPets);
         (household.Address, household.Phone, household.Prefers) = (Validation.Trim(input.Address), Validation.Trim(input.Phone), input.Prefers);
         work.History("changed the household", household: household.Id);
+        await work.Save();
+    }
+
+    /// <summary>P /household/delivery (M-3.9, M-5.7, M-6.6): the way it prefers and, for the door, address and phone, given or already stored. Null keeps the stored one.</summary>
+    public static async Task SetDelivery(Work work, Household household, DeliveryChoice input)
+    {
+        Validation.Run(v =>
+        {
+            v.OptionalText(input.Address, "address");
+            v.Phone(Validation.Trim(input.Phone));
+        });
+        var address = Validation.Trim(input.Address) ?? household.Address;
+        var phone = Validation.Trim(input.Phone) ?? household.Phone;
+        if (input.Prefers == Way.Door && (address is null || phone is null))
+            throw DomainException.Invalid(address is null ? "address" : "phone", "Add your address and phone for door delivery");
+        (household.Prefers, household.Address, household.Phone) = (input.Prefers, address, phone);
+        work.History("changed the delivery", household: household.Id);
         await work.Save();
     }
 

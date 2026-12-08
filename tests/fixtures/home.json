@@ -3,59 +3,21 @@
   "toPay": {
     "count": 2,
     "until": "2026-12-18T16:00:00Z",
-    "text": "2 prices to pay by Fri 18 Dec, 20:00"
+    "text": "2 prices to pay by today, Fri 18 Dec, 20:00"
   },
+  "collect": [
+    {
+      "orderId": 243,
+      "text": "Apples: last day to collect, today at Kartli Fields shop (hours: Every day 9:00–20:00).",
+      "code": "051183"
+    }
+  ],
+  "decide": [],
   "deliveries": [
     {
-      "id": 246,
-      "product": {
-        "id": 15,
-        "name": "Apples",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "Red or green, sweet, 6 cm or larger"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "readyForPickup",
-      "status": {
-        "tone": "good",
-        "text": "Ready for pickup. Collect by Sat 19 Dec, 00:00."
-      },
-      "delivery": {
-        "way": "pickup",
-        "day": "2026-12-16",
-        "window": null,
-        "point": {
-          "id": 1,
-          "name": "Kartli Fields shop",
-          "address": "5 Market Street, Green Hill (made up)",
-          "hours": "Every day 9:00 to 20:00"
-        },
-        "collectUntil": "2026-12-18T20:00:00Z",
-        "text": "Wed 16 Dec at Kartli Fields shop, 5 Market Street, Green Hill (made up)"
-      },
-      "total": 4.56,
-      "refunded": 0.00
-    },
-    {
-      "id": 240,
-      "product": {
-        "id": 38,
-        "name": "Television, 55 inch",
-        "category": "homeElectronics",
-        "unit": "piece",
-        "smallest": 1.000,
-        "most": 2.000,
-        "accept": "4K, smart, 2 years guarantee"
-      },
+      "id": 238,
       "supplierName": "Bright Screen House",
-      "state": "ordered",
-      "status": {
-        "tone": "good",
-        "text": "Ordered. 1319.12 paid. Bright Screen House brings it: Wed 23 Dec, 17–20 at your door."
-      },
+      "day": "2026-12-23",
       "delivery": {
         "way": "door",
         "day": "2026-12-23",
@@ -65,25 +27,58 @@
         },
         "point": null,
         "collectUntil": null,
-        "text": "Wed 23 Dec, 17–20 at your door"
+        "text": "Wed 23 Dec, 17–20 at your door",
+        "collectBy": null
       },
-      "total": 1319.12,
-      "refunded": 0.00
+      "orders": [
+        {
+          "id": 238,
+          "product": {
+            "id": 38,
+            "name": "Television, 55 inch",
+            "category": "homeElectronics",
+            "unit": "piece",
+            "smallest": 1.000,
+            "most": 2.000,
+            "accept": "4K, smart, 2 years guarantee",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "electronics",
+            "season": null
+          },
+          "amount": 1.000
+        }
+      ],
+      "total": 1253.16,
+      "code": "745613",
+      "codeFor": null,
+      "text": "Bright Screen House, Wed 23 Dec, 17–20",
+      "calendar": {
+        "title": "Ertad delivery: Television, 55 inch",
+        "start": "2026-12-23T13:00:00Z",
+        "end": "2026-12-23T16:00:00Z",
+        "place": null,
+        "note": "Bright Screen House: television, 55 inch. Ertad (made-up demo data)."
+      }
     }
   ],
-  "savedThisMonth": 7.59,
+  "savedThisMonth": 12.03,
   "live": [],
   "groups": [
     {
-      "code": "wvna5t85fc",
+      "code": "sdfumbb4p8",
       "product": {
-        "id": 7,
-        "name": "Buckwheat",
-        "category": "foodBasics",
-        "unit": "kg",
+        "id": 29,
+        "name": "Kitchen paper",
+        "category": "cleaning",
+        "unit": "pack",
         "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Roasted, 1 kg bags"
+        "most": 10.000,
+        "accept": "Pack of 4 rolls",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "cleaning",
+        "season": null
       },
       "areaName": "Green Hill",
       "day": "2026-12-30",
@@ -93,59 +88,37 @@
       "closesAt": "2026-12-24T16:00:00Z",
       "endsAt": null,
       "households": 2,
-      "quantity": 4.000,
+      "quantity": 5.000,
+      "record": null,
       "price": {
         "kind": "none",
         "opensAt": "2026-12-22T16:00:00Z",
-        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+        "lastRound": "Last price: 6.12 ₾ per pack (Thu 5 Nov)"
       },
       "shopPrice": {
-        "price": 4.20,
+        "price": 7.20,
         "source": "Demo price check",
         "seenOn": "2026-12-08"
       },
       "comparison": null,
-      "mine": null
+      "mine": null,
+      "waitingFor": null
     },
     {
-      "code": "q7drn4a9bt",
+      "code": "bp58ktigfj",
       "product": {
-        "id": 24,
-        "name": "Honey",
-        "category": "dairyBreakfast",
+        "id": 7,
+        "name": "Buckwheat",
+        "category": "foodBasics",
         "unit": "kg",
-        "smallest": 0.500,
-        "most": 10.000,
-        "accept": "Flower or linden honey, this year's"
-      },
-      "areaName": "Green Hill",
-      "day": "2026-12-30",
-      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
-      "state": "open",
-      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
-      "closesAt": "2026-12-24T16:00:00Z",
-      "endsAt": null,
-      "households": 1,
-      "quantity": 1.000,
-      "price": {
-        "kind": "none",
-        "opensAt": "2026-12-22T16:00:00Z",
-        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
-      },
-      "shopPrice": null,
-      "comparison": null,
-      "mine": null
-    },
-    {
-      "code": "p4ti24v85f",
-      "product": {
-        "id": 11,
-        "name": "Tomatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 40.000,
-        "accept": "Ripe and firm, any red kind"
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Roasted, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "areaName": "Green Hill",
       "day": "2026-12-30",
@@ -156,10 +129,12 @@
       "endsAt": null,
       "households": 1,
       "quantity": 2.000,
+      "record": null,
       "price": {
         "kind": "none",
         "opensAt": "2026-12-22T16:00:00Z",
-        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+        "lastRound": "Last price: 3.57 ₾ per kg (Thu 12 Nov)"
       },
       "shopPrice": {
         "price": 4.20,
@@ -167,7 +142,46 @@
         "seenOn": "2026-12-08"
       },
       "comparison": null,
-      "mine": null
+      "mine": null,
+      "waitingFor": null
+    },
+    {
+      "code": "cj55d756a2",
+      "product": {
+        "id": 24,
+        "name": "Honey",
+        "category": "dairyBreakfast",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 10.000,
+        "accept": "Flower or linden honey, this year's",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "honey",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "day": "2026-12-30",
+      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+      "state": "open",
+      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+      "closesAt": "2026-12-24T16:00:00Z",
+      "endsAt": null,
+      "households": 1,
+      "quantity": 1.000,
+      "record": null,
+      "price": {
+        "kind": "none",
+        "opensAt": "2026-12-22T16:00:00Z",
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+        "lastRound": null
+      },
+      "shopPrice": null,
+      "comparison": null,
+      "mine": null,
+      "waitingFor": null
     }
-  ]
+  ],
+  "header": "Green Hill · 16 households this week",
+  "firstDelivery": null
 }

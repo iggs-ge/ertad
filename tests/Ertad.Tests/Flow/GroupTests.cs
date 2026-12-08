@@ -36,7 +36,7 @@ public class GroupTests(TestDatabase database) : FlowTest(database)
     }
 
     [Fact]
-    public async Task Below_the_minimum_the_money_is_refunded_once_and_the_wishes_wait_once()
+    public async Task Below_the_minimum_from_the_holds_nothing_is_taken_and_the_wishes_wait_once()
     {
         var (product, buyers) = await WishesAsync(3);
         var seller = await Supplier("Minimum Farm");
@@ -55,15 +55,14 @@ public class GroupTests(TestDatabase database) : FlowTest(database)
         foreach (var (home, wish) in buyers.Take(2))
         {
             var order = await OrderOf(wish);
-            Assert.Equal((OrderState.Refunded, 15.00m), (order.State, order.Refunded));
+            Assert.Equal((OrderState.Released, 0m), (order.State, order.Refunded));
             var mine = payments.Where(p => p.OrderId == order.Id).Select(p => p.Kind).ToList();
-            Assert.Equal([PaymentKind.Hold, PaymentKind.Take, PaymentKind.Refund], mine); // refunded once, the taken hold is not released
+            Assert.Equal([PaymentKind.Hold, PaymentKind.Release], mine); // 8.2 v3: added up from the holds, nothing taken
             var now = await Now(wish);
             Assert.True(now.State is WishState.Waiting or WishState.InGroup && now.GroupId != group.Id, $"{now.State} in {now.GroupId}");
             var notices = await NoticesOf(home);
             Assert.Single(notices, n => n.Kind == NotificationKind.NotOrdered);
-            Assert.All(notices.SelectMany(n => n.Lines), line => Assert.DoesNotContain("Nothing was taken", line));
-            Assert.Contains(notices.SelectMany(n => n.Lines), line => line.Contains("refunded in full"));
+            Assert.All(notices.SelectMany(n => n.Lines), line => Assert.DoesNotContain("refunded", line));
         }
         await using var db = Db();
         Assert.Single(await db.Wishes.Where(w => w.HouseholdId == buyers[0].Home.Id && w.ProductId == product.Id).ToListAsync()); // the wish waits once, not twice
@@ -93,7 +92,7 @@ public class GroupTests(TestDatabase database) : FlowTest(database)
     {
         var sale = await Sold(Way.Door);
         await Handover(sale.Seller, sale.Buyers[0].Wish);
-        await GoTo(At(24, 12));
+        await GoTo(At(24, 20, 1)); // the daily payout at 20:00 (6.5)
         Assert.Equal(OrderState.PaidOut, (await OrderOf(sale.Buyers[0].Wish)).State);
         Assert.Equal(SupplierOrderState.Accepted, (await SupplierOrderOf(sale.Group)).State);
         await GoTo(At(26, 1));
@@ -154,7 +153,7 @@ public class GroupTests(TestDatabase database) : FlowTest(database)
             sellers.Add(await Supplier($"Rush Farm {i}"));
         await GoTo(At(19, 12));
         var group = await GroupOf(product);
-        var prices = Enumerable.Range(0, 20).Select(i => 1.80m - i % 7 * 0.01m - i / 7 * 0.03m).ToList();
+        var prices = Enumerable.Range(0, 20).Select(i => 1.71m - i % 7 * 0.01m - i / 7 * 0.03m).ToList(); // the ceiling is 1.80 less 5 %
         var results = await Task.WhenAll(sellers.Select((s, i) => Task.Run(async () =>
         {
             try

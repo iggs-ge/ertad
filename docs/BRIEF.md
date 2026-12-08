@@ -31,3 +31,8 @@ Ertad becomes **only the service in the middle**. It never buys, stores, packs o
 
 ## Technical frame
 Same stack, one backend project, one web app, local only (127.0.0.1:5090, PostgreSQL 5434). The database is changed by migrations; demo data is made again for version 2. The live auction updates without reloading (Server-Sent Events or short polling, whichever is simpler and testable). Bids are checked and ordered in the database so two bids at the same moment are both handled correctly. All seeded people, companies and prices stay made up. Agents never stop or restart the app on 5090; they use own copies on other ports.
+
+## Team decisions since (not the owner's; reasons in `DECISIONS.md`)
+The text above is the owner's and unchanged. Inside his lines the team decided: the money taken goes into the winning supplier's held account at the provider, so of the order money only the commission reaches Ertad, if a real provider can split (DECISIONS cycle 5, #1); Free has no monthly lockout but a fee per counted win above 5 a month (cycle 5, #6). The owner may take either back.
+
+Version 5 (DECISIONS "Version 5, cycle 1"): a household is a **home** or a **business**; a **payer** abroad can pay for one household in Georgia; a **building captain** can be the one handover point of a building; **services** (per building or street, with a service window) and **seasonal events** use the same auction; categories become data; suppliers may take **early payout** for a fee; households' receipts can set shop prices; Ertad models provider fees and keeps a minimum commission per order, so two category rates rise (Food basics and Home and electronics to 4.5 %). Members still see one all-inclusive price and nothing of Ertad's earnings.

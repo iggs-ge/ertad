@@ -1,8 +1,8 @@
 {
   "items": [
     {
-      "wishId": 276,
-      "groupCode": "nz7t442ufy",
+      "wishId": 277,
+      "groupCode": "sh7uka5vef",
       "product": {
         "id": 19,
         "name": "Eggs",
@@ -10,18 +10,22 @@
         "unit": "pack",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Pack of 10, medium or large"
+        "accept": "Pack of 10, medium or large",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "eggs",
+        "season": null
       },
       "amount": 2.000,
-      "price": 4.31,
-      "total": 8.62,
+      "price": 4.09,
+      "total": 8.18,
       "comparison": {
         "price": 4.90,
         "source": "Demo price check",
         "seenOn": "2026-12-08",
-        "percentBelow": 12,
-        "difference": 0.59,
-        "forAmount": 1.18
+        "percentBelow": 16,
+        "difference": 0.81,
+        "forAmount": 1.62
       },
       "maxPrice": null,
       "aboveBy": null,
@@ -47,18 +51,27 @@
       "automatic": false,
       "status": {
         "tone": "warn",
-        "text": "4.31 per pack, 8.62 in total. Pay until Fri 18 Dec, 20:00 to say yes. No answer means no."
+        "text": "4.09 ₾ per pack, 8.18 ₾ in total. Pay until today, Fri 18 Dec, 20:00 to say yes. No answer means no."
       },
       "canPay": true,
       "canNo": true,
       "canLower": true,
       "canKeepWish": false,
       "keepWish": false,
-      "result": null
+      "result": null,
+      "pending": false,
+      "nextTime": null,
+      "calendar": {
+        "title": "Ertad: pay for Eggs",
+        "start": "2026-12-18T15:30:00Z",
+        "end": "2026-12-18T16:00:00Z",
+        "place": null,
+        "note": "Eggs, 8.18 ₾. Pay by Fri 18 Dec, 20:00. Ertad (made-up demo data)."
+      }
     },
     {
-      "wishId": 272,
-      "groupCode": "9yemeqgsik",
+      "wishId": 273,
+      "groupCode": "dqdrf59n7m",
       "product": {
         "id": 18,
         "name": "Milk",
@@ -66,18 +79,22 @@
         "unit": "l",
         "smallest": 1.000,
         "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
       },
       "amount": 4.000,
-      "price": 2.99,
-      "total": 11.96,
+      "price": 2.84,
+      "total": 11.36,
       "comparison": {
         "price": 3.40,
         "source": "Demo price check",
         "seenOn": "2026-12-08",
-        "percentBelow": 12,
-        "difference": 0.41,
-        "forAmount": 1.64
+        "percentBelow": 16,
+        "difference": 0.56,
+        "forAmount": 2.24
       },
       "maxPrice": null,
       "aboveBy": null,
@@ -103,18 +120,27 @@
       "automatic": false,
       "status": {
         "tone": "warn",
-        "text": "2.99 per l, 11.96 in total. Pay until Fri 18 Dec, 20:00 to say yes. No answer means no."
+        "text": "2.84 ₾ per l, 11.36 ₾ in total. Pay until today, Fri 18 Dec, 20:00 to say yes. No answer means no."
       },
       "canPay": true,
       "canNo": true,
       "canLower": true,
       "canKeepWish": false,
       "keepWish": false,
-      "result": null
+      "result": null,
+      "pending": false,
+      "nextTime": null,
+      "calendar": {
+        "title": "Ertad: pay for Milk",
+        "start": "2026-12-18T15:30:00Z",
+        "end": "2026-12-18T16:00:00Z",
+        "place": null,
+        "note": "Milk, 11.36 ₾. Pay by Fri 18 Dec, 20:00. Ertad (made-up demo data)."
+      }
     },
     {
-      "wishId": 273,
-      "groupCode": "itjxdjarja",
+      "wishId": 274,
+      "groupCode": "ukv57imsyi",
       "product": {
         "id": 1,
         "name": "Bread flour",
@@ -122,26 +148,30 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "amount": 2.000,
-      "price": 1.40,
-      "total": 2.80,
+      "price": 1.33,
+      "total": 2.66,
       "comparison": {
         "price": 1.60,
         "source": "Demo price check",
         "seenOn": "2026-12-08",
-        "percentBelow": 12,
-        "difference": 0.20,
-        "forAmount": 0.40
+        "percentBelow": 16,
+        "difference": 0.27,
+        "forAmount": 0.54
       },
       "maxPrice": 1.80,
       "aboveBy": null,
       "supplier": {
         "id": 5,
         "name": "Sunny Pantry",
-        "rating": 4.0,
-        "ratings": 42,
+        "rating": 3.9,
+        "ratings": 37,
         "isNew": false
       },
       "deliveryDay": "2026-12-23",
@@ -159,18 +189,21 @@
       "automatic": true,
       "status": {
         "tone": "good",
-        "text": "Yes, because 1.40 is at or below your 1.80. 2.80 is held."
+        "text": "Yes, because 1.33 ₾ is at or below your 1.80 ₾. 2.66 ₾ is held."
       },
       "canPay": false,
       "canNo": true,
       "canLower": true,
       "canKeepWish": false,
       "keepWish": false,
-      "result": null
+      "result": null,
+      "pending": false,
+      "nextTime": null,
+      "calendar": null
     },
     {
-      "wishId": 274,
-      "groupCode": "ma83amfqe5",
+      "wishId": 275,
+      "groupCode": "9xdfja4haj",
       "product": {
         "id": 2,
         "name": "Rice",
@@ -178,26 +211,30 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
+        "accept": "Long or round grain, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "amount": 1.000,
-      "price": 2.81,
-      "total": 2.81,
+      "price": 2.67,
+      "total": 2.67,
       "comparison": {
         "price": 3.20,
         "source": "Demo price check",
         "seenOn": "2026-12-08",
-        "percentBelow": 12,
-        "difference": 0.39,
-        "forAmount": 0.39
+        "percentBelow": 16,
+        "difference": 0.53,
+        "forAmount": 0.53
       },
       "maxPrice": 3.50,
       "aboveBy": null,
       "supplier": {
         "id": 5,
         "name": "Sunny Pantry",
-        "rating": 4.0,
-        "ratings": 42,
+        "rating": 3.9,
+        "ratings": 37,
         "isNew": false
       },
       "deliveryDay": "2026-12-23",
@@ -215,18 +252,21 @@
       "automatic": true,
       "status": {
         "tone": "good",
-        "text": "Yes, because 2.81 is at or below your 3.50. 2.81 is held."
+        "text": "Yes, because 2.67 ₾ is at or below your 3.50 ₾. 2.67 ₾ is held."
       },
       "canPay": false,
       "canNo": true,
       "canLower": false,
       "canKeepWish": false,
       "keepWish": false,
-      "result": null
+      "result": null,
+      "pending": false,
+      "nextTime": null,
+      "calendar": null
     },
     {
-      "wishId": 277,
-      "groupCode": "jrjg377f7d",
+      "wishId": 278,
+      "groupCode": "a8xunk96bi",
       "product": {
         "id": 4,
         "name": "Sugar",
@@ -234,26 +274,30 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "White, 1 kg bags"
+        "accept": "White, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "amount": 1.000,
-      "price": 2.02,
-      "total": 2.02,
+      "price": 1.91,
+      "total": 1.91,
       "comparison": {
         "price": 2.30,
         "source": "Demo price check",
         "seenOn": "2026-12-08",
-        "percentBelow": 12,
-        "difference": 0.28,
-        "forAmount": 0.28
+        "percentBelow": 16,
+        "difference": 0.39,
+        "forAmount": 0.39
       },
       "maxPrice": 2.50,
       "aboveBy": null,
       "supplier": {
         "id": 5,
         "name": "Sunny Pantry",
-        "rating": 4.0,
-        "ratings": 42,
+        "rating": 3.9,
+        "ratings": 37,
         "isNew": false
       },
       "deliveryDay": "2026-12-23",
@@ -271,23 +315,25 @@
       "automatic": true,
       "status": {
         "tone": "good",
-        "text": "Yes, because 2.02 is at or below your 2.50. 2.02 is held."
+        "text": "Yes, because 1.91 ₾ is at or below your 2.50 ₾. 1.91 ₾ is held."
       },
       "canPay": false,
       "canNo": true,
       "canLower": false,
       "canKeepWish": false,
       "keepWish": false,
-      "result": null
+      "result": null,
+      "pending": false,
+      "nextTime": null,
+      "calendar": null
     }
   ],
-  "toPayTotal": 20.58,
-  "held": 7.63,
+  "toPayTotal": 19.54,
+  "held": 7.24,
   "terms": [
-    "We hold this amount now and take it on Fri 18 Dec, 20:00 when we order. You can say no until then; the hold is let go. After the order you cannot cancel.",
-    "Be at home on the delivery day in the window (door), or collect by the time shown (pickup). If you are not at home twice or do not collect, the money is not returned.",
-    "If the goods do not come, are missing or bad, you get the money back by the rules in How it works.",
-    "Test payment: no real money moves in this version."
+    "Your card is only held now, not charged. The payment provider takes the amount on today, Fri 18 Dec, 20:00, when we order; until then you can say no, and the hold is let go. From then until delivery the money waits in the supplier's held account at the payment provider, not with Ertad. After the order you cannot cancel.",
+    "Be at home for eggs, milk, bread flour, rice and sugar on Wed 23 Dec, 17–20. If you are not at home twice or do not collect, the money is not returned.",
+    "If the goods do not come, are missing or bad, you get the money back by the rules in How it works."
   ],
   "checkout": null,
   "needsAddress": false

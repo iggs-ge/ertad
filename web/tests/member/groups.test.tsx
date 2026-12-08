@@ -18,7 +18,7 @@ test('join from the list: the amount and the limit are sent, and the group says 
   await user.click(await within(dialog).findByRole('button', { name: /^Join for 2.kg/ }))
   await waitFor(() => expect(address()).toBe('/g/catfood'))
   await screen.findByText('You are in the group')
-  expect(joinOf(calls).map((x) => x.body)).toEqual([{ amount: 2, maxPrice: null, autoBuy: false }])
+  expect(joinOf(calls).map((x) => x.body)).toEqual([{ amount: 2, maxPrice: null, autoBuy: false, limitFrom: 'typed' }])
 })
 
 test('who is in another group is asked before the wish moves', async () => {
@@ -98,7 +98,7 @@ test('a group that does not exist', async () => {
 
 test.each([
   ['powder', /^Live price 22.40.* per pack, everything included. It can still fall.$/],
-  ['catfood', /^Live auction, waiting for the first bid. Never above 10.50.* per kg.$/],
+  ['catfood', /^Live auction, waiting for the first bid. Never above 10.50.$/],
   ['honey', /^No price yet\./],
 ])('the join dialog says what it costs: %s', async (code, text) => {
   renderApp(`/g/${code}?join=1`, sessions.member, { [`GET /groups/${code}`]: group(code) })
@@ -108,27 +108,31 @@ test.each([
 test('the start page names the area on each card when the groups come from more than one area', async () => {
   const [a, b] = groupCards()
   renderApp('/', sessions.visitor, { 'GET /start': { areas: areas, groups: [a, { ...b, areaName: 'River Side' }] } })
-  await screen.findByText(/^Green Hill. Delivery between Tue 29 Dec/)
-  screen.getByText(/^River Side. Delivery between Tue 29 Dec/)
+  const cards = await screen.findAllByRole('article')
+  within(cards[0]).getByText('Green Hill')
+  within(cards[1]).getByText('River Side')
 })
 
 test('the start page names the area also when the best groups all come from one area', async () => {
   const [a, b] = groupCards()
   renderApp('/', sessions.visitor, { 'GET /start': { areas: areas, groups: [a, b] } })
-  expect(await screen.findAllByText(/^Green Hill. Delivery between/)).toHaveLength(2)
+  const cards = await screen.findAllByRole('article')
+  expect(cards.filter((x) => within(x).queryByText('Green Hill'))).toHaveLength(2)
 })
 
 test('the list of groups does not skip a heading level', async () => {
   renderApp('/groups', sessions.member, { 'GET /member/groups': groupCards() })
-  await screen.findAllByText(/^Delivery between Tue 29 Dec/)
+  await screen.findAllByRole('article')
   const levels = screen.getAllByRole('heading').map((x) => Number(x.tagName[1]))
   expect(levels.every((x, i) => i === 0 || x <= levels[i - 1] + 1)).toBe(true)
 })
 
 test('cards of one area do not repeat the area', async () => {
   renderApp('/groups', sessions.member, { 'GET /member/groups': groupCards() })
-  await screen.findAllByText(/^Delivery between Tue 29 Dec/)
-  expect(screen.queryByText(/Green Hill. Delivery/)).toBeNull()
+  const cards = await screen.findAllByRole('article')
+  expect(cards.filter((x) => within(x).queryByText(/Green Hill/))).toHaveLength(0)
+  // M-4: the delivery day stands only on the group page, not on each card.
+  expect(screen.queryByText(/Delivery between/)).toBeNull()
 })
 
 test('an automatic wish on the group page shows the highest price that its sentence speaks of', async () => {
@@ -136,4 +140,39 @@ test('an automatic wish on the group page shows the highest price that its sente
   renderApp('/g/potatoes', sessions.member, { 'GET /groups/potatoes': group('potatoes', { myWishes: [{ ...mine, status: { ...mine.status, text: 'You are not bound yet. Above your highest price we ask you.' } }] }) })
   await screen.findByText(/^You want 10.kg for My 2-week list/)
   screen.getByText('Your highest price 1.60 ₾ per kg, automatic')
+})
+
+const waiting = 'Waiting for more households. Suppliers bid once the group is big enough for a trip, about 18 kg more. Share it?'
+
+test('a group too small to happen says so on its card, not only on its page (7.2)', async () => {
+  const cards = groupCards().map((x) =>
+    x.code === 'potatoes' ? { ...x, waitingFor: 'moreHouseholds' as const, price: { kind: 'none' as const, opensAt: x.closesAt, text: waiting, lastRound: null } } : x,
+  )
+  renderApp('/groups', sessions.member, { 'GET /member/groups': cards })
+  await screen.findByText(waiting)
+  // A group that will run keeps its plain card.
+  expect(screen.getAllByText(/^Waiting for more households/)).toHaveLength(1)
+})
+
+test('a joined group that waits for more households says it once, in the price block', async () => {
+  const wish = data.wishes(data.groups()).find((x) => x.state === 'inGroup')!
+  renderApp('/g/potatoes', sessions.member, {
+    'GET /groups/potatoes': group('potatoes', {
+      waitingFor: 'moreHouseholds',
+      price: { kind: 'none', opensAt: '2026-12-23T16:00:00Z', text: waiting, lastRound: null },
+      myWishes: [{ ...wish, status: { tone: 'warn', text: waiting } }],
+    }),
+  })
+  await screen.findByText(/^You want/)
+  expect(screen.getAllByText(waiting)).toHaveLength(1)
+})
+
+test('G-13: a long list shows 8 groups, then "Show more" brings the rest in place', async () => {
+  const many = Array.from({ length: 11 }, (_, i) => ({ ...groupCards()[0], code: `g${i}` }))
+  const { user } = renderApp('/groups', sessions.member, { 'GET /member/groups': many })
+  const more = await screen.findByRole('button', { name: 'Show 3 more' })
+  expect(screen.getAllByRole('article')).toHaveLength(8)
+  await user.click(more)
+  expect(screen.getAllByRole('article')).toHaveLength(11)
+  expect(screen.queryByRole('button', { name: /^Show \d+ more$/ })).toBeNull()
 })

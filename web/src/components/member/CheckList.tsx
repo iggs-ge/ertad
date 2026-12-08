@@ -1,31 +1,64 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
-import { useAddWishes, useChangeWish, useFirstDays, usePossibleDay } from '../../api/member'
+import { useAddWishes, useChangeWish, useFirstDays, useHousehold, usePossibleDay, useSaveCard, useSaveDelivery } from '../../api/member'
 import type { ExistingWish, HowOften, Saved } from '../../api/types'
 import { useMe } from '../../layouts/AppShell'
 import { amount, day, money } from '../../lib/format'
 import { howOftenName } from '../../lib/labels'
 import { ProductPicker } from '../Combobox'
-import { CategoryTile } from '../drawings'
+import { ProductTile } from '../drawings'
 import { AmountField, fieldError, Segmented, TextField } from '../forms'
 import { Actions, ActionError, Button, IconButton, linkClass, Notice, RowList, rowClass } from '../ui'
-import { boughtOnce, conflictOf, draftOfProduct, inputOf, isReady, ownListName, possibleRhythm, type Draft } from './drafts'
+import { AutoOfferField, BINDING, DeliveryAsk, deliveryChoice, deliveryNeed, deliveryReady, noDelivery, ticked, useMissing, type DeliveryDraft } from './autoBuy'
+import { boughtOnce, conflictOf, draftOfProduct, inputOf, isReady, keepList, needOf, ownListName, possibleRhythm, type Draft } from './drafts'
 import { LimitFields } from './parts'
 
 const often: HowOften[] = ['once', 'weekly', 'every2Weeks', 'every4Weeks']
 
 /** Everything is checked here before anything is saved (M-3.4): a written list, one product, or an old order again. */
-export function CheckList({ start, onSaved, onBack }: { start: Draft[]; onSaved: (saved: Saved) => void; onBack?: () => void }) {
+export function CheckList({
+  start,
+  startDelivery = null,
+  onSaved,
+  onBack,
+}: {
+  start: Draft[]
+  startDelivery?: DeliveryDraft | null
+  onSaved: (saved: Saved) => void
+  onBack?: () => void
+}) {
   const [drafts, setDrafts] = useState(start)
   const [changed, setChanged] = useState<Saved['things']>([])
+  const [delivery, setDelivery] = useState<DeliveryDraft>(startDelivery ?? noDelivery)
   const add = useAddWishes()
-  const ready = drafts.length > 0 && drafts.every((x) => isReady(x))
-  const open = drafts.filter((x) => !isReady(x)).length
+  const saveDelivery = useSaveDelivery()
+  const saveCard = useSaveCard()
+  const missing = useMissing()
+  const card = useHousehold().data?.card
+  // M-3.9: a tick while the household prefers the door without address or phone asks for them here; they are saved first.
+  const anyTicked = drafts.some((x) => x.autoBuy)
+  const asking = Boolean(useMe().household?.askDelivery) && anyTicked
+  const offers = drafts.filter((x) => x.product && x.auto)
+  const deliveryOk = !asking || deliveryReady(delivery, missing)
+  const ready = drafts.length > 0 && drafts.every((x) => isReady(x)) && deliveryOk
+  // DESIGN.md 6: Save stays usable; a try shows each mistake at its field, and this line names what is still missing.
+  const needs = [...drafts.map(needOf).filter((x) => x !== null), ...(deliveryOk ? [] : [deliveryNeed(delivery, missing)])]
 
   const update = (key: number, values: Partial<Draft>) => setDrafts((all) => all.map((x) => (x.key === key ? { ...x, ...values } : x)))
 
   function save() {
+    if (asking) saveDelivery.mutate(deliveryChoice(delivery), { onSuccess: addRows })
+    else addRows()
+  }
+
+  /** The rows and ticks wait in this tab while the test card is saved on the provider's page, which comes back to /list (TECHNICAL.md 14.1). */
+  function toCard() {
+    keepList({ drafts, delivery: asking ? delivery : null })
+    saveCard.mutate('/list', { onSuccess: (x) => window.location.assign(x.checkoutPath) })
+  }
+
+  function addRows() {
     add.mutate(drafts.map(inputOf), {
       onSuccess: (saved) => onSaved({ ...saved, things: [...changed, ...saved.things] }),
       onError: (error) => {
@@ -45,6 +78,8 @@ export function CheckList({ start, onSaved, onBack }: { start: Draft[]; onSaved:
       onSubmit={(e) => {
         e.preventDefault()
         if (ready) save()
+        // A closed row has no field to show its mistake: it opens.
+        else setDrafts((all) => all.map((x) => (isReady(x) || conflictOf(x) || !x.product ? x : { ...x, open: true })))
       }}
     >
       {changed.length > 0 && (
@@ -72,17 +107,40 @@ export function CheckList({ start, onSaved, onBack }: { start: Draft[]; onSaved:
       ) : (
         <p className="text-muted">Nothing is left on the list.</p>
       )}
+      {offers.length > 0 && <p className="text-[15px]">{BINDING}</p>}
+      {anyTicked && card === null && (
+        <Notice
+          actions={
+            <Button icon="money" busy={saveCard.isPending} onClick={toCard}>
+              Save a test card
+            </Button>
+          }
+        >
+          Buying automatically needs a saved test card. Without one we ask you when the price is known. Your list and ticks stay as they are.
+          <ActionError error={saveCard.error} />
+        </Notice>
+      )}
+      {asking && <DeliveryAsk value={delivery} onChange={setDelivery} error={(field) => fieldError(saveDelivery.error, field)} />}
       <ProductPicker
         label="Add another thing"
         onPick={(hit) => setDrafts((all) => (all.some((x) => x.product?.id === hit.product.id) ? all : [...all.map((x) => ({ ...x, open: false })), draftOfProduct(hit)]))}
       />
       <div>
-        {open > 0 && <p className="text-[15px] text-muted">{open === 1 ? 'One thing needs' : `${open} things need`} a decision first.</p>}
-        <Actions error={add.error}>
+        {drafts.length > 0 && needs.length > 0 && (
+          <p className="text-[15px] text-muted" aria-live="polite">
+            Before saving: {needs.join('; ')}.
+          </p>
+        )}
+        <Actions error={add.error ?? saveDelivery.error}>
           {drafts.length > 0 ? (
-            <Button type="submit" kind="primary" busy={add.isPending} disabled={!ready}>
-              {drafts.length === 1 ? 'Save this wish' : `Save ${drafts.length} things`}
-            </Button>
+            <>
+              <Button type="submit" kind="primary" busy={add.isPending || saveDelivery.isPending}>
+                {drafts.length === 1 ? 'Save this wish' : `Save ${drafts.length} things`}
+              </Button>
+              {offers.some((x) => !x.autoBuy) && (
+                <Button onClick={() => setDrafts((all) => all.map((x) => (x.product && x.auto && !x.autoBuy ? { ...x, ...ticked(x.auto, x, true) } : x)))}>Tick all</Button>
+              )}
+            </>
           ) : (
             changed.length > 0 && (
               <Button kind="primary" onClick={() => onSaved({ things: changed, note: 'We tell you here in the app. We send no email or SMS.' })}>
@@ -110,13 +168,15 @@ function DraftRow({ draft, error, onChange, onRemove, onChanged }: RowProps) {
   const { product } = draft
   const name = product?.name ?? (draft.freeText || draft.written)
   const conflict = conflictOf(draft)
+  // The offer stands for the limit while the row is closed; a different number typed in "Change" is said in the summary instead.
+  const offer = product && draft.auto && !draft.open && !conflict && !(draft.autoBuy && draft.limitFrom !== 'shopPrice' && draft.auto.shopPrice !== null) ? draft.auto : null
   return (
     <div role="group" aria-label={name} className="space-y-3">
       <div className="flex items-start gap-3">
-        {product && <CategoryTile category={product.category} className="size-11" />}
+        {product && <ProductTile product={product} className="size-11" />}
         <div className="min-w-0 flex-1">
           <p className="text-lg leading-snug font-semibold break-words">{name}</p>
-          {product && !draft.open && <p>{summary(draft)}</p>}
+          {product && !draft.open && <p>{summary(draft, offer !== null)}</p>}
           {draft.written && product && draft.written !== product.name && <p className="text-sm text-muted">You wrote “{draft.written}”</p>}
           {draft.notes.map((x) => (
             <p key={x} className="text-sm text-muted">
@@ -128,6 +188,7 @@ function DraftRow({ draft, error, onChange, onRemove, onChanged }: RowProps) {
       </div>
       {!product && <FreeText draft={draft} error={error} onChange={onChange} />}
       {product && draft.open && <Fields draft={draft} error={error} onChange={onChange} />}
+      {product && offer && <AutoOfferField offer={offer} unit={product.unit} limits={draft} onChange={onChange} error={error('maxPrice')} />}
       {product &&
         (conflict ? (
           <Conflict draft={draft} conflict={conflict} onRemove={onRemove} onChanged={onChanged} />
@@ -143,11 +204,12 @@ function DraftRow({ draft, error, onChange, onRemove, onChanged }: RowProps) {
   )
 }
 
-const summary = ({ product, amount: value, howOften, maxPrice, autoBuy, neededBy }: Draft) =>
+/** `offerShown`: the offer below says the automatic limit itself. */
+const summary = ({ product, amount: value, howOften, maxPrice, autoBuy, neededBy }: Draft, offerShown: boolean) =>
   [
     value !== null && product && amount(value, product.unit),
     howOftenName[howOften].toLowerCase(),
-    maxPrice !== null && product && `at most ${money(maxPrice)} per ${product.unit}${autoBuy ? ', automatic' : ''}`,
+    maxPrice !== null && product && !(offerShown && autoBuy) && `at most ${money(maxPrice)} per ${product.unit}${autoBuy ? ', automatic' : ''}`,
     neededBy && howOften === 'once' && `needed by ${day(neededBy)}`,
   ]
     .filter(Boolean)
@@ -185,6 +247,7 @@ function Fields({ draft, error, onChange }: Pick<RowProps, 'draft' | 'error' | '
         shopPrice={draft.shopPrice}
         maxPrice={draft.maxPrice}
         autoBuy={draft.autoBuy}
+        limitFrom={draft.limitFrom}
         onChange={onChange}
         error={error('maxPrice')}
       />
@@ -254,7 +317,7 @@ function Conflict({ draft, conflict, onRemove, onChanged }: Pick<RowProps, 'draf
                 busy={change.isPending}
                 onClick={() =>
                   change.mutate(
-                    { id: wishId, amount: draft.amount!, maxPrice: draft.maxPrice, autoBuy: draft.autoBuy, neededBy: draft.neededBy || null },
+                    { id: wishId, amount: draft.amount!, maxPrice: draft.maxPrice, autoBuy: draft.autoBuy, limitFrom: draft.autoBuy ? draft.limitFrom : 'typed', neededBy: draft.neededBy || null },
                     { onSuccess: (wish) => onChanged(`${conflict.productName}: ${has} changed to ${wanted}.`, wish) },
                   )
                 }

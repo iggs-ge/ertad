@@ -1,6 +1,7 @@
 {
-  "thisMonth": 11.59,
-  "total": 104.89,
+  "thisMonth": 12.03,
+  "notCollected": 0,
+  "total": 105.19,
   "months": [
     {
       "month": "2026-01",
@@ -49,18 +50,18 @@
     },
     {
       "month": "2026-10",
-      "saved": 45.11,
-      "plusFees": -4.00
+      "saved": 36.46,
+      "plusFees": -2.00
     },
     {
       "month": "2026-11",
-      "saved": 60.19,
-      "plusFees": -4.00
+      "saved": 62.70,
+      "plusFees": -2.00
     },
     {
       "month": "2026-12",
-      "saved": 11.59,
-      "plusFees": -4.00
+      "saved": 12.03,
+      "plusFees": -2.00
     }
   ],
   "categories": [
@@ -70,27 +71,31 @@
     },
     {
       "category": "baby",
-      "saved": 22.54
+      "saved": 16.60
     },
     {
       "category": "dairyBreakfast",
-      "saved": 14.79
-    },
-    {
-      "category": "freshProduce",
-      "saved": 8.60
+      "saved": 9.79
     },
     {
       "category": "cleaning",
-      "saved": 3.64
+      "saved": 6.67
+    },
+    {
+      "category": "freshProduce",
+      "saved": 6.32
     },
     {
       "category": "foodBasics",
-      "saved": 2.87
+      "saved": 5.19
+    },
+    {
+      "category": "pets",
+      "saved": 4.29
     }
   ],
-  "plusReturns": 9.25,
-  "plusFees": -12.00,
+  "plusReturns": 7.13,
+  "plusFees": -6.00,
   "costMore": 0,
   "notCompared": 0,
   "method": [

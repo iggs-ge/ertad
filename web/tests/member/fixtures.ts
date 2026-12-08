@@ -34,6 +34,7 @@ export const row = (product: Product | null, more: Partial<ListRow> = {}): ListR
   notes: [],
   shopPrice: null,
   existing: null,
+  auto: null,
   possible: product && { day: data.DAY, closesAt: '2026-12-25T16:00:00Z', groupCode: null, firstDay: data.DAY, text: 'We start a group for Thu 31 Dec.' },
   ...more,
 })

@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { useStart } from '../../api/account'
 import { GroupCards } from '../../components/member/GroupCards'
 import { Icon } from '../../components/icons'
-import { ButtonLink, Loaded, Section } from '../../components/ui'
+import { Link } from 'react-router'
+import { ButtonLink, linkClass, Loaded, Section } from '../../components/ui'
 import { day } from '../../lib/format'
 
 /** / for visitors: PRODUCT.md M-1.1 */
@@ -31,7 +32,7 @@ export default function StartPage() {
           {[
             'Suppliers compete for your order. The lowest price wins.',
             'The price you see is all you pay. Nothing is added later.',
-            'Money is only held when you say yes, and taken when we order. Joining does not bind you.',
+            'Money is only held when you say yes. When we order, it waits at the payment provider until delivery. Joining does not bind you.',
           ].map((x) => (
             <li key={x} className="flex gap-2.5">
               <Icon name="check" className="mt-0.5 text-on-wall-soft" />
@@ -41,8 +42,18 @@ export default function StartPage() {
         </ul>
       </section>
       <Loaded query={start}>
-        {({ groups, areas }) => (
+        {({ groups, areas, line, firstDelivery }) => (
           <div className="space-y-10 lg:space-y-14">
+            <div className="space-y-2">
+              {/* The link to /prices does not wait for `line`, which today's server does not send (v5). */}
+              <p className="text-lg font-medium">
+                {line && <>{line.text} </>}
+                <Link to="/prices" className={linkClass}>
+                  See what neighbours paid last week
+                </Link>
+              </p>
+              {firstDelivery && <p className="text-muted">{firstDelivery}</p>}
+            </div>
             {groups.length > 0 && (
               <Section title="Neighbours are buying now" hint="Each lit window is one household that has joined.">
                 <GroupCards groups={groups} showArea={areas.length > 1} />

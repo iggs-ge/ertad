@@ -28,10 +28,11 @@ public class WorkedExampleTests(TestDatabase database) : FlowTest(database)
         _nino = await Household("Nino Lomidze");
         await Run(_nino.Actor, async work => await PeriodFlow.JoinPlus(work, await work.Household(_nino.Id)));
         await Run(_nino.Actor, async work => await SubscriptionFlow.Create(work, await work.Household(_nino.Id), "Weekly", null, Rhythm.Weekly, true,
-            [new Ertad.Contract.ItemInput(_potatoes.Id, 10, 1.60m, true)]));
+            [new Ertad.Contract.ItemInput(_potatoes.Id, 10, 1.60m, true, LimitFrom.Typed)]));
 
-        // 9 households buy automatically (78 kg): the middle highest price is 1.60, the largest 1.70.
-        foreach (var (amount, max) in new[] { (10m, 1.70m), (10m, 1.65m), (9m, 1.60m), (8m, 1.50m), (8m, 1.45m), (8m, 1.40m), (8m, 1.35m), (7m, 1.31m) })
+        // 9 households buy automatically (78 kg): the middle highest price is 1.60, the largest 1.70. Each counts with at most the median 8 kg (decision 14):
+        // 8 + 8 + 8 + 8 + 8 kg at 1.60 or more reach half of the 71 kg counted.
+        foreach (var (amount, max) in new[] { (10m, 1.70m), (10m, 1.65m), (9m, 1.60m), (8m, 1.60m), (8m, 1.50m), (8m, 1.45m), (8m, 1.40m), (7m, 1.31m) })
         {
             var home = await Household();
             _wishes[home] = await Wish(home, _potatoes, amount, max, auto: true);
@@ -111,6 +112,13 @@ public class WorkedExampleTests(TestDatabase database) : FlowTest(database)
             Assert.Equal(12, orders.Count);
             Assert.Equal(102m, orders.Sum(o => o.Amount));
             Assert.Equal(133.62m, await db.Payments.Where(p => p.Kind == PaymentKind.Take && p.State == PaymentState.Succeeded).SumAsync(p => p.Amount));
+            // Decision 1: the money is in Kartli Fields' held account at the provider, nothing in Ertad's.
+            var kartliAccount = await db.Suppliers.Where(s => s.Id == _kartli.Id).Select(s => s.PayoutRef!).SingleAsync();
+            Assert.All(await db.TestProviderOps.Where(o => o.Kind == TestOpKind.Take).ToListAsync(), o => Assert.Equal(kartliAccount, o.AccountRef));
+            var book = new Ertad.Payments.TestProvider(db);
+            Assert.Equal(133.62m, await book.Balance(kartliAccount));
+            Assert.Equal(await db.TestProviderOps.Where(o => o.Kind == TestOpKind.Charge && o.Ok).SumAsync(o => o.Amount), await book.ErtadBalance()); // only Plus and Pro fees, none of the 133.62
+            Assert.All(orders, o => Assert.Equal(_kartli.Id, o.HeldBy));
             Assert.Equal(At(22, 8, 2), (await db.SupplierOrders.SingleAsync(s => s.GroupId == _group.Id)).AcceptUntil);
         }
 
@@ -127,20 +135,33 @@ public class WorkedExampleTests(TestDatabase database) : FlowTest(database)
         await OnProblem(_kartli.Actor, problem, (work, p) => ProblemFlow.Accept(work, p));
         Assert.Equal(2.62m, (await OrderOf(_wishes[_nino])).Refunded);
 
-        await GoTo(At(28, 18, 10));
+        await GoTo(At(28, 19, 59));
+        Assert.Equal(OrderState.Confirmed, (await OrderOf(_wishes[_nino])).State); // the report time ended at 18:10; paid at 20:00
+        await GoTo(At(28, 20, 10));
         nino = await OrderOf(_wishes[_nino]);
         Assert.Equal(OrderState.PaidOut, nino.State);
-        Assert.Equal((0.52m, 9.96m, 0.26m), (nino.Commission, nino.Payout, nino.PlusReturn));
+        Assert.Equal((0.52m, 9.96m, 0.15m), (nino.Commission, nino.Payout, nino.PlusReturn));
         await using (var db = Db())
         {
-            var payments = await db.Payments.Where(p => p.OrderId == nino.Id).ToListAsync();
-            Assert.Equal(9.96m, payments.Single(p => p.Kind == PaymentKind.Payout).Amount);
-            Assert.Equal(0.26m, payments.Single(p => p.Kind == PaymentKind.PlusReturn).Amount);
+            // One payout for Kartli at Mon 28, 20:00 with Nino's 9.96 as one line; split Supplier / Ertad / Return 0.15; Ertad keeps 0.37 of Nino's order.
+            var payout = await db.Payouts.SingleAsync(p => p.SupplierId == _kartli.Id);
+            Assert.Equal((Dec(28), At(28, 20)), (payout.Day, payout.At));
+            Assert.Equal(payout.Id, nino.PayoutId);
+            Assert.Equal(0.37m, nino.Commission - nino.PlusReturn);
+            var paid = await db.Orders.Where(o => o.PayoutId == payout.Id).ToListAsync();
+            Assert.Equal(paid.Sum(o => o.Payout), payout.SupplierAmount);
+            Assert.Equal(paid.Sum(o => o.Commission - o.PlusReturn), payout.ErtadAmount);
+            Assert.Equal(paid.Sum(o => o.Total - o.Refunded), payout.SupplierAmount + payout.ErtadAmount + payout.ReturnsAmount); // it balances
+            var op = await db.TestProviderOps.SingleAsync(o => o.Kind == TestOpKind.Payout);
+            Assert.Contains(new Ertad.Data.CardReturn(nino.TakeRef!, 0.15m), op.Split!.Returns);
+            Assert.Equal(await db.TestProviderOps.Where(o => o.Kind == TestOpKind.Charge && o.Ok).SumAsync(o => o.Amount) + payout.ErtadAmount, await new Ertad.Payments.TestProvider(db).ErtadBalance()); // only the commission less Plus returns reached Ertad
+            Assert.Single(await db.Payments.Where(p => p.Kind == PaymentKind.Payout).ToListAsync());
+            Assert.Empty(await db.Payments.Where(p => p.Kind == PaymentKind.PlusReturn).ToListAsync());
             var view = await View.LoadAsync(db, Clock.Now, false, _nino.UserId);
             var rows = await Savings.Rows(view, _nino.Id);
             Assert.Equal(3.92m, rows.Single(r => r.Kind == Ertad.Contract.SavingsKind.Order).Saved);
-            Assert.Equal(0.26m, rows.Single(r => r.Kind == Ertad.Contract.SavingsKind.PlusReturn).Saved);
-            Assert.Equal(-4.00m, rows.Single(r => r.Kind == Ertad.Contract.SavingsKind.PlusFee).Saved);
+            Assert.Equal(0.15m, rows.Single(r => r.Kind == Ertad.Contract.SavingsKind.PlusReturn).Saved);
+            Assert.Equal(-2.00m, rows.Single(r => r.Kind == Ertad.Contract.SavingsKind.PlusFee).Saved);
         }
     }
 
@@ -184,6 +205,13 @@ public class WorkedExampleTests(TestDatabase database) : FlowTest(database)
         await using var db = Db();
         Assert.True(await db.Notifications.AnyAsync(n => n.HouseholdId == _nino.Id && n.Kind == NotificationKind.SupplierChanged));
         Assert.Equal(RecordKind.Missed, (await db.RecordEvents.SingleAsync(r => r.SupplierId == _kartli.Id)).Kind);
+        // P-14: a Move per order into Mountain Root's held account.
+        var accounts = await db.Suppliers.Where(s => s.Id == _kartli.Id || s.Id == _mountain.Id).ToDictionaryAsync(s => s.Id, s => s.PayoutRef!);
+        var taken = await db.Orders.Where(o => o.GroupId == _group.Id && o.TakenAt != null).ToListAsync();
+        Assert.All(taken, o => Assert.Equal(_mountain.Id, o.HeldBy));
+        Assert.Equal(taken.Count, await db.TestProviderOps.CountAsync(o => o.Kind == TestOpKind.Move && o.AccountRef == accounts[_mountain.Id]));
+        var book = new Ertad.Payments.TestProvider(db);
+        Assert.Equal((0m, 133.62m, await db.TestProviderOps.Where(o => o.Kind == TestOpKind.Charge && o.Ok).SumAsync(o => o.Amount)), (await book.Balance(accounts[_kartli.Id]), await book.Balance(accounts[_mountain.Id]), await book.ErtadBalance()));
         // The old winner cannot accept any more.
         await Assert.ThrowsAsync<DomainException>(() => Accept(_kartli, _group));
     }

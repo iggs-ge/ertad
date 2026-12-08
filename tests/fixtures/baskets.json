@@ -14,14 +14,19 @@
           "unit": "l",
           "smallest": 1.000,
           "most": 40.000,
-          "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+          "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "dairy",
+          "season": null
         },
         "amount": 4.000,
         "shopPrice": {
           "price": 3.40,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 3.40
       },
       {
         "product": {
@@ -31,14 +36,19 @@
           "unit": "kg",
           "smallest": 1.000,
           "most": 50.000,
-          "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+          "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "grains",
+          "season": null
         },
         "amount": 2.000,
         "shopPrice": {
           "price": 1.60,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 1.60
       },
       {
         "product": {
@@ -48,14 +58,19 @@
           "unit": "kg",
           "smallest": 1.000,
           "most": 30.000,
-          "accept": "Long or round grain, 1 kg bags"
+          "accept": "Long or round grain, 1 kg bags",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "grains",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 3.20,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 3.20
       },
       {
         "product": {
@@ -65,14 +80,19 @@
           "unit": "l",
           "smallest": 1.000,
           "most": 20.000,
-          "accept": "Refined, 1 l bottles"
+          "accept": "Refined, 1 l bottles",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "grains",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 5.40,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 5.40
       },
       {
         "product": {
@@ -82,14 +102,19 @@
           "unit": "pack",
           "smallest": 1.000,
           "most": 20.000,
-          "accept": "Pack of 10, medium or large"
+          "accept": "Pack of 10, medium or large",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "eggs",
+          "season": null
         },
         "amount": 2.000,
         "shopPrice": {
           "price": 4.90,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 4.90
       },
       {
         "product": {
@@ -99,29 +124,24 @@
           "unit": "kg",
           "smallest": 1.000,
           "most": 50.000,
-          "accept": "White, 1 kg bags"
+          "accept": "White, 1 kg bags",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "grains",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 2.30,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 2.30
       }
     ],
     "about": 37.50,
     "withoutPrice": 0,
     "alreadyIn": [
-      {
-        "productId": 18,
-        "productName": "Milk",
-        "amount": 4.000,
-        "unit": "l",
-        "wishId": null,
-        "day": null,
-        "subscriptionId": 2,
-        "subscriptionName": "Family basics"
-      },
       {
         "productId": 1,
         "productName": "Bread flour",
@@ -153,20 +173,30 @@
         "subscriptionName": "Family basics"
       },
       {
-        "productId": 19,
-        "productName": "Eggs",
-        "amount": 2.000,
-        "unit": "pack",
+        "productId": 4,
+        "productName": "Sugar",
+        "amount": 1.000,
+        "unit": "kg",
         "wishId": null,
         "day": null,
         "subscriptionId": 2,
         "subscriptionName": "Family basics"
       },
       {
-        "productId": 4,
-        "productName": "Sugar",
-        "amount": 1.000,
-        "unit": "kg",
+        "productId": 18,
+        "productName": "Milk",
+        "amount": 4.000,
+        "unit": "l",
+        "wishId": null,
+        "day": null,
+        "subscriptionId": 2,
+        "subscriptionName": "Family basics"
+      },
+      {
+        "productId": 19,
+        "productName": "Eggs",
+        "amount": 2.000,
+        "unit": "pack",
         "wishId": null,
         "day": null,
         "subscriptionId": 2,
@@ -189,14 +219,19 @@
           "unit": "pack",
           "smallest": 1.000,
           "most": 10.000,
-          "accept": "Pack of 3 kg, for white and colours"
+          "accept": "Pack of 3 kg, for white and colours",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "cleaning",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 32.00,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 32.00
       },
       {
         "product": {
@@ -206,14 +241,19 @@
           "unit": "l",
           "smallest": 1.000,
           "most": 10.000,
-          "accept": "Any scent, 0.5 l to 1 l bottles"
+          "accept": "Any scent, 0.5 l to 1 l bottles",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "cleaning",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 6.90,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 6.90
       },
       {
         "product": {
@@ -223,14 +263,19 @@
           "unit": "l",
           "smallest": 1.000,
           "most": 10.000,
-          "accept": "For tiles and wood"
+          "accept": "For tiles and wood",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "cleaning",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 7.50,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 7.50
       },
       {
         "product": {
@@ -240,14 +285,19 @@
           "unit": "pack",
           "smallest": 1.000,
           "most": 20.000,
-          "accept": "Pack of 8 rolls, 2 or 3 layers"
+          "accept": "Pack of 8 rolls, 2 or 3 layers",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "cleaning",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 9.80,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 9.80
       }
     ],
     "about": 56.20,
@@ -310,14 +360,19 @@
           "unit": "pack",
           "smallest": 1.000,
           "most": 10.000,
-          "accept": "Pack of 60, size 3 to 5"
+          "accept": "Pack of 60, size 3 to 5",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "baby",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 48.00,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 48.00
       },
       {
         "product": {
@@ -327,14 +382,19 @@
           "unit": "pack",
           "smallest": 1.000,
           "most": 20.000,
-          "accept": "Pack of 72, without perfume"
+          "accept": "Pack of 72, without perfume",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "baby",
+          "season": null
         },
         "amount": 2.000,
         "shopPrice": {
           "price": 4.20,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 4.20
       },
       {
         "product": {
@@ -344,14 +404,19 @@
           "unit": "piece",
           "smallest": 1.000,
           "most": 10.000,
-          "accept": "Mild, 90 g"
+          "accept": "Mild, 90 g",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "baby",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 3.10,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 3.10
       }
     ],
     "about": 59.50,
@@ -373,14 +438,19 @@
           "unit": "kg",
           "smallest": 1.000,
           "most": 20.000,
-          "accept": "Dry, for grown cats"
+          "accept": "Dry, for grown cats",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "pets",
+          "season": null
         },
         "amount": 2.000,
         "shopPrice": {
           "price": 9.50,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 9.50
       },
       {
         "product": {
@@ -390,14 +460,19 @@
           "unit": "kg",
           "smallest": 4.000,
           "most": 40.000,
-          "accept": "Clumping, bags of 4 to 10 kg"
+          "accept": "Clumping, bags of 4 to 10 kg",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "pets",
+          "season": null
         },
         "amount": 8.000,
         "shopPrice": {
           "price": 2.40,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 2.40
       }
     ],
     "about": 38.20,
@@ -419,14 +494,19 @@
           "unit": "kg",
           "smallest": 0.500,
           "most": 20.000,
-          "accept": "Plain, 2 to 4 % fat"
+          "accept": "Plain, 2 to 4 % fat",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "dairy",
+          "season": null
         },
         "amount": 2.000,
         "shopPrice": {
           "price": 4.60,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 4.60
       },
       {
         "product": {
@@ -436,14 +516,19 @@
           "unit": "kg",
           "smallest": 0.500,
           "most": 10.000,
-          "accept": "Imeretian or similar, fresh"
+          "accept": "Imeretian or similar, fresh",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "dairy",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 16.50,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 16.50
       },
       {
         "product": {
@@ -453,14 +538,19 @@
           "unit": "kg",
           "smallest": 0.500,
           "most": 10.000,
-          "accept": "Rolled oats, fine or coarse"
+          "accept": "Rolled oats, fine or coarse",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "dairy",
+          "season": null
         },
         "amount": 1.000,
         "shopPrice": {
           "price": 4.80,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 4.80
       },
       {
         "product": {
@@ -470,10 +560,15 @@
           "unit": "kg",
           "smallest": 0.500,
           "most": 10.000,
-          "accept": "Flower or linden honey, this year's"
+          "accept": "Flower or linden honey, this year's",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "honey",
+          "season": null
         },
         "amount": 0.500,
-        "shopPrice": null
+        "shopPrice": null,
+        "autoPrice": null
       }
     ],
     "about": 30.50,
@@ -495,14 +590,19 @@
           "unit": "kg",
           "smallest": 1.000,
           "most": 100.000,
-          "accept": "Washed, 5 cm or larger, no green ones"
+          "accept": "Washed, 5 cm or larger, no green ones",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "rootVeg",
+          "season": null
         },
         "amount": 4.000,
         "shopPrice": {
           "price": 1.80,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 1.80
       },
       {
         "product": {
@@ -512,14 +612,19 @@
           "unit": "kg",
           "smallest": 1.000,
           "most": 50.000,
-          "accept": "Yellow, dry, 5 cm or larger"
+          "accept": "Yellow, dry, 5 cm or larger",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "rootVeg",
+          "season": null
         },
         "amount": 2.000,
         "shopPrice": {
           "price": 1.50,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 1.50
       },
       {
         "product": {
@@ -529,14 +634,19 @@
           "unit": "kg",
           "smallest": 0.500,
           "most": 40.000,
-          "accept": "Ripe and firm, any red kind"
+          "accept": "Ripe and firm, any red kind",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "rootVeg",
+          "season": null
         },
         "amount": 3.000,
         "shopPrice": {
           "price": 4.20,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 4.20
       },
       {
         "product": {
@@ -546,14 +656,19 @@
           "unit": "kg",
           "smallest": 1.000,
           "most": 50.000,
-          "accept": "Red or green, sweet, 6 cm or larger"
+          "accept": "Red or green, sweet, 6 cm or larger",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "fruit",
+          "season": null
         },
         "amount": 4.000,
         "shopPrice": {
           "price": 2.60,
           "source": "Demo price check",
           "seenOn": "2026-12-08"
-        }
+        },
+        "autoPrice": 2.60
       }
     ],
     "about": 33.20,

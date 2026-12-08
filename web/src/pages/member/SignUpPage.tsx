@@ -3,16 +3,16 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { useAreas, useSignUp } from '../../api/account'
 import { ApiError } from '../../api/client'
 import { useBaskets, useNewHousehold, useSaveOn } from '../../api/member'
-import type { Category, NewHousehold } from '../../api/types'
+import type { Category, HouseholdKind, NewHousehold } from '../../api/types'
 import { CategoryTile } from '../../components/drawings'
-import { Checkbox, ChoiceCards, fieldError, NumberField } from '../../components/forms'
+import { Checkbox, ChoiceCards, fieldError, NumberField, Segmented, TextField } from '../../components/forms'
 import { AccountFields, emptyAccount } from '../../components/member/AccountFields'
 import { BasketRows } from '../../components/member/BasketRows'
 import { wayBack } from '../../components/member/wayBack'
 import { Actions, Button, ButtonLink, EmptyState, linkClass, Loaded, Notice, Page } from '../../components/ui'
 import { homeOf, useMe } from '../../layouts/AppShell'
 import { day } from '../../lib/format'
-import { CATEGORIES, categoryName } from '../../lib/labels'
+import { categoryNameIn } from '../../lib/labels'
 
 /**
  * /start: account and the three steps, PRODUCT.md M-1.
@@ -21,26 +21,28 @@ import { CATEGORIES, categoryName } from '../../lib/labels'
 export default function SignUpPage() {
   const { user, household } = useMe()
   const [params] = useSearchParams()
+  // Here and not in NewHome: the answer holds the recovery code, which is shown once after the account is made (M-1).
+  const signUp = useSignUp()
   const to = wayBack(params)
   if (user && user.role !== 'member') return <Navigate replace to={homeOf(user.role)} />
-  if (!household) return <NewHome signedIn={user !== null} to={to} />
+  // v5 (M-1): the recovery code waits in memory until the first join or saved list (RecoveryDueNotice), so sign-up is one step shorter.
+  if (!household) return <NewHome signedIn={user !== null} to={to} signUp={signUp} />
   // From a share link: only step 1, then back to the group.
   if (to) return <Navigate replace to={to} />
   return params.get('step') === 'baskets' ? <BasketStep /> : <SaveOnStep />
 }
 
-function NewHome({ signedIn, to }: { signedIn: boolean; to: string | null }) {
-  const signUp = useSignUp()
+function NewHome({ signedIn, to, signUp }: { signedIn: boolean; to: string | null; signUp: ReturnType<typeof useSignUp> }) {
   const newHousehold = useNewHousehold()
   const [account, setAccount] = useState(emptyAccount)
-  const [home, setHome] = useState<HomeInput>({ area: null, people: null, hasBaby: false, hasPets: false })
+  const [home, setHome] = useState<HomeInput>({ area: null, kind: 'home', people: null, hasBaby: false, hasPets: false, company: null })
   const [atHome, setAtHome] = useState(signedIn)
   const { error } = signedIn ? newHousehold : signUp
   const signInLink = to ? `/sign-in?to=${encodeURIComponent(to)}` : '/sign-in'
 
   if (!atHome) {
     return (
-      <Page title="Make your account" lead={to ? 'Then one short step about your home, and you are back at the group.' : 'Then three short steps about your home.'} narrow>
+      <Page title="Make your account" lead={to ? 'Then where you live, and you are back at the group.' : 'Then where you live. It takes a minute.'} narrow>
         <div className="max-w-md space-y-6">
           <form
             className="space-y-4"
@@ -100,7 +102,7 @@ interface HomeInput extends Omit<NewHousehold, 'areaId' | 'people'> {
 }
 
 function HomeStep({
-  value: { area, people, hasBaby, hasPets },
+  value: { area, kind, people, hasBaby, hasPets, company },
   onChange,
   first,
   alone,
@@ -127,9 +129,21 @@ function HomeStep({
             className="space-y-6"
             onSubmit={(e) => {
               e.preventDefault()
-              if (area && people) onSave({ areaId: Number(area), people, hasBaby, hasPets })
+              if (!area) return
+              if (kind === 'business' && company) onSave({ areaId: Number(area), kind, people: 1, hasBaby: false, hasPets: false, company })
+              else if (people) onSave({ areaId: Number(area), kind: 'home', people, hasBaby, hasPets, company: null })
             }}
           >
+            <Segmented<HouseholdKind>
+              label="Who buys"
+              showLabel
+              value={kind}
+              onChange={(x) => onChange({ kind: x, company: x === 'business' ? (company ?? { name: '', code: '', usualOrder: '' }) : null })}
+              options={[
+                { value: 'home', label: 'A home' },
+                { value: 'business', label: 'A small business' },
+              ]}
+            />
             <ChoiceCards
               label="Your area"
               required
@@ -149,6 +163,28 @@ function HomeStep({
               <Notice title={`Ertad works now in ${list.map((x) => x.name).join(' and ')}`}>
                 Nothing is saved. Please come back later.
               </Notice>
+            ) : kind === 'business' && company ? (
+              <div className="max-w-md space-y-4">
+                <TextField label="Company name" required maxLength={80} value={company.name} onChange={(x) => onChange({ company: { ...company, name: x } })} error={fieldError(error, 'household.company.name')} />
+                <TextField
+                  label="Company ID"
+                  required
+                  inputMode="numeric"
+                  maxLength={9}
+                  value={company.code}
+                  onChange={(x) => onChange({ company: { ...company, code: x } })}
+                  error={fieldError(error, 'household.company.code')}
+                  hint="9 digits. Suppliers write it on your invoice; Ertad makes no tax documents."
+                />
+                <TextField
+                  label="Usual order"
+                  maxLength={200}
+                  value={company.usualOrder}
+                  onChange={(x) => onChange({ company: { ...company, usualOrder: x } })}
+                  error={fieldError(error, 'household.company.usualOrder')}
+                  hint="For example: about 20 l milk and 25 kg flour a week."
+                />
+              </div>
             ) : (
               <>
                 <div className="max-w-60">
@@ -194,6 +230,7 @@ function SaveOnStep() {
   const save = useSaveOn()
   const navigate = useNavigate()
   const [chosen, setChosen] = useState<Category[]>([])
+  const { categories } = useMe()
   const next = '/start?step=baskets'
   return (
     <Page title="What do you want to save on?" lead="Step 2 of 3. We show you these groups first." narrow>
@@ -206,9 +243,14 @@ function SaveOnStep() {
         <fieldset>
           <legend className="sr-only">Categories</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            {CATEGORIES.map((x) => (
-              <CategoryChoice key={x} checked={chosen.includes(x)} onChange={(on) => setChosen(on ? [...chosen, x] : chosen.filter((y) => y !== x))} picture={<CategoryTile category={x} className="size-12" />}>
-                {categoryName[x]}
+            {categories.map((x) => (
+              <CategoryChoice
+                key={x.key}
+                checked={chosen.includes(x.key)}
+                onChange={(on) => setChosen(on ? [...chosen, x.key] : chosen.filter((y) => y !== x.key))}
+                picture={<CategoryTile category={x.key} name={x.name} className="size-12" />}
+              >
+                {categoryNameIn(categories, x.key)}
               </CategoryChoice>
             ))}
           </div>

@@ -1,4 +1,5 @@
-import type { Amount, ExistingWish, HowOften, ListRow, Money, PossibleDay, Product, ProductHit, Rhythm, ShopPrice, WishInput } from '../../api/types'
+import type { Amount, AutoOffer, ExistingWish, HowOften, LimitFrom, ListRow, Money, PossibleDay, Product, ProductHit, Rhythm, ShopPrice, WishInput } from '../../api/types'
+import type { DeliveryDraft } from './autoBuy'
 
 /** One thing on the check page, before anything is saved. */
 export interface Draft {
@@ -14,6 +15,9 @@ export interface Draft {
   howOften: HowOften
   maxPrice: Money | null
   autoBuy: boolean
+  limitFrom: LimitFrom
+  /** M-3.9: the offer to buy automatically, from the server. */
+  auto: AutoOffer | null
   neededBy: string
   notes: string[]
   shopPrice: ShopPrice | null
@@ -33,6 +37,8 @@ const empty = {
   howOften: 'once',
   maxPrice: null,
   autoBuy: false,
+  limitFrom: 'typed',
+  auto: null,
   neededBy: '',
   notes: [],
   existing: null,
@@ -72,7 +78,18 @@ export function conflictOf({ product, existing, howOften }: Draft): ExistingWish
   return (howOften === 'once') === (existing.wishId !== null) ? existing : null
 }
 
-export const isReady = (x: Draft) => conflictOf(x) === null && (x.product ? x.amount !== null : x.asWritten && x.freeText.trim() !== '')
+export const isReady = (x: Draft) =>
+  conflictOf(x) === null && (x.product ? x.amount !== null && !(x.autoBuy && x.maxPrice === null) : x.asWritten && x.freeText.trim() !== '')
+
+/** What a row still needs before it can be saved, in words for the line under the button. Null when it is ready. */
+export function needOf(x: Draft): string | null {
+  const name = x.product?.name ?? (x.freeText || x.written)
+  if (isReady(x)) return null
+  if (conflictOf(x)) return `${name}: choose what happens with the one you already have`
+  if (!x.product) return x.asWritten ? 'Write what you want' : `${name}: choose a product or keep it as you wrote it`
+  if (x.amount === null) return `${name} needs an amount`
+  return `${name} needs a highest price`
+}
 
 export const inputOf = (x: Draft): WishInput =>
   x.product
@@ -84,9 +101,20 @@ export const inputOf = (x: Draft): WishInput =>
         howOften: x.howOften,
         maxPrice: x.maxPrice,
         autoBuy: x.autoBuy,
+        limitFrom: x.autoBuy ? x.limitFrom : 'typed',
         neededBy: x.howOften === 'once' ? x.neededBy || null : null,
       }
-    : { productId: null, freeText: x.freeText.trim(), freeAmount: x.freeAmount.trim() || null, amount: null, howOften: 'once', maxPrice: null, autoBuy: false, neededBy: null }
+    : { productId: null, freeText: x.freeText.trim(), freeAmount: x.freeAmount.trim() || null, amount: null, howOften: 'once', maxPrice: null, autoBuy: false, limitFrom: 'typed', neededBy: null }
 
 /** M-3.6 */
 export const ownListName: Record<Rhythm, string> = { weekly: 'My weekly list', every2Weeks: 'My 2-week list', every4Weeks: 'My 4-week list' }
+
+/** Rows and ticks kept while the test card is saved on the provider's page, which comes back to /list (TECHNICAL.md 14.1). */
+const listKey = 'ertad.list'
+export const keepList = (kept: { drafts: Draft[]; delivery: DeliveryDraft | null }) => sessionStorage.setItem(listKey, JSON.stringify(kept))
+export function keptList(): { drafts: Draft[]; delivery: DeliveryDraft | null } | null {
+  const text = sessionStorage.getItem(listKey)
+  return text ? JSON.parse(text) : null
+}
+export const hasKeptList = () => sessionStorage.getItem(listKey) !== null
+export const forgetList = () => sessionStorage.removeItem(listKey)

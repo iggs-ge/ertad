@@ -1,12 +1,19 @@
 {
   "usage": {
-    "used": 5,
-    "limit": 10
+    "counted": 0,
+    "free": 5,
+    "fees": 0.0,
+    "areas": [
+      "Green Hill"
+    ],
+    "text": "Counted wins this month: 0 of 5 without a fee (wins of 50.00 ₾ or more). Each further win: 3.00 off its payout."
   },
+  "newSupplier": [],
+  "debt": null,
   "coming": [
     {
-      "groupId": 110,
-      "code": "tr6uy6fx26",
+      "groupId": 122,
+      "code": "kthbe5b9um",
       "product": {
         "id": 9,
         "name": "Potatoes",
@@ -14,7 +21,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "day": "2026-12-30",
@@ -23,17 +34,59 @@
       "endsAt": null,
       "households": 13,
       "quantity": 110.000,
-      "automaticAtLowest": 78.000,
+      "automaticAtLowest": 43.000,
       "ceiling": null,
       "lowest": null,
       "bids": 0,
       "myPrice": null,
       "leading": false,
-      "myBid": null
+      "myBid": null,
+      "byPriceList": false,
+      "overLimit": null,
+      "record": "Last 3 rounds: 2 ordered, 1 had no bid",
+      "waiting": null,
+      "trip": [
+        {
+          "groupId": 124,
+          "product": {
+            "id": 11,
+            "name": "Tomatoes",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 0.500,
+            "most": 40.000,
+            "accept": "Ripe and firm, any red kind",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "quantity": 2.000,
+          "state": "open"
+        },
+        {
+          "groupId": 131,
+          "product": {
+            "id": 10,
+            "name": "Onions",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 50.000,
+            "accept": "Yellow, dry, 5 cm or larger",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "quantity": 2.000,
+          "state": "open"
+        }
+      ]
     },
     {
-      "groupId": 112,
-      "code": "xnad8jk4as",
+      "groupId": 124,
+      "code": "b4mne2p2zy",
       "product": {
         "id": 11,
         "name": "Tomatoes",
@@ -41,7 +94,11 @@
         "unit": "kg",
         "smallest": 0.500,
         "most": 40.000,
-        "accept": "Ripe and firm, any red kind"
+        "accept": "Ripe and firm, any red kind",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "day": "2026-12-30",
@@ -56,11 +113,53 @@
       "bids": 0,
       "myPrice": null,
       "leading": false,
-      "myBid": null
+      "myBid": null,
+      "byPriceList": false,
+      "overLimit": null,
+      "record": "Last 2 rounds: 2 ordered",
+      "waiting": null,
+      "trip": [
+        {
+          "groupId": 122,
+          "product": {
+            "id": 9,
+            "name": "Potatoes",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 100.000,
+            "accept": "Washed, 5 cm or larger, no green ones",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "quantity": 110.000,
+          "state": "open"
+        },
+        {
+          "groupId": 131,
+          "product": {
+            "id": 10,
+            "name": "Onions",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 50.000,
+            "accept": "Yellow, dry, 5 cm or larger",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "quantity": 2.000,
+          "state": "open"
+        }
+      ]
     },
     {
-      "groupId": 115,
-      "code": "5rx4usx78n",
+      "groupId": 131,
+      "code": "5p9avat27u",
       "product": {
         "id": 10,
         "name": "Onions",
@@ -68,7 +167,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "Yellow, dry, 5 cm or larger"
+        "accept": "Yellow, dry, 5 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "day": "2026-12-30",
@@ -83,7 +186,49 @@
       "bids": 0,
       "myPrice": null,
       "leading": false,
-      "myBid": null
+      "myBid": null,
+      "byPriceList": false,
+      "overLimit": null,
+      "record": "Last 2 rounds: 2 ordered",
+      "waiting": null,
+      "trip": [
+        {
+          "groupId": 122,
+          "product": {
+            "id": 9,
+            "name": "Potatoes",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 100.000,
+            "accept": "Washed, 5 cm or larger, no green ones",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "quantity": 110.000,
+          "state": "open"
+        },
+        {
+          "groupId": 124,
+          "product": {
+            "id": 11,
+            "name": "Tomatoes",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 0.500,
+            "most": 40.000,
+            "accept": "Ripe and firm, any red kind",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "quantity": 2.000,
+          "state": "open"
+        }
+      ]
     }
   ],
   "live": [],

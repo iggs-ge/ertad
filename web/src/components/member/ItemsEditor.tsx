@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { Amount, Money, Product, ProductHit, ShopPrice } from '../../api/types'
+import type { Amount, LimitFrom, Money, Product, ProductHit, ShopPrice } from '../../api/types'
 import { ProductPicker } from '../Combobox'
-import { CategoryTile } from '../drawings'
-import { AmountField, ChoiceCards, MoneyField } from '../forms'
+import { ProductTile } from '../drawings'
+import { AmountField, MoneyField } from '../forms'
 import { IconButton, RowList, rowClass } from '../ui'
 import { LimitFields, ShopPriceHint } from './parts'
 
@@ -11,11 +11,13 @@ export interface Item {
   amount: Amount | null
   maxPrice: Money | null
   autoBuy: boolean
+  /** Kept as it came while the limit is not changed; a number typed or chosen here is never from the shop price (P-3). */
+  limitFrom: LimitFrom
   shopPrice: ShopPrice | null
 }
 
 export const itemInputs = (items: Item[]) =>
-  items.flatMap((x) => (x.amount === null ? [] : [{ productId: x.product.id, amount: x.amount, maxPrice: x.maxPrice, autoBuy: x.autoBuy }]))
+  items.flatMap((x) => (x.amount === null ? [] : [{ productId: x.product.id, amount: x.amount, maxPrice: x.maxPrice, autoBuy: x.autoBuy, limitFrom: x.autoBuy ? x.limitFrom : 'typed' }]))
 
 /**
  * The products of a subscription, to change, take out and add. `limits`:
@@ -29,7 +31,7 @@ export function ItemsEditor({ items, onChange, limits, error }: { items: Item[];
     if (items.some((x) => x.product.id === product.id)) return setProblem(`${product.name} is on this list already.`)
     setProblem('')
     // Where the products buy automatically, a new one waits for its own choice: no price is filled in without the person seeing it.
-    onChange([...items, { product, shopPrice, amount: lastAmount ?? product.smallest, maxPrice: limits === 'choice' ? (shopPrice?.price ?? null) : null, autoBuy: limits === 'choice' }])
+    onChange([...items, { product, shopPrice, amount: lastAmount ?? product.smallest, maxPrice: limits === 'choice' ? (shopPrice?.price ?? null) : null, autoBuy: limits === 'choice', limitFrom: 'typed' }])
   }
 
   return (
@@ -42,7 +44,7 @@ export function ItemsEditor({ items, onChange, limits, error }: { items: Item[];
               <li key={x.product.id} className={rowClass}>
                 <div role="group" aria-label={x.product.name} className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <CategoryTile category={x.product.category} className="size-11" />
+                    <ProductTile product={x.product} className="size-11" />
                     <p className="min-w-0 flex-1 text-lg leading-snug font-semibold break-words">{x.product.name}</p>
                     <IconButton icon="remove" label={`Take out ${x.product.name}`} className="-mr-2.5" onClick={() => onChange(items.filter((_, j) => j !== i))} />
                   </div>
@@ -58,7 +60,7 @@ export function ItemsEditor({ items, onChange, limits, error }: { items: Item[];
                       error={error(i, 'amount')}
                     />
                     {limits === 'all' && (
-                      <LimitFields unit={x.product.unit} shopPrice={x.shopPrice} maxPrice={x.maxPrice} autoBuy={x.autoBuy} onChange={set} error={error(i, 'maxPrice')} />
+                      <LimitFields unit={x.product.unit} shopPrice={x.shopPrice} maxPrice={x.maxPrice} autoBuy={x.autoBuy} limitFrom={x.limitFrom} onChange={set} error={error(i, 'maxPrice')} />
                     )}
                     {limits === 'choice' && (
                       <div className="space-y-2">
@@ -69,11 +71,11 @@ export function ItemsEditor({ items, onChange, limits, error }: { items: Item[];
                             unit={x.product.unit}
                             required
                             value={x.maxPrice}
-                            onChange={(maxPrice) => set({ maxPrice })}
+                            onChange={(maxPrice) => set({ maxPrice, limitFrom: 'typed' })}
                             error={error(i, 'maxPrice')}
                               hint={!x.shopPrice ? 'No recent shop price. Write what you want to pay at most.' : x.maxPrice === x.shopPrice.price ? 'This is the normal shop price.' : undefined}
                             />
-                            <ShopPriceHint shopPrice={x.shopPrice} value={x.maxPrice} onUse={(maxPrice) => set({ maxPrice })} />
+                            <ShopPriceHint shopPrice={x.shopPrice} value={x.maxPrice} onUse={(maxPrice) => set({ maxPrice, limitFrom: 'typed' })} />
                           </>
                         ) : (
                           <p className="pt-1">We ask you each time.</p>
@@ -81,7 +83,7 @@ export function ItemsEditor({ items, onChange, limits, error }: { items: Item[];
                         <button
                           type="button"
                           className="min-h-9 text-[15px] font-medium text-accent underline underline-offset-4"
-                          onClick={() => set(x.autoBuy ? { autoBuy: false, maxPrice: null } : { autoBuy: true, maxPrice: x.shopPrice?.price ?? null })}
+                          onClick={() => set(x.autoBuy ? { autoBuy: false, maxPrice: null, limitFrom: 'typed' } : { autoBuy: true, maxPrice: x.shopPrice?.price ?? null, limitFrom: 'typed' })}
                         >
                           {x.autoBuy ? 'Ask me for this one' : 'Buy this one automatically'}
                           <span className="sr-only"> ({x.product.name})</span>
@@ -97,30 +99,5 @@ export function ItemsEditor({ items, onChange, limits, error }: { items: Item[];
       )}
       <ProductPicker label="Add a product" onPick={add} error={problem || undefined} />
     </div>
-  )
-}
-
-/** The one choice without a default (M-7.4). */
-export function BuyChoice({ value, onChange, error }: { value: 'automatic' | 'askMe' | null; onChange: (value: 'automatic' | 'askMe') => void; error?: string }) {
-  return (
-    <ChoiceCards
-      label="How do you want to buy?"
-      required
-      value={value}
-      onChange={onChange}
-      error={error}
-      options={[
-        {
-          value: 'automatic',
-          label: 'Buy automatically at or below my highest price',
-          text: 'We say yes for you at your highest price or less. You then have 24 hours to change it. Above it we ask you.',
-        },
-        {
-          value: 'askMe',
-          label: 'Ask me each time',
-          text: 'For each delivery you have 24 hours to say yes, normally from 20:00 six days before it. Without your answer we buy nothing. We ask here in the app, not by email or SMS.',
-        },
-      ]}
-    />
   )
 }

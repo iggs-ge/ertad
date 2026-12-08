@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { useAcceptOrder, useCannotDeliver, useDeclineOrder, useSupplierOrder } from '../../api/supplier'
+import { useAcceptOrder, useCannotDeliver, useDeclineOrder, useOwnProfile, useSupplierOrder } from '../../api/supplier'
 import type { SupplierOrderPage } from '../../api/types'
 import { Deliveries } from '../../components/supplier/Deliveries'
 import { useToast } from '../../components/toast'
 import { ActionError, Button, ConfirmDialog, Due, Facts, Loaded, Notice, Page, Section, StatusText, Sum } from '../../components/ui'
 import { count, ReasonDialog, StateTag } from '../../components/work'
-import { amount, day, money, slot, time } from '../../lib/format'
-import { deliveredState, passOnReason, supplierOrderState } from '../../lib/labels'
+import { useMe } from '../../layouts/AppShell'
+import { amount, day, money, slot, timeFrom } from '../../lib/format'
+import { deliveredState, passedOnState, supplierOrderState } from '../../lib/labels'
 
 /** /supplier/orders/:id: PRODUCT.md S-4.1 to S-4.4. */
 export default function OrderPage() {
@@ -27,15 +28,20 @@ function Content({ order }: { order: SupplierOrderPage }) {
   const toast = useToast()
   return (
     <div className="space-y-8 lg:space-y-10">
-      {order.can.accept || order.can.decline ? <AcceptDue order={order} /> : <StatusText status={order.status} />}
-      {order.passedOn && (
-        <Notice tone="warn" title="Passed on">
-          {passOnReason[order.passedOn.reason]} on {time(order.passedOn.at)}. The order went to the next bid. You see no households of it.
+      {order.can.accept || order.can.decline ? (
+        <AcceptDue order={order} />
+      ) : order.passedOn ? (
+        // S-4.4: what really happened, in the server's words; never the name of who took over.
+        <Notice tone="warn" title="You passed this order on">
+          <p>{order.passedOn.text}</p>
+          <p className="mt-1">You see no households of it any more.</p>
         </Notice>
+      ) : (
+        <StatusText status={order.status} />
       )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-10">
-        <Section title="The order" actions={<StateTag state={order.waitingForPayout ? deliveredState : supplierOrderState[order.state]} />}>
+        <Section title="The order" actions={<StateTag state={order.passedOn ? passedOnState : order.waitingForPayout ? deliveredState : supplierOrderState[order.state]} />}>
           <Facts
             items={[
               {
@@ -57,21 +63,27 @@ function Content({ order }: { order: SupplierOrderPage }) {
           />
         </Section>
         <Section title="Money">
-          <Sum
-            lines={[
-              { label: 'Households paid', value: money(order.total) },
-              { label: 'Commission', value: `− ${money(order.commission)}` },
-            ]}
-            total={{ label: 'You get', value: money(order.payout) }}
-          />
-          <p className="mt-2 text-sm text-muted">Paid per household order, 48 hours after it is confirmed, if no problem of it is open. Refunds come off first.</p>
+          {order.total === null || order.commission === null || order.payout === null ? (
+            <p>You get nothing for this order; it was passed on.</p>
+          ) : (
+            <>
+              <Sum
+                lines={[
+                  { label: 'Households paid', value: money(order.total) },
+                  { label: 'Commission', value: `− ${money(order.commission)}` },
+                ]}
+                total={{ label: 'You get', value: money(order.payout) }}
+              />
+              <p className="mt-2 text-sm text-muted">Each household order is paid with your daily payout at the first 20:00 after its report time ends; one with an open problem waits until it ends. Refunds come off first. Money shows when.</p>
+            </>
+          )}
         </Section>
       </div>
 
       {order.deliveries.length > 0 && (
         <Section
           title="Delivery list"
-          hint="Ask each household for its 6-digit code at the handover."
+          hint="Ask each household for its 6-digit code at the handover. One code covers all its orders of one day and way."
           actions={
             <Button icon="print" className="print:hidden" onClick={() => window.print()}>
               Print
@@ -84,7 +96,9 @@ function Content({ order }: { order: SupplierOrderPage }) {
 
       {order.can.cannotDeliver && (
         <Section title="Cannot deliver?">
-          <p className="mb-3 max-w-[65ch]">Possible until the delivery day starts. All households get their money back, and it counts as a missed order.</p>
+          <p className="mb-3 max-w-[65ch]">
+            Possible until the delivery day starts. It counts as a missed order. The order is offered to the next bids at the same price; if no other supplier takes it, the households get their money back.
+          </p>
           <Button kind="danger" onClick={() => setCannot(true)}>
             I cannot deliver
           </Button>
@@ -93,7 +107,7 @@ function Content({ order }: { order: SupplierOrderPage }) {
       {cannot && (
         <ReasonDialog
           title="I cannot deliver"
-          confirm="Cancel the order"
+          confirm="Pass the order on"
           danger
           busy={cannotDeliver.isPending}
           error={cannotDeliver.error}
@@ -104,7 +118,7 @@ function Content({ order }: { order: SupplierOrderPage }) {
               {
                 onSuccess: () => {
                   toast({
-                    text: 'The order is cancelled. Every household gets its money back.',
+                    text: 'The order is passed on to the next bids.',
                   })
                   setCannot(false)
                 },
@@ -112,11 +126,19 @@ function Content({ order }: { order: SupplierOrderPage }) {
             )
           }
         >
-          <p>All {count(order.households, 'household')} get their money back. It counts as a missed order for you, and 2 missed orders in 90 days suspend you.</p>
+          <p>
+            It counts as a missed order for you. <MissedLine /> The order of {count(order.households, 'household')} is offered to the next bids at the same price; if none takes it, the households get their money back.
+          </p>
         </ReasonDialog>
       )}
     </div>
   )
+}
+
+/** The thresholds are settings: the server's own line of the record says them ("Missed: 1 in 90 days; 2 suspend you."). Asked only when the dialog opens. */
+function MissedLine() {
+  const line = useOwnProfile().data?.record.thresholds.find((x) => x.startsWith('Missed:'))
+  return <>{line ?? 'Your record is in your profile.'}</>
 }
 
 /** S-4.1: accept or decline, with what each means. A takeover is "Take this order" and "No, thanks". */
@@ -126,11 +148,12 @@ function AcceptDue({ order }: { order: SupplierOrderPage }) {
   const [declining, setDeclining] = useState(false)
   const toast = useToast()
   const takeover = order.takeover
+  const { today } = useMe()
   return (
     <>
       <Due
         title={takeover ? 'Take this order at the winning price?' : 'Accept this order'}
-        deadline={order.acceptUntil ? `Until ${time(order.acceptUntil)}` : undefined}
+        deadline={order.acceptUntil ? `Until ${timeFrom(order.acceptUntil, today)}` : undefined}
         action={
           <>
             {order.can.accept && (
@@ -157,6 +180,8 @@ function AcceptDue({ order }: { order: SupplierOrderPage }) {
         }
       >
         <p>{order.status.text}</p>
+        {/* S-4.1, P-14: which orders keep their way and which stay only if the households keep the new one. */}
+        {order.offerText && <p className="mt-1">{order.offerText}</p>}
         <div className="mt-1">
           <ActionError error={accept.error} />
         </div>

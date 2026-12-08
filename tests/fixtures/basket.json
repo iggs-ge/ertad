@@ -13,14 +13,19 @@
         "unit": "l",
         "smallest": 1.000,
         "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
       },
       "amount": 4.000,
       "shopPrice": {
         "price": 3.40,
         "source": "Demo price check",
         "seenOn": "2026-12-08"
-      }
+      },
+      "autoPrice": 3.40
     },
     {
       "product": {
@@ -30,14 +35,19 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "amount": 2.000,
       "shopPrice": {
         "price": 1.60,
         "source": "Demo price check",
         "seenOn": "2026-12-08"
-      }
+      },
+      "autoPrice": 1.60
     },
     {
       "product": {
@@ -47,14 +57,19 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
+        "accept": "Long or round grain, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "amount": 1.000,
       "shopPrice": {
         "price": 3.20,
         "source": "Demo price check",
         "seenOn": "2026-12-08"
-      }
+      },
+      "autoPrice": 3.20
     },
     {
       "product": {
@@ -64,14 +79,19 @@
         "unit": "l",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Refined, 1 l bottles"
+        "accept": "Refined, 1 l bottles",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "amount": 1.000,
       "shopPrice": {
         "price": 5.40,
         "source": "Demo price check",
         "seenOn": "2026-12-08"
-      }
+      },
+      "autoPrice": 5.40
     },
     {
       "product": {
@@ -81,14 +101,19 @@
         "unit": "pack",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Pack of 10, medium or large"
+        "accept": "Pack of 10, medium or large",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "eggs",
+        "season": null
       },
       "amount": 2.000,
       "shopPrice": {
         "price": 4.90,
         "source": "Demo price check",
         "seenOn": "2026-12-08"
-      }
+      },
+      "autoPrice": 4.90
     },
     {
       "product": {
@@ -98,14 +123,19 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "White, 1 kg bags"
+        "accept": "White, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "amount": 1.000,
       "shopPrice": {
         "price": 2.30,
         "source": "Demo price check",
         "seenOn": "2026-12-08"
-      }
+      },
+      "autoPrice": 2.30
     }
   ],
   "about": 37.50,

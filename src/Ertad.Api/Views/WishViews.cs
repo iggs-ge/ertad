@@ -30,8 +30,8 @@ public static class WishViews
             var status = tooEarly.TryGetValue(w.Id, out var day) ? new C.Status(Tone.Warn, $"The first possible delivery day is {Texts.Day(day)}, after your date. Change your date?")
                 : w.State == WishState.Ordered && own is not null ? OrderViews.Status(v, own) // as on Home and the order page: ready for pickup, nobody at home, ...
                 : Texts.WishStatus(w, group, own, v.Now);
-            return new C.Wish(w.Id, w.State, status, w.Product is null ? null : Map.Product(w.Product), w.Product is null ? w.FreeText : null, w.FreeAmount,
-                w.Product is null ? null : w.FreeText, w.Amount, w.MaxPrice, w.AutoBuy, w.NeededBy, w.LastsUntil, w.Subscription is { } s ? new C.WishSubscription(s.Id, s.Name) : null,
+            return new C.Wish(w.Id, w.State, status, w.Product is null ? null : Map.Product(v, w.Product), w.Product is null ? w.FreeText : null, w.FreeAmount,
+                w.Product is null ? null : w.FreeText, w.Amount, w.MaxPrice, w.AutoBuy, w.LimitFrom, w.NeededBy, w.LastsUntil, w.Subscription is { } s ? new C.WishSubscription(s.Id, s.Name) : null,
                 facts is null ? null : new C.WishGroup(group!.Code, group.State, group.Day, group.ClosesAt, group.EndsAt, facts.Price()), order?.Id,
                 w.EndReason, w.State == WishState.Ended ? w.EndText ?? Texts.EndName(w.EndReason) : null, w.EndedAt, WishFlow.Can(w, group, v.Now));
         })];
@@ -67,7 +67,7 @@ public static class WishViews
     public static async Task<List<C.ListRow>> Rows(View v, string text)
     {
         var products = await v.Db.Products.AsNoTracking().Where(p => p.Active).OrderBy(p => p.Name).ToListAsync();
-        return await Rows(v, ListParser.Parse(text, products));
+        return await Rows(v, ListParser.Parse(text, products, p => p.MostFor(v.Home?.Kind, v.Rules)));
     }
 
     /// <summary>"Order again" (M-8.8).</summary>
@@ -77,7 +77,7 @@ public static class WishViews
             throw DomainException.NotFound();
         var order = await v.Db.Orders.AsNoTracking().Include(o => o.Group.Product).SingleAsync(o => o.Id == orderId);
         var product = order.Group.Product;
-        return !product.Active ? [] : await Rows(v, [new ParsedRow(product.Name, product, Math.Min(Money.RoundUpTo(order.Amount, product.Smallest), product.Most), HowOften.Once, product.Name, null, null, [], [])]);
+        return !product.Active ? [] : await Rows(v, [new ParsedRow(product.Name, product, Math.Min(Money.RoundUpTo(order.Amount, product.Smallest), product.MostFor(v.Home!.Kind, v.Rules)), HowOften.Once, product.Name, null, null, [], [])]);
     }
 
     private static async Task<List<C.ListRow>> Rows(View v, List<ParsedRow> rows)
@@ -86,11 +86,12 @@ public static class WishViews
         var shop = await Map.RecentShopPrices(v, ids);
         var existing = await Existing(v, ids);
         var places = await Places.Load(v, ids);
-        return [.. rows.Select(r => new C.ListRow(r.Written, r.Product is null ? null : Map.Product(r.Product), r.Amount, r.HowOften, r.FreeText, r.FreeAmount,
-            [.. r.Near.Select(n => new C.NearRow(Map.Product(n.Product), n.Amount, n.Notes, shop.GetValueOrDefault(n.Product.Id)))], r.MaxPrice, r.Notes,
+        return [.. rows.Select(r => new C.ListRow(r.Written, r.Product is null ? null : Map.Product(v, r.Product), r.Amount, r.HowOften, r.FreeText, r.FreeAmount,
+            [.. r.Near.Select(n => new C.NearRow(Map.Product(v, n.Product), n.Amount, n.Notes, shop.GetValueOrDefault(n.Product.Id)))], r.MaxPrice, r.Notes,
             r.Product is null ? null : shop.GetValueOrDefault(r.Product.Id),
             r.Product is null ? null : existing.FirstOrDefault(e => e.ProductId == r.Product.Id && (r.HowOften == HowOften.Once) == (e.WishId is not null)),
-            r.Product is null || r.HowOften != HowOften.Once ? null : places.Possible(r.Product, null)))];
+            r.Product is null || r.HowOften != HowOften.Once ? null : places.Possible(r.Product, null),
+            r.Product is null ? null : Map.AutoOffer(r.Product, shop.GetValueOrDefault(r.Product.Id), r.HowOften)))];
     }
 
     /// <summary>Where these products are already: one-time wishes, and active or paused subscriptions.</summary>
@@ -118,12 +119,12 @@ public sealed record Places(View V, List<OpenGroup> Open)
         .Select(g => new { g.Id, g.Code, g.ProductId, g.AreaId, g.Day, g.EndsAt, g.ClosesAt }).ToListAsync())
         .Select(g => new OpenGroup(g.Id, g.Code, g.ProductId, g.AreaId, g.Day, g.EndsAt ?? g.ClosesAt))]);
 
-    public Place Find(Product product, DateOnly? neededBy) => Placement.Find(product, V.Home!.Area, Open, neededBy, V.Now, V.Rules);
+    public Place Find(Product product, DateOnly? neededBy) => Placement.Find(product, V.Categories.GetValueOrDefault(product.Category)?.LongLead == true, V.Home!.Area, Open, neededBy, V.Now, V.Rules);
 
     public C.PossibleDay Possible(Product product, DateOnly? neededBy)
     {
         var place = Find(product, neededBy);
-        var closes = place.Day is { } d ? place.Group?.JoinUntil ?? Calendar.ClosesAt(d, product.Category, V.Rules) : (DateTimeOffset?)null;
+        var closes = place.Day is { } d ? place.Group?.JoinUntil ?? Calendar.ClosesAt(d, V.Categories.GetValueOrDefault(product.Category)?.LongLead == true, V.Rules) : (DateTimeOffset?)null;
         var text = place.Day is not { } day ? $"The first possible delivery day is {Texts.Day(place.FirstDay)}. Change your date?"
             : place.Group is { } group ? $"There is a group for {Texts.Day(day)}. Joining until {Texts.Time(group.JoinUntil)}."
             : $"We start a group for {Texts.Day(day)}. Others can join until {Texts.Time(closes!.Value)}.";

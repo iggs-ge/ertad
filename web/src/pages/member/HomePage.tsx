@@ -1,7 +1,9 @@
 import { useHome, useSavings } from '../../api/member'
-import type { HomePage as Home, Money, OrderCard, OrderState } from '../../api/types'
+import type { DecideKind, HomePage as Home, Money } from '../../api/types'
 import { GroupCard } from '../../components/group'
+import { DropRow } from '../../components/member/DropCard'
 import { GroupCards } from '../../components/member/GroupCards'
+import { RecoveryCodeFromState } from '../../components/member/RecoveryOnHome'
 import { savedMonth } from '../../components/member/parts'
 import { Icon } from '../../components/icons'
 import { ButtonLink, Due, LinkRow, Loaded, Page, RowList, Section } from '../../components/ui'
@@ -14,26 +16,68 @@ export default function HomePage() {
   const home = useHome()
   return (
     <Page title={`Hello ${user?.name}`}>
+      <RecoveryCodeFromState />
       <Loaded query={home}>{(data) => <HomeContent home={data} />}</Loaded>
     </Page>
   )
 }
 
+/** What waits for the household by a deadline: the last collect day, prices to pay, and answers to an order (M-2.1). */
+interface Need {
+  key: string
+  orderId: number | null
+  title: string
+  /** A collect code: a chip under the title (M-2.1). */
+  code?: string | null
+  to: string
+  action: string
+  note?: string
+}
+
+const decideAction: Record<DecideKind, string> = { keep: 'Keep it or not', gotIt: 'Say if you got it', part: 'Answer' }
+
+/**
+ * DESIGN.md 5: one Due; the others are rows under it. First the last day to collect, where all the money is lost (M-2.1);
+ * then by deadline: an order to keep or to confirm, and the prices to pay.
+ */
+function needsOf(home: Home): Need[] {
+  const pay = home.toPay
+  const timed = [
+    ...home.decide.map((x) => ({ until: x.until, need: { key: `${x.kind}-${x.orderId}`, orderId: x.orderId, title: x.text, to: `/orders/${x.orderId}`, action: decideAction[x.kind] } })),
+    ...(pay ? [{ until: pay.until, need: { key: 'pay', orderId: null, title: pay.text, to: '/pay', action: 'Pay or say no', note: 'No answer means no. Nothing is taken before you say yes.' } }] : []),
+  ]
+  return [
+    ...home.collect.map((x) => ({ key: `collect-${x.orderId}`, orderId: x.orderId, title: x.text, code: x.code, to: `/orders/${x.orderId}`, action: 'See the order' })),
+    ...timed.toSorted((x, y) => Date.parse(x.until) - Date.parse(y.until)).map((x) => x.need),
+  ]
+}
+
 function HomeContent({ home }: { home: Home }) {
   const household = useMyHousehold()
+  // The server leaves the orders of collect and decide out of the deliveries, so each stands once (M-2.1).
+  const [first, ...more] = needsOf(home)
   return (
     <div className="space-y-8 lg:space-y-10">
+      {/* v5: the area or the captain's building, as the wall of the house (M-2.1, G-18: "a few neighbours" below the minimum). */}
+      {/* Left out when the server sends no header (an older server), so Home never opens on an empty strip. */}
+      {home.header && (
+        <p className="-mx-4 -mt-1 flex items-center gap-2 bg-wall px-4 py-3 text-on-wall sm:mx-0 sm:rounded-xl sm:px-5">
+          <Icon name={household.isCaptain ? 'building' : 'home'} className="size-5 text-lamp" />
+          <span className="font-medium">{home.header}</span>
+        </p>
+      )}
       <div className="space-y-4">
-        {home.toPay ? (
+        {first ? (
           <Due
-            title={home.toPay.text}
+            title={first.title}
+            code={first.code}
             action={
-              <ButtonLink kind="primary" to="/pay">
-                Pay or say no
+              <ButtonLink kind="primary" to={first.to}>
+                {first.action}
               </ButtonLink>
             }
           >
-            No answer means no. Nothing is taken before you say yes.
+            {first.note}
           </Due>
         ) : (
           !home.isNew && (
@@ -43,17 +87,53 @@ function HomeContent({ home }: { home: Home }) {
             </p>
           )
         )}
+        {more.length > 0 && (
+          // v5: the other needs fold into one line, so the Due stays the one thing to do.
+          <details className="group rounded-xl border border-line bg-surface">
+            <summary className="flex min-h-12 items-center justify-between gap-3 rounded-xl px-4 font-medium text-warn sm:px-5 [&::-webkit-details-marker]:hidden">
+              {more.length === 1 ? '1 more needs you' : `${more.length} more need you`}
+              <Icon name="down" className="size-4.5 transition-transform duration-150 group-open:rotate-180" />
+            </summary>
+            <ul className="divide-y divide-line border-t border-line">
+              {more.map((x) => (
+                <LinkRow key={x.key} to={x.to}>
+                  <span className="block text-[15px]">{x.title}</span>
+                  <span className="block text-sm text-muted">{x.action}</span>
+                </LinkRow>
+              ))}
+            </ul>
+          </details>
+        )}
+        {home.firstDelivery && <p className="text-[15px]">{home.firstDelivery}</p>}
+        {home.captain && (
+          <RowList>
+            <LinkRow to={home.captain.link}>
+              <span className="block text-sm text-muted">Your building</span>
+              <span className="block text-[15px]">{home.captain.text}</span>
+            </LinkRow>
+          </RowList>
+        )}
+        {home.payer && (
+          <p className="flex items-start gap-2 text-[15px]">
+            <Icon name="globe" className="mt-0.5 size-4.5 text-muted" />
+            {home.payer.text}
+          </p>
+        )}
         {home.isNew && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Way title="Write your list" text="Write or paste what you need, like “milk 4 l weekly, 2 kg rice”. We find the groups for it." to="/want" action="Write your list" main />
             <Way title="Choose a basket" text="Ready lists for things a home needs again and again. You change what you like before it starts." to="/list/subscriptions" action="See the baskets" />
           </div>
         )}
-        {!home.isNew && (
-          <RowList across>
+        {!home.isNew && home.deliveries.length > 0 && (
+          <RowList>
             {home.deliveries.map((x) => (
-              <Delivery key={x.id} order={x} />
+              <DropRow key={x.id} drop={x} />
             ))}
+          </RowList>
+        )}
+        {!home.isNew && (
+          <RowList>
             <SavedRow thisMonth={home.savedThisMonth} />
           </RowList>
         )}
@@ -82,32 +162,6 @@ function HomeContent({ home }: { home: Home }) {
         )}
       </Section>
     </div>
-  )
-}
-
-/** Coming orders that wait for the household, not for a delivery: they say what to do and by when (M-8). */
-const duty: Partial<Record<OrderState, string>> = { readyForPickup: 'To collect', nobodyHome: 'Nobody was at home', handedOver: 'Did you get it?' }
-
-/** M-2.2: product, supplier, day, way, window or point. The code once a supplier accepted. */
-function Delivery({ order }: { order: OrderCard }) {
-  const { delivery, state } = order
-  const todo = duty[state]
-  return (
-    <LinkRow to={`/orders/${order.id}`}>
-      <span className={`block text-sm ${todo ? 'font-semibold text-warn' : 'text-muted'}`}>{todo ?? 'Next delivery'}</span>
-      <span className="block text-lg font-semibold">{order.product.name}</span>
-      {todo ? (
-        <span className="block text-[15px]">
-          {order.status.text}
-          {state === 'readyForPickup' && delivery?.point && ` ${delivery.point.name}, ${delivery.point.address}, ${delivery.point.hours}.`}
-        </span>
-      ) : (
-        <span className="block text-[15px]">
-          {delivery ? delivery.text : order.status.text}
-          {order.supplierName && `. ${order.supplierName}`}
-        </span>
-      )}
-    </LinkRow>
   )
 }
 

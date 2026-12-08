@@ -8,7 +8,11 @@
       "unit": "piece",
       "smallest": 1.000,
       "most": 2.000,
-      "accept": "1.7 l, steel or glass"
+      "accept": "1.7 l, steel or glass",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "electronics",
+      "season": null
     },
     "amount": 1.000,
     "howOften": "once",
@@ -29,6 +33,11 @@
       "groupCode": null,
       "firstDay": "2027-01-06",
       "text": "We start a group for Wed 20 Jan. Others can join until Thu 7 Jan, 20:00."
+    },
+    "auto": {
+      "shopPrice": 79.00,
+      "text": "Buy automatically up to 79.00 (shop price, 8 Dec)",
+      "note": null
     }
   }
 ]

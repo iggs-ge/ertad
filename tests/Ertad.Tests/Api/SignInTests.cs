@@ -25,7 +25,7 @@ public class AccountApp : ApiFactory
     {
         var email = $"m{Guid.NewGuid():N}@example.invalid";
         var caller = Visitor();
-        await caller.Post<Session>("/account/sign-up", new SignUp("Test member", email, Password, new NewHousehold(Area, 2, false, false)));
+        await caller.Post<SignedUp>("/account/sign-up", new SignUp("Test member", email, Password, new NewHousehold(Area, 2, false, false)));
         return (email, caller);
     }
 }
@@ -58,16 +58,16 @@ public class SignInTests(AccountApp app) : IClassFixture<AccountApp>
     {
         var supplier = app.Visitor();
         var code = Random.Shared.Next(100_000_000, 999_999_999).ToString();
-        await supplier.Post<Session>("/account/supplier-sign-up", new SupplierSignUp("Code Farm (test)", "Contact Person", "555 300 400", [Category.FreshProduce], [app.Area],
-            null, [new PointInput(null, "Code Farm shop", "5 Market Street", "Every day 9:00 to 20:00")], code, $"s{code}@example.invalid", AccountApp.Password, true));
+        await supplier.Post<SignedUp>("/account/supplier-sign-up", new SupplierSignUp("Code Farm (test)", "Contact Person", "555 300 400", [Categories.FreshProduce], [app.Area],
+            null, [new PointInput(null, "Code Farm shop", "5 Market Street", [.. Enum.GetValues<Weekday>()], new TimeOnly(9, 0), new TimeOnly(20, 0))], true, code, $"s{code}@example.invalid", AccountApp.Password, true));
         for (var i = 0; i < 20; i++)
             Assert.Equal("wrongCode", (await supplier.Refused(HttpMethod.Get, $"/supplier/codes/{100000 + i}")).Code);
         var twentyFirst = await supplier.Refused(HttpMethod.Get, "/supplier/codes/999999");
         Assert.Equal((HttpStatusCode.TooManyRequests, "tooManyTries"), (twentyFirst.Status, twentyFirst.Code));
         var other = app.Visitor(); // another supplier is not held back
         var otherCode = Random.Shared.Next(100_000_000, 999_999_999).ToString();
-        await other.Post<Session>("/account/supplier-sign-up", new SupplierSignUp("Other Farm (test)", "Contact Person", "555 300 401", [Category.FreshProduce], [app.Area],
-            null, [new PointInput(null, "Other Farm shop", "6 Market Street", "Every day 9:00 to 20:00")], otherCode, $"s{otherCode}@example.invalid", AccountApp.Password, true));
+        await other.Post<SignedUp>("/account/supplier-sign-up", new SupplierSignUp("Other Farm (test)", "Contact Person", "555 300 401", [Categories.FreshProduce], [app.Area],
+            null, [new PointInput(null, "Other Farm shop", "6 Market Street", [.. Enum.GetValues<Weekday>()], new TimeOnly(9, 0), new TimeOnly(20, 0))], true, otherCode, $"s{otherCode}@example.invalid", AccountApp.Password, true));
         Assert.Equal("wrongCode", (await other.Refused(HttpMethod.Get, "/supplier/codes/999999")).Code);
         app.Clock.Now = app.Clock.Now.AddMinutes(61);
         Assert.Equal("wrongCode", (await supplier.Refused(HttpMethod.Get, "/supplier/codes/999999")).Code);
@@ -102,6 +102,55 @@ public class SignInTests(AccountApp app) : IClassFixture<AccountApp>
         Assert.Equal("linkNotFound", (await app.Visitor().Refused(HttpMethod.Post, "/account/password", new NewPassword(token, "a third long password"))).Code);
         Assert.Equal("wrongSignIn", (await app.Visitor().Refused(HttpMethod.Post, "/account/sign-in", new SignIn(email, AccountApp.Password))).Code);
         await app.Visitor().Post<Session>("/account/sign-in", new SignIn(email, "another long password"));
+    }
+
+    /// <summary>Decision 12 (M-1): the recovery code is shown once at sign-up; email and code give a new password, sign out the old browsers and give a new code.</summary>
+    [Fact]
+    public async Task A_recovery_code_sets_a_new_password_once_and_a_wrong_one_looks_like_an_unknown_email()
+    {
+        var email = $"r{Guid.NewGuid():N}@example.invalid";
+        var member = app.Visitor();
+        var signedUp = await member.Post<SignedUp>("/account/sign-up", new SignUp("Test member", email, AccountApp.Password, new NewHousehold(app.Area, 2, false, false)));
+        Assert.Matches("^[A-Za-z2-9]{4}-[A-Za-z2-9]{4}-[A-Za-z2-9]{4}$", signedUp.RecoveryCode);
+        Assert.NotNull((await member.Get<HouseholdPage>("/member/household")).RecoveryCodeAt);
+
+        var wrong = await app.Visitor().Refused(HttpMethod.Post, "/account/recover", new RecoverInput(email, "aaaa-bbbb-cccc", "another long password"));
+        var unknown = await app.Visitor().Refused(HttpMethod.Post, "/account/recover", new RecoverInput("nobody3@example.invalid", signedUp.RecoveryCode, "another long password"));
+        Assert.Equal((HttpStatusCode.Unauthorized, "wrongSignIn"), (wrong.Status, wrong.Code));
+        Assert.Equal(wrong.Body.ToString(), unknown.Body.ToString());
+        Assert.Contains("Email or recovery code is not right.", wrong.Body.ToString());
+
+        var browser = app.Visitor();
+        var recovered = await browser.Post<SignedUp>("/account/recover", new RecoverInput(email.ToUpperInvariant(), signedUp.RecoveryCode.Replace("-", " "), "another long password"));
+        Assert.NotEqual(signedUp.RecoveryCode, recovered.RecoveryCode);
+        Assert.Equal("Test member", recovered.Session.User!.Name);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await member.Refused(HttpMethod.Get, "/member/home")).Status);
+        Assert.Equal("wrongSignIn", (await app.Visitor().Refused(HttpMethod.Post, "/account/recover", new RecoverInput(email, signedUp.RecoveryCode, "a third long password"))).Code); // used
+        await app.Visitor().Post<Session>("/account/sign-in", new SignIn(email, "another long password"));
+
+        // A new code stops the old one.
+        var fresh = await browser.Post<CodeAnswer>("/account/recovery-code");
+        Assert.Equal("wrongSignIn", (await app.Visitor().Refused(HttpMethod.Post, "/account/recover", new RecoverInput(email, recovered.RecoveryCode, "a third long password"))).Code);
+        await app.Visitor().Post<SignedUp>("/account/recover", new RecoverInput(email, fresh.Code, "a third long password"));
+    }
+
+    [Fact]
+    public async Task A_member_makes_a_password_link_for_another_member_of_the_household_only()
+    {
+        var (_, owner) = await app.Member();
+        var invitation = await owner.Post<LinkAnswer>("/member/household/invitation");
+        var token = invitation.Path[(invitation.Path.LastIndexOf('/') + 1)..];
+        var second = app.Visitor();
+        await second.Post<SignedUp>("/account/join", new JoinAccount(token, "Second person", $"j{Guid.NewGuid():N}@example.invalid", AccountApp.Password));
+        var page = await owner.Get<HouseholdPage>("/member/household");
+        var other = page.Persons.Single(p => !p.IsMe);
+        Assert.True(other.CanMakeLink);
+        var link = await owner.Post<LinkAnswer>($"/member/household/people/{other.Id}/password-link");
+        Assert.Equal("Second person", (await app.Visitor().Get<PersonName>($"/password-links/{link.Path[(link.Path.LastIndexOf('/') + 1)..]}")).Name);
+
+        var (_, stranger) = await app.Member();
+        Assert.Equal("notFound", (await stranger.Refused(HttpMethod.Post, $"/member/household/people/{other.Id}/password-link")).Code);
+        Assert.Equal("notFound", (await owner.Refused(HttpMethod.Post, $"/member/household/people/{page.Persons.Single(p => p.IsMe).Id}/password-link")).Code);
     }
 
     [Fact]

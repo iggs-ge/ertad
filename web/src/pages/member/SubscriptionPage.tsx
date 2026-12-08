@@ -14,7 +14,7 @@ import {
   useUnskipDay,
 } from '../../api/member'
 import type { Day, Effect, SubscriptionPage as Subscription } from '../../api/types'
-import { CategoryTile } from '../../components/drawings'
+import { ProductTile } from '../../components/drawings'
 import { fieldError, Segmented, TextField } from '../../components/forms'
 import { ItemsEditor, itemInputs, type Item } from '../../components/member/ItemsEditor'
 import { useDebounced } from '../../components/member/useDebounced'
@@ -132,7 +132,7 @@ function Content({ page }: { page: Subscription }) {
             <RowList>
               {page.items.map(({ product, ...x }) => (
                 <li key={product.id} className={`flex items-center gap-3 ${rowClass}`}>
-                  <CategoryTile category={product.category} className="size-11" />
+                  <ProductTile product={product} className="size-11" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold break-words">{product.name}</p>
                     <p className="text-[15px] text-muted">

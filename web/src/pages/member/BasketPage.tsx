@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { useBasket, useFirstDays, useStartSubscription } from '../../api/member'
-import type { Basket, ExistingWish, Rhythm } from '../../api/types'
+import type { Basket, ExistingWish, LimitFrom, Rhythm } from '../../api/types'
 import { fieldError, Segmented, TextField } from '../../components/forms'
 import { aboutText } from '../../components/member/BasketRows'
-import { BuyChoice, itemInputs, ItemsEditor, type Item } from '../../components/member/ItemsEditor'
+import { itemInputs, ItemsEditor, type Item } from '../../components/member/ItemsEditor'
+import { YesNo } from '../../components/YesNo'
 import { Actions, Button, ButtonLink, linkClass, Loaded, Notice, Page, Section } from '../../components/ui'
 import { amount, day } from '../../lib/format'
 import { howOftenName } from '../../lib/labels'
@@ -34,26 +35,36 @@ function StartForm({ basket }: { basket: Basket }) {
   const firstDays = useFirstDays()
   const [name, setName] = useState(basket.name)
   const [rhythm, setRhythm] = useState<Rhythm>(basket.rhythm)
-  const [buy, setBuy] = useState<'automatic' | 'askMe' | null>(null)
+  // M-7, decision 8 (b): asked once, nothing chosen before the person answers.
+  const [auto, setAuto] = useState<'yes' | 'no' | null>(null)
   const [elsewhere, setElsewhere] = useState(basket.alreadyIn)
   const [items, setItems] = useState<Item[]>(() =>
-    basket.items.filter((x) => !basket.alreadyIn.some((y) => y.productId === x.product.id)).map((x) => ({ ...x, maxPrice: null, autoBuy: false })),
+    basket.items.filter((x) => !basket.alreadyIn.some((y) => y.productId === x.product.id)).map((x) => ({ product: x.product, amount: x.amount, shopPrice: x.shopPrice, maxPrice: null, autoBuy: false, limitFrom: 'typed' as LimitFrom })),
   )
 
-  function choose(next: 'automatic' | 'askMe') {
-    setBuy(next)
-    setItems((all) => all.map((x) => (next === 'automatic' ? { ...x, autoBuy: true, maxPrice: x.maxPrice ?? x.shopPrice?.price ?? null } : { ...x, autoBuy: false, maxPrice: null })))
+  const autoPrice = (item: Item) => basket.items.find((x) => x.product.id === item.product.id)?.autoPrice ?? null
+
+  /** "Yes" ticks the offer on every row with a recent shop price (`autoPrice`); the others, and "No", stay asking. */
+  function choose(answer: 'yes' | 'no') {
+    setAuto(answer)
+    setItems((all) =>
+      all.map((x) => {
+        const price = answer === 'yes' ? autoPrice(x) : null
+        return price === null ? { ...x, autoBuy: false, maxPrice: null, limitFrom: 'typed' } : { ...x, autoBuy: true, maxPrice: price, limitFrom: 'shopPrice' }
+      }),
+    )
   }
 
-  const noneAutomatic = buy === 'automatic' && !items.some((x) => x.autoBuy)
+  const asking = auto === 'yes' ? items.filter((x) => !x.autoBuy) : []
+  const buy = items.some((x) => x.autoBuy) ? 'automatic' : 'askMe'
   return (
     <form
       className="space-y-8"
       onSubmit={(e) => {
         e.preventDefault()
-        if (!buy) return
+        if (!auto) return
         start.mutate(
-          { name: name.trim(), basketId: basket.id, rhythm, buy: noneAutomatic ? 'askMe' : buy, items: itemInputs(items) },
+          { name: name.trim(), basketId: basket.id, rhythm, buy, items: itemInputs(items) },
           {
             onSuccess: (page) => void navigate(`/subscriptions/${page.id}`, { replace: true, state: { started: true } }),
             onError: (error) => {
@@ -68,7 +79,7 @@ function StartForm({ basket }: { basket: Basket }) {
     >
       {elsewhere.length > 0 && <AlreadyIn list={elsewhere} />}
       <Section title="What and how much">
-        <ItemsEditor items={items} onChange={setItems} limits={buy === 'automatic' ? 'choice' : 'none'} error={(i, field) => fieldError(start.error, `items[${i}].${field}`)} />
+        <ItemsEditor items={items} onChange={setItems} limits={auto === 'yes' ? 'choice' : 'none'} error={(i, field) => fieldError(start.error, `items[${i}].${field}`)} />
       </Section>
       <Section title="How often">
         <div className="space-y-4">
@@ -83,12 +94,29 @@ function StartForm({ basket }: { basket: Basket }) {
           </div>
         </div>
       </Section>
-      <BuyChoice value={buy} onChange={choose} error={fieldError(start.error, 'buy')} />
-      {buy === 'automatic' && (
-        <p>{noneAutomatic ? 'No product buys automatically now, so we ask you each time.' : 'Each product above has its highest price now. Please check them.'}</p>
-      )}
+      <fieldset className="space-y-3">
+        <legend className="text-lg font-semibold">Buy each item automatically up to its shop price?</legend>
+        <p className="text-[15px] text-muted">
+          Yes: when the final price is at or below the item’s shop price, we hold the money on your test card and tell you; you can say no until the pay deadline. No: we
+          ask you each time, and without your answer we buy nothing.
+        </p>
+        <div className="max-w-md">
+          <YesNo label="Your answer" value={auto} onAnswer={choose} yes="Yes" no="No, ask me each time" />
+        </div>
+        {fieldError(start.error, 'buy') && <p className="text-sm text-bad">{fieldError(start.error, 'buy')}</p>}
+        {auto === 'yes' && (
+          <p>
+            {asking.length === items.length
+              ? 'No item has a recent shop price, so we ask you each time.'
+              : asking.length > 0
+                ? `${asking.map((x) => x.product.name).join(', ')}: no recent shop price, so we ask you for ${asking.length === 1 ? 'it' : 'them'}. You can set a highest price above.`
+                : 'Each product above has its shop price as its highest price now. You can change them.'}
+          </p>
+        )}
+        {auto === null && <p className="text-[15px] text-muted">Answer this to start.</p>}
+      </fieldset>
       <Actions error={start.error}>
-        <Button type="submit" kind="primary" busy={start.isPending} disabled={items.length === 0}>
+        <Button type="submit" kind="primary" busy={start.isPending} disabled={items.length === 0 || auto === null}>
           Start this subscription
         </Button>
         <ButtonLink to="/list/subscriptions">Back</ButtonLink>

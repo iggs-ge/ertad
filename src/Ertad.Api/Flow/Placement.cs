@@ -19,11 +19,12 @@ public static class Placement
     public static readonly GroupState[] Taking = [GroupState.Open, GroupState.Auction];
 
     /// <param name="notDay">A day the wish must not come to again (its group stopped or its order was refunded).</param>
-    public static Place Find(Product product, Area area, IEnumerable<OpenGroup> open, DateOnly? neededBy, DateTimeOffset now, Rules rules, DateOnly? notDay = null)
+    /// <param name="longLead">The product's category closes D − closeDaysBeforeLongLead and is placed 14 days ahead.</param>
+    public static Place Find(Product product, bool longLead, Area area, IEnumerable<OpenGroup> open, DateOnly? neededBy, DateTimeOffset now, Rules rules, DateOnly? notDay = null)
     {
         var groups = open.Where(g => g.ProductId == product.Id && g.AreaId == area.Id && g.JoinUntil > now && g.Day != notDay).OrderBy(g => g.Day).ToList();
         IEnumerable<DateOnly> Days(TimeSpan before) => Calendar.DeliveryDays(area.FirstDeliveryDay, Calendar.Day(now))
-            .Where(d => d != notDay && Calendar.ClosesAt(d, product.Category, rules) >= now + before);
+            .Where(d => d != notDay && Calendar.ClosesAt(d, longLead, rules) >= now + before);
 
         var soonest = Days(TimeSpan.FromDays(1)).First();
         var firstDay = groups.Count > 0 && groups[0].Day < soonest ? groups[0].Day : soonest;
@@ -31,7 +32,7 @@ public static class Placement
         var group = groups.FirstOrDefault(g => neededBy is null || g.Day <= neededBy); // W-2
         if (group is not null)
             return new Place(group.Day, group, firstDay);
-        var day = Days(TimeSpan.FromDays(product.Category == Category.HomeElectronics ? 14 : 2)).First(); // W-3
+        var day = Days(TimeSpan.FromDays(longLead ? 14 : 2)).First(); // W-3
         if (neededBy is null || day <= neededBy)
             return new Place(day, null, firstDay);
         return new Place(null, null, firstDay);
@@ -48,7 +49,7 @@ public static class Placement
         var product = wish.Product ?? await work.Db.Products.SingleAsync(p => p.Id == wish.ProductId);
         var area = await work.Db.Areas.SingleAsync(a => a.Id == household.AreaId);
         var open = await Open(work.Db, product.Id, area.Id);
-        var place = Find(product, area, open, wish.NeededBy, work.Now, work.Rules, notDay);
+        var place = Find(product, (await work.CategoryOf(product.Category)).LongLead, area, open, wish.NeededBy, work.Now, work.Rules, notDay);
         if (place.Day is not { } day || (place.Group is null && !product.Active))
             return;
         Put(work, wish, await OpenGroup(work, product, area, day));
@@ -69,7 +70,7 @@ public static class Placement
             .SingleOrDefaultAsync(g => Taking.Contains(g.State) && g.ProductId == product.Id && g.AreaId == area.Id && g.Day == day);
         if (group is not null)
             return group;
-        var closes = Calendar.ClosesAt(day, product.Category, work.Rules);
+        var closes = Calendar.ClosesAt(day, (await work.CategoryOf(product.Category)).LongLead, work.Rules);
         group = new Group
         {
             Code = RandomNumberGenerator.GetString(CodeLetters, 10), Product = product, ProductId = product.Id, Area = area, AreaId = area.Id, Day = day, State = GroupState.Open,

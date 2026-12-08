@@ -1,0 +1,51 @@
+{
+  "day": "2026-12-16",
+  "days": [
+    "2026-12-16"
+  ],
+  "drops": [
+    {
+      "dropId": 238,
+      "household": "The Lomidze family",
+      "way": "pickup",
+      "window": null,
+      "point": {
+        "id": 1,
+        "name": "Kartli Fields shop",
+        "address": "5 Market Street, Green Hill (made up)",
+        "hours": "Every day 9:00–20:00"
+      },
+      "address": null,
+      "phone": null,
+      "addressFrom": null,
+      "orders": [
+        {
+          "orderId": 243,
+          "supplierOrderId": 56,
+          "product": {
+            "id": 15,
+            "name": "Apples",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 50.000,
+            "accept": "Red or green, sweet, 6 cm or larger",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "fruit",
+            "season": null
+          },
+          "amount": 2.000,
+          "state": "readyForPickup",
+          "secondTry": false,
+          "can": {
+            "handover": false,
+            "withoutCode": false,
+            "nobodyHome": false,
+            "ready": false
+          }
+        }
+      ]
+    }
+  ]
+}

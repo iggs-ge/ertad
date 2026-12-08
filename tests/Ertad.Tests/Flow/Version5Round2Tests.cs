@@ -1,0 +1,98 @@
+using Ertad.Data;
+using Ertad.Domain;
+using Ertad.Flow;
+using Ertad.Views;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ertad.Tests.Flow;
+
+/// <summary>Version 5 review round 2, backend: the code is a field of its own (M-2.1), past orders by month (M-8.1, G-14), no round history on household cards (M-4).</summary>
+public class Version5Round2Tests(TestDatabase database) : FlowTest(database)
+{
+    [Fact]
+    public async Task The_code_is_never_in_a_sentence_on_the_drop_card_or_the_last_day_to_collect()
+    {
+        var sale = await Sold(Way.Pickup);
+        var (home, wish) = sale.Buyers[0];
+        await GoTo(At(26, 10));
+        var drop = Assert.Single((await Look(home.UserId, OrderViews.Lists)).Coming);
+        Assert.NotNull(drop.Code);
+        Assert.Null(drop.CodeFor); // "Your code"
+        Assert.DoesNotContain(drop.Code!, drop.Text.Replace(" ", ""));
+        Assert.DoesNotContain("Code", drop.Text);
+        // Who and when only: the products stand under it as their own lines (web review round 3).
+        Assert.Equal($"{drop.SupplierName}, {Texts.Day(drop.Day)}", drop.Text);
+        Assert.All(drop.Orders, o => Assert.DoesNotContain(o.Product.Name, drop.Text, StringComparison.OrdinalIgnoreCase));
+
+        await OnOrder(sale.Seller.Actor, wish, OrderFlow.Ready);
+        var last = Calendar.LastCollectDay(D, Rules.Default, null);
+        await GoTo(Calendar.At(last, new TimeOnly(10, 0)));
+        var collect = Assert.Single((await Look(home.UserId, HouseholdViews.Home)).Collect);
+        Assert.Equal(drop.Code, collect.Code);
+        Assert.DoesNotContain("Code", collect.Text);
+        Assert.Contains(": last day to collect, today at ", collect.Text);
+    }
+
+    [Fact]
+    public async Task Past_orders_come_by_month_with_their_count_and_total()
+    {
+        var sale = await Sold(Way.Door, amounts: [10, 6]);
+        await GoTo(At(26, 18));
+        foreach (var (_, wish) in sale.Buyers)
+            await Handover(sale.Seller, wish);
+        await GoTo(At(29, 12));
+        var (home, _) = sale.Buyers[0];
+        var lists = await Look(home.UserId, OrderViews.Lists);
+        Assert.Empty(lists.Coming);
+        var month = Assert.Single(lists.Months);
+        Assert.Equal(("December 2026", 1), (month.Month, month.Count));
+        var order = Assert.Single(month.Orders);
+        Assert.Equal(order.Total - order.Refunded, month.Total);
+    }
+
+    [Fact]
+    public async Task Household_group_cards_carry_no_round_history()
+    {
+        var sale = await Sold(Way.Door);
+        var (home, _) = sale.Buyers[0];
+        Assert.All(await Look(home.UserId, v => GroupViews.Open(v, null, null, Contract.GroupSort.Closing)), c => Assert.Null(c.Record));
+    }
+
+    [Fact]
+    public async Task This_weeks_prices_show_what_an_area_paid_only_with_enough_households_and_no_names()
+    {
+        var sale = await Sold(Way.Door, amounts: [10, 6, 4]);
+        await GoTo(At(26, 18));
+        foreach (var (_, wish) in sale.Buyers)
+            await Handover(sale.Seller, wish);
+        await GoTo(At(28, 9)); // Monday: the last full week is Mon 21 to Sun 27 Dec
+        var page = await Look(null, v => PublicViews.Prices(v, null));
+        Assert.Equal((new DateOnly(2026, 12, 21), new DateOnly(2026, 12, 27)), (page.Week.From, page.Week.To));
+        var row = Assert.Single(page.Rows);
+        Assert.Equal((1.50m, 3), (row.Paid, row.Households));
+        Assert.Null(page.Empty);
+
+        await using (var db = Db())
+            await db.Orders.Where(o => o.HouseholdId == sale.Buyers[2].Home.Id).ExecuteUpdateAsync(
+                s => s.SetProperty(o => o.State, OrderState.Refunded));
+        page = await Look(null, v => PublicViews.Prices(v, null));
+        Assert.Empty(page.Rows); // 2 households are below publicMinHouseholds (G-18)
+        Assert.Equal("No product had 3 or more households last week.", page.Empty);
+    }
+
+    /// <summary>Found by the D-6 demo walk: a pickup order ready on the delivery day could not be collected after D + 1, 12:00 (the door limit), though R-7 lets the
+    /// household collect until the end of its last collect day; it then ended Not collected.</summary>
+    [Fact]
+    public async Task A_ready_pickup_order_can_be_collected_until_its_last_collect_day_ends()
+    {
+        var sale = await Sold(Way.Pickup);
+        var (_, wish) = sale.Buyers[0];
+        await GoTo(At(26, 10));
+        await OnOrder(sale.Seller.Actor, wish, OrderFlow.Ready);
+        var last = Calendar.LastCollectDay(D, Rules.Default, null);
+        Assert.True(last > D.AddDays(1));
+        await GoTo(Calendar.At(last, new TimeOnly(15, 0))); // after the door limit of D + 1, 12:00
+        Assert.Equal(HandoverResult.Done, await Handover(sale.Seller, wish));
+        Assert.Equal(OrderState.Confirmed, (await OrderOf(wish)).State);
+    }
+}

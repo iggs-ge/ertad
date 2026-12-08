@@ -21,12 +21,15 @@ public static class Auction
 
     /// <summary>Null, or the reason of S-3.3.</summary>
     /// <param name="autoQuantity">AutoQuantity at the highest price allowed now (BidForm.minimumMost), never at the bid's own price.</param>
-    public static Refusal? WhyRefused(BidInput b, Terms? own, Terms? leader, decimal q, decimal ceiling, decimal stepPercent, decimal autoQuantity, Unit u)
+    public static Refusal? WhyRefused(BidInput b, Terms? own, Terms? leader, decimal q, decimal ceiling, decimal stepPercent, decimal floorPercent, decimal autoQuantity, Unit u)
     {
         if (WrongSteps(b.Price, b.Steps) is { } wrong)
             return new Refusal(ErrorCode.Invalid, wrong);
         if (b.Price > ceiling || b.Steps.Any(s => s.Price > ceiling))
             return new Refusal(ErrorCode.AboveCeiling, $"Above the ceiling {Texts.Price(ceiling)}");
+        var floor = Money.BidFloor(ceiling, floorPercent);
+        if (Money.PriceAt(b.Price, b.Steps, q) < floor || b.Price < floor || b.Steps.Any(s => s.Price < floor))
+            return new Refusal(ErrorCode.BelowFloor, $"Every price, also of a step, must be at least {Texts.Plain(floor)} in this auction{(floorPercent == 50 ? " (half the ceiling)" : "")}.");
         if (leader is not null)
         {
             var lowest = leader.At(q);

@@ -1,5 +1,5 @@
 {
-  "now": "2026-12-18T06:00:00Z",
+  "now": "2026-12-18T06:00:00.022Z",
   "today": "2026-12-18",
   "user": {
     "id": 2,
@@ -10,10 +10,12 @@
     "id": 1,
     "name": "The Lomidze family",
     "areaId": 1,
-    "areaName": "Green Hill"
+    "areaName": "Green Hill",
+    "prefers": "door",
+    "askDelivery": false
   },
   "supplier": null,
-  "unread": 5,
+  "unread": 7,
   "help": {
     "phone": "555 000 000",
     "email": "help@example.com"
@@ -27,5 +29,79 @@
       "kartli",
       "admin"
     ]
+  },
+  "categories": [
+    {
+      "key": "foodBasics",
+      "name": "Food basics",
+      "kind": "goods",
+      "drawing": "grains"
+    },
+    {
+      "key": "freshProduce",
+      "name": "Fresh fruit and vegetables",
+      "kind": "goods",
+      "drawing": "rootVeg"
+    },
+    {
+      "key": "dairyBreakfast",
+      "name": "Dairy and breakfast",
+      "kind": "goods",
+      "drawing": "dairy"
+    },
+    {
+      "key": "cleaning",
+      "name": "Cleaning",
+      "kind": "goods",
+      "drawing": "cleaning"
+    },
+    {
+      "key": "baby",
+      "name": "Baby",
+      "kind": "goods",
+      "drawing": "baby"
+    },
+    {
+      "key": "pets",
+      "name": "Pets",
+      "kind": "goods",
+      "drawing": "pets"
+    },
+    {
+      "key": "homeElectronics",
+      "name": "Home and electronics",
+      "kind": "goods",
+      "drawing": "electronics"
+    },
+    {
+      "key": "homeServices",
+      "name": "Home services",
+      "kind": "service",
+      "drawing": "service"
+    },
+    {
+      "key": "fuelWater",
+      "name": "Fuel and water",
+      "kind": "goods",
+      "drawing": "fuel"
+    },
+    {
+      "key": "feastsSchool",
+      "name": "Feasts and school",
+      "kind": "goods",
+      "drawing": "feast"
+    }
+  ],
+  "terms": {
+    "answerHours": 24,
+    "reportHours": 48,
+    "supplierAnswerHours": 24,
+    "partAnswerHours": 24,
+    "confirmWithoutCodeHours": 48,
+    "cancelAfterTakeoverHours": 12,
+    "handOnHours": 48,
+    "collectDays": 2,
+    "decideDays": 3,
+    "claimRule": "If the supplier disputes it, your claim record decides after 3 days: you get it back in full if you had at most 1 refunded dispute in the last 90 days, half with 2, and nothing with 3 or more."
   }
 }

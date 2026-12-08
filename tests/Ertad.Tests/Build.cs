@@ -15,6 +15,82 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ertad.Tests;
 
+/// <summary>What the fake provider of a test does wrong (19 Payments): refunds and payouts that fail, and one answer that gets lost after the provider did it.</summary>
+public sealed class Failures
+{
+    public int Refunds { get; set; }
+    public int Payouts { get; set; }
+    public bool LoseNextAnswer { get; set; }
+    public int Charges { get; set; }
+    public int Releases { get; set; }
+    /// <summary>The next take is done, but its answer is lost.</summary>
+    public bool LoseNextTake { get; set; }
+}
+
+/// <summary>The test provider with failures on demand; never a real provider.</summary>
+public sealed class FlakyProvider(TestProvider inner, Failures fail) : IPaymentProvider
+{
+    public string Name => inner.Name;
+    public string HostedPath(Checkout checkout) => inner.HostedPath(checkout);
+    public Task<ProviderResult> Hold(string key, string methodRef, decimal amount) => inner.Hold(key, methodRef, amount);
+    public Task<ProviderResult> Release(string key, string holdRef, decimal amount)
+    {
+        if (fail.Releases <= 0)
+            return inner.Release(key, holdRef, amount);
+        fail.Releases--;
+        return Task.FromResult(new ProviderResult(false, null, "The test provider failed on purpose."));
+    }
+    public async Task<ProviderResult> Take(string key, string holdRef, decimal amount, string heldAccountRef)
+    {
+        var result = await inner.Take(key, holdRef, amount, heldAccountRef);
+        if (!fail.LoseNextTake)
+            return result;
+        fail.LoseNextTake = false;
+        return new ProviderResult(false, null, "No answer from the test provider.");
+    }
+    public Task<ProviderResult> Move(string key, string takeRef, decimal amount, string toHeldAccountRef) => inner.Move(key, takeRef, amount, toHeldAccountRef);
+    public Task<ProviderResult> Answer(string key, string disputeRef, string record) => inner.Answer(key, disputeRef, record);
+    public Task<IReadOnlyList<ProviderOp>> Operations(DateTimeOffset since) => inner.Operations(since);
+    public Task<ProviderResult> Charge(string key, string methodRef, decimal amount)
+    {
+        if (fail.Charges <= 0)
+            return inner.Charge(key, methodRef, amount);
+        fail.Charges--;
+        return Task.FromResult(new ProviderResult(false, null, "The test card was refused on purpose."));
+    }
+    public Task<ProviderResult?> Find(string key) => inner.Find(key);
+
+    public async Task<ProviderResult> Refund(string key, string takeRef, decimal amount)
+    {
+        if (fail.Refunds > 0)
+        {
+            fail.Refunds--;
+            return new ProviderResult(false, null, "The test provider failed on purpose.");
+        }
+        return await Lose(inner.Refund(key, takeRef, amount));
+    }
+
+    public async Task<ProviderResult> Payout(string key, string accountRef, PayoutSplit split)
+    {
+        if (fail.Payouts > 0)
+        {
+            fail.Payouts--;
+            return new ProviderResult(false, null, "The test provider failed on purpose.");
+        }
+        return await Lose(inner.Payout(key, accountRef, split));
+    }
+
+    /// <summary>The provider did it, but the answer did not come back.</summary>
+    private async Task<ProviderResult> Lose(Task<ProviderResult> call)
+    {
+        var result = await call;
+        if (!fail.LoseNextAnswer)
+            return result;
+        fail.LoseNextAnswer = false;
+        return new ProviderResult(false, null, "No answer from the test provider.");
+    }
+}
+
 /// <summary>A clock that only moves when a test moves it, unless it is given a speed: then it also runs, that many times as fast as real time.</summary>
 public sealed class TestClock(DateTimeOffset now) : TimeProvider
 {
@@ -56,12 +132,14 @@ public sealed class TestClock(DateTimeOffset now) : TimeProvider
 public abstract class FlowTest(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     public static readonly DateOnly D = new(2026, 12, 26);
-    public static readonly DateTimeOffset C = Calendar.ClosesAt(D, Category.FreshProduce, Rules.Default);
+    public static readonly DateTimeOffset C = Calendar.ClosesAt(D, false, Rules.Default);
 
     private ServiceProvider _services = null!;
     private int _number;
 
     protected TestClock Clock { get; } = new(At(13, 10));
+    /// <summary>Failures of the fake provider; none unless a test asks.</summary>
+    protected Failures Fail { get; } = new();
     protected Writer Writer => _services.GetRequiredService<Writer>();
     protected Ticker Ticker => _services.GetRequiredService<Ticker>();
     protected AppClock AppClock => _services.GetRequiredService<AppClock>();
@@ -78,7 +156,7 @@ public abstract class FlowTest(TestDatabase database) : IClassFixture<TestDataba
         await database.EmptyAsync();
         var services = new ServiceCollection();
         services.AddDbContext<AppDb>(o => AppDb.Configure(o, database.ConnectionString));
-        services.AddScoped<IPaymentProvider, TestProvider>();
+        services.AddScoped<IPaymentProvider>(sp => new FlakyProvider(new TestProvider(sp.GetRequiredService<AppDb>()), Fail));
         services.AddSingleton<TimeProvider>(Clock).AddSingleton(new AppClock(Clock)).AddSingleton<Writer>().AddSingleton<Ticker>();
         services.AddSingleton<ILogger<Ticker>>(NullLogger<Ticker>.Instance).AddOptions<EmailOptions>().Configure(SetEmail);
         services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
@@ -87,8 +165,9 @@ public abstract class FlowTest(TestDatabase database) : IClassFixture<TestDataba
         GreenHill = new Area { Name = "Green Hill", FirstDeliveryDay = D.AddDays(-140) };
         RiverSide = new Area { Name = "River Side", FirstDeliveryDay = D.AddDays(-140) };
         var admin = new User { Name = "Ada Admin", Email = "admin@example.com", Role = Role.Admin };
-        await Save([new Settings { Id = 1, Phone = "555 000 000", Email = "help@example.com" }, GreenHill, RiverSide, admin,
-            .. Ertad.Seed.Catalogue.Rates.Select(r => new CategoryRate { Key = r.Key, CommissionPercent = r.Value })]);
+        // Most flows sell to one or two households of 10 kg; the minimum group value (7.2) has tests of its own.
+        await Save([new Settings { Id = 1, Phone = "555 000 000", Email = "help@example.com", Rules = Rules.Default with { MinGroupValue = 0 } }, GreenHill, RiverSide, admin,
+            .. Ertad.Seed.Catalogue.CategoryRows()]);
         Admin = new Actor(ActorKind.Admin, admin.Id);
     }
 
@@ -144,7 +223,7 @@ public abstract class FlowTest(TestDatabase database) : IClassFixture<TestDataba
 
     // ---- People and things ----
 
-    protected async Task<Product> Product(string name = "Potatoes", Unit unit = Unit.Kg, decimal smallest = 1, decimal most = 100, Category category = Category.FreshProduce)
+    protected async Task<Product> Product(string name = "Potatoes", Unit unit = Unit.Kg, decimal smallest = 1, decimal most = 100, string category = Categories.FreshProduce)
     {
         var product = new Product { Name = name, Unit = unit, Smallest = smallest, Most = most, Category = category, Accept = "Washed, any kind" };
         await Save(product);
@@ -181,15 +260,15 @@ public abstract class FlowTest(TestDatabase database) : IClassFixture<TestDataba
         public Actor Actor => new(ActorKind.Supplier, UserId, Id);
     }
 
-    /// <summary>A supplier with door delivery 17–20 and a pickup point in both areas, payout connected.</summary>
-    protected Task<Seller> Supplier(string name, bool pro = false, Category[]? categories = null, bool door = true, bool point = true, Area[]? areas = null)
+    /// <summary>A supplier with door delivery 17–20 and a pickup point in both areas, payout connected. Automatic accept off unless asked, so a test accepts by hand.</summary>
+    protected Task<Seller> Supplier(string name, bool pro = false, string[]? categories = null, bool door = true, bool point = true, Area[]? areas = null, bool autoAccept = false)
     {
         return Run(Actor.Time, async work =>
         {
             var areaIds = (areas ?? [GreenHill, RiverSide]).Select(a => a.Id).ToList();
-            var input = new SupplierSignUp(name, "Contact Person", "555 300 400", [.. categories ?? [Category.FreshProduce, Category.FoodBasics]], areaIds,
+            var input = new SupplierSignUp(name, "Contact Person", "555 300 400", [.. categories ?? [Categories.FreshProduce, Categories.FoodBasics]], areaIds,
                 door ? new DoorInput(areaIds, new Window(new TimeOnly(17, 0), new TimeOnly(20, 0))) : null,
-                point ? [new PointInput(null, $"{name} shop", "5 Market Street", "Every day 9:00 to 20:00")] : [],
+                point ? [new PointInput(null, $"{name} shop", "5 Market Street", [.. Enum.GetValues<Weekday>()], new TimeOnly(9, 0), new TimeOnly(20, 0))] : [], autoAccept,
                 $"{++_number:D9}", $"{name.Replace(" ", "").ToLowerInvariant()}@example.invalid", "a long password", true);
             var supplier = await SupplierFlow.SignUp(work, input, "x");
             SupplierFlow.ConnectPayout(work, supplier, await work.Payments.Test.AddMethod(MethodKind.PayoutAccount, $"supplier:{supplier.Id}"));
@@ -258,7 +337,7 @@ public abstract class FlowTest(TestDatabase database) : IClassFixture<TestDataba
     }
 
     protected static BidInput Terms(Seller s, decimal price, DateOnly? day = null, decimal? minimum = null, bool door = true, bool pickup = true, params PriceStep[] steps) =>
-        new(price, [.. steps], minimum, day ?? D, door ? new Window(new TimeOnly(17, 0), new TimeOnly(20, 0)) : null, pickup ? s.PointId : null);
+        new(price, [.. steps], minimum, day ?? D, door ? new Window(new TimeOnly(17, 0), new TimeOnly(20, 0)) : null, pickup ? s.PointId : null, Confirmed: true); // the form asked P-4's question already
 
     protected Task<Bid> Bid(Seller s, Group group, decimal price, params PriceStep[] steps) => Bid(s, group, Terms(s, price, steps: steps));
 
@@ -309,7 +388,16 @@ public abstract class FlowTest(TestDatabase database) : IClassFixture<TestDataba
     protected async Task<HandoverResult> Handover(Seller s, Wish wish, decimal? delivered = null)
     {
         var order = await OrderOf(wish);
-        return await OnOrder(s.Actor, wish, (work, o) => OrderFlow.Handover(work, o, order.Code!, delivered ?? order.Amount));
+        var code = await CodeOf(wish);
+        return await OnOrder(s.Actor, wish, (work, o) => OrderFlow.Handover(work, o, code, delivered ?? order.Amount));
+    }
+
+    /// <summary>The code of the drop of the newest order of the wish.</summary>
+    protected async Task<string> CodeOf(Wish wish)
+    {
+        var order = await OrderOf(wish);
+        await using var db = Db();
+        return await db.Drops.Where(d => d.Id == order.DropId).Select(d => d.Code).SingleAsync();
     }
 
     protected Task<Problem> Report(Home home, Wish wish, ProblemKind kind, decimal quantity) =>

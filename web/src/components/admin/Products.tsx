@@ -3,7 +3,7 @@ import { useAddShopPrice, useDeleteShopPrice, useProducts, useShopPrices } from 
 import type { Category, ProductRow } from '../../api/types'
 import { useMe } from '../../layouts/AppShell'
 import { amount, dayWithYear, money } from '../../lib/format'
-import { CATEGORIES, categoryName } from '../../lib/labels'
+import { useCategoryInfo } from '../supplier/categories'
 import { Checkbox, fieldError, MoneyField, SelectField, TextField } from '../forms'
 import { useToast } from '../toast'
 import { ActionError, Actions, Button, cellClass, Dialog, EmptyState, IconButton, linkClass, Loaded, numberCellClass, Table, Tag } from '../ui'
@@ -12,6 +12,7 @@ import { ProductDialog } from './ProductForm'
 
 export function Products() {
   const query = useProducts()
+  const categories = useCategoryInfo()
   const filter = useFilter()
   const toast = useToast()
   const [q, category, old] = ['q', 'category', 'old'].map(filter.get)
@@ -29,9 +30,9 @@ export function Products() {
         <TextField label="Search" type="search" value={q} onChange={(x) => filter.set('q', x)} placeholder="Potatoes, კარტოფილი…" />
         <SelectField<Category | ''>
           label="Category"
-          value={CATEGORIES.find((x) => x === category) ?? ''}
+          value={categories.list.find((x) => x.key === category)?.key ?? ''}
           onChange={(x) => filter.set('category', x)}
-          options={[{ value: '', label: 'All categories' }, ...CATEGORIES.map((x) => ({ value: x, label: categoryName[x] }))]}
+          options={[{ value: '', label: 'All categories' }, ...categories.list.map((x) => ({ value: x.key, label: x.name }))]}
         />
         <Checkbox checked={old !== ''} onChange={(on) => filter.set('old', on ? '1' : '')}>
           Without a recent shop price
@@ -50,7 +51,7 @@ export function Products() {
           return (
             <Table
               label="Products"
-              head={[{ text: 'Product' }, { text: 'Category' }, { text: 'Smallest', right: true }, { text: 'Most', right: true }, { text: 'Normal shop price' }, { text: 'Open groups', right: true }]}
+              head={[{ text: 'Product' }, { text: 'Category' }, { text: 'Smallest', right: true }, { text: 'Most', right: true }, { text: 'Shop or reference price' }, { text: 'Open groups', right: true }]}
             >
               {products.map((x) => (
                 <tr key={x.id}>
@@ -65,12 +66,12 @@ export function Products() {
                       </span>
                     )}
                   </th>
-                  <td className={`min-w-36 ${cellClass}`}>{categoryName[x.category]}</td>
+                  <td className={`min-w-36 ${cellClass}`}>{categories.name(x.category)}</td>
                   <td className={numberCellClass}>{amount(x.smallest, x.unit)}</td>
                   <td className={numberCellClass}>{amount(x.most, x.unit)}</td>
                   <td className={`min-w-44 ${cellClass}`}>
                     <button type="button" aria-label={`Shop price of ${x.name}`} className={`text-left ${linkClass}`} onClick={() => setOpen({ kind: 'prices', id: x.id })}>
-                      {x.shopPrice ? `${money(x.shopPrice.price)} per ${x.unit}` : 'Add a price'}
+                      {x.shopPrice ? `${money(x.shopPrice.price)} per ${x.unit}` : x.unit === 'visit' ? 'Add a reference price' : 'Add a price'}
                     </button>
                     {x.shopPrice && (
                       <span className={`block ${x.shopPriceIsOld ? 'text-warn' : 'text-muted'}`}>

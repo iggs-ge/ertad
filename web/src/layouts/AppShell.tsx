@@ -2,11 +2,11 @@ import { Suspense } from 'react'
 import { Navigate, Outlet, useLocation, useOutletContext } from 'react-router'
 import { useSession } from '../api/account'
 import type { Household, Role, Session } from '../api/types'
-import { ErrorBoundary } from '../components/ErrorBoundary'
 import { Logo } from '../components/icons'
-import { ErrorState, Skeleton } from '../components/ui'
+import { ErrorBoundary, ErrorState, Skeleton } from '../components/ui'
 import { AdminShell } from './AdminShell'
 import { MemberShell } from './MemberShell'
+import { PayerShell } from './PayerShell'
 import { SupplierShell } from './SupplierShell'
 
 /** Waits for the session, then shows the frame of this person. Pages read it with `useMe`. */
@@ -25,7 +25,7 @@ export function AppShell() {
     )
   }
   const role = session.user?.role
-  const Shell = role === 'admin' ? AdminShell : role === 'supplier' ? SupplierShell : MemberShell
+  const Shell = role === 'admin' ? AdminShell : role === 'supplier' ? SupplierShell : role === 'payer' ? PayerShell : MemberShell
   return (
     <Shell session={session}>
       <ErrorBoundary key={pathname}>
@@ -53,17 +53,17 @@ function ToSignIn() {
 export function MemberGate({ withoutHousehold = false, orSupplier = false }: { withoutHousehold?: boolean; orSupplier?: boolean }) {
   const session = useMe()
   if (!session.user) return <ToSignIn />
-  if (orSupplier && session.user.role === 'supplier') return <Outlet context={session} />
+  if (orSupplier && (session.user.role === 'supplier' || session.user.role === 'payer')) return <Outlet context={session} />
   if (session.user.role !== 'member') return <Navigate replace to={homeOf(session.user.role)} />
   if (!session.household && !withoutHousehold) return <Navigate replace to="/start" />
   return <Outlet context={session} />
 }
 
 /** Where each role starts. */
-export const homeOf = (role: Role) => (role === 'admin' ? '/admin' : role === 'supplier' ? '/supplier' : '/')
+export const homeOf = (role: Role) => (role === 'admin' ? '/admin' : role === 'supplier' ? '/supplier' : role === 'payer' ? '/payer' : '/')
 
 /** Pages of one role that is not a member: a supplier or the admin. Someone else goes to their own start. */
-export function RoleGate({ only }: { only: 'supplier' | 'admin' }) {
+export function RoleGate({ only }: { only: 'supplier' | 'admin' | 'payer' }) {
   const session = useMe()
   if (!session.user) return <ToSignIn />
   if (session.user.role !== only) return <Navigate replace to={homeOf(session.user.role)} />

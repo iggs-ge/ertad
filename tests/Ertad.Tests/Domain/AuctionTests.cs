@@ -14,7 +14,7 @@ public class AuctionTests
     private static Auction.Terms Terms(int id, decimal price, long seq, params PriceStep[] steps) => new(id, price, steps, null, seq);
 
     private static Auction.Refusal? Why(BidInput bid, Auction.Terms? own, Auction.Terms? leader, decimal q = 120, decimal ceiling = 1.60m, decimal auto = 120) =>
-        Auction.WhyRefused(bid, own, leader, q, ceiling, 1, auto, Unit.Kg);
+        Auction.WhyRefused(bid, own, leader, q, ceiling, 1, 50, auto, Unit.Kg);
 
     [Fact]
     public void The_first_bid_needs_only_the_ceiling()
@@ -95,4 +95,12 @@ public class AuctionTests
     [Fact]
     public void AutoQuantity_counts_automatic_wishes_at_or_above_the_price() =>
         Assert.Equal(30m, Auction.AutoQuantity([(10, 1.60m, true), (20, 1.31m, true), (5, 1.30m, true), (40, 1.70m, false), (7, null, false)], 1.31m));
+
+    [Fact]
+    public void A_price_or_step_below_the_floor_is_refused()
+    {
+        Assert.Equal(ErrorCode.BelowFloor, Why(Bid(0.79m), null, null)!.Code);
+        Assert.Equal("Every price, also of a step, must be at least 0.80 in this auction (half the ceiling).", Why(Bid(1.00m, null, new PriceStep(100, 0.70m)), null, null)!.Text);
+        Assert.Null(Why(Bid(0.80m), null, null));
+    }
 }

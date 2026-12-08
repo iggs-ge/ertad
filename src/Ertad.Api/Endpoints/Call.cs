@@ -27,8 +27,10 @@ public sealed class Call(HttpContext http)
 
     public User? User => Access.UserOf(http);
     public string Key => http.Request.Headers[KeyHeader].ToString();
+    /// <summary>"http://127.0.0.1:5090": the share link (M-15) points to the address the page was opened at.</summary>
+    public string Origin => $"{http.Request.Scheme}://{http.Request.Host}";
     public string UserScope => $"u{User!.Id}";
-    public Actor Actor => User is { } user ? new Actor(user.Role switch { Role.Admin => ActorKind.Admin, Role.Supplier => ActorKind.Supplier, _ => ActorKind.Member }, user.Id) : Actor.Time;
+    public Actor Actor => User is { } user ? new Actor(user.Role switch { Role.Admin => ActorKind.Admin, Role.Supplier => ActorKind.Supplier, Role.Payer => ActorKind.Payer, _ => ActorKind.Member }, user.Id) : Actor.Time;
 
     private T Service<T>() where T : notnull => http.RequestServices.GetRequiredService<T>();
     private Writer Writer => Service<Writer>();

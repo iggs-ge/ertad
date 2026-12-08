@@ -1,18 +1,20 @@
 import { useOrders } from '../../api/member'
 import type { OrderCard } from '../../api/types'
-import { CategoryTile } from '../../components/drawings'
-import { ButtonLink, EmptyState, LinkRow, Loaded, Page, RowList, Section, StatusText, Tag } from '../../components/ui'
+import { ProductTile } from '../../components/drawings'
+import { DropRow } from '../../components/member/DropCard'
+import { ButtonLink, EmptyState, Folds, LinkRow, Loaded, Page, RowList, Section, StatusText, Tag, useShowMore } from '../../components/ui'
+import { count } from '../../components/work'
 import { money } from '../../lib/format'
 import { orderState, repeats } from '../../lib/labels'
 
-/** /orders: PRODUCT.md M-8.1 */
+/** /orders: PRODUCT.md M-8.1. Coming: one card per drop; waiting: taken orders in no drop (passed on, or waiting for "Keep it"). */
 export default function OrdersPage() {
   const orders = useOrders()
   return (
     <Page title="Orders" narrow>
       <Loaded query={orders}>
-        {({ coming, past }) =>
-          coming.length + past.length === 0 ? (
+        {({ coming, waiting, months }) => {
+          return coming.length + waiting.length + months.length === 0 ? (
             <EmptyState
               title="No order yet"
               action={
@@ -29,9 +31,12 @@ export default function OrdersPage() {
           ) : (
             <div className="space-y-8 lg:space-y-10">
               <Section title="Coming">
-                {coming.length > 0 ? (
+                {coming.length + waiting.length > 0 ? (
                   <RowList>
                     {coming.map((x) => (
+                      <DropRow key={x.id} drop={x} label={x.delivery.way === 'pickup' ? 'Pickup' : 'To your door'} />
+                    ))}
+                    {waiting.map((x) => (
                       <LinkRow key={x.id} to={`/orders/${x.id}`}>
                         <Head order={x} withStatus />
                         {x.delivery && <span className="mb-1 block">{x.delivery.text}</span>}
@@ -43,32 +48,69 @@ export default function OrdersPage() {
                   <p className="text-muted">Nothing is on its way.</p>
                 )}
               </Section>
-              {past.length > 0 && (
+              {months.length > 0 && (
                 <Section title="Past">
-                  <RowList>
-                    {past.map((x) => (
-                      <LinkRow key={x.id} to={`/orders/${x.id}`}>
-                        <Head order={x} />
-                        {x.delivery && <span className="block text-[15px] text-muted">{x.delivery.text}</span>}
-                      </LinkRow>
-                    ))}
-                  </RowList>
+                  {/* G-14: by month, newest first; only the newest is open. */}
+                  <PastMonths months={months} />
                 </Section>
               )}
             </div>
           )
-        }
+        }}
       </Loaded>
     </Page>
   )
 }
 
+/**
+ * Past orders by month (G-14), folded; the newest month open. Also used by the payer's orders. The month's count and total are
+ * the server's (M-8.1: "December 2026 · 12 orders, 96.40 ₾"); the payer's months do not carry them yet.
+ */
+export function PastMonths({
+  months,
+  link = (id) => `/orders/${id}`,
+}: {
+  months: { month: string; orders: OrderCard[]; count?: number; total?: number }[]
+  link?: (id: number) => string
+}) {
+  return (
+    <Folds
+      groups={months.map((x) => ({
+        title: x.month,
+        items: x.orders,
+        note: x.count !== undefined && x.total !== undefined ? `${count(x.count, 'order')}, ${money(x.total)}` : undefined,
+      }))}
+      open={(i) => i === 0}
+    >
+      {(orders) => <MonthOrders orders={orders} link={link} />}
+    </Folds>
+  )
+}
+
+/** G-13: a month with many orders shows the first 8, then "Show more". */
+function MonthOrders({ orders, link }: { orders: OrderCard[]; link: (id: number) => string }) {
+  const { shown, more, list } = useShowMore(orders, 8)
+  return (
+    <>
+      <ul ref={list} className="divide-y divide-line">
+        {shown.map((x) => (
+          <LinkRow key={x.id} to={link(x.id)}>
+            <Head order={x} />
+            {x.delivery && <span className="block text-[15px] text-muted">{x.delivery.text}</span>}
+          </LinkRow>
+        ))}
+      </ul>
+      {more && <div className="border-t border-line px-4 py-3 sm:px-5">{more}</div>}
+    </>
+  )
+}
+
 /** Product, supplier, state, amount paid, refunds (M-8.1). Price and state stay top right; with `withStatus` (the status shows below) the state tag is left out when that status starts with it. */
-function Head({ order, withStatus = false }: { order: OrderCard; withStatus?: boolean }) {
+export function Head({ order, withStatus = false }: { order: OrderCard; withStatus?: boolean }) {
   const label = orderState[order.state]
   return (
     <span className="mb-1 flex items-start gap-3">
-      <CategoryTile category={order.product.category} className="size-11 shrink-0" />
+      <ProductTile product={order.product} className="size-11 shrink-0" />
       <span className="flex min-w-0 flex-1 items-start justify-between gap-4">
         <span className="min-w-0">
           <span className="block text-lg leading-snug font-semibold break-words">{order.product.name}</span>

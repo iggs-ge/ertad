@@ -1,24 +1,27 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
-import { useCases } from '../api/admin'
+import { answersItself, useCases } from '../api/admin'
 import type { Session } from '../api/types'
 import { Icon, Logo } from '../components/icons'
 import { DemoMark, Main, Menu, MenuEnd, MenuLinks, SkipLink, type NavItem } from './parts'
+import { v5Live } from '../lib/v5'
 
-// G-9: Overview, Cases, Suppliers, Catalogue, Areas, Payments, Settings.
+// G-9: Overview, Cases, Suppliers, Catalogue, Areas, Seasons, Payments, Settings.
 const main: NavItem[] = [
   { to: '/admin', text: 'Overview', icon: 'numbers' },
   { to: '/admin/cases', text: 'Cases', icon: 'today' },
   { to: '/admin/suppliers', text: 'Suppliers', icon: 'suppliers' },
   { to: '/admin/catalogue', text: 'Catalogue', icon: 'catalogue' },
   { to: '/admin/areas', text: 'Areas', icon: 'areas' },
+  ...(v5Live ? [{ to: '/admin/seasons', text: 'Seasons', icon: 'calendar' } as const] : []),
   { to: '/admin/payments', text: 'Payments', icon: 'money' },
   { to: '/admin/settings', text: 'Settings', icon: 'settings' },
 ]
 
 /** Desk: everything in a rail at the left, wide pages. Phone: the same in a menu. Rare work, nothing daily. */
 export function AdminShell({ session, children }: { session: Session; children: ReactNode }) {
-  const cases = useCases().data?.length ?? 0
+  // As the Overview: only the cases that need the admin; the ones that answer themselves on their date are no work.
+  const cases = useCases().data?.filter((c) => !answersItself(c)).length ?? 0
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[14rem_minmax(0,1fr)]">
       <SkipLink />

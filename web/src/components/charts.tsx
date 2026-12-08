@@ -67,3 +67,51 @@ export function NameBars({ items }: { items: { name: string; value: number; text
     </ul>
   )
 }
+
+/**
+ * M-16: paid against the shop, per product. One hue: the track is the shop price, the fill is what neighbours paid, so a shorter fill is the
+ * saving. Values are written in ink beside the name, never in the bar's colour; a row without a shop price shows only what was paid.
+ */
+export function PriceBars({ rows }: { rows: { product: { id: number; name: string; unit: string }; paid: Money; shopPrice: { price: Money } | null; percentLess: number | null; households: number }[] }) {
+  return (
+    <figure>
+      <figcaption className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-muted">
+        <span className="flex items-center gap-2">
+          <span aria-hidden="true" className="inline-block h-2.5 w-5 rounded-sm bg-accent" />
+          Paid together
+        </span>
+        <span className="flex items-center gap-2">
+          <span aria-hidden="true" className="inline-block h-2.5 w-5 rounded-sm bg-well outline outline-edge" />
+          Shop price, same day
+        </span>
+      </figcaption>
+      <ul className="space-y-4">
+        {rows.map((x) => {
+          const shop = x.shopPrice?.price ?? null
+          const share = shop ? Math.min(1, x.paid / shop) : 1
+          const label = `${x.product.name}: paid ${money(x.paid)} per ${x.product.unit}${shop ? `, shop ${money(shop)}` : ''}${x.percentLess !== null ? `, ${number(x.percentLess)} % less` : ''}, ${x.households} households`
+          return (
+            <li key={x.product.id} title={label}>
+              <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="font-medium">{x.product.name}</span>
+                <span className="tabular-nums">
+                  <strong className="font-semibold">{money(x.paid)}</strong>
+                  {shop !== null && <span className="text-muted"> / shop {money(shop)}</span>}
+                  <span className="text-muted"> per {x.product.unit}</span>
+                </span>
+              </p>
+              <span aria-hidden="true" className="mt-1.5 block h-3 overflow-hidden rounded bg-well outline outline-edge">
+                <span className="block h-full rounded-r bg-accent" style={{ width: `${share * 100}%` }} />
+              </span>
+              <p className="mt-1 text-sm text-muted">
+                {x.percentLess !== null ? `${number(x.percentLess)} % less, ` : ''}
+                {x.households} households
+              </p>
+              <span className="sr-only">{label}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </figure>
+  )
+}

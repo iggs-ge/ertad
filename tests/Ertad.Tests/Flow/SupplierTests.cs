@@ -26,11 +26,11 @@ public class SupplierTests(TestDatabase database) : FlowTest(database)
         var b = await Supplier("Farm B");
         await GoTo(At(18, 21));
         group = await Now(group);
-        Assert.Equal(1.80m, group.Ceiling); // the shop price is lower than the highest price
-        Assert.Equal(ErrorCode.AboveCeiling, (await Assert.ThrowsAsync<DomainException>(() => Bid(a, group, 1.81m))).Code);
-        await Bid(a, group, 1.80m); // the first bid needs only the ceiling
-        Assert.Equal(ErrorCode.BidTooHigh, (await Assert.ThrowsAsync<DomainException>(() => Bid(b, group, 1.79m))).Code);
-        await Bid(b, group, 1.78m);
+        Assert.Equal(1.71m, group.Ceiling); // the shop price less 5 % is lower than the highest price
+        Assert.Equal(ErrorCode.AboveCeiling, (await Assert.ThrowsAsync<DomainException>(() => Bid(a, group, 1.72m))).Code);
+        await Bid(a, group, 1.71m); // the first bid needs only the ceiling
+        Assert.Equal(ErrorCode.BidTooHigh, (await Assert.ThrowsAsync<DomainException>(() => Bid(b, group, 1.70m))).Code);
+        await Bid(b, group, 1.69m);
         Assert.Equal(At(20, 20), (await Now(group)).EndsAt); // not in the last minutes: no extension
     }
 
@@ -42,7 +42,7 @@ public class SupplierTests(TestDatabase database) : FlowTest(database)
         await GoTo(At(18, 21));
         var refused = await Assert.ThrowsAsync<DomainException>(() => Bid(a, group, Terms(a, 1.50m, minimum: 11)));
         Assert.Equal(ErrorCode.MinimumTooHigh, refused.Code);
-        await Bid(a, group, Terms(a, 1.50m, minimum: 10)); // only the 10 kg at 2.00 buy automatically at the ceiling 1.80
+        await Bid(a, group, Terms(a, 1.50m, minimum: 10)); // only the 10 kg at 2.00 buy automatically at the ceiling 1.71
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class SupplierTests(TestDatabase database) : FlowTest(database)
     }
 
     [Fact]
-    public async Task Free_serves_two_areas_and_bids_in_ten_auctions_a_month()
+    public async Task Free_keeps_two_areas_bids_in_any_number_of_auctions_and_counts_the_areas_of_the_month()
     {
         var third = new Area { Name = "Third Hill", FirstDeliveryDay = D.AddDays(-140) };
         await Save(third);
@@ -67,14 +67,28 @@ public class SupplierTests(TestDatabase database) : FlowTest(database)
         var products = new List<Product>();
         for (var i = 0; i < 11; i++)
             products.Add((await AuctionAsync($"Thing {i}")).Product);
+        var river = await Product("River thing");
+        await ShopPrice(river, 1.80m);
+        await Wish(await Household(area: RiverSide), river, 10, 2.00m, auto: true);
+        var hill = await Product("Hill thing");
+        await ShopPrice(hill, 1.80m);
+        await Wish(await Household(area: third), hill, 10, 2.00m, auto: true);
         var free = await Supplier("Free Farm");
+        await Supplier("Hill Farm", areas: [third]); // the third area's auction opens with a supplier of its own
         await GoTo(At(18, 21));
-        for (var i = 0; i < 10; i++)
+        for (var i = 0; i < 11; i++) // lost or not won yet: never a limit (P-15 counts wins)
             await Bid(free, await GroupOf(products[i]), 1.70m);
-        var last = await GroupOf(products[10]);
-        var refused = await Assert.ThrowsAsync<DomainException>(() => Bid(free, last, 1.70m));
+        await Bid(free, await GroupOf(river, area: RiverSide), 1.70m);
+        await Bid(free, await GroupOf(products[0]), 1.60m); // lowering stays possible
+        await Run(free.Actor, async work =>
+        {
+            var s = await work.SupplierRow(free.Id);
+            await SupplierFlow.ChangeProfile(work, s, new SupplierProfileChange(s.Name, s.Contact, s.Phone, s.Categories, [GreenHill.Id, third.Id], null,
+                [.. s.PickupPoints.Select(p => new PointInput(p.Id, p.Name, p.Address, Calendar.Weekdays(p.OpenDays!.Value), p.Opens!.Value, p.Closes!.Value))], false, s.User.Email!));
+        });
+        var refused = await Assert.ThrowsAsync<DomainException>(() => Bid(free, GroupOf(hill, area: third).Result, 1.70m));
         Assert.Equal(ErrorCode.PlanLimit, refused.Code);
-        await Bid(free, await GroupOf(products[0]), 1.60m); // lowering in an auction it is in stays possible
+        Assert.Equal("On Free you bid in at most 2 areas a month (this month: Green Hill, River Side).", refused.Message);
     }
 
     [Fact]

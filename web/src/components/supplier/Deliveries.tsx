@@ -1,16 +1,31 @@
 import { useState, type FormEvent } from 'react'
-import { useHandover, useNobodyHome, useReady, useWithoutCode } from '../../api/supplier'
-import type { DeliveryRow, Product, SupplierOrderPage } from '../../api/types'
-import { amount, slot } from '../../lib/format'
+import { useSession } from '../../api/account'
+import { useNameWorker, useNobodyHome, useReady, useWithoutCode } from '../../api/supplier'
+import type { DeliveryRow, ServiceWindow, Statement, SupplierOrderPage, Time, Way } from '../../api/types'
+import { amount, day, money, slot, time } from '../../lib/format'
 import { orderState, wayName } from '../../lib/labels'
-import { fieldError, NumberField, TextField } from '../forms'
+import { TextField } from '../forms'
 import { useToast } from '../toast'
-import { Actions, Button, ConfirmDialog, Dialog, StatusText } from '../ui'
+import { Actions, Button, ButtonLink, ConfirmDialog, Dialog, Facts, StatusText, Tag } from '../ui'
 import { StateTag } from '../work'
+
+/** "Sat 19 Dec, 10:00–14:00" */
+export const windowText = (w: ServiceWindow) => `${day(w.day)}, ${slot(w)}`
+
+/** M-12, M-14: what the supplier needs to know of who pays: "Paid from abroad" and nothing else; a business's invoice line. */
+export function PaidBy({ paidFromAbroad, invoiceTo }: { paidFromAbroad?: boolean; invoiceTo?: string | null }) {
+  if (!paidFromAbroad && !invoiceTo) return null
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
+      {paidFromAbroad && <Tag icon="globe">Paid from abroad</Tag>}
+      {invoiceTo && <span className="font-medium">{invoiceTo}</span>}
+    </p>
+  )
+}
 
 /**
  * S-4.2: one row per household order: name, amount, way; for the door also address, phone and window. Works on a phone at the door and on paper.
- * S-4.3: the actions the server allows for each row.
+ * S-4.3: the actions the server allows for each row. The handover with a code is by drop, on /supplier/handover.
  */
 export function Deliveries({ order }: { order: SupplierOrderPage }) {
   const unit = order.product.unit
@@ -19,18 +34,24 @@ export function Deliveries({ order }: { order: SupplierOrderPage }) {
       {order.deliveries.map((x) => (
         <li key={x.orderId} className="space-y-2 px-4 py-4 sm:px-5 print:break-inside-avoid print:px-0">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <p className="text-[17px] font-semibold break-words">{x.household ?? `Order ${x.orderId}`}</p>
+            {/* M-13: a captain drop names the captain and the flat label, never the neighbour. */}
+            <p className="text-[17px] font-semibold break-words">
+              {x.flat ? `${x.flat.charAt(0).toUpperCase()}${x.flat.slice(1)}, via captain ${x.household ?? ''}` : (x.household ?? `Order ${x.orderId}`)}
+            </p>
             <p className="text-[17px] font-semibold tabular-nums">{amount(x.amount, unit)}</p>
           </div>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
             <span>
               {wayName[x.way]}
-              {x.way === 'door' && order.window && `, ${slot(order.window)}`}
+              {(x.way === 'door' || x.way === 'captain') && order.window && `, ${slot(order.window)}`}
               {x.way === 'pickup' && order.point && `, ${order.point.name}`}
+              {x.window && `, ${windowText(x.window)}`}
             </span>
             <StateTag state={orderState[x.state]} status={x.status} />
           </p>
+          <PaidBy paidFromAbroad={x.paidFromAbroad} invoiceTo={x.invoiceTo} />
           {x.address && <p className="text-[15px] break-words">{x.address}</p>}
+          <AddressFrom at={x.addressFrom} hidden={x.way === 'door' && x.address === null} />
           {x.phone && (
             <p className="text-[15px]">
               <a href={`tel:${x.phone.replace(/\s/g, '')}`} className="text-accent underline underline-offset-4">
@@ -39,32 +60,111 @@ export function Deliveries({ order }: { order: SupplierOrderPage }) {
             </p>
           )}
           <StatusText status={x.status} />
-          <RowActions row={x} product={order.product} />
+          {x.way === 'visit' && <Worker row={x} />}
+          <RowActions row={x} />
+          {x.statement && <StatementPart statement={x.statement} />}
         </li>
       ))}
     </ul>
   )
 }
 
-function RowActions({ row, product }: { row: DeliveryRow; product: Product }) {
-  const [open, setOpen] = useState<'code' | 'without' | 'nobody' | 'ready' | null>(null)
+/** 10: a door household's address and phone come from 10:00 the day before until the report time ends. */
+export function AddressFrom({ at, hidden }: { at: Time | null; hidden: boolean }) {
+  if (!hidden) return null
+  return <p className="text-[15px] text-muted">{at ? `Address and phone from ${time(at)}` : 'Address and phone are no longer shown.'}</p>
+}
+
+/**
+ * S-9.2: the first name of the worker, shown only to that household. Due by 10:00 the day before (`workerUntil`), accepted until the
+ * window starts, because a worker can fall ill.
+ */
+function Worker({ row }: { row: DeliveryRow }) {
+  const name = useNameWorker()
+  const toast = useToast()
+  const [open, setOpen] = useState(false)
+  const [first, setFirst] = useState(row.worker ?? '')
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    name.mutate(
+      { orderId: row.orderId, firstName: first.trim() },
+      {
+        onSuccess: () => {
+          toast({ text: `${first.trim()} is named for this visit. Only this household sees it.` })
+          setOpen(false)
+        },
+      },
+    )
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] print:hidden">
+      {row.worker ? <span>Worker: {row.worker}</span> : <span className="font-medium text-warn">Name the worker{row.workerUntil ? ` by ${time(row.workerUntil)}` : ''}</span>}
+      <Button kind={row.worker ? 'plain' : 'secondary'} onClick={() => setOpen(true)}>
+        {row.worker ? 'Change' : 'Name the worker'}
+      </Button>
+      {open && (
+        <Dialog title="Who comes for this visit?" onClose={() => setOpen(false)}>
+          <form onSubmit={submit} className="space-y-4">
+            <TextField label="First name" required maxLength={40} value={first} onChange={setFirst} hint="Only this household sees it, with the visit window." />
+            <Actions error={name.error}>
+              <Button type="submit" kind="primary" busy={name.isPending}>
+                Save
+              </Button>
+              <Button onClick={() => setOpen(false)}>Back</Button>
+            </Actions>
+          </form>
+        </Dialog>
+      )}
+    </div>
+  )
+}
+
+/** M-14: the printable per-order statement for a business. Ertad makes no tax documents; the supplier issues its own invoice. */
+export function StatementPart({ statement: s }: { statement: Statement }) {
+  return (
+    <details className="text-[15px]">
+      <summary className="flex min-h-11 cursor-pointer items-center font-medium text-accent print:hidden">Statement of this order</summary>
+      <div className="space-y-3 pt-1">
+        <Facts
+          items={[
+            { label: 'Day', value: day(s.day) },
+            { label: 'Product', value: `${s.product}, ${amount(s.amount, s.unit)}` },
+            { label: 'Price', value: `${money(s.unitPrice)} per ${s.unit}` },
+            { label: 'Total', value: money(s.total) },
+            { label: 'Supplier', value: s.supplier },
+            { label: 'Buyer', value: `${s.company}, ID ${s.companyCode}` },
+          ]}
+        />
+        <Button icon="print" onClick={() => window.print()}>
+          Print
+        </Button>
+      </div>
+    </details>
+  )
+}
+
+/** "Without code", "Nobody at home" and "Ready" stay per order (S-4.3). A visit says "Arrived without code" (S-9.3). */
+export function RowActions({ row, byDrop = false }: { row: Pick<DeliveryRow, 'orderId' | 'household' | 'secondTryDay' | 'can'> & { way?: Way }; byDrop?: boolean }) {
+  const [open, setOpen] = useState<'without' | 'nobody' | 'ready' | null>(null)
+  const hours = useSession().data?.terms.confirmWithoutCodeHours
+  const visit = row.way === 'visit'
   const { can } = row
   if (!can.handover && !can.withoutCode && !can.nobodyHome && !can.ready) return null
   return (
     <div className="flex flex-wrap gap-2 pt-1 print:hidden">
-      {can.handover && (
-        <Button kind="primary" onClick={() => setOpen('code')}>
-          Hand over with the code
-        </Button>
+      {/* On the delivery list the code is asked once per drop, by the page's own button. */}
+      {can.handover && !byDrop && (
+        <ButtonLink kind="primary" to="/supplier/handover">
+          {visit ? 'Arrived: ask for the code' : 'Hand over with the code'}
+        </ButtonLink>
       )}
       {can.ready && <Button onClick={() => setOpen('ready')}>Ready for pickup</Button>}
       {can.nobodyHome && <Button onClick={() => setOpen('nobody')}>Nobody at home</Button>}
       {can.withoutCode && (
         <Button kind="plain" onClick={() => setOpen('without')}>
-          Handed over without code
+          {visit ? 'Arrived without code' : 'Handed over without code'}
         </Button>
       )}
-      {open === 'code' && <HandoverDialog row={row} product={product} onClose={() => setOpen(null)} />}
       {open === 'ready' && (
         <Step
           row={row}
@@ -85,7 +185,11 @@ function RowActions({ row, product }: { row: DeliveryRow; product: Product }) {
           done="Saved. The household is told when you come again."
           onClose={() => setOpen(null)}
           text={
-            row.secondTryDay ? 'This is the second try. The order counts as not collected and the household gets no refund.' : 'You come again the next day in the same window. The household is told.'
+            row.secondTryDay
+              ? 'This is the second try. The order counts as not collected and the household gets no refund.'
+              : visit
+                ? 'Only inside the window, and before any work. You come again the next day in the same hours. The household is told.'
+                : 'You come again the next day in the same window. The household is told.'
           }
         />
       )}
@@ -93,11 +197,11 @@ function RowActions({ row, product }: { row: DeliveryRow; product: Product }) {
         <Step
           row={row}
           kind="without"
-          title="Handed over without code"
-          confirm="I handed it over"
+          title={visit ? 'Arrived without code' : 'Handed over without code'}
+          confirm={visit ? 'I arrived' : 'I handed it over'}
           done="Saved. The household is asked to confirm."
           onClose={() => setOpen(null)}
-          text="The household is asked whether it got the goods. Without an answer it is confirmed after 48 hours. If it says it did not get them, this is a problem you answer."
+          text={`The household is asked to confirm. Without an answer it is confirmed${hours ? ` after ${hours} hours` : ' by itself'}. If it says ${visit ? 'no one came' : 'it did not get them'}, this is a problem you answer.`}
         />
       )}
     </div>
@@ -113,7 +217,7 @@ function Step({
   text,
   onClose,
 }: {
-  row: DeliveryRow
+  row: Pick<DeliveryRow, 'orderId' | 'household'>
   kind: 'ready' | 'nobody' | 'without'
   title: string
   confirm: string
@@ -149,68 +253,5 @@ function Step({
     >
       <p>{text}</p>
     </ConfirmDialog>
-  )
-}
-
-/** The household says its 6 digits. Less than ordered: the household gets the difference back (R-3). */
-export function HandoverDialog({ row, product, code: given = '', onClose, onDone }: { row: DeliveryRow; product: Product; code?: string; onClose: () => void; onDone?: () => void }) {
-  const handover = useHandover()
-  const toast = useToast()
-  const [code, setCode] = useState(given)
-  const [delivered, setDelivered] = useState<number | null>(row.amount)
-  const unit = product.unit
-  function submit(e: FormEvent) {
-    e.preventDefault()
-    if (delivered === null) return
-    handover.mutate(
-      { orderId: row.orderId, code: code.replace(/\s/g, ''), delivered },
-      {
-        onSuccess: () => {
-          toast({
-            text: `Handed over: ${amount(delivered, unit)} of ${product.name}`,
-          })
-          onDone?.()
-          onClose()
-        },
-      },
-    )
-  }
-  const codeError = fieldError(handover.error, 'code')
-  return (
-    <Dialog title={`Hand over to ${row.household ?? `order ${row.orderId}`}`} onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4">
-        <TextField
-          label="Delivery code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          required
-          maxLength={7}
-          value={code}
-          onChange={setCode}
-          check={(x) => (/^\d{3}\s?\d{3}$/.test(x.trim()) ? '' : 'The code has 6 digits.')}
-          hint="6 digits. The household reads it out or shows its QR code."
-          error={codeError}
-        />
-        <NumberField
-          label="Delivered"
-          unit={unit}
-          decimals={3}
-          min={0.001}
-          max={row.amount}
-          tooHigh={`At most the ${amount(row.amount, unit)} that were ordered.`}
-          required
-          value={delivered}
-          onChange={setDelivered}
-          hint={`Ordered ${amount(row.amount, unit)}. If you hand over less, the household gets the difference back.`}
-          error={fieldError(handover.error, 'delivered')}
-        />
-        <Actions error={codeError ? undefined : handover.error}>
-          <Button type="submit" kind="primary" busy={handover.isPending} disabled={delivered === null}>
-            {delivered === null ? 'Delivered' : `Delivered ${amount(delivered, unit)}`}
-          </Button>
-          <Button onClick={onClose}>Back</Button>
-        </Actions>
-      </form>
-    </Dialog>
   )
 }

@@ -30,7 +30,7 @@ export function JoinForm({ onClose }: { onClose: () => void }) {
           checked={automatic}
           disabled={highest === null}
           onChange={setAutomatic}
-          hint="We say yes for you at this price or less. You can still change it for 24 hours."
+          hint="We say yes for you at this price or less. You can still change it for a day."
         >
           Buy automatically
         </Checkbox>
@@ -101,7 +101,7 @@ export function FormParts() {
               {
                 value: 'askMe',
                 label: 'Ask me each time',
-                text: 'For each delivery you have 24 hours to say yes, normally from 20:00 six days before it. Without your answer we buy nothing. We ask here in the app, not by email or SMS.',
+                text: 'For each delivery you have a day to say yes, normally from 20:00 six days before it. Without your answer we buy nothing. We ask here in the app, not by email or SMS.',
               },
             ]}
           />

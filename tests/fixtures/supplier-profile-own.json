@@ -22,13 +22,32 @@
       "id": 1,
       "name": "Kartli Fields shop",
       "address": "5 Market Street, Green Hill (made up)",
-      "hours": "Every day 9:00 to 20:00"
+      "openDays": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "opens": "09:00",
+      "closes": "20:00"
     }
   ],
+  "autoAccept": true,
   "companyCode": "000100001",
   "email": "kartli-fields@example.invalid",
   "payoutConnected": true,
   "plan": "free",
+  "daysToCheck": [],
+  "recoveryCodeAt": null,
+  "rates": [
+    {
+      "category": "freshProduce",
+      "commissionPercent": 5.00
+    }
+  ],
   "public": {
     "id": 1,
     "name": "Kartli Fields",
@@ -42,35 +61,20 @@
       "door",
       "pickup"
     ],
-    "delivered": 12,
+    "delivered": 10,
     "onTimePercent": 100,
     "rating": 4.7,
-    "ratings": 66,
+    "ratings": 60,
     "isNew": false,
     "texts": [
       {
-        "stars": 5,
-        "text": "Fresh and on time.",
-        "day": "2026-12-17"
-      },
-      {
-        "stars": 5,
-        "text": "Fresh and on time.",
-        "day": "2026-12-17"
-      },
-      {
-        "stars": 4,
-        "text": "Good quality, will order again.",
-        "day": "2026-12-17"
-      },
-      {
         "stars": 4,
         "text": "Friendly and quick.",
         "day": "2026-12-17"
       },
       {
-        "stars": 4,
-        "text": "Friendly and quick.",
+        "stars": 5,
+        "text": "Fresh and on time.",
         "day": "2026-12-17"
       },
       {
@@ -79,18 +83,8 @@
         "day": "2026-12-17"
       },
       {
-        "stars": 5,
+        "stars": 4,
         "text": "Friendly and quick.",
-        "day": "2026-12-10"
-      },
-      {
-        "stars": 5,
-        "text": "Fresh and on time.",
-        "day": "2026-12-10"
-      },
-      {
-        "stars": 5,
-        "text": "Good quality, will order again.",
         "day": "2026-12-10"
       },
       {
@@ -104,13 +98,13 @@
         "day": "2026-12-03"
       },
       {
-        "stars": 5,
+        "stars": 4,
         "text": "Fresh and on time.",
-        "day": "2026-12-03"
+        "day": "2026-11-26"
       },
       {
-        "stars": 5,
-        "text": "Fresh and on time.",
+        "stars": 4,
+        "text": "Friendly and quick.",
         "day": "2026-11-26"
       },
       {
@@ -119,34 +113,59 @@
         "day": "2026-11-26"
       },
       {
-        "stars": 4,
-        "text": "Friendly and quick.",
-        "day": "2026-11-26"
-      },
-      {
         "stars": 5,
-        "text": "Friendly and quick.",
-        "day": "2026-11-26"
-      },
-      {
-        "stars": 4,
         "text": "Good quality, will order again.",
         "day": "2026-11-19"
       },
       {
         "stars": 4,
-        "text": "Friendly and quick.",
-        "day": "2026-11-19"
-      },
-      {
-        "stars": 5,
         "text": "Fresh and on time.",
         "day": "2026-11-19"
       },
       {
+        "stars": 5,
+        "text": "Good quality, will order again.",
+        "day": "2026-11-12"
+      },
+      {
         "stars": 4,
+        "text": "Fresh and on time.",
+        "day": "2026-11-12"
+      },
+      {
+        "stars": 5,
         "text": "Friendly and quick.",
         "day": "2026-11-12"
+      },
+      {
+        "stars": 5,
+        "text": "Friendly and quick.",
+        "day": "2026-11-05"
+      },
+      {
+        "stars": 4,
+        "text": "Fresh and on time.",
+        "day": "2026-11-05"
+      },
+      {
+        "stars": 5,
+        "text": "Good quality, will order again.",
+        "day": "2026-11-05"
+      },
+      {
+        "stars": 5,
+        "text": "Fresh and on time.",
+        "day": "2026-10-29"
+      },
+      {
+        "stars": 5,
+        "text": "Good quality, will order again.",
+        "day": "2026-10-29"
+      },
+      {
+        "stars": 5,
+        "text": "Friendly and quick.",
+        "day": "2026-10-29"
       }
     ]
   },
@@ -156,12 +175,14 @@
     "missed": 0,
     "late": 0,
     "lateOf": 10,
-    "rating": 4.7,
+    "rating": 4.8,
     "ratings": 10,
+    "lostTo": 0,
+    "debt": null,
     "thresholds": [
-      "Missed: 0 of at most 1 in 90 days.",
-      "Late: 0 of your last 10 (at most 2).",
-      "Rating: 4.7 from 10 (suspended below 3.0 with at least 5 ratings)."
+      "Missed: 0 in 90 days; 2 suspend you.",
+      "Late: 0 of your last 10; 3 suspend you.",
+      "Rating: 4.8 from 10 (suspended below 3.0 with at least 5 ratings)."
     ],
     "warning": null,
     "suspended": null

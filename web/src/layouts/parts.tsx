@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { useSignOut } from '../api/account'
 import { useMoveClock } from '../api/admin'
 import type { Session } from '../api/types'
-import { Icon, type IconName } from '../components/icons'
+import { Icon, Logo, type IconName } from '../components/icons'
 import { useToast } from '../components/toast'
 import { errorText } from '../components/ui'
 import { time } from '../lib/format'
@@ -182,5 +182,85 @@ function DemoClock({ now }: { now: string }) {
         </button>
       ))}
     </span>
+  )
+}
+
+/**
+ * The frame of members, visitors and payers. Phone: header with bell and menu, the places at the bottom (labels 14 px). Desk: the places in the
+ * header. `places` null: a visitor, no places. `highlight`: the place drawn as the main one ("I want").
+ */
+export function PlacesFrame({
+  session,
+  places,
+  menu,
+  menuText,
+  highlight,
+  children,
+}: {
+  session: Session
+  places: NavItem[] | null
+  menu: NavItem[]
+  menuText?: string
+  highlight?: string
+  children: ReactNode
+}) {
+  const home = places?.[0]?.to ?? '/'
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <SkipLink />
+      <header className="sticky top-0 z-30 bg-wall text-on-wall print:hidden">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-1 pr-2 pl-4 sm:pr-4 sm:pl-6 lg:h-16">
+          <Link to={home} aria-label="Ertad, home" className={`mr-auto rounded-lg py-1 ${places ? 'lg:mr-8' : ''}`}>
+            <Logo />
+          </Link>
+          {places && (
+            <nav aria-label="Main" className="mr-auto hidden lg:block">
+              <ul className="flex gap-1">
+                {places.map((x) => (
+                  <li key={x.text}>
+                    <NavLink to={x.to} end={x.to === home} className={`${wallButtonClass} aria-[current=page]:bg-wall-more`}>
+                      {x.text}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          {session.user ? (
+            <Bell unread={session.unread} />
+          ) : (
+            <Link to="/sign-in" className="inline-flex min-h-11 items-center rounded-lg bg-on-wall px-4 font-medium text-wall-ink hover:bg-on-wall-soft">
+              Sign in
+            </Link>
+          )}
+          <Menu label="Menu" text={menuText} place="top-14 right-3 lg:top-16 lg:right-[max(1rem,calc(50vw-35rem))]">
+            <MenuLinks items={menu} />
+            <MenuEnd session={session} />
+          </Menu>
+        </div>
+      </header>
+      <DemoMark session={session} className="mx-auto max-w-6xl px-4 sm:px-6" />
+      <Main className={`mx-auto w-full max-w-6xl flex-1 px-4 pt-5 sm:px-6 lg:pt-9 lg:pb-16 ${places ? 'pb-28' : 'pb-12'}`}>{children}</Main>
+      {places && (
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
+          <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${places.length}, minmax(0, 1fr))` }}>
+            {places.map((x) => (
+              <li key={x.text}>
+                <NavLink
+                  to={x.to}
+                  end={x.to === home}
+                  className="group flex h-16 flex-col items-center justify-center gap-0.5 text-sm text-muted aria-[current=page]:font-semibold aria-[current=page]:text-accent"
+                >
+                  <span className={`grid h-7 w-12 place-items-center rounded-lg transition-colors duration-150 ${x.to === highlight ? 'bg-accent text-on-accent' : 'group-aria-[current=page]:bg-accent-soft'}`}>
+                    <Icon name={x.icon} className="size-5.5" />
+                  </span>
+                  {x.text}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
   )
 }

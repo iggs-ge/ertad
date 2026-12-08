@@ -4,6 +4,7 @@ import { useAcceptInvitation, useInvitation, useJoinHousehold } from '../../api/
 import { ApiError } from '../../api/client'
 import type { InvitationView } from '../../api/types'
 import { AccountFields, emptyAccount } from '../../components/member/AccountFields'
+import { useHomeWithCode } from '../../components/member/RecoveryOnHome'
 import { Actions, Button, ButtonLink, EmptyState, linkClass, Loaded, Notice, Page, Section } from '../../components/ui'
 import { useMe } from '../../layouts/AppShell'
 import { time } from '../../lib/format'
@@ -97,7 +98,7 @@ function Accept({ token, householdName, leaving }: { token: string; householdNam
 
 function NewPerson({ token }: { token: string }) {
   const join = useJoinHousehold()
-  const home = useGoHome()
+  const showRecoveryCode = useHomeWithCode()
   const [account, setAccount] = useState(emptyAccount)
   return (
     <Section title="Join this household">
@@ -106,7 +107,8 @@ function NewPerson({ token }: { token: string }) {
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault()
-            void join.mutateAsync({ token, ...account, name: account.name.trim(), email: account.email.trim() }).then(home, () => {})
+            // A new account: Home shows its recovery code once (M-1).
+            void join.mutateAsync({ token, ...account, name: account.name.trim(), email: account.email.trim() }).then((x) => showRecoveryCode(x.recoveryCode), () => {})
           }}
         >
           <AccountFields value={account} onChange={setAccount} error={join.error} />

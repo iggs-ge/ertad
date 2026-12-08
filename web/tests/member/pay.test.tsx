@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { household, payPage, wishes, groups } from './data'
-import type { PayInput, PayPage } from '../../src/api/types'
+import type { AddressInput, PayInput, PayPage } from '../../src/api/types'
 import { problem, renderApp, sessions, type Call } from '../app'
 
 // M-6: pay or say no. It is Sat 19 Dec, 10:00; milk and eggs are asked, rice is an automatic yes.
@@ -18,8 +18,8 @@ test('the total stands before paying, and one approval pays for all with the pri
   await user.click(all)
   await waitFor(() => expect(address()).toBe('/test-pay/t1'))
   expect((starts(calls)[0].body as PayInput).items).toEqual([
-    { wishId: 1, price: 3.12, amount: 4, way: 'pickup' },
-    { wishId: 2, price: 6.05, amount: 2, way: 'door' },
+    { wishId: 1, price: 3.12, amount: 4, way: 'pickup', windowIndex: null },
+    { wishId: 2, price: 6.05, amount: 2, way: 'door', windowIndex: null },
   ])
 })
 
@@ -33,31 +33,66 @@ test('Pay and No look the same, side by side: nothing is chosen in advance (DESI
   expect(pay.className).toBe(no.className)
 })
 
-test('what is paid for stands before the terms: the Due names each item, and the items come before “Before you pay”', async () => {
+test('what is paid for stands before the terms: the bar says the total and the deadline once, and the items come before “Before you pay”', async () => {
   renderApp('/pay', sessions.member, { 'GET /member/pay': page() })
   const all = await screen.findByRole('button', { name: /^Pay for all, 24.58.₾$/ })
   const due = all.closest('.rounded-xl')!
-  expect(due.textContent).toMatch(/Milk 12.48.₾/)
+  // v5: the total and the deadline stand once, on the bar beside the button.
+  expect(due.textContent).toMatch(/^24.58.₾2 prices, pay by /)
   const terms = screen.getByRole('heading', { name: 'Before you pay' })
   for (const name of ['Milk', 'Eggs']) expect(card(name).compareDocumentPosition(terms) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  // Where the money goes and what binds stands before the first price, also on a phone (the owner's question, M-6.5); it is not repeated below.
+  const money = screen.getByText(/until delivery the money waits in the supplier's held account at the payment provider, not with Ertad/)
+  expect(money.compareDocumentPosition(card('Milk')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(screen.getAllByText(/until delivery the money waits in the supplier's held account at the payment provider, not with Ertad/)).toHaveLength(1)
 })
 
-test('M-6.6: picking “To the door” here without an address asks for it, and Pay waits until it is there', async () => {
+test('M-6.6: picking “To the door” here without an address asks for it in place, and Pay works right after it is saved', async () => {
+  let address: AddressInput | null = null
   const { user, calls } = renderApp('/pay', sessions.member, {
     'GET /member/pay': { ...page(), items: page().items.filter((x) => x.product.name === 'Milk') },
-    'GET /member/household': { ...household(), address: null },
+    'GET /member/household': () => ({ ...household(), address }),
+    'POST /member/household/delivery': () => {
+      address = { street: 'Vine Road', number: '3', flat: null }
+      return { ...household(), address }
+    },
   })
   const pay = await screen.findByRole('button', { name: /^Pay 12.48.₾$/ })
   await waitFor(() => expect(calls.some((x) => x.path === '/member/household')).toBe(true))
   expect((pay as HTMLButtonElement).disabled).toBe(false)
   expect(screen.queryByText(/needs your address and phone/)).toBeNull()
   await user.click(within(card('Milk')).getByLabelText('To the door'))
-  expect((pay as HTMLButtonElement).disabled).toBe(true)
-  expect(within(card('Milk')).getByRole('link', { name: 'Add them' }).getAttribute('href')).toBe('/household')
-  screen.getByRole('link', { name: 'Add your address' })
+  // DESIGN 6: Pay stays a button; without the address it sends nothing, and the item says what is missing.
+  await user.click(pay)
+  expect(starts(calls)).toHaveLength(0)
+  within(card('Milk')).getByText(/Door delivery needs your address and phone/)
+  // Asked here, not on another page: only the missing address, the phone is there.
+  expect(screen.queryByRole('link', { name: /Add/ })).toBeNull()
+  expect(screen.queryByLabelText(/^Phone/)).toBeNull()
+  await user.type(screen.getByLabelText(/^Street/), 'Vine Road')
+  await user.type(screen.getByLabelText(/^Number/), '3')
+  await user.click(screen.getByRole('button', { name: 'Save for door delivery' }))
+  await waitFor(() => expect((pay as HTMLButtonElement).disabled).toBe(false))
+  // The household's way stays as it is (TECHNICAL.md 14.2).
+  expect(calls.find((x) => x.path === '/member/household/delivery')?.body).toEqual({ prefers: 'door', address: { street: 'Vine Road', number: '3', flat: null }, phone: null })
+  expect(starts(calls)).toHaveLength(0)
+})
+
+test('M-6.6: choosing pickup where the winner offers it needs no address', async () => {
+  const { user, calls } = renderApp('/pay', sessions.member, {
+    'GET /member/pay': { ...page(), items: page().items.filter((x) => x.product.name === 'Milk') },
+    'GET /member/household': { ...household(), address: null },
+  })
+  const pay = await screen.findByRole('button', { name: /^Pay 12.48.₾$/ })
+  await waitFor(() => expect(calls.some((x) => x.path === '/member/household')).toBe(true))
+  await user.click(within(card('Milk')).getByLabelText('To the door'))
+  // DESIGN 6: Pay stays a button; without the address it sends nothing, and the item says what is missing.
+  await user.click(pay)
+  expect(starts(calls)).toHaveLength(0)
+  within(card('Milk')).getByText(/Door delivery needs your address and phone/)
   await user.click(within(card('Milk')).getByLabelText('Pickup'))
   expect((pay as HTMLButtonElement).disabled).toBe(false)
-  expect(starts(calls)).toHaveLength(0)
+  expect(screen.queryByRole('button', { name: 'Save for door delivery' })).toBeNull()
 })
 
 test('no sends the choice to keep the wish, and nothing is paid', async () => {
@@ -133,4 +168,31 @@ test('the test provider page asks for no card number, and goes back where the se
 test('a payment that does not exist', async () => {
   renderApp('/test-pay/nope', sessions.member)
   await screen.findByText('This is not here, or not any more.')
+})
+
+test('M-6.6: a winner that only brings to the door does not send the household looking for a pickup', async () => {
+  renderApp('/pay', sessions.member, {
+    'GET /member/pay': { ...page(), items: page().items.filter((x) => x.wishId === 2) }, // Eggs: door only
+    'GET /member/household': { ...household(), address: null },
+  })
+  const hint = await screen.findByText(/^Door delivery needs your address and phone\./)
+  expect(hint.textContent).toBe('Door delivery needs your address and phone. Add them above.')
+})
+
+test('PRODUCT 13 step 2: the prices to answer are short cards first; every answered item is one row with "Change", and the hold term opens on request', async () => {
+  const base = page()
+  const yes = base.items.find((x) => x.answer === 'yes' && x.automatic)!
+  renderApp('/pay', sessions.member, { 'GET /member/pay': base })
+  await screen.findByRole('button', { name: /^Pay for all/ })
+  const answered = screen.getByRole('region', { name: 'Already answered' })
+  const row = within(answered).getAllByText(yes.product.name)[0].closest("details")!
+  expect(row.open).toBe(false)
+  within(row).getByText('Change')
+  for (const name of ['Milk', 'Eggs']) {
+    expect(card(name).compareDocumentPosition(answered) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // The price is said once: no status sentence repeats it, and who brings it waits under "Details".
+    expect(within(card(name)).queryByText(/in total. Pay until/)).toBeNull()
+    expect(within(card(name)).getByText('Details').closest('details')!.open).toBe(false)
+  }
+  screen.getByText('How the hold works')
 })

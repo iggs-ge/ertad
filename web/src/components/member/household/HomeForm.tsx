@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useChangeHousehold } from '../../../api/member'
 import type { HouseholdPage, Way } from '../../../api/types'
-import { Checkbox, fieldError, NumberField, Segmented, TextArea, TextField } from '../../forms'
+import { AddressFields, addressDraftOf, addressInputOf, Checkbox, fieldError, NumberField, Segmented, TextField } from '../../forms'
 import { useToast } from '../../toast'
 import { Actions, Button, Section } from '../../ui'
 
@@ -14,9 +14,13 @@ export function HomeForm({ household }: { household: HouseholdPage }) {
   const [hasBaby, setHasBaby] = useState(household.hasBaby)
   const [hasPets, setHasPets] = useState(household.hasPets)
   const [prefers, setPrefers] = useState<Way>(household.prefers)
-  const [address, setAddress] = useState(household.address ?? '')
+  const [address, setAddress] = useState(addressDraftOf(household.address))
   const [phone, setPhone] = useState(household.phone ?? '')
-  const home = prefers === 'door'
+  const [company, setCompany] = useState(household.company ?? { name: '', code: '', usualOrder: '' })
+  const business = household.kind === 'business'
+  const home = prefers === 'door' || prefers === 'captain'
+  // `?.`: an older server sends no captain box (v5).
+  const captain = household.captain?.captainOfBuilding ?? null
   return (
     <form
       className="space-y-8 lg:space-y-10"
@@ -24,25 +28,60 @@ export function HomeForm({ household }: { household: HouseholdPage }) {
         e.preventDefault()
         if (people === null) return
         save.mutate(
-          { name: name.trim(), people, hasBaby, hasPets, prefers, address: address.trim() || null, phone: phone.trim() || null },
+          {
+            name: name.trim(),
+            people: business ? 1 : people,
+            hasBaby,
+            hasPets,
+            prefers,
+            address: addressInputOf(address),
+            phone: phone.trim() || null,
+            company: business ? { name: company.name.trim(), code: company.code.trim(), usualOrder: company.usualOrder.trim() } : null,
+          },
           { onSuccess: () => toast({ text: 'Your household is saved.' }) },
         )
       }}
     >
-      <Section title="Your home">
+      <Section title={business ? 'Your business' : 'Your home'}>
         <div className="max-w-md space-y-4">
-          <TextField label="Name of the household" required maxLength={80} value={name} onChange={setName} error={fieldError(save.error, 'name')} />
-          <div className="max-w-40">
-            <NumberField label="People" required decimals={0} min={1} max={8} value={people} onChange={setPeople} error={fieldError(save.error, 'people')} />
-          </div>
-          <div>
-            <Checkbox checked={hasBaby} onChange={setHasBaby}>
-              A baby
-            </Checkbox>
-            <Checkbox checked={hasPets} onChange={setHasPets}>
-              Pets
-            </Checkbox>
-          </div>
+          <TextField label={business ? 'Name in Ertad' : 'Name of the household'} required maxLength={80} value={name} onChange={setName} error={fieldError(save.error, 'name')} />
+          {business ? (
+            <>
+              <TextField label="Company name" required maxLength={80} value={company.name} onChange={(x) => setCompany({ ...company, name: x })} error={fieldError(save.error, 'company.name')} />
+              <TextField
+                label="Company ID"
+                required
+                inputMode="numeric"
+                maxLength={9}
+                value={company.code}
+                onChange={(x) => setCompany({ ...company, code: x })}
+                error={fieldError(save.error, 'company.code')}
+                hint="9 digits. Suppliers write it on your invoice."
+              />
+              <TextField
+                label="Usual order"
+                maxLength={200}
+                value={company.usualOrder}
+                onChange={(x) => setCompany({ ...company, usualOrder: x })}
+                error={fieldError(save.error, 'company.usualOrder')}
+                hint="For example: about 20 l milk and 25 kg flour a week."
+              />
+            </>
+          ) : (
+            <>
+              <div className="max-w-40">
+                <NumberField label="People" required decimals={0} min={1} max={8} value={people} onChange={setPeople} error={fieldError(save.error, 'people')} />
+              </div>
+              <div>
+                <Checkbox checked={hasBaby} onChange={setHasBaby}>
+                  A baby
+                </Checkbox>
+                <Checkbox checked={hasPets} onChange={setHasPets}>
+                  Pets
+                </Checkbox>
+              </div>
+            </>
+          )}
         </div>
       </Section>
       <Section title="How you like to get your orders" hint="Used when the supplier offers it. You can choose the other way when you pay.">
@@ -53,19 +92,23 @@ export function HomeForm({ household }: { household: HouseholdPage }) {
             onChange={setPrefers}
             options={[
               { value: 'door', label: 'To the door' },
-              { value: 'pickup', label: 'Pickup at the supplier' },
+              { value: 'pickup', label: 'Pickup' },
+              ...(captain && !household.isCaptain ? [{ value: 'captain' as const, label: 'From my captain' }] : []),
             ]}
           />
-          <p className="text-[15px] text-muted">{home ? 'The supplier brings it in the time window of its bid.' : 'You collect it at the pickup point that the winning supplier names.'}</p>
-          <TextArea
-            label={home ? 'Address' : 'Address (optional)'}
-            rows={2}
-            maxLength={300}
+          <p className="text-[15px] text-muted">
+            {prefers === 'captain'
+              ? `${captain} collects for the building; you get it from them with your own code.`
+              : home
+                ? 'The supplier brings it in the time window of its bid.'
+                : 'You collect it at the pickup point that the winning supplier names.'}
+          </p>
+          <AddressFields
             required={home}
             value={address}
             onChange={setAddress}
-            error={fieldError(save.error, 'address')}
-            hint={home ? 'Only the supplier of your order sees it.' : 'Needed for delivery to the door.'}
+            error={(field) => fieldError(save.error, field)}
+            hint={household.addressText && !household.address ? `Saved before as: ${household.addressText}. Add street and number.` : 'Only the supplier of your order sees it. Services and captains need the flat.'}
           />
           <TextField
             label={home ? 'Phone' : 'Phone (optional)'}

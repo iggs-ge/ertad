@@ -1,64 +1,37 @@
 {
-  "categories": [
-    {
-      "category": "baby",
-      "commissionPercent": 6.00
-    },
-    {
-      "category": "cleaning",
-      "commissionPercent": 6.00
-    },
-    {
-      "category": "dairyBreakfast",
-      "commissionPercent": 5.00
-    },
-    {
-      "category": "foodBasics",
-      "commissionPercent": 4.00
-    },
-    {
-      "category": "freshProduce",
-      "commissionPercent": 5.00
-    },
-    {
-      "category": "homeElectronics",
-      "commissionPercent": 3.00
-    },
-    {
-      "category": "pets",
-      "commissionPercent": 6.00
-    }
-  ],
   "commissionOn": true,
   "plans": [
     {
       "plan": "free",
       "fee": 0,
-      "auctionsPerMonth": 10,
+      "winsPerMonth": 5,
       "areas": 2,
       "reduction": 0,
-      "text": "Free: bid in up to 10 auctions a month, in up to 2 areas."
+      "text": "0.00. 5 won auctions of 50.00 ₾ or more a month without a fee; each further one: 3.00 off its payout. Smaller wins do not count. At most 2 areas a month."
     },
     {
       "plan": "pro",
       "fee": 49.00,
-      "auctionsPerMonth": null,
+      "winsPerMonth": null,
       "areas": null,
       "reduction": 1,
-      "text": "Pro: 49.00 ₾ per 30 days, no limits, 1 point lower commission."
+      "text": "49.00 per 30 days. No limits, and a rate 1 point lower on every new bid."
     }
   ],
-  "payoutText": "You are paid per order when its report time of 48 hours after delivery ends and no problem is open: what the household paid, minus refunds, minus the commission. All payments go through the test provider in this version.",
+  "payoutText": "Paid at the first 20:00 after the 48-hour report time ends. That is 2 days after the household's code, 4 days after a handover without code, 3 days after the last collect day when the goods were not collected; a day later when the report time ends after 20:00. An order with an open problem is paid at the first 20:00 after the problem ends. Until then the money of an order waits in its held account at the payment provider, not with Ertad. All orders due that day come in one payout, each with its own line. All payments go through the test provider in this version.",
+  "newSupplierText": "Limit while your record is short: until 3 deliveries of 50.00 or more, or 3 or more deliveries worth 150.00 together, your auctions and open orders in a category can be worth up to its limit together (300.00; Home and electronics 3,000.00).",
   "refundRules": [
-    "R-1: A household says no, or the group stops, before money is taken: the hold is let go.",
-    "R-2: You decline or cancel and nobody takes over, the order is not delivered, or the household cancels after a takeover changed its terms: full refund.",
-    "R-3: You hand over less: refund of the price times the missing amount.",
-    "R-4, R-5: A problem you accept, or do not answer in 24 hours: refund of the amount concerned.",
-    "R-6: A problem you dispute: Ertad decides within 7 days.",
-    "R-7: Not collected, or nobody at home twice: no refund; you are paid when the report time ends."
+    "A household says no, or the group stops, before money is taken: the hold is let go.",
+    "You decline or give up and nobody takes over, the order is not delivered, or the household cancels after a takeover changed its terms or does not keep a new delivery way: full refund.",
+    "You hand over less: refund of the price times the missing amount.",
+    "A problem you accept, or do not answer in 24 hours: refund of the amount concerned.",
+    "For missing, damaged, wrong or bad-quality goods you may offer a refund for a part; the household answers within 24 hours.",
+    "A disputed problem is decided by the household's claim record after 3 days: with at most 1 refunded dispute in 90 days the claimed quantity is refunded, with 2 half of it, with 3 or more nothing. A part you offered and the household declined is always refunded.",
+    "Not collected, or nobody at home twice: no refund; you are paid when the report time ends.",
+    "A refund or payout that fails is tried again by itself after 15 minutes, 2 hours and 24 hours; nothing is paid twice."
   ],
   "thresholds": [
-    "2 missed orders in 90 days suspend your account for 30 days.",
+    "2 missed orders in 90 days suspend your account for 30 days. Missed: declined, not accepted in time, given up (\"I cannot deliver\"), not delivered, or a claim that nothing came that you accepted, left unanswered, or Ertad decided for the household.",
     "3 late orders among your last 10 suspend your account.",
     "An average rating below 3.0 over your last 10 rated orders, with at least 5 ratings, suspends your account."
   ]

@@ -16,16 +16,19 @@ public static class WishList
     {
         var ids = rows.Select(r => r.ProductId).OfType<int>().ToList();
         var products = await work.Db.Products.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id);
-        Check(rows, products, work.Today);
+        Check(rows, products, await work.CategoryRows(), work.Today, p => p.MostFor(home.Kind, work.Rules));
+        for (var i = 0; i < rows.Count; i++)
+            if (rows[i].ProductId is { } productId)
+                rows[i] = rows[i] with { LimitFrom = await WishFlow.CheckLimitFrom(work, productId, LimitFrom.Typed, null, rows[i].MaxPrice, rows[i].LimitFrom, rows[i].AutoBuy, $"rows[{i}].") };
 
         // What repeats is added once for each rhythm, so that a list is changed one time.
         var lists = new Dictionary<HowOften, Subscription>();
         foreach (var same in rows.Where(r => r.HowOften != HowOften.Once).GroupBy(r => r.HowOften))
-            lists[same.Key] = await SubscriptionFlow.AddToOwnList(work, home, RhythmOf(same.Key), [.. same.Select(r => new ItemInput(r.ProductId!.Value, r.Amount!.Value, r.MaxPrice, r.AutoBuy))]);
+            lists[same.Key] = await SubscriptionFlow.AddToOwnList(work, home, RhythmOf(same.Key), [.. same.Select(r => new ItemInput(r.ProductId!.Value, r.Amount!.Value, r.MaxPrice, r.AutoBuy, r.LimitFrom))]);
         var made = new List<int?>();
         foreach (var row in rows)
             made.Add(row.HowOften != HowOften.Once ? null : row.ProductId is { } id
-                ? (await WishFlow.Add(work, home, products[id], row.Amount!.Value, row.MaxPrice, row.AutoBuy, row.NeededBy)).Id
+                ? (await WishFlow.Add(work, home, products[id], row.Amount!.Value, row.MaxPrice, row.AutoBuy, row.NeededBy, row.LimitFrom)).Id
                 : (await WishFlow.AddFreeText(work, home, row.FreeText!.Trim(), Validation.Trim(row.FreeAmount), row.MaxPrice, row.NeededBy)).Id);
 
         var v = await look();
@@ -56,12 +59,12 @@ public static class WishList
         if (days.Where(d => list.Days.All(x => x.Day != d || x.SkippedAt is null)).Select(d => (DateOnly?)d).FirstOrDefault() is not { } day)
             return $"It is in \"{list.Name}\".";
         var skipped = days[0] == day ? "" : $"{Texts.Day(days[0])} is skipped. ";
-        var makes = Calendar.MakeWishesAt(day, Category.FoodBasics, Rules.Default);
+        var makes = Calendar.MakeWishesAt(day, false, Rules.Default);
         return now < makes ? $"{skipped}It comes with the delivery of {Texts.Day(day)}. Its group opens on {Texts.Time(makes)}."
             : $"{skipped}It comes with the delivery after {Texts.Day(day)}.";
     }
 
-    private static void Check(List<WishInput> rows, Dictionary<int, Product> products, DateOnly today) => Validation.Run(v =>
+    private static void Check(List<WishInput> rows, Dictionary<int, Product> products, IReadOnlyDictionary<string, Category> categories, DateOnly today, Func<Product, decimal> most) => Validation.Run(v =>
     {
         v.Check(rows.Count is > 0 and <= Validation.MaxRows, "rows", $"Write 1 to {Validation.MaxRows} things.");
         foreach (var (i, row) in rows.Index())
@@ -76,16 +79,18 @@ public static class WishList
                 v.OptionalText(row.FreeAmount, path + "freeAmount", Validation.MaxName);
                 v.Check(once, path + "howOften", "Things that are not in the catalogue yet can be wished for once.");
                 v.Check(!row.AutoBuy, path + "autoBuy", "We can buy automatically only when the product is known.");
+                v.Check(row.LimitFrom == LimitFrom.Typed, path + "maxPrice", "A shop price is only known for a product.");
                 v.Price(row.MaxPrice, path + "maxPrice");
                 continue;
             }
             v.Check(row.FreeText is null, path + "freeText", "Choose a product or write a text, not both.");
             if (!v.Check(products.TryGetValue(id, out var product) && product.Active, path + "productId", "We do not offer this product."))
                 continue;
-            v.Check(once || product!.Category != Category.HomeElectronics, path + "howOften", "Home and electronics cannot repeat.");
+            if (!once)
+                v.Repeats(product!, categories, path + "howOften");
             v.Check(rows.Take(i).All(r => r.ProductId != id || (r.HowOften == HowOften.Once) != once), path + "productId", "This product is there twice.");
             if (v.Check(row.Amount is not null, path + "amount", "Enter an amount."))
-                v.AmountOf(product!, row.Amount!.Value, path + "amount");
+                v.AmountOf(product!, row.Amount!.Value, path + "amount", most(product!));
             v.HighestPrice(row.MaxPrice, row.AutoBuy, path);
         }
     });

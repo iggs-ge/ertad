@@ -14,12 +14,16 @@ public static class AccountEndpoints
     {
         api.MapGet("/health", () => Call.Answer(new Health("ok")));
         api.MapGet("/session", (Call call) => call.Read(HouseholdViews.Session));
-        api.MapGet("/start", (Call call) => call.Read(GroupViews.Start));
+        api.MapGet("/start", (Call call, int? areaId) => call.Read(v => GroupViews.Start(v, areaId)));
         api.MapGet("/areas", (Call call) => call.Read(GroupViews.Areas));
         api.MapGet("/groups/{code}", (Call call, string code) => call.Read(v => GroupViews.Page(v, code)));
-        api.MapGet("/products", (Call call, string? q, Pick<Category>? category, int limit = 20) => call.Read(v => GroupViews.Products(v, q, category?.Value, Math.Clamp(limit, 1, 200))));
+        api.MapGet("/products", (Call call, string? q, string? category, int limit = 20) => call.Read(v => GroupViews.Products(v, q, category, Math.Clamp(limit, 1, 200))));
         api.MapGet("/suppliers/{id:int}", (Call call, int id) => call.Read(v => SupplierViews.Profile(v, id)));
         api.MapGet("/sell/terms", (Call call) => call.Read(SupplierViews.Terms));
+        api.MapGet("/sell/demand", (Call call) => call.Read(SupplierViews.Demand));
+        api.MapGet("/prices", (Call call, int? areaId) => call.Read(v => PublicViews.Prices(v, areaId)));
+        api.MapGet("/share/{code}", (Call call, string code) => call.Read(v => ShareViews.Page(v, code, call.Origin)));
+        api.MapGet("/share/{code}/card.svg", async (Call call, string code) => Results.Text(await call.ReadAsync(v => ShareViews.Card(v, code)), "image/svg+xml"));
 
         var guarded = api.MapGroup("").RequireRateLimiting(Access.Guarded);
         guarded.MapPost("/account/sign-up", SignUpAsync);
@@ -36,6 +40,17 @@ public static class AccountEndpoints
         guarded.MapPost("/account/accept-invitation", AcceptAsync).RequireAuthorization(Access.SignedInMember);
         guarded.MapGet("/password-links/{token}", (Call call, string token) => call.Read(async v => new PersonName((await HouseholdFlow.FindPasswordLink(v.Db, token, v.Now)).User.Name)));
         guarded.MapPost("/account/password", PasswordAsync);
+        guarded.MapPost("/account/recover", RecoverAsync);
+        // Not stored by key: the answer holds the code, which is kept only as a hash.
+        api.MapPost("/account/recovery-code", async (Call call, Writer writer) =>
+            Call.Answer(new CodeAnswer(await writer.RunAsync(call.Actor, async work =>
+            {
+                var user = await work.Db.Users.SingleAsync(u => u.Id == call.User!.Id);
+                var code = AccountFlow.NewRecoveryCode(work, user);
+                work.History("made a new recovery code", household: user.HouseholdId);
+                await work.Save();
+                return code;
+            })))).RequireAuthorization(Access.SignedIn);
         api.MapPost("/account/sign-out", async (HttpContext http) =>
         {
             await http.SignOutAsync();
@@ -61,7 +76,7 @@ public static class AccountEndpoints
     {
         Validation.Run(v => CheckPerson(v, input.Name, input.Email, input.Password));
         var hash = SignInGuard.Hash(input.Password); // slow on purpose, so not inside the lock
-        return Enter(http, call, writer, async work =>
+        return EnterNew(http, call, writer, async work =>
         {
             // Account and household are saved together (M-1.5).
             var user = await NewMember(work, input.Name, input.Email, hash);
@@ -78,7 +93,7 @@ public static class AccountEndpoints
             v.Password(input.Password);
         });
         var hash = SignInGuard.Hash(input.Password);
-        return Enter(http, call, writer, async work => (await SupplierFlow.SignUp(work, input, hash)).User);
+        return EnterNew(http, call, writer, async work => (await SupplierFlow.SignUp(work, input, hash)).User);
     }
 
     /// <summary>Always the same answer, so nobody learns whether an email has an account (M-1).</summary>
@@ -118,7 +133,7 @@ public static class AccountEndpoints
     {
         Validation.Run(v => CheckPerson(v, input.Name, input.Email, input.Password));
         var hash = SignInGuard.Hash(input.Password);
-        return Enter(http, call, writer, async work =>
+        return EnterNew(http, call, writer, async work =>
         {
             await HouseholdFlow.FindInvitation(work.Db, input.Token, work.Now);
             var user = await NewMember(work, input.Name, input.Email, hash);
@@ -139,6 +154,37 @@ public static class AccountEndpoints
         Validation.Run(v => v.Password(input.Password));
         var hash = SignInGuard.Hash(input.Password);
         return Enter(http, call, writer, work => HouseholdFlow.SetPassword(work, input.Token, hash));
+    }
+
+    /// <summary>M-1: email and recovery code give a new password, without the admin. Wrong pairs count in the five tries of the email.</summary>
+    private static async Task<IResult> RecoverAsync(HttpContext http, Call call, AppDb db, Writer writer, SignInGuard guard, RecoverInput input)
+    {
+        var email = input.Email.Trim().ToLowerInvariant();
+        Validation.Run(v =>
+        {
+            v.Check(email.Length <= Validation.MaxEmail && input.Code.Length <= 40, "code", "Enter your email and recovery code.");
+            v.Password(input.Password);
+        });
+        var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Email == email && u.DeletedAt == null && u.Role != Role.Admin);
+        guard.CheckCode(email, user, input.Code);
+        var hash = SignInGuard.Hash(input.Password);
+        var (changed, code) = await writer.RunAsync(call.Actor, work => AccountFlow.Recover(work, user!.Id, input.Code, hash));
+        await Access.SignInAsync(http, changed);
+        return Call.Answer(new SignedUp(await call.ReadAsync(HouseholdViews.Session), code));
+    }
+
+    /// <summary>A new person: signed in, and the recovery code shown once (M-1).</summary>
+    private static async Task<IResult> EnterNew(HttpContext http, Call call, Writer writer, Func<Work, Task<User>> action)
+    {
+        var (user, code) = await writer.RunAsync(call.Actor, async work =>
+        {
+            var user = await action(work);
+            var code = AccountFlow.NewRecoveryCode(work, user);
+            await work.Save();
+            return (user, code);
+        });
+        await Access.SignInAsync(http, user);
+        return Call.Answer(new SignedUp(await call.ReadAsync(HouseholdViews.Session), code));
     }
 
     private static async Task<IResult> Enter(HttpContext http, Call call, Writer writer, Func<Work, Task<User>> action)

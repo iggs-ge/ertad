@@ -1,6 +1,6 @@
 # Ertad ("together")
 
-People say what they want to buy. Ertad adds the wishes of many households together, and suppliers that signed up themselves compete in a live reverse auction for the order. Households pay online, the supplier delivers, Ertad keeps a share. Things a home needs again and again are subscriptions. Version 2 (self-service marketplace) is in progress: `docs/BRIEF.md`; version 1: `docs/BRIEF_V1.md`.
+People say what they want to buy. Ertad adds the wishes of many households together, and suppliers that signed up themselves compete in a live reverse auction for the order. Households pay online, the supplier delivers, Ertad keeps a share. Things a home needs again and again are subscriptions. Version 3 (self-service marketplace, decisions in `docs/DECISIONS.md`) is built: `docs/BRIEF.md`; version 1: `docs/BRIEF_V1.md`.
 
 - Brief (the decisions everything else follows): `docs/BRIEF.md`
 - Product: `docs/PRODUCT.md` · Technical design and API contract: `docs/TECHNICAL.md` · Look and feel: `DESIGN.md`
@@ -24,7 +24,7 @@ source ~/ge-deal-tools/env.sh && cd src/Ertad.Api/bin/Release/net10.0 && dotnet 
 ```
 Say in the report that the scripts themselves were not run.
 
-While version 2 is built, the app on 5090 serves `web/dist` and `src/Ertad.Api/bin/Release`. Agents build the web with `npx tsc --noEmit && npx vite build --outDir C:/Users/giorg/ertad-tools/tmp/dist-check` instead of `npm run build`, and build .NET in Debug.
+While version 2 is built, the app on 5090 serves `web/dist` and `src/Ertad.Api/bin/Release`. Agents build the web with `npx tsc --noEmit && npx vite build --outDir C:/Users/giorg/ertad-tools/tmp/dist-check` instead of `npm run build`, and build .NET in Debug. For a running app of their own they use `bash C:/Users/giorg/ertad-tools/review/copy.sh <name> <port>` (a Release copy in ertad-tools/tmp/<name> with its own database; never port 5090), start its `run.sh` as a background task and stop it when done.
 
 ## Rules
 - Simple code. No layers, interfaces or settings without a second use. Match the code around you.

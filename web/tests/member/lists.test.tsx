@@ -23,8 +23,10 @@ test('a pasted list is checked first; each conflict and each unknown thing needs
     ],
     'POST /member/wishes': saved('Rice, 2 kg', 'gluten free flour'),
   })
-  await screen.findByText('2 things need a decision first.')
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save 3 things' }).disabled).toBe(true)
+  // DESIGN.md 6: Save stays usable; the line under it names what is missing, and a try saves nothing.
+  await screen.findByText('Before saving: Milk: choose what happens with the one you already have; gluten free flour: choose a product or keep it as you wrote it.')
+  await user.click(screen.getByRole('button', { name: 'Save 3 things' }))
+  expect(calls.some((x) => x.path === '/member/wishes')).toBe(false)
   const milk = screen.getByRole('group', { name: 'Milk' })
   within(milk).getByText('Already in Family basics, 4 l')
   await user.click(within(milk).getByRole('button', { name: 'Take it off this list' }))
@@ -33,8 +35,8 @@ test('a pasted list is checked first; each conflict and each unknown thing needs
   await screen.findByRole('heading', { level: 1, name: 'Saved' })
   const { rows } = calls.find((x) => x.path === '/member/wishes')!.body as { rows: WishInput[] }
   expect(rows).toEqual([
-    { productId: p.rice.id, freeText: null, freeAmount: null, amount: 2, howOften: 'once', maxPrice: null, autoBuy: false, neededBy: null },
-    { productId: null, freeText: 'gluten free flour', freeAmount: '2 kg', amount: null, howOften: 'once', maxPrice: null, autoBuy: false, neededBy: null },
+    { productId: p.rice.id, freeText: null, freeAmount: null, amount: 2, howOften: 'once', maxPrice: null, autoBuy: false, limitFrom: 'typed', neededBy: null },
+    { productId: null, freeText: 'gluten free flour', freeAmount: '2 kg', amount: null, howOften: 'once', maxPrice: null, autoBuy: false, limitFrom: 'typed', neededBy: null },
   ])
 })
 
@@ -46,10 +48,10 @@ test('somebody of the household was faster: the list stays and shows the conflic
   await user.click(await screen.findByRole('button', { name: 'Save 2 things' }))
   await screen.findByText('Milk is in Family basics already.')
   within(screen.getByRole('group', { name: 'Milk' })).getByText('Already in Family basics, 4 l')
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save 2 things' }).disabled).toBe(true)
+  screen.getByText('Before saving: Milk: choose what happens with the one you already have.')
 })
 
-test('a basket starts only after the person has chosen how to buy', async () => {
+test('a basket starts only after the person answered “Buy each item automatically up to its shop price?”, asked once with nothing chosen', async () => {
   const basket = { ...baskets()[0], alreadyIn: [] }
   const page = subscriptions(wishes(groups()))[0]
   const { user, calls, address } = renderApp('/baskets/1', sessions.member, {
@@ -59,11 +61,12 @@ test('a basket starts only after the person has chosen how to buy', async () => 
     [`GET /member/subscriptions/${page.id}`]: page,
   })
   const start = await screen.findByRole('button', { name: 'Start this subscription' })
-  for (const x of screen.getAllByRole<HTMLInputElement>('radio', { name: /Buy automatically|Ask me each time/ })) expect(x.checked).toBe(false)
-  await user.click(start)
-  await screen.findByText('Please choose one.')
+  const question = screen.getByRole('group', { name: 'Buy each item automatically up to its shop price?' })
+  expect(screen.getAllByRole('group', { name: 'Buy each item automatically up to its shop price?' })).toHaveLength(1)
+  for (const x of within(question).getAllByRole('button')) expect(x.getAttribute('aria-pressed')).toBe('false')
+  expect(start).toHaveProperty('disabled', true)
   expect(calls.some((x) => x.method === 'POST')).toBe(false)
-  await user.click(screen.getByLabelText(/Ask me each time/))
+  await user.click(within(question).getByRole('button', { name: 'No, ask me each time' }))
   await user.click(start)
   await waitFor(() => expect(address()).toBe(`/subscriptions/${page.id}`))
   const sent = calls.find((x) => x.method === 'POST')!.body as SubscriptionInput
@@ -156,7 +159,7 @@ test('my list: a shared sentence stands once, and the past is short until it is 
   screen.getByText('For these 2')
   screen.getByText('Ordered. You pay when you collect.')
   const past = () => screen.getAllByRole('link').filter((x) => x.getAttribute('href') === `/orders/${received.orderId}`)
-  expect(past()).toHaveLength(5)
+  expect(past()).toHaveLength(3)
   await user.click(screen.getByRole('button', { name: 'Show all 7 of the last 90 days' }))
   expect(past()).toHaveLength(7)
 })

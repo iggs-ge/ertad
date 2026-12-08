@@ -15,9 +15,10 @@ public static class SupplierFlow
     /// <summary>One run: the user with role Supplier and the supplier. The password hash is made before the writer.</summary>
     public static async Task<Supplier> SignUp(Work work, SupplierSignUp input, string passwordHash)
     {
+        var known = await work.CategoryKeys();
         Validation.Run(v =>
         {
-            CheckProfile(v, work, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
+            CheckProfile(v, known, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
             v.Check(System.Text.RegularExpressions.Regex.IsMatch(input.CompanyCode ?? "", "^[0-9]{9}$"), "companyCode", "The company code has exactly 9 digits.");
             v.Email(input.Email);
             v.Password(input.Password);
@@ -32,21 +33,45 @@ public static class SupplierFlow
         CheckAreas(work, input.AreaIds, Plan.Free);
         await CheckAreasExist(work, input.AreaIds);
         var user = new User { Name = input.Contact.Trim(), Email = email, PasswordHash = passwordHash, Role = Role.Supplier };
-        var supplier = new Supplier { User = user, CompanyCode = input.CompanyCode, TermsAt = work.Now, CountingFrom = work.Now, State = SupplierState.Active };
+        var supplier = new Supplier
+        {
+            User = user, CompanyCode = input.CompanyCode, TermsAt = work.Now, CountingFrom = work.Now, State = SupplierState.Active, AutoAccept = input.AutoAccept,
+        };
         Apply(supplier, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
         work.Db.Add(supplier);
         await work.Save();
         work.Actor = new Actor(ActorKind.Supplier, user.Id, supplier.Id);
         work.History($"{supplier.Name} signed up", supplier: supplier.Id);
         await work.Save();
+        await TellLiveAuctions(work, supplier, []);
         return supplier;
     }
 
+    /// <summary>Live auctions it may bid in by its profile now, that it did not have before (8.7): one notice with a line each.</summary>
+    private static async Task TellLiveAuctions(Work work, Supplier supplier, List<int> before)
+    {
+        if (supplier.State != SupplierState.Active)
+            return;
+        var live = await LiveAuctions(work.Db, supplier, work.Now);
+        var lines = live.Where(g => !before.Contains(g.Id)).Select(g => $"{g.Product.Name}, {g.Area.Name}: live until {Texts.Time(g.EndsAt!.Value)}").ToList();
+        if (lines.Count == 0)
+            return;
+        foreach (var line in lines)
+            await work.Supplier(supplier.Id, NotificationKind.AuctionsForYou, null, "Live auctions you can bid in", line, "/supplier");
+        await work.Save();
+    }
+
+    /// <summary>Groups in Auction whose category and area it serves now.</summary>
+    public static async Task<List<Group>> LiveAuctions(AppDb db, Supplier supplier, DateTimeOffset now) =>
+        [.. (await db.Groups.Include(g => g.Product).Include(g => g.Area).Where(g => g.State == GroupState.Auction && g.EndsAt > now).OrderBy(g => g.EndsAt).ToListAsync())
+            .Where(g => GroupFlow.Serves(supplier, g.Product.Category, g.AreaId))];
+
     public static async Task ChangeProfile(Work work, Supplier supplier, SupplierProfileChange input)
     {
+        var known = await work.CategoryKeys();
         Validation.Run(v =>
         {
-            CheckProfile(v, work, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
+            CheckProfile(v, known, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
             v.Email(input.Email);
             foreach (var (point, i) in input.PickupPoints.Select((p, i) => (p, i)))
                 v.Check(point.Id is null || supplier.PickupPoints.Any(p => p.Id == point.Id), $"pickupPoints[{i}].id", "This pickup point is not yours.");
@@ -57,20 +82,24 @@ public static class SupplierFlow
         await CheckName(work, input.CompanyName, supplier.Id);
         CheckAreas(work, input.AreaIds, await BidFlow.PlanOf(work.Db, supplier.Id, work.Now));
         await CheckAreasExist(work, input.AreaIds);
+        var before = (await LiveAuctions(work.Db, supplier, work.Now)).Select(g => g.Id).ToList();
         supplier.User.Email = email;
         supplier.User.Name = input.Contact.Trim();
+        supplier.AutoAccept = input.AutoAccept;
         Apply(supplier, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
         work.History("profile changed", supplier: supplier.Id);
         await work.Save();
+        await TellLiveAuctions(work, supplier, before);
     }
 
-    private static void CheckProfile(Validation v, Work work, string name, string contact, string phone, List<Category> categories, List<int> areaIds, DoorInput? door,
+    private static void CheckProfile(Validation v, IReadOnlySet<string> known, string name, string contact, string phone, List<string> categories, List<int> areaIds, DoorInput? door,
         List<PointInput> points)
     {
         v.Text(name, "companyName");
         v.Text(contact, "contact");
         v.Phone(phone);
-        v.Check(categories is { Count: > 0 }, "categories", "Choose at least one category.");
+        if (v.Check(categories is { Count: > 0 }, "categories", "Choose at least one category."))
+            v.Categories(categories, known, "categories");
         v.Check(areaIds is { Count: > 0 }, "areaIds", "Choose at least one area.");
         v.Check(door is not null || points.Count > 0, "door", "Offer door delivery, a pickup point, or both.");
         if (door is not null)
@@ -82,7 +111,8 @@ public static class SupplierFlow
         {
             v.Text(point.Name, $"pickupPoints[{i}].name");
             v.Text(point.Address, $"pickupPoints[{i}].address", Validation.MaxNote);
-            v.Text(point.Hours, $"pickupPoints[{i}].hours", 100);
+            v.Check(point.OpenDays is { Count: > 0 }, $"pickupPoints[{i}].openDays", "Tick at least one open day.");
+            v.Check(point.Opens < point.Closes, $"pickupPoints[{i}].closes", "The point must close after it opens.");
         }
         v.Check(points.Select(p => p.Name.Trim().ToLowerInvariant()).Distinct().Count() == points.Count, "pickupPoints", "Each pickup point needs its own name.");
     }
@@ -106,7 +136,7 @@ public static class SupplierFlow
             throw DomainException.Invalid("areaIds", "Choose areas from the list.");
     }
 
-    private static void Apply(Supplier supplier, string name, string contact, string phone, List<Category> categories, List<int> areaIds, DoorInput? door, List<PointInput> points)
+    private static void Apply(Supplier supplier, string name, string contact, string phone, List<string> categories, List<int> areaIds, DoorInput? door, List<PointInput> points)
     {
         supplier.Name = name.Trim();
         supplier.Contact = contact.Trim();
@@ -122,7 +152,9 @@ public static class SupplierFlow
             var point = input.Id is { } id ? supplier.PickupPoints.Single(p => p.Id == id) : null;
             if (point is null)
                 supplier.PickupPoints.Add(point = new Data.PickupPoint());
-            (point.Name, point.Address, point.Hours, point.Active) = (input.Name.Trim(), input.Address.Trim(), input.Hours.Trim(), true);
+            var days = Calendar.Days(input.OpenDays);
+            (point.Name, point.Address, point.OpenDays, point.Opens, point.Closes, point.Active) = (input.Name.Trim(), input.Address.Trim(), days, input.Opens, input.Closes, true);
+            (point.Hours, point.DaysChecked) = (Calendar.HoursText(days, input.Opens, input.Closes), true);
         }
     }
 

@@ -1,5 +1,5 @@
 {
-  "groupCode": "c7mggzqc94",
+  "groupCode": "6ievwpyhyr",
   "amount": 1.000,
   "price": 67.15,
   "comparison": {
@@ -11,15 +11,22 @@
     "forAmount": 11.85
   },
   "code": null,
+  "dropId": 1,
+  "leftCode": null,
+  "confirmedText": "Confirmed by your code at 18:00: kettle 1 piece",
+  "calendar": null,
   "supplierPhone": null,
   "supplierId": 8,
   "refunds": [],
+  "keep": null,
   "problems": [],
   "canGotIt": false,
   "canReport": false,
   "reportKinds": [],
   "reportMost": 1.000,
   "reportUntil": "2026-10-02T14:00:00Z",
+  "claimRule": "If the supplier disputes a problem, it is decided by your claim record after 3 days: you had 0 refunded disputes in 90 days, so what you claim is refunded.",
+  "dispute": null,
   "canCancel": false,
   "cancelUntil": null,
   "cancelRefund": null,
@@ -27,6 +34,7 @@
   "rateUntil": "2026-10-14T14:00:00Z",
   "stars": 5,
   "ratingText": "Fresh and on time.",
+  "takenBack": 0,
   "id": 1,
   "product": {
     "id": 40,
@@ -35,7 +43,11 @@
     "unit": "piece",
     "smallest": 1.000,
     "most": 2.000,
-    "accept": "1.7 l, steel or glass"
+    "accept": "1.7 l, steel or glass",
+    "kind": "goods",
+    "groupsBy": "area",
+    "drawing": "electronics",
+    "season": null
   },
   "supplierName": "Bright Screen House",
   "state": "paidOut",
@@ -52,7 +64,8 @@
     },
     "point": null,
     "collectUntil": null,
-    "text": "Wed 30 Sep, 17–20 at your door"
+    "text": "Wed 30 Sep, 17–20 at your door",
+    "collectBy": null
   },
   "total": 67.15,
   "refunded": 0.00

@@ -1,0 +1,26 @@
+{
+  "code": "39ik92sfdz",
+  "product": {
+    "id": 9,
+    "name": "Potatoes",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 100.000,
+    "accept": "Washed, 5 cm or larger, no green ones",
+    "kind": "goods",
+    "groupsBy": "area",
+    "drawing": "rootVeg",
+    "season": null
+  },
+  "place": "Green Hill",
+  "households": 13,
+  "quantity": 110.000,
+  "few": false,
+  "endsText": "bidding ends Thu 24 Dec, 20:00",
+  "lastText": "last time 1.53, shop 1.80",
+  "text": "Potatoes, Green Hill · 110 kg · 13 households · bidding ends Thu 24 Dec, 20:00 · last time 1.53, shop 1.80 · http://127.0.0.1:5090/s/39ik92sfdz",
+  "link": "http://127.0.0.1:5090/s/39ik92sfdz",
+  "cardPath": "/api/share/39ik92sfdz/card.svg",
+  "previewNote": "The preview shows once Ertad is on the internet. Until then, post the picture with the link."
+}

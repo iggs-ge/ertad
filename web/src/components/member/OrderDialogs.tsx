@@ -1,7 +1,8 @@
 import { useId, useState } from 'react'
 import { useRateOrder, useReportProblem } from '../../api/member'
 import type { OrderPage, ProblemKind } from '../../api/types'
-import { amount as inUnit } from '../../lib/format'
+import { hours, amount as inUnit } from '../../lib/format'
+import { useMe } from '../../layouts/AppShell'
 import { problemKind } from '../../lib/labels'
 import { AmountField, fieldError, Segmented, TextArea } from '../forms'
 import { Icon } from '../icons'
@@ -11,6 +12,7 @@ import { Actions, Button, Dialog } from '../ui'
 /** M-8.5: kind, amount concerned (at most what is left), text. The kinds come from the server: after "not collected" they are others. */
 export function ProblemDialog({ order, onClose }: { order: OrderPage; onClose: () => void }) {
   const { product } = order
+  const { terms } = useMe()
   const report = useReportProblem()
   const toast = useToast()
   const [kind, setKind] = useState<ProblemKind>(order.reportKinds[0])
@@ -29,7 +31,7 @@ export function ProblemDialog({ order, onClose }: { order: OrderPage; onClose: (
             { id: order.id, kind, quantity: amount, text: text.trim() },
             {
               onSuccess: () => {
-                toast({ text: 'Your problem is reported. The supplier answers within 24 hours.' })
+                toast({ text: `Your problem is reported. The supplier answers within ${hours(terms.supplierAnswerHours)}.` })
                 onClose()
               },
             },
@@ -54,8 +56,10 @@ export function ProblemDialog({ order, onClose }: { order: OrderPage; onClose: (
         )}
         <TextArea label="What happened" rows={3} required value={text} onChange={setText} error={fieldError(report.error, 'text')} />
         <p className="text-[15px] text-muted">
-          The supplier accepts or disputes it within 24 hours. Without an answer you get the money back by itself. A dispute is decided by Ertad. Money back goes to your test card.
+          The supplier accepts it, offers a part or disputes it within {hours(terms.supplierAnswerHours)}. Without an answer you get the money back by itself. Money back goes to your test card.
         </p>
+        {/* M-8.5: the rule of R-6 with the household's own count, as the server writes it. */}
+        <p className="text-[15px]">{order.claimRule}</p>
         <Actions error={report.error}>
           <Button type="submit" kind="primary" busy={report.isPending}>
             Report the problem

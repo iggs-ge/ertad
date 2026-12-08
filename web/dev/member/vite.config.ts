@@ -17,8 +17,8 @@ const mock: Plugin = {
       req.on('end', () => {
         const answer = handle(req.method ?? 'GET', req.url ?? '/', text ? JSON.parse(text) : {})
         res.statusCode = answer.status
-        res.setHeader('Content-Type', 'application/json')
-        res.end(answer.status === 204 ? '' : JSON.stringify(answer.body))
+        res.setHeader('Content-Type', answer.type ?? 'application/json')
+        res.end(answer.status === 204 ? '' : answer.type ? String(answer.body) : JSON.stringify(answer.body))
       })
     })
   },

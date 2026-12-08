@@ -1,6 +1,6 @@
 using Ertad.Data;
 using Microsoft.EntityFrameworkCore;
-using static Ertad.Data.Category;
+using static Ertad.Data.Categories;
 using static Ertad.Data.Unit;
 
 namespace Ertad.Seed;
@@ -8,7 +8,7 @@ namespace Ertad.Seed;
 /// <summary>The products and baskets of the first start, with and without demo. The admin changes them in the app.</summary>
 public static class Catalogue
 {
-    private static readonly (Category Category, string Name, Unit Unit, decimal Smallest, decimal Most, string Accept, string Words)[] Products =
+    private static readonly (string Category, string Name, Unit Unit, decimal Smallest, decimal Most, string Accept, string Words)[] Products =
     [
         (FoodBasics, "Bread flour", Kg, 1, 50, "White wheat flour, highest grade, 1 to 5 kg bags", "ფქვილი, პურის ფქვილი"),
         (FoodBasics, "Rice", Kg, 1, 30, "Long or round grain, 1 kg bags", "ბრინჯი"),
@@ -57,7 +57,58 @@ public static class Catalogue
         (HomeElectronics, "Vacuum cleaner", Piece, 1, 2, "700 W or more, 2 years guarantee", "hoover, მტვერსასრუტი"),
         (HomeElectronics, "Kettle", Piece, 1, 2, "1.7 l, steel or glass", "ჩაიდანი"),
         (HomeElectronics, "Microwave", Piece, 1, 2, "20 l or more, 2 years guarantee", "oven, მიკროტალღური"),
+
+        (HomeServices, "Boiler service", Visit, 1, 1, "Yearly check and cleaning of a gas boiler, with a written check list", "boiler, gas boiler, ქვაბი, გაზის ქვაბი"),
+        (HomeServices, "Window cleaning", Visit, 1, 1, "All windows of one flat, inside and outside, up to 8 windows", "windows, ფანჯრის წმენდა"),
+        (HomeServices, "Pest control", Visit, 1, 1, "Cockroaches and ants, one flat, with a second visit if needed", "insects, cockroach, დეზინსექცია"),
+
+        (FuelWater, "Firewood", Pack, 1, 10, "1 m³ of split oak or beech, dry, delivered to the yard", "wood, shesha, შეშა"),
+        (FuelWater, "Gas cylinder", Piece, 1, 4, "27 l propane cylinder, refill in exchange for an empty one", "gas, propane, gazi, გაზის ბალონი"),
+        (FuelWater, "Bottled water", Pack, 1, 20, "Pack of 6 × 1.5 l, still mineral water", "water, tskali, წყალი"),
+
+        (FeastsSchool, "Churchkhela", Kg, 0.5m, 10, "Walnut churchkhela, this year's", "churchkhela, ჩურჩხელა"),
+        (FeastsSchool, "Paska bread", Piece, 1, 6, "Easter bread, 500 g", "paska, easter bread, პასკა"),
+        (FeastsSchool, "School supplies set", Pack, 1, 4, "Notebooks, pens and pencils for one pupil", "school, სკოლა, რვეული"),
+        (FreshProduce, "Wine grapes", Kg, 10, 300, "Rkatsiteli or Saperavi, picked this week", "grapes, kurdzeni, ყურძენი"),
     ];
+
+    /// <summary>Seeded categories in their order (A-4; DECISIONS v5, 2, 3, 17).</summary>
+    public static readonly (string Key, string Name, string Georgian, CategoryKind Kind, decimal Percent, decimal Limit, bool LongLead, string Drawing)[] Seeded =
+    [
+        (FoodBasics, "Food basics", "საკვები", CategoryKind.Goods, 4.5m, 300, false, "grains"),
+        (FreshProduce, "Fresh fruit and vegetables", "ხილი ბოსტნეული", CategoryKind.Goods, 5, 300, false, "rootVeg"),
+        (DairyBreakfast, "Dairy and breakfast", "რძის ნაწარმი", CategoryKind.Goods, 5, 300, false, "dairy"),
+        (Cleaning, "Cleaning", "დასუფთავება", CategoryKind.Goods, 6, 300, false, "cleaning"),
+        (Baby, "Baby", "ბავშვი", CategoryKind.Goods, 6, 300, false, "baby"),
+        (Pets, "Pets", "შინაური ცხოველი", CategoryKind.Goods, 6, 300, false, "pets"),
+        (HomeElectronics, "Home and electronics", "ტექნიკა", CategoryKind.Goods, 4.5m, 3000, true, "electronics"),
+        (HomeServices, "Home services", "მომსახურება", CategoryKind.Service, 8, 1500, false, "service"),
+        (FuelWater, "Fuel and water", "შეშა გაზი წყალი", CategoryKind.Goods, 4.5m, 3000, false, "fuel"),
+        (FeastsSchool, "Feasts and school", "სუფრა სკოლა", CategoryKind.Goods, 5, 1000, false, "feast"),
+    ];
+
+    /// <summary>Seeded seasonal events (DECISIONS v5, 3): fixed dates, or days from Orthodox Easter.</summary>
+    public static readonly Season[] Seasons =
+    [
+        new() { Name = "Firewood and gas", Rule = SeasonRule.Fixed, FromMonth = 9, FromDay = 1, ToMonth = 12, ToDay = 31 },
+        new() { Name = "Bottled water", Rule = SeasonRule.Fixed, FromMonth = 6, FromDay = 1, ToMonth = 8, ToDay = 31 },
+        new() { Name = "Back to school", Rule = SeasonRule.Fixed, FromMonth = 8, FromDay = 15, ToMonth = 9, ToDay = 15 },
+        new() { Name = "Easter feast", Rule = SeasonRule.Easter, FromOffset = -21, ToOffset = -1 },
+        new() { Name = "New Year feast", Rule = SeasonRule.Fixed, FromMonth = 12, FromDay = 1, ToMonth = 12, ToDay = 31 },
+        new() { Name = "Grape harvest", Rule = SeasonRule.Fixed, FromMonth = 9, FromDay = 1, ToMonth = 10, ToDay = 31 },
+    ];
+
+    /// <summary>Product → (season, groups by, drawing) where not the default.</summary>
+    private static readonly Dictionary<string, (string? Season, GroupsBy By, string? Drawing)> Extra = new()
+    {
+        ["Boiler service"] = (null, GroupsBy.Building, null), ["Window cleaning"] = (null, GroupsBy.Building, null), ["Pest control"] = (null, GroupsBy.Building, null),
+        ["Firewood"] = ("Firewood and gas", GroupsBy.Area, null), ["Gas cylinder"] = ("Firewood and gas", GroupsBy.Area, null),
+        ["Bottled water"] = ("Bottled water", GroupsBy.Area, "water"), ["Churchkhela"] = ("New Year feast", GroupsBy.Area, null),
+        ["Paska bread"] = ("Easter feast", GroupsBy.Area, null), ["School supplies set"] = ("Back to school", GroupsBy.Area, "school"),
+        ["Wine grapes"] = ("Grape harvest", GroupsBy.Area, "fruit"),
+        ["Apples"] = (null, GroupsBy.Area, "fruit"), ["Lemons"] = (null, GroupsBy.Area, "fruit"), ["Bananas"] = (null, GroupsBy.Area, "fruit"),
+        ["Honey"] = (null, GroupsBy.Area, "honey"), ["Eggs"] = (null, GroupsBy.Area, "eggs"),
+    };
 
     private static readonly (string Name, Rhythm Rhythm, BasketFor For, bool PerPerson, (string Product, decimal Amount)[] Items)[] Baskets =
     [
@@ -69,18 +120,33 @@ public static class Catalogue
         ("Fresh fruit and vegetables", Rhythm.Weekly, BasketFor.FreshProduce, true, [("Potatoes", 1), ("Onions", 0.5m), ("Tomatoes", 0.75m), ("Apples", 1)]),
     ];
 
-    /// <summary>Commission per category (product 13).</summary>
-    public static readonly Dictionary<Category, decimal> Rates = new()
+    /// <summary>Commission per category (product 13, DECISIONS v5, 17).</summary>
+    public static readonly Dictionary<string, decimal> Rates = Seeded.ToDictionary(c => c.Key, c => c.Percent);
+
+    /// <summary>P-4a: what a new supplier may have in auctions and open orders of a category.</summary>
+    public static decimal NewSupplierLimit(string category) => Seeded.Single(c => c.Key == category).Limit;
+
+    /// <summary>The seeded category rows (tests use them too).</summary>
+    public static IEnumerable<Category> CategoryRows() => Seeded.Select(c => new Category
     {
-        [FreshProduce] = 5, [FoodBasics] = 4, [DairyBreakfast] = 5, [Cleaning] = 6, [Baby] = 6, [Pets] = 6, [HomeElectronics] = 3,
-    };
+        Key = c.Key, Name = c.Name, Georgian = c.Georgian, Kind = c.Kind, CommissionPercent = c.Percent, NewSupplierLimit = c.Limit, LongLead = c.LongLead, Drawing = c.Drawing,
+    });
 
     public static async Task AddAsync(AppDb db)
     {
-        foreach (var (category, percent) in Rates)
-            db.Add(new CategoryRate { Key = category, CommissionPercent = percent });
+        db.AddRange(CategoryRows());
+        var seasons = Seasons.Select(s => new Season { Name = s.Name, Rule = s.Rule, FromMonth = s.FromMonth, FromDay = s.FromDay, ToMonth = s.ToMonth, ToDay = s.ToDay,
+            FromOffset = s.FromOffset, ToOffset = s.ToOffset }).ToDictionary(s => s.Name);
+        db.AddRange(seasons.Values);
         foreach (var (category, name, unit, smallest, most, accept, words) in Products)
-            db.Add(new Product { Category = category, Name = name, Unit = unit, Smallest = smallest, Most = most, Accept = accept, SearchWords = words });
+        {
+            var extra = Extra.GetValueOrDefault(name);
+            db.Add(new Product
+            {
+                Category = category, Name = name, Unit = unit, Smallest = smallest, Most = most, Accept = accept, SearchWords = words,
+                GroupsBy = extra.By, Season = extra.Season is { } s ? seasons[s] : null, Drawing = extra.Drawing,
+            });
+        }
         await db.SaveChangesAsync();
         var products = await db.Products.ToDictionaryAsync(p => p.Name);
         foreach (var ((name, rhythm, suggestFor, perPerson, items), sort) in Baskets.Select((b, i) => (b, i + 1)))

@@ -7,6 +7,7 @@ import { Checkbox } from '../../components/forms'
 import { Icon } from '../../components/icons'
 import { ActionError, Button, ButtonLink, Loaded, Page } from '../../components/ui'
 import { money } from '../../lib/format'
+import { checkoutPurpose } from '../../lib/labels'
 
 /** /test-pay/:id: the hosted page of the built-in test provider (M-6.2, S-1.2, S-6). No card number is asked or stored. */
 export default function TestPayPage() {
@@ -25,6 +26,10 @@ function Checkout({ checkout }: { checkout: TestCheckout }) {
   const approve = useApproveCheckout()
   const decline = useDeclineCheckout()
   const [saveCard, setSaveCard] = useState(false)
+  // TECHNICAL 6 (v5): a payer's foreign card needs the "3-D Secure (test)" tick before it can be approved. The approve body has no field for it yet
+  // (a gap of 14.4, DECISIONS web v5), so the page holds the button until it is ticked.
+  const foreign = checkout.purpose === 'payerCard'
+  const [secure, setSecure] = useState(false)
   // Everything the person saw before may have changed: holds, a saved card, a plan.
   const back = ({ returnPath }: { returnPath: string }) => {
     void client.invalidateQueries()
@@ -39,7 +44,7 @@ function Checkout({ checkout }: { checkout: TestCheckout }) {
       </p>
       <div className="space-y-5 p-4 sm:p-6">
         <div>
-          <p className="text-sm text-muted">Ertad asks for</p>
+          <p className="text-sm text-muted">Ertad asks for: {checkoutPurpose[checkout.purpose].toLowerCase()}</p>
           <h2 className="text-xl font-semibold">{checkout.title}</h2>
         </div>
         {checkout.lines.length > 0 && (
@@ -61,13 +66,21 @@ function Checkout({ checkout }: { checkout: TestCheckout }) {
         {checkout.state === 'open' ? (
           <>
             <p className="text-[15px] text-muted">This is the built-in test provider. It asks for no card number and stores none. Choose what the provider answers.</p>
+            {foreign && (
+              <div className="space-y-2 rounded-lg border border-line p-3">
+                <p className="font-medium">Foreign test card</p>
+                <Checkbox checked={secure} onChange={setSecure} hint="Your bank abroad would ask you to confirm. Here you tick it.">
+                  3-D Secure (test)
+                </Checkbox>
+              </div>
+            )}
             {checkout.canSaveCard && (
               <Checkbox checked={saveCard} onChange={setSaveCard} hint="Then we can hold the price for you when you buy automatically.">
                 Save this test card for automatic yes
               </Checkbox>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <Button kind="primary" className="min-h-12" busy={approve.isPending} disabled={busy} onClick={() => approve.mutate({ id: checkout.id, saveCard }, { onSuccess: back })}>
+              <Button kind="primary" className="min-h-12" busy={approve.isPending} disabled={busy || (foreign && !secure)} onClick={() => approve.mutate({ id: checkout.id, saveCard }, { onSuccess: back })}>
                 Approve (test)
               </Button>
               <Button className="min-h-12" busy={decline.isPending} disabled={busy} onClick={() => decline.mutate(checkout.id, { onSuccess: back })}>

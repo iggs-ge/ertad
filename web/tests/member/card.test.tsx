@@ -30,10 +30,10 @@ test('a live auction without a bid waits for the first one', () => {
   expect(show(of('catfood'))).toContain('Waiting for the first bid')
 })
 
-test('before the auction there is no price, and the shop price stands for comparison', () => {
+test('before the auction the card leads with the shop price and when bidding opens (v5)', () => {
   const now = show(of('nappies'))
-  expect(now).toContain('No price yet')
-  expect(now).toContain('Shop price 32.90 ₾ per pack')
+  expect(now).toContain('32.90 ₾ per pack in the shop')
+  expect(now).toContain('Bidding opens')
 })
 
 test('the own amount is on the card', () => {
@@ -42,4 +42,12 @@ test('the own amount is on the card', () => {
 
 test('a stopped group says why', () => {
   expect(show(of('oil'))).toContain('Stopped: no supplier made a valid bid.')
+})
+
+test('M-4: households and quantity stand in one line under the name, with no wall band; no separator hangs without a second part', () => {
+  const g = of('nappies')
+  const now = show({ ...g, shopPrice: null, households: 3, quantity: 12, few: false, mine: null })
+  expect(now).toMatch(/3 households · 12 packs? together/)
+  expect(now).not.toMatch(/·\s*$|No price yet ·/)
+  expect(show({ ...g, few: true, households: null, quantity: null, mine: null })).toContain('A few neighbours')
 })

@@ -1,4 +1,4 @@
-import { CategoryTile } from '../../components/drawings'
+import { ProductTile } from '../../components/drawings'
 import { GroupCard, GroupPriceBlock, shopSource, Timeline, Windows } from '../../components/group'
 import { Button, ButtonLink, Card, Due, Facts, LinkRow, Page, RowList, Section, StatusText } from '../../components/ui'
 import { money } from '../../lib/format'
@@ -62,7 +62,7 @@ export function GroupExample() {
             <div className="space-y-3 p-4 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <GroupPriceBlock price={price} unit={product.unit} shopPrice={shopPrice} comparison={comparison} />
-                <CategoryTile category={product.category} className="size-16 sm:size-20" />
+                <ProductTile product={product} className="size-16 sm:size-20" />
               </div>
               <p className="text-[15px] text-muted">Never above 1.60 ₾ per kg. {groupPage.deliveryText}.</p>
               <div className="space-y-1.5 border-t border-line pt-4">
@@ -70,7 +70,7 @@ export function GroupExample() {
                 <StatusText
                   status={{
                     tone: 'neutral',
-                    text: 'You are not bound. The auction ends Sun 20 Dec, 20:00 (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you.',
+                    text: 'You are not bound. The auction ends Sun 20 Dec, 20:00 (a little later if bids come at the end). Then you have a day to pay. Without paying we buy nothing for you.',
                   }}
                 />
                 <div className="flex gap-2 pt-2">

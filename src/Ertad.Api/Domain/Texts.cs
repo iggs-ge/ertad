@@ -12,6 +12,9 @@ public static partial class Texts
     public static string Day(DateOnly day) => day.ToString("ddd d MMM", En);
     /// <summary>"Sun 20 Dec, 20:00"</summary>
     public static string Time(DateTimeOffset time) => time.ToOffset(Calendar.Offset).ToString("ddd d MMM, HH:mm", En);
+    /// <summary>"today, Mon 7 Dec, 20:00" on the day itself (R-7: a deadline of hours must not read as days), else as <see cref="Time(DateTimeOffset)"/>.
+    /// Only for texts made when they are read, never for stored notifications.</summary>
+    public static string Time(DateTimeOffset time, DateTimeOffset now) => (Calendar.Day(time) == Calendar.Day(now) ? "today, " : "") + Time(time);
     /// <summary>"Mon 28 Dec": the last day of the pickup time, which ends at midnight.</summary>
     public static string CollectBy(DateTimeOffset until) => Day(DateOnly.FromDateTime(until.ToOffset(Calendar.Offset).AddMinutes(-1).DateTime));
     /// <summary>"20:00"</summary>

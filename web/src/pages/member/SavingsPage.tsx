@@ -5,7 +5,8 @@ import type { Category, SavingsLine, SavingsPage as Savings } from '../../api/ty
 import { MonthBars, NameBars } from '../../components/charts'
 import { Checkbox, SelectField } from '../../components/forms'
 import { savedMonth, sinceFirst } from '../../components/member/parts'
-import { ButtonLink, EmptyState, linkClass, Loaded, Page, RowList, rowClass, Section } from '../../components/ui'
+import { Icon } from '../../components/icons'
+import { ButtonLink, EmptyState, linkClass, Loaded, Page, rowClass, Section, useShowMore } from '../../components/ui'
 import { useMe } from '../../layouts/AppShell'
 import { amount, dayWithYear, money, month } from '../../lib/format'
 import { categoryName } from '../../lib/labels'
@@ -38,13 +39,18 @@ function Content({ savings }: { savings: Savings }) {
       ) : (
         <Numbers savings={savings} />
       )}
-      <Section title="How we calculate this">
-        <div className="max-w-[65ch] space-y-2">
+      {/* G-13: the method is there for who asks; it opens in place. */}
+      <details className="group max-w-[65ch]">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-accent [&::-webkit-details-marker]:hidden">
+          How we calculate this
+          <Icon name="down" className="size-4 transition-transform duration-150 group-open:rotate-180" />
+        </summary>
+        <div className="space-y-2 pt-1">
           {savings.method.map((x) => (
             <p key={x}>{x}</p>
           ))}
         </div>
-      </Section>
+      </details>
     </div>
   )
 }
@@ -117,6 +123,9 @@ function Numbers({ savings }: { savings: Savings }) {
         />
         <div className="mt-4 space-y-1 text-[15px] text-muted">
           {savings.costMore < 0 && <p>Products that cost more than in the shop are part of these numbers: {money(savings.costMore)}.</p>}
+          {savings.notCollected > 0 && (
+            <p>{savings.notCollected === 1 ? '1 order was not collected. It counts no saving.' : `${savings.notCollected} orders were not collected. They count no saving.`}</p>
+          )}
           {savings.notCompared > 0 && (
             <p>
               {savings.notCompared === 1 ? '1 product had no recent shop price, so it is' : `${savings.notCompared} products had no recent shop price, so they are`} not compared
@@ -149,13 +158,7 @@ function Numbers({ savings }: { savings: Savings }) {
         <Loaded query={lines} rows={1}>
           {(list) =>
             list.length > 0 ? (
-              <RowList>
-                {list.map((x, i) => (
-                  <li key={i} className={rowClass}>
-                    <LineRow line={x} />
-                  </li>
-                ))}
-              </RowList>
+              <Lines lines={list} />
             ) : (
               <p className="text-muted">Nothing here{all ? '' : ` in ${month(chosen, true)}`}.</p>
             )
@@ -163,6 +166,23 @@ function Numbers({ savings }: { savings: Savings }) {
         </Loaded>
       </Section>
     </>
+  )
+}
+
+/** G-13: the first 6 lines of the month, then "Show more". */
+function Lines({ lines }: { lines: SavingsLine[] }) {
+  const { shown, more, list } = useShowMore(lines, 6)
+  return (
+    <div className="space-y-3">
+      <ul ref={list} className="divide-y divide-line rounded-xl border border-line bg-surface">
+        {shown.map((x, i) => (
+          <li key={i} className={rowClass}>
+            <LineRow line={x} />
+          </li>
+        ))}
+      </ul>
+      {more}
+    </div>
   )
 }
 
@@ -202,7 +222,9 @@ function LineRow({ line }: { line: SavingsLine }) {
         )}
       </div>
       <p className="shrink-0 text-right font-semibold tabular-nums">
-        {line.saved === null ? (
+        {line.notCollected ? (
+          <span className="font-normal text-muted">Not collected</span>
+        ) : line.saved === null ? (
           <span className="font-normal text-muted">Not compared</span>
         ) : product && line.saved < 0 ? (
           <span className="text-warn">costs {money(-line.saved)} more</span>

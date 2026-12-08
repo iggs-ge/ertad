@@ -20,9 +20,19 @@ public static class HouseholdViews
 
     public static Task<int> Unread(View v) => v.User is null ? Task.FromResult(0) : Own(v).CountAsync(n => n.ReadAt == null);
 
+    /// <summary>A-4: every category in seeded order, then the ones an admin added by age; names, kinds and drawings come from here, not from code.</summary>
+    public static List<C.CategoryInfo> Categories(View v)
+    {
+        var seeded = Seed.Catalogue.Seeded.Select(c => c.Key).ToList();
+        return [.. v.Categories.Values.OrderBy(c => seeded.IndexOf(c.Key) is var i and >= 0 ? i : int.MaxValue).ThenBy(c => c.CreatedAt).ThenBy(c => c.Key)
+            .Select(c => new C.CategoryInfo(c.Key, c.Name, c.Kind, c.Drawing))];
+    }
+
     public static async Task<C.Session> Session(View v) => new(v.Now, v.Today, v.User is { } u ? new C.SessionUser(u.Id, u.Name, u.Role) : null, v.Home is null ? null : Map.Household(v),
         v.Supplier is { } s ? await SupplierViews.Self(v, s) : null, await Unread(v), new C.Contact(v.Settings.Phone, v.Settings.Email), v.Rules.PlusOn, v.Rules.PlansOn,
-        v.Settings.IsDemo ? new C.DemoInfo(Enum.GetValues<C.DemoPerson>()) : null);
+        v.Settings.IsDemo ? new C.DemoInfo(Enum.GetValues<C.DemoPerson>()) : null, Categories(v),
+        new C.Terms(v.Rules.AnswerHours, v.Rules.ReportHours, v.Rules.SupplierAnswerHours, v.Rules.PartAnswerHours, v.Rules.ConfirmWithoutCodeHours,
+            v.Rules.CancelAfterTakeoverHours, v.Rules.HandOnHours, v.Rules.CollectDays, v.Rules.DecideDays, Texts.ClaimRuleHow(v.Rules)));
 
     public static async Task<List<C.Notification>> Notifications(View v) => v.User is null ? []
         : await Own(v).OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id).Select(n => new C.Notification(n.Id, n.Kind, n.UpdatedAt, n.Title, n.Lines, n.Link, n.ReadAt != null)).ToListAsync();
@@ -35,12 +45,36 @@ public static class HouseholdViews
         var isNew = !await v.Db.Wishes.AnyAsync(w => w.HouseholdId == home.Id) && !await v.Db.Subscriptions.AnyAsync(s => s.HouseholdId == home.Id);
         var groups = await GroupViews.Open(v, null, null, C.GroupSort.Closing);
         var toPay = asked.Count == 0 ? null : new C.ToPay(asked.Count, asked.Min(),
-            $"{(asked.Count == 1 ? "1 price" : $"{asked.Count} prices")} to pay by {Texts.Time(asked.Min())}");
-        return new C.HomePage(isNew, toPay, [.. (await OrderViews.Lists(v)).Coming.Take(3)],
+            $"{(asked.Count == 1 ? "1 price" : $"{asked.Count} prices")} to pay by {Texts.Time(asked.Min(), v.Now)}");
+        // M-2.1: pickup orders ready on their last collect day, first.
+        var ready = await v.Db.Orders.AsNoTracking().Include(o => o.Group.Product).Include(o => o.PickupPoint).Include(o => o.Drop).Where(o => o.HouseholdId == home.Id && o.State == OrderState.ReadyForPickup).OrderBy(o => o.Id).ToListAsync();
+        var collect = new List<C.CollectLine>();
+        foreach (var o in ready.Where(o => Calendar.LastCollectDay(o.DeliveryDay!.Value, o.Group.Rules ?? v.Rules, o.PickupPoint!.OpenDays) == v.Today))
+            collect.Add(new C.CollectLine(o.Id, Texts.LastDay(o.Group.Product.Name, o.PickupPoint!), o.Drop?.Code));
+        var decide = await OrderViews.Decide(v);
+        var skip = collect.Select(c => c.OrderId).Concat(decide.Select(d => d.OrderId)).ToHashSet();
+        return new C.HomePage(isNew, toPay, collect, decide, await OrderViews.HomeDrops(v, skip),
             // What orders saved this month, with Plus returns; the Plus fee is a row of its own on Savings (P-19, M-9), so a fee paid early in a month is no "loss" here.
             (await Savings.Rows(v, home.Id, Calendar.StartOf(new DateOnly(v.Today.Year, v.Today.Month, 1)))).Where(r => r.Kind != C.SavingsKind.PlusFee).Sum(r => r.Saved ?? 0),
             [.. groups.Where(g => g.State == GroupState.Auction && g.Mine is not null)],
-            [.. groups.Where(g => g.Mine is null && (home.SaveOn.Count == 0 || home.SaveOn.Contains(g.Product.Category))).OrderBy(g => g.State != GroupState.Auction).Take(3)]);
+            [.. groups.Where(g => g.Mine is null && (home.SaveOn.Count == 0 || home.SaveOn.Contains(g.Product.Category)))
+                .OrderBy(g => g.State != GroupState.Auction).ThenBy(g => g.WaitingFor is not null).ThenBy(g => Texts.NoBidRecord(g.Record)).ThenByDescending(g => g.Households).ThenBy(g => g.ClosesAt).Take(3)],
+            // as the start page: lit windows first; a group still waiting to be big enough after the groups that will run; a product whose last rounds all had no bid after those that were ordered
+            await Header(v), await v.Db.Orders.AnyAsync(o => o.HouseholdId == home.Id) ? null : PublicViews.FirstDelivery(v, home.Area));
+    }
+
+    /// <summary>M-2.1, G-18: households of the area with a wish in a group still running or an order delivered this week (Monday to Sunday).</summary>
+    private static async Task<string> Header(View v)
+    {
+        var area = v.Home!.Area;
+        var monday = v.Today.AddDays(-(((int)v.Today.DayOfWeek + 6) % 7));
+        var sunday = monday.AddDays(6);
+        var running = v.Db.Wishes.Where(w => w.Group!.AreaId == area.Id && (w.Group.State == GroupState.Open || w.Group.State == GroupState.Auction || w.Group.State == GroupState.Answering)
+                && (w.State == WishState.InGroup || w.State == WishState.Asked || w.State == WishState.Yes))
+            .Select(w => w.HouseholdId);
+        var delivered = v.Db.Orders.Where(o => o.Group.AreaId == area.Id && o.TakenAt != null && o.DeliveryDay >= monday && o.DeliveryDay <= sunday).Select(o => o.HouseholdId);
+        var households = await running.Union(delivered).CountAsync();
+        return PublicViews.Few(households, v.Rules) ? $"{area.Name} · a few neighbours" : $"{area.Name} · {households} households this week";
     }
 
     // ---- Household (M-10) ----
@@ -54,8 +88,8 @@ public static class HouseholdViews
             .Select(h => new { h.CreatedAt, h.ActorKind, h.ActorUser!.Name, h.Text }).ToListAsync();
         var card = await v.Db.Households.Where(h => h.Id == home.Id).Select(h => h.CardSavedAt).SingleAsync();
         return new C.HouseholdPage(home.Id, home.Name, home.AreaId, home.Area.Name, home.People, home.HasBaby, home.HasPets, home.SaveOn, home.Address, home.Phone, home.Prefers,
-            Map.Area(home.Area, v.Today), card is { } saved ? new C.SavedCard(saved) : null, [.. members.Select(m => new C.HouseholdPerson(m.Id, m.Name, m.Id == owner?.Id, m.Id == v.User!.Id, Calendar.DayOf(m.JoinedHouseholdAt ?? m.CreatedAt), owner?.Id == v.User.Id && m.Id != v.User.Id))],
-            [.. history.Select(h => new C.HouseholdHistory(h.CreatedAt, Map.Who(h.ActorKind, h.Name), h.Text))]);
+            Map.Area(home.Area, v.Today), card is { } saved ? new C.SavedCard(saved) : null, [.. members.Select(m => new C.HouseholdPerson(m.Id, m.Name, m.Id == owner?.Id, m.Id == v.User!.Id, Calendar.DayOf(m.JoinedHouseholdAt ?? m.CreatedAt), owner?.Id == v.User.Id && m.Id != v.User.Id, m.Id != v.User.Id))],
+            v.User!.RecoveryAt, [.. history.Select(h => new C.HouseholdHistory(h.CreatedAt, Map.Who(h.ActorKind, h.Name), h.Text))], Map.AskDelivery(home));
     }
 
     public static async Task<C.AccountInfo> Account(View v)
@@ -113,12 +147,39 @@ public static class HouseholdViews
         var periods = await v.Db.Periods.AsNoTracking().Where(p => p.Kind == PeriodKind.Plus && p.HouseholdId == home.Id).OrderBy(p => p.Id).ToListAsync();
         var active = periods.LastOrDefault(p => p.State == PeriodState.Active);
         var paid = await v.Db.Payments.Where(p => p.Kind == PaymentKind.Charge && p.HouseholdId == home.Id && p.State == PaymentState.Succeeded).SumAsync(p => p.Amount);
-        var back = await v.Db.Payments.Where(p => p.Kind == PaymentKind.PlusReturn && p.HouseholdId == home.Id && p.State == PaymentState.Succeeded).SumAsync(p => p.Amount);
+        // Plus returns are part of the daily payout (orders.plus_return); succeeded PlusReturn payments are version-2 history, counted once (as AdminViews.Overview).
+        var paidOut = v.Db.Orders.Where(o => o.HouseholdId == home.Id && o.PaidOutAt != null && o.PlusReturn > 0);
+        var back = await paidOut.SumAsync(o => o.PlusReturn ?? 0)
+            + await v.Db.Payments.Where(p => p.Kind == PaymentKind.PlusReturn && p.HouseholdId == home.Id && p.State == PaymentState.Succeeded && !paidOut.Any(o => o.Id == p.OrderId))
+                .SumAsync(p => p.Amount);
         var since = active is null ? (DateTimeOffset?)null : periods.Where(p => p.Id <= active.Id).Reverse().TakeWhile(p => p.State != PeriodState.Failed).Last().StartsAt;
         var failed = active is null && periods.LastOrDefault()?.State == PeriodState.Failed;
-        return new C.PlusPage(v.Rules.PlusFee, v.Rules.PlusReturnPercent, active is null ? null : new C.PlusMember(Calendar.Day(since!.Value), active.EndsAt, active.Renew),
-            paid, back, active is null || !active.Renew, card is null,
-            $"{v.Rules.PlusReturnPercent:0.##} % of Ertad's commission on your orders back to your card, for {Texts.Money(v.Rules.PlusFee)} per {PeriodFlow.Days} days. Paid {Texts.Price(paid)}, got back {Texts.Price(back)}.",
+        var percent = v.Rules.PlusReturnPercent;
+        var paysOff = Money.PaysOffFrom(v.Rules.PlusFee, percent);
+        var from30 = v.Now.AddDays(-PeriodFlow.Days);
+        var last30 = (await v.Db.Orders.Where(o => o.HouseholdId == home.Id && o.TakenAt >= from30).Select(o => new { o.Total, o.Refunded }).ToListAsync()).Sum(o => o.Total - o.Refunded);
+        var net = paid - back;
+        var netText = $"Paid {Texts.Plain(paid)}, got back {Texts.Plain(back)}"
+            + (net > 0 ? $": {Texts.Plain(net)} more paid than returned" : net < 0 ? $": {Texts.Plain(-net)} more returned than paid" : "");
+        C.PlusPeriod? present = null;
+        if (active is not null)
+        {
+            var (returned, coming, _) = await PeriodFlow.PlusReturns(v.Db, home.Id, active.StartsAt, active.EndsAt, PeriodFlow.Cap(active, v.Rules));
+            present = new C.PlusPeriod(Calendar.Day(active.StartsAt), Calendar.Day(active.EndsAt.AddMinutes(-1)), returned, coming,
+                $"{Texts.Plain(returned)} returned, {Texts.Plain(coming)} coming after delivery");
+        }
+        C.PlusReview? review = null;
+        if (active is { Renew: true } && periods.Where(p => p.ReviewedAt is not null).MaxBy(p => p.EndsAt) is { } reviewed)
+        {
+            var (returned, _, _) = await PeriodFlow.PlusReturns(v.Db, home.Id, reviewed.StartsAt, reviewed.EndsAt);
+            if (returned < reviewed.Fee)
+                review = new C.PlusReview(PeriodFlow.ReviewText(reviewed, returned));
+        }
+        return new C.PlusPage(v.Rules.PlusFee, percent, active is null ? null : new C.PlusMember(Calendar.Day(since!.Value), active.EndsAt, active.Renew),
+            paysOff, last30, $"Pays off from about {Texts.Number(paysOff)} ₾ of orders per {PeriodFlow.Days} days. Your last {PeriodFlow.Days} days: {Texts.Money(last30)}",
+            paid, back, netText, present, review, active is null || !active.Renew, card is null,
+            await v.Db.Payments.AnyAsync(p => p.HouseholdId == home.Id && p.Kind == PaymentKind.Charge && p.State == PaymentState.Pending),
+            $"{Texts.Number(percent)} % of what you pay for orders back to your card, up to {Texts.Plain(v.Rules.PlusFee * v.Rules.PlusCapFees)} per {PeriodFlow.Days} days, for {Texts.Plain(v.Rules.PlusFee)} per {PeriodFlow.Days} days.",
             failed ? "Plus ended: the charge failed. You owe nothing." : null);
     }
 }

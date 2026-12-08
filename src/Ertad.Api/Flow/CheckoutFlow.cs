@@ -73,10 +73,38 @@ public static class CheckoutFlow
                 await PeriodFlow.StartPro(work, supplier);
                 break;
             }
+            case CheckoutPurpose.Debt:
+            {
+                // 6.6 "Pay now": what is left of a card-dispute share owed for 30 days or more, charged to the card of this checkout.
+                var supplier = await work.SupplierRow(checkout.SupplierId!.Value);
+                var charge = await work.Db.SupplierCharges.SingleAsync(c => c.Id == checkout.ChargeId && c.SupplierId == supplier.Id);
+                if (charge.Owed <= 0 || charge.EndedAt is not null) // the bank decided for the supplier while the checkout was open: nothing is owed
+                    break;
+                var card = await test.AddMethod(MethodKind.Card, $"supplier:{supplier.Id}");
+                var amount = charge.Owed;
+                var key = $"charge:debt:{charge.Id}:{checkout.Id}"; // each checkout is a new try: a refused card is not the answer for ever
+                var payment = await work.Payments.Run(PaymentKind.Charge, key, amount, p => p.Charge(key, card, amount), row => (row.SupplierId, row.ChargeId) = (supplier.Id, charge.Id));
+                if (payment.State == PaymentState.Succeeded)
+                {
+                    charge.Covered = charge.Amount;
+                    work.History($"paid {Texts.Money(amount)} owed for a card dispute", supplier: supplier.Id);
+                    await work.Supplier(supplier.Id, NotificationKind.PlanCharged, null, "Debt paid", $"{Texts.Money(amount)} charged to your test card. You can bid again.", "/supplier/money");
+                }
+                else
+                    await work.Supplier(supplier.Id, NotificationKind.PlanFailed, null, "Debt not paid", "The test card was refused. Try again on Money.", "/supplier/money");
+                break;
+            }
             case CheckoutPurpose.PayoutAccount:
             {
                 var supplier = await work.SupplierRow(checkout.SupplierId!.Value);
-                SupplierFlow.ConnectPayout(work, supplier, await test.AddMethod(MethodKind.PayoutAccount, $"supplier:{supplier.Id}"));
+                var account = await test.AddMethod(MethodKind.PayoutAccount, $"supplier:{supplier.Id}");
+                if (supplier.PayoutRef is { } old)
+                    await test.MoveAccount(old, account, work.Now); // 6.2: the held money moves with the account
+                SupplierFlow.ConnectPayout(work, supplier, account);
+                await work.Save();
+                // 6.3: each unpaid payout chain of the supplier is tried again at once with the new account.
+                foreach (var id in await Payments.Payments.Unpaid(work.Db).Where(p => p.Kind == PaymentKind.Payout && p.SupplierId == supplier.Id && p.PayoutId != null).OrderBy(p => p.Id).Select(p => p.Id).ToListAsync())
+                    await OrderFlow.RetryPayment(work, id);
                 break;
             }
         }

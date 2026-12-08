@@ -13,7 +13,7 @@
   ],
   "groups": [
     {
-      "code": "hxizyzjbrp",
+      "code": "3wen9dsrwk",
       "product": {
         "id": 2,
         "name": "Rice",
@@ -21,22 +21,28 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
+        "accept": "Long or round grain, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "areaName": "River Side",
       "day": "2026-12-25",
       "deliveryText": "Delivery between Wed 23 Dec and Fri 25 Dec; the day and time are known after the auction",
       "state": "auction",
-      "stateText": "Live price 2.79. You can join until Sat 19 Dec, 20:00 (a little later if bids come at the end).",
+      "stateText": "Live price 2.79 ₾ per kg. You can join until Sat 19 Dec, 20:00 (a little later if bids come at the end).",
       "closesAt": "2026-12-19T16:00:00Z",
       "endsAt": "2026-12-19T16:00:00Z",
       "households": 4,
       "quantity": 14.000,
+      "record": null,
       "price": {
         "kind": "live",
         "price": 2.79,
         "bids": 2,
-        "ceiling": 3.20,
+        "ceiling": 3.04,
+        "ceilingText": "Never above 3.04, 5 % below the shop price",
         "next": null
       },
       "shopPrice": {
@@ -52,10 +58,11 @@
         "difference": 0.41,
         "forAmount": null
       },
-      "mine": null
+      "mine": null,
+      "waitingFor": null
     },
     {
-      "code": "3b8fh7x848",
+      "code": "3vb52jf475",
       "product": {
         "id": 35,
         "name": "Cat food",
@@ -63,7 +70,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Dry, for grown cats"
+        "accept": "Dry, for grown cats",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "pets",
+        "season": null
       },
       "areaName": "River Side",
       "day": "2026-12-25",
@@ -74,11 +85,13 @@
       "endsAt": "2026-12-19T16:00:00Z",
       "households": 2,
       "quantity": 4.000,
+      "record": null,
       "price": {
         "kind": "live",
         "price": null,
         "bids": 0,
-        "ceiling": 9.50,
+        "ceiling": 9.02,
+        "ceilingText": "Never above 9.02, 5 % below the shop price",
         "next": null
       },
       "shopPrice": {
@@ -87,10 +100,11 @@
         "seenOn": "2026-12-08"
       },
       "comparison": null,
-      "mine": null
+      "mine": null,
+      "waitingFor": null
     },
     {
-      "code": "nxmxdru3xz",
+      "code": "62ycn6eqwd",
       "product": {
         "id": 9,
         "name": "Potatoes",
@@ -98,7 +112,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "day": "2026-12-30",
@@ -109,10 +127,12 @@
       "endsAt": null,
       "households": 13,
       "quantity": 110.000,
+      "record": null,
       "price": {
         "kind": "none",
         "opensAt": "2026-12-22T16:00:00Z",
-        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+        "lastRound": "Last price: 1.53 ₾ per kg (Thu 3 Dec)"
       },
       "shopPrice": {
         "price": 1.80,
@@ -120,7 +140,13 @@
         "seenOn": "2026-12-08"
       },
       "comparison": null,
-      "mine": null
+      "mine": null,
+      "waitingFor": null
     }
-  ]
+  ],
+  "line": {
+    "text": "Last 30 days: 19 households in Green Hill paid on average 15 % less than the shop price.",
+    "areaId": 1
+  },
+  "firstDelivery": "Your first delivery: about Wed 30 Dec. After that, every week on Wednesday."
 }

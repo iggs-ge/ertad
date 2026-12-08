@@ -9,11 +9,12 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": -4.00
+    "saved": -2.00,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 229,
+    "orderId": 227,
     "date": "2026-12-11",
     "name": "Milk",
     "category": "dairyBreakfast",
@@ -25,11 +26,12 @@
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 2.04
+    "saved": 2.04,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 229,
+    "orderId": 227,
     "date": "2026-12-11",
     "name": "Milk: Plus return",
     "category": null,
@@ -37,55 +39,29 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.23
+    "saved": 0.17,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 228,
-    "date": "2026-12-11",
-    "name": "Sunflower oil",
-    "category": "foodBasics",
-    "amount": 1.000,
-    "unit": "l",
-    "price": 4.75,
-    "shopPrice": {
-      "price": 5.40,
-      "source": "Demo price check",
-      "seenOn": "2026-11-18"
-    },
-    "saved": 0.65
-  },
-  {
-    "kind": "plusReturn",
-    "orderId": 228,
-    "date": "2026-12-11",
-    "name": "Sunflower oil: Plus return",
-    "category": null,
-    "amount": null,
-    "unit": null,
-    "price": null,
-    "shopPrice": null,
-    "saved": 0.09
-  },
-  {
-    "kind": "order",
-    "orderId": 227,
+    "orderId": 226,
     "date": "2026-12-11",
     "name": "Eggs",
     "category": "dairyBreakfast",
     "amount": 2.000,
     "unit": "pack",
-    "price": 4.31,
+    "price": 4.09,
     "shopPrice": {
       "price": 4.90,
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 1.18
+    "saved": 1.62,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 227,
+    "orderId": 226,
     "date": "2026-12-11",
     "name": "Eggs: Plus return",
     "category": null,
@@ -93,67 +69,12 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.17
+    "saved": 0.12,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 226,
-    "date": "2026-12-11",
-    "name": "Sugar",
-    "category": "foodBasics",
-    "amount": 1.000,
-    "unit": "kg",
-    "price": 2.02,
-    "shopPrice": {
-      "price": 2.30,
-      "source": "Demo price check",
-      "seenOn": "2026-11-18"
-    },
-    "saved": 0.28
-  },
-  {
-    "kind": "plusReturn",
-    "orderId": 226,
-    "date": "2026-12-11",
-    "name": "Sugar: Plus return",
-    "category": null,
-    "amount": null,
-    "unit": null,
-    "price": null,
-    "shopPrice": null,
-    "saved": 0.04
-  },
-  {
-    "kind": "order",
-    "orderId": 225,
-    "date": "2026-12-11",
-    "name": "Rice",
-    "category": "foodBasics",
-    "amount": 1.000,
-    "unit": "kg",
-    "price": 2.81,
-    "shopPrice": {
-      "price": 3.20,
-      "source": "Demo price check",
-      "seenOn": "2026-11-18"
-    },
-    "saved": 0.39
-  },
-  {
-    "kind": "plusReturn",
-    "orderId": 225,
-    "date": "2026-12-11",
-    "name": "Rice: Plus return",
-    "category": null,
-    "amount": null,
-    "unit": null,
-    "price": null,
-    "shopPrice": null,
-    "saved": 0.05
-  },
-  {
-    "kind": "order",
-    "orderId": 222,
+    "orderId": 223,
     "date": "2026-12-11",
     "name": "Bread flour",
     "category": "foodBasics",
@@ -165,11 +86,12 @@
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 0.48
+    "saved": 0.48,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 222,
+    "orderId": 223,
     "date": "2026-12-11",
     "name": "Bread flour: Plus return",
     "category": null,
@@ -177,11 +99,12 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.05
+    "saved": 0.04,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 220,
+    "orderId": 221,
     "date": "2026-12-11",
     "name": "Bread flour",
     "category": "foodBasics",
@@ -193,11 +116,12 @@
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 0.24
+    "saved": 0.24,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 220,
+    "orderId": 221,
     "date": "2026-12-11",
     "name": "Bread flour: Plus return",
     "category": null,
@@ -205,99 +129,76 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.02
+    "saved": 0.02,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 215,
+    "orderId": 216,
     "date": "2026-12-11",
-    "name": "Milk",
-    "category": "dairyBreakfast",
-    "amount": 2.000,
-    "unit": "l",
-    "price": 2.89,
-    "shopPrice": {
-      "price": 3.40,
-      "source": "Demo price check",
-      "seenOn": "2026-11-18"
-    },
-    "saved": 1.02
-  },
-  {
-    "kind": "plusReturn",
-    "orderId": 215,
-    "date": "2026-12-11",
-    "name": "Milk: Plus return",
-    "category": null,
-    "amount": null,
-    "unit": null,
-    "price": null,
-    "shopPrice": null,
-    "saved": 0.11
-  },
-  {
-    "kind": "order",
-    "orderId": 207,
-    "date": "2026-12-11",
-    "name": "Potatoes",
+    "name": "Tomatoes",
     "category": "freshProduce",
+    "amount": 2.000,
+    "unit": "kg",
+    "price": 3.57,
+    "shopPrice": {
+      "price": 4.20,
+      "source": "Demo price check",
+      "seenOn": "2026-11-18"
+    },
+    "saved": 1.26,
+    "notCollected": false
+  },
+  {
+    "kind": "plusReturn",
+    "orderId": 216,
+    "date": "2026-12-11",
+    "name": "Tomatoes: Plus return",
+    "category": null,
+    "amount": null,
+    "unit": null,
+    "price": null,
+    "shopPrice": null,
+    "saved": 0.10,
+    "notCollected": false
+  },
+  {
+    "kind": "order",
+    "orderId": 202,
+    "date": "2026-12-04",
+    "name": "Cat food",
+    "category": "pets",
     "amount": 3.000,
     "unit": "kg",
-    "price": 1.53,
+    "price": 8.07,
     "shopPrice": {
-      "price": 1.80,
+      "price": 9.50,
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 0.81
+    "saved": 4.29,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 207,
-    "date": "2026-12-11",
-    "name": "Potatoes: Plus return",
+    "orderId": 202,
+    "date": "2026-12-04",
+    "name": "Cat food: Plus return",
     "category": null,
     "amount": null,
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.11
+    "saved": 0.36,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 192,
-    "date": "2026-12-04",
-    "name": "Dish soap",
-    "category": "cleaning",
-    "amount": 1.000,
-    "unit": "l",
-    "price": 5.86,
-    "shopPrice": {
-      "price": 6.90,
-      "source": "Demo price check",
-      "seenOn": "2026-11-18"
-    },
-    "saved": 1.04
-  },
-  {
-    "kind": "plusReturn",
-    "orderId": 192,
-    "date": "2026-12-04",
-    "name": "Dish soap: Plus return",
-    "category": null,
-    "amount": null,
-    "unit": null,
-    "price": null,
-    "shopPrice": null,
-    "saved": 0.17
-  },
-  {
-    "kind": "order",
-    "orderId": 187,
+    "orderId": 195,
     "date": "2026-12-04",
     "name": "Eggs",
     "category": "dairyBreakfast",
-    "amount": 2.000,
+    "amount": 1.000,
     "unit": "pack",
     "price": 4.16,
     "shopPrice": {
@@ -305,11 +206,12 @@
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 1.48
+    "saved": 0.74,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 187,
+    "orderId": 195,
     "date": "2026-12-04",
     "name": "Eggs: Plus return",
     "category": null,
@@ -317,15 +219,16 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.16
+    "saved": 0.06,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 180,
+    "orderId": 188,
     "date": "2026-12-04",
     "name": "Onions",
     "category": "freshProduce",
-    "amount": 3.000,
+    "amount": 2.000,
     "unit": "kg",
     "price": 1.27,
     "shopPrice": {
@@ -333,11 +236,12 @@
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 0.69
+    "saved": 0.46,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 180,
+    "orderId": 188,
     "date": "2026-12-04",
     "name": "Onions: Plus return",
     "category": null,
@@ -345,15 +249,16 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.09
+    "saved": 0.03,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 163,
+    "orderId": 170,
     "date": "2026-11-27",
     "name": "Floor cleaner",
     "category": "cleaning",
-    "amount": 1.000,
+    "amount": 2.000,
     "unit": "l",
     "price": 6.37,
     "shopPrice": {
@@ -361,11 +266,12 @@
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 1.13
+    "saved": 2.26,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 163,
+    "orderId": 170,
     "date": "2026-11-27",
     "name": "Floor cleaner: Plus return",
     "category": null,
@@ -373,15 +279,16 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.19
+    "saved": 0.19,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 158,
+    "orderId": 166,
     "date": "2026-11-27",
     "name": "Yoghurt",
     "category": "dairyBreakfast",
-    "amount": 2.000,
+    "amount": 1.000,
     "unit": "kg",
     "price": 3.91,
     "shopPrice": {
@@ -389,11 +296,12 @@
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 1.38
+    "saved": 0.69,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 158,
+    "orderId": 166,
     "date": "2026-11-27",
     "name": "Yoghurt: Plus return",
     "category": null,
@@ -401,15 +309,16 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.15
+    "saved": 0.05,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 150,
+    "orderId": 159,
     "date": "2026-11-27",
     "name": "Carrots",
     "category": "freshProduce",
-    "amount": 2.000,
+    "amount": 1.000,
     "unit": "kg",
     "price": 1.44,
     "shopPrice": {
@@ -417,11 +326,12 @@
       "source": "Demo price check",
       "seenOn": "2026-11-18"
     },
-    "saved": 0.52
+    "saved": 0.26,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 150,
+    "orderId": 159,
     "date": "2026-11-27",
     "name": "Carrots: Plus return",
     "category": null,
@@ -429,15 +339,16 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.07
+    "saved": 0.02,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 135,
+    "orderId": 141,
     "date": "2026-11-20",
     "name": "Toilet paper",
     "category": "cleaning",
-    "amount": 1.000,
+    "amount": 3.000,
     "unit": "pack",
     "price": 8.33,
     "shopPrice": {
@@ -445,11 +356,12 @@
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 1.47
+    "saved": 4.41,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 135,
+    "orderId": 141,
     "date": "2026-11-20",
     "name": "Toilet paper: Plus return",
     "category": null,
@@ -457,15 +369,16 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.25
+    "saved": 0.37,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 130,
+    "orderId": 137,
     "date": "2026-11-20",
     "name": "Cheese",
     "category": "dairyBreakfast",
-    "amount": 2.000,
+    "amount": 1.000,
     "unit": "kg",
     "price": 14.02,
     "shopPrice": {
@@ -473,11 +386,12 @@
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 4.96
+    "saved": 2.48,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 130,
+    "orderId": 137,
     "date": "2026-11-20",
     "name": "Cheese: Plus return",
     "category": null,
@@ -485,15 +399,16 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.56
+    "saved": 0.21,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 122,
+    "orderId": 130,
     "date": "2026-11-20",
     "name": "Cabbage",
     "category": "freshProduce",
-    "amount": 3.000,
+    "amount": 2.000,
     "unit": "kg",
     "price": 1.02,
     "shopPrice": {
@@ -501,11 +416,12 @@
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 0.54
+    "saved": 0.36,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 122,
+    "orderId": 130,
     "date": "2026-11-20",
     "name": "Cabbage: Plus return",
     "category": null,
@@ -513,7 +429,8 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.07
+    "saved": 0.03,
+    "notCollected": false
   },
   {
     "kind": "plusFee",
@@ -525,43 +442,46 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": -4.00
+    "saved": -2.00,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 107,
+    "orderId": 117,
     "date": "2026-11-13",
-    "name": "Rice",
+    "name": "Red beans",
     "category": "foodBasics",
-    "amount": 1.000,
+    "amount": 3.000,
     "unit": "kg",
-    "price": 2.72,
+    "price": 4.93,
     "shopPrice": {
-      "price": 3.20,
+      "price": 5.80,
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 0.48
+    "saved": 2.61,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 107,
+    "orderId": 117,
     "date": "2026-11-13",
-    "name": "Rice: Plus return",
+    "name": "Red beans: Plus return",
     "category": null,
     "amount": null,
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.05
+    "saved": 0.22,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 102,
+    "orderId": 113,
     "date": "2026-11-13",
     "name": "Lemons",
     "category": "freshProduce",
-    "amount": 2.000,
+    "amount": 1.000,
     "unit": "kg",
     "price": 4.08,
     "shopPrice": {
@@ -569,11 +489,12 @@
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 1.44
+    "saved": 0.72,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 102,
+    "orderId": 113,
     "date": "2026-11-13",
     "name": "Lemons: Plus return",
     "category": null,
@@ -581,11 +502,12 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.16
+    "saved": 0.06,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 84,
+    "orderId": 93,
     "date": "2026-11-13",
     "name": "Microwave",
     "category": "homeElectronics",
@@ -597,11 +519,12 @@
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 43.35
+    "saved": 43.35,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 84,
+    "orderId": 93,
     "date": "2026-11-13",
     "name": "Microwave: Plus return",
     "category": null,
@@ -609,43 +532,46 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 2.45
+    "saved": 3.68,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 80,
-    "date": "2026-11-06",
-    "name": "Sugar",
+    "orderId": 88,
+    "date": "2026-11-07",
+    "name": "Salt",
     "category": "foodBasics",
-    "amount": 1.000,
+    "amount": 3.000,
     "unit": "kg",
-    "price": 1.95,
+    "price": 0.76,
     "shopPrice": {
-      "price": 2.30,
+      "price": 0.90,
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 0.35
+    "saved": 0.42,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 80,
-    "date": "2026-11-06",
-    "name": "Sugar: Plus return",
+    "orderId": 88,
+    "date": "2026-11-07",
+    "name": "Salt: Plus return",
     "category": null,
     "amount": null,
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.04
+    "saved": 0.03,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 75,
+    "orderId": 84,
     "date": "2026-11-06",
     "name": "Carrots",
     "category": "freshProduce",
-    "amount": 2.000,
+    "amount": 1.000,
     "unit": "kg",
     "price": 1.44,
     "shopPrice": {
@@ -653,11 +579,12 @@
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 0.52
+    "saved": 0.26,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 75,
+    "orderId": 84,
     "date": "2026-11-06",
     "name": "Carrots: Plus return",
     "category": null,
@@ -665,15 +592,16 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.06
+    "saved": 0.02,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 57,
+    "orderId": 66,
     "date": "2026-10-30",
     "name": "Nappies",
     "category": "baby",
-    "amount": 3.000,
+    "amount": 2.000,
     "unit": "pack",
     "price": 40.80,
     "shopPrice": {
@@ -681,11 +609,12 @@
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 21.60
+    "saved": 14.40,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 57,
+    "orderId": 66,
     "date": "2026-10-30",
     "name": "Nappies: Plus return",
     "category": null,
@@ -693,63 +622,85 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 3.67
+    "saved": 1.22,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 53,
+    "orderId": 61,
     "date": "2026-10-30",
-    "name": "Milk",
-    "category": "dairyBreakfast",
-    "amount": 1.000,
-    "unit": "l",
-    "price": 2.89,
+    "name": "Rice",
+    "category": "foodBasics",
+    "amount": 3.000,
+    "unit": "kg",
+    "price": 2.72,
     "shopPrice": {
-      "price": 3.40,
+      "price": 3.20,
       "source": "Demo price check",
       "seenOn": "2026-10-19"
     },
-    "saved": 0.51
+    "saved": 1.44,
+    "notCollected": false
   },
   {
     "kind": "plusReturn",
-    "orderId": 53,
+    "orderId": 61,
     "date": "2026-10-30",
-    "name": "Milk: Plus return",
+    "name": "Rice: Plus return",
     "category": null,
     "amount": null,
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": 0.06
+    "saved": 0.12,
+    "notCollected": false
   },
   {
     "kind": "order",
-    "orderId": 46,
+    "orderId": 57,
     "date": "2026-10-30",
-    "name": "Tomatoes",
+    "name": "Cabbage",
     "category": "freshProduce",
-    "amount": 2.000,
+    "amount": 1.000,
     "unit": "kg",
+    "price": 1.02,
+    "shopPrice": {
+      "price": 1.20,
+      "source": "Demo price check",
+      "seenOn": "2026-10-19"
+    },
+    "saved": 0.18,
+    "notCollected": false
+  },
+  {
+    "kind": "plusReturn",
+    "orderId": 57,
+    "date": "2026-10-30",
+    "name": "Cabbage: Plus return",
+    "category": null,
+    "amount": null,
+    "unit": null,
+    "price": null,
+    "shopPrice": null,
+    "saved": 0.01,
+    "notCollected": false
+  },
+  {
+    "kind": "order",
+    "orderId": 40,
+    "date": "2026-10-23",
+    "name": "Wet wipes",
+    "category": "baby",
+    "amount": 2.000,
+    "unit": "pack",
     "price": 3.57,
     "shopPrice": {
       "price": 4.20,
       "source": "Demo price check",
-      "seenOn": "2026-10-19"
+      "seenOn": "2026-09-19"
     },
-    "saved": 1.26
-  },
-  {
-    "kind": "plusReturn",
-    "orderId": 46,
-    "date": "2026-10-30",
-    "name": "Tomatoes: Plus return",
-    "category": null,
-    "amount": null,
-    "unit": null,
-    "price": null,
-    "shopPrice": null,
-    "saved": 0.18
+    "saved": 1.26,
+    "notCollected": false
   },
   {
     "kind": "order",
@@ -765,7 +716,8 @@
       "source": "Demo price check",
       "seenOn": "2026-09-19"
     },
-    "saved": 2.22
+    "saved": 2.22,
+    "notCollected": false
   },
   {
     "kind": "order",
@@ -781,7 +733,8 @@
       "source": "Demo price check",
       "seenOn": "2026-09-19"
     },
-    "saved": 0.66
+    "saved": 0.66,
+    "notCollected": false
   },
   {
     "kind": "plusFee",
@@ -793,7 +746,8 @@
     "unit": null,
     "price": null,
     "shopPrice": null,
-    "saved": -4.00
+    "saved": -2.00,
+    "notCollected": false
   },
   {
     "kind": "order",
@@ -809,7 +763,8 @@
       "source": "Demo price check",
       "seenOn": "2026-09-19"
     },
-    "saved": 0.94
+    "saved": 0.94,
+    "notCollected": false
   },
   {
     "kind": "order",
@@ -825,7 +780,8 @@
       "source": "Demo price check",
       "seenOn": "2026-09-19"
     },
-    "saved": 2.16
+    "saved": 2.16,
+    "notCollected": false
   },
   {
     "kind": "order",
@@ -841,6 +797,7 @@
       "source": "Demo price check",
       "seenOn": "2026-08-20"
     },
-    "saved": 11.85
+    "saved": 11.85,
+    "notCollected": false
   }
 ]

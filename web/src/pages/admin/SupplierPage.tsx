@@ -6,7 +6,8 @@ import { useToast } from '../../components/toast'
 import { Button, cellClass, ConfirmDialog, Facts, Loaded, Notice, numberCellClass, Page, Section, Table } from '../../components/ui'
 import { ReasonDialog, StateTag } from '../../components/work'
 import { amount, day, money, time } from '../../lib/format'
-import { bidState, categoryName, planName, supplierOrderState, supplierState, wayName } from '../../lib/labels'
+import { useCategoryInfo } from '../../components/supplier/categories'
+import { bidState, planName, supplierOrderState, supplierState, wayName } from '../../lib/labels'
 
 /** /admin/suppliers/:id: PRODUCT.md A-3, the profile as S-7 with its bids and orders. */
 export default function SupplierPage() {
@@ -21,6 +22,7 @@ export default function SupplierPage() {
 
 function Content({ supplier: x }: { supplier: AdminSupplier }) {
   const record = x.record
+  const { name } = useCategoryInfo()
   return (
     <div className="space-y-8 lg:space-y-10">
       <Suspension supplier={x} />
@@ -40,7 +42,7 @@ function Content({ supplier: x }: { supplier: AdminSupplier }) {
               { label: 'Joined', value: day(x.joined) },
               {
                 label: 'Sells',
-                value: x.profile.categories.map((c) => categoryName[c]).join(', '),
+                value: x.profile.categories.map(name).join(', '),
               },
               { label: 'Areas', value: x.profile.areas.join(', ') },
               {
@@ -116,8 +118,8 @@ function Content({ supplier: x }: { supplier: AdminSupplier }) {
                   <span className="mt-1 block text-muted">{o.status.text}</span>
                 </td>
                 <td className={numberCellClass}>{amount(o.quantity, o.product.unit)}</td>
-                <td className={numberCellClass}>{money(o.total)}</td>
-                <td className={numberCellClass}>{money(o.payout)}</td>
+                <td className={numberCellClass}>{o.total === null ? '–' : money(o.total)}</td>
+                <td className={numberCellClass}>{o.payout === null ? '–' : money(o.payout)}</td>
               </tr>
             ))}
           </Table>

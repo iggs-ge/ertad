@@ -19,11 +19,18 @@ const tbilisi = new Intl.DateTimeFormat('en-GB', {
 
 function inTbilisi(value: Time) {
   const p = Object.fromEntries(tbilisi.formatToParts(new Date(value)).map((x) => [x.type, x.value]))
-  return { day: `${p.year}-${p.month}-${p.day}`, clock: `${p.hour}:${p.minute}` }
+  return {
+    day: `${p.year}-${p.month}-${p.day}`,
+    clock: `${p.hour}:${p.minute}`,
+  }
 }
 
 const digits = (value: number, min: number, max: number) =>
-  (value < 0 ? '−' : '') + Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: min, maximumFractionDigits: max })
+  (value < 0 ? '−' : '') +
+  Math.abs(value).toLocaleString('en-US', {
+    minimumFractionDigits: min,
+    maximumFractionDigits: max,
+  })
 
 /** "1.31 ₾". Always two decimals, as in a shop. */
 export const money = (value: Money) => `${digits(value, 2, 2)}${NBSP}₾`
@@ -60,8 +67,8 @@ export function time(value: Time) {
   return `${day(t.day)}, ${t.clock}`
 }
 
-/** "Mon 28 Dec": the last day of a pickup time, which ends at midnight. */
-export const lastDay = (until: Time) => day(dayOf(new Date(Date.parse(until) - 60_000).toISOString()))
+/** "today, Mon 7 Dec, 20:00" on the day itself, else "Tue 8 Dec, 20:00": a deadline of hours, not days, reads so (as Home's last collect day). */
+export const timeFrom = (value: Time, today: Day) => `${dayOf(value) === today ? 'today, ' : ''}${time(value)}`
 
 /** The Tbilisi day of a moment, as YYYY-MM-DD. */
 export const dayOf = (value: Time): Day => inTbilisi(value).day
@@ -90,3 +97,17 @@ export function parseNumber(text: string): number | null {
   value = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(value) ? value.replaceAll(',', '') : value.replace(',', '.')
   return /^-?(\d+\.?\d*|\.\d+)$/.test(value) ? Number(value) : Number.NaN
 }
+
+/** The Monday of the week of a day (G-14: notifications by week). */
+export function weekOf(value: Day): Day {
+  const [y, m, d] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(y, m - 1, d))
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7))
+  return date.toISOString().slice(0, 10)
+}
+
+/** Whole days from one day to another (both YYYY-MM-DD). */
+export const daysBetween = (from: Day, to: Day) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+
+/** G-15: a span of hours from the session's terms, never a literal in the web. */
+export const hours = (n: number) => `${n} hour${n === 1 ? '' : 's'}`

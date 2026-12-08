@@ -1,11 +1,11 @@
 {
   "needAnswer": [
     {
-      "id": 272,
+      "id": 273,
       "state": "asked",
       "status": {
         "tone": "warn",
-        "text": "2.99 per l, 11.96 in total. Pay until Fri 18 Dec, 20:00 to say yes. No answer means no."
+        "text": "2.84 ₾ per l, 11.36 ₾ in total. Pay until today, Fri 18 Dec, 20:00 to say yes. No answer means no."
       },
       "product": {
         "id": 18,
@@ -14,7 +14,11 @@
         "unit": "l",
         "smallest": 1.000,
         "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -22,6 +26,7 @@
       "amount": 4.000,
       "maxPrice": null,
       "autoBuy": false,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -29,14 +34,14 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "9yemeqgsik",
+        "code": "dqdrf59n7m",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
         "endsAt": "2026-12-17T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 2.99
+          "price": 2.84
         }
       },
       "orderId": null,
@@ -55,11 +60,11 @@
       }
     },
     {
-      "id": 276,
+      "id": 277,
       "state": "asked",
       "status": {
         "tone": "warn",
-        "text": "4.31 per pack, 8.62 in total. Pay until Fri 18 Dec, 20:00 to say yes. No answer means no."
+        "text": "4.09 ₾ per pack, 8.18 ₾ in total. Pay until today, Fri 18 Dec, 20:00 to say yes. No answer means no."
       },
       "product": {
         "id": 19,
@@ -68,7 +73,11 @@
         "unit": "pack",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Pack of 10, medium or large"
+        "accept": "Pack of 10, medium or large",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "eggs",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -76,6 +85,7 @@
       "amount": 2.000,
       "maxPrice": null,
       "autoBuy": false,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -83,14 +93,14 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "nz7t442ufy",
+        "code": "sh7uka5vef",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
         "endsAt": "2026-12-17T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 4.31
+          "price": 4.09
         }
       },
       "orderId": null,
@@ -111,11 +121,11 @@
   ],
   "active": [
     {
-      "id": 267,
+      "id": 268,
       "state": "ordered",
       "status": {
-        "tone": "good",
-        "text": "Ordered. 4.56 paid. Kartli Fields brings it on Wed 16 Dec at the pickup point."
+        "tone": "warn",
+        "text": "Ready for pickup. Collect by today, Fri 18 Dec, 20:00. After that the money is not returned."
       },
       "product": {
         "id": 15,
@@ -124,7 +134,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "Red or green, sweet, 6 cm or larger"
+        "accept": "Red or green, sweet, 6 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -132,21 +146,22 @@
       "amount": 2.000,
       "maxPrice": 2.60,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-02-02T05:00:00Z",
       "subscription": null,
       "group": {
-        "code": "9n4jpixes5",
+        "code": "8cu57ktm5f",
         "state": "ordered",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
         "endsAt": "2026-12-10T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 2.28
+          "price": 2.17
         }
       },
-      "orderId": 246,
+      "orderId": 243,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -162,11 +177,11 @@
       }
     },
     {
-      "id": 273,
+      "id": 274,
       "state": "yes",
       "status": {
         "tone": "good",
-        "text": "You said yes. 2.80 is held on your test card, not taken. You can change to no until Fri 18 Dec, 20:00; the hold is then let go."
+        "text": "We said yes for you at 1.33 ₾ (your highest 1.80 ₾). 2.66 ₾ is held on your test card, not taken. You can change to no until today, Fri 18 Dec, 20:00; the hold is then let go."
       },
       "product": {
         "id": 1,
@@ -175,7 +190,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -183,6 +202,7 @@
       "amount": 2.000,
       "maxPrice": 1.80,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -190,17 +210,17 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "itjxdjarja",
+        "code": "ukv57imsyi",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
         "endsAt": "2026-12-17T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 1.40
+          "price": 1.33
         }
       },
-      "orderId": 255,
+      "orderId": 251,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -216,11 +236,11 @@
       }
     },
     {
-      "id": 274,
+      "id": 275,
       "state": "yes",
       "status": {
         "tone": "good",
-        "text": "You said yes. 2.81 is held on your test card, not taken. You can change to no until Fri 18 Dec, 20:00; the hold is then let go."
+        "text": "We said yes for you at 2.67 ₾ (your highest 3.50 ₾). 2.67 ₾ is held on your test card, not taken. You can change to no until today, Fri 18 Dec, 20:00; the hold is then let go."
       },
       "product": {
         "id": 2,
@@ -229,7 +249,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
+        "accept": "Long or round grain, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -237,6 +261,7 @@
       "amount": 1.000,
       "maxPrice": 3.50,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -244,17 +269,17 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "ma83amfqe5",
+        "code": "9xdfja4haj",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
         "endsAt": "2026-12-17T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 2.81
+          "price": 2.67
         }
       },
-      "orderId": 257,
+      "orderId": 252,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -270,11 +295,11 @@
       }
     },
     {
-      "id": 277,
+      "id": 278,
       "state": "yes",
       "status": {
         "tone": "good",
-        "text": "You said yes. 2.02 is held on your test card, not taken. You can change to no until Fri 18 Dec, 20:00; the hold is then let go."
+        "text": "We said yes for you at 1.91 ₾ (your highest 2.50 ₾). 1.91 ₾ is held on your test card, not taken. You can change to no until today, Fri 18 Dec, 20:00; the hold is then let go."
       },
       "product": {
         "id": 4,
@@ -283,7 +308,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "White, 1 kg bags"
+        "accept": "White, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -291,6 +320,7 @@
       "amount": 1.000,
       "maxPrice": 2.50,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -298,17 +328,17 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "jrjg377f7d",
+        "code": "a8xunk96bi",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
         "endsAt": "2026-12-17T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 2.02
+          "price": 1.91
         }
       },
-      "orderId": 260,
+      "orderId": 255,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -324,11 +354,11 @@
       }
     },
     {
-      "id": 219,
+      "id": 226,
       "state": "ordered",
       "status": {
         "tone": "good",
-        "text": "Ordered. 1319.12 paid. Bright Screen House brings it on Wed 23 Dec, 17–20."
+        "text": "Ordered. 1,253.16 ₾ paid. Bright Screen House brings it: Wed 23 Dec, 17–20 at your door."
       },
       "product": {
         "id": 38,
@@ -337,7 +367,11 @@
         "unit": "piece",
         "smallest": 1.000,
         "most": 2.000,
-        "accept": "4K, smart, 2 years guarantee"
+        "accept": "4K, smart, 2 years guarantee",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "electronics",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -345,21 +379,22 @@
       "amount": 1.000,
       "maxPrice": 1600.00,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-01-24T06:00:00Z",
       "subscription": null,
       "group": {
-        "code": "qms2v8f4es",
+        "code": "b2qt9hefib",
         "state": "ordered",
         "day": "2026-12-23",
         "closesAt": "2026-12-10T16:00:00Z",
         "endsAt": "2026-12-10T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 1319.12
+          "price": 1253.16
         }
       },
-      "orderId": 240,
+      "orderId": 238,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -375,11 +410,11 @@
       }
     },
     {
-      "id": 315,
+      "id": 316,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 1.80. You then have 24 hours to change it. Otherwise we ask you."
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 1.80 ₾. You then have 24 hours to change it. Otherwise we ask you."
       },
       "product": {
         "id": 1,
@@ -388,7 +423,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -396,6 +435,7 @@
       "amount": 2.000,
       "maxPrice": 1.80,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -403,7 +443,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "a9sig5vrx6",
+        "code": "7h3pxs3mcg",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -411,7 +451,8 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 1.36 ₾ per kg (Thu 3 Dec)"
         }
       },
       "orderId": null,
@@ -430,11 +471,11 @@
       }
     },
     {
-      "id": 321,
+      "id": 322,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 7.50. You then have 24 hours to change it. Otherwise we ask you."
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 7.50 ₾. You then have 24 hours to change it. Otherwise we ask you."
       },
       "product": {
         "id": 26,
@@ -443,7 +484,11 @@
         "unit": "l",
         "smallest": 1.000,
         "most": 10.000,
-        "accept": "Any scent, 0.5 l to 1 l bottles"
+        "accept": "Any scent, 0.5 l to 1 l bottles",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "cleaning",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -451,6 +496,7 @@
       "amount": 1.000,
       "maxPrice": 7.50,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -458,7 +504,7 @@
         "name": "Cleaning"
       },
       "group": {
-        "code": "whxj3cf7ea",
+        "code": "79n8y36k6h",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -466,7 +512,435 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 5.86 ₾ per l (Thu 26 Nov)"
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    },
+    {
+      "id": 319,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "You are not bound. The auction ends Thu 24 Dec, 20:00 (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you."
+      },
+      "product": {
+        "id": 19,
+        "name": "Eggs",
+        "category": "dairyBreakfast",
+        "unit": "pack",
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Pack of 10, medium or large",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "eggs",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 2.000,
+      "maxPrice": null,
+      "autoBuy": false,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 2,
+        "name": "Family basics"
+      },
+      "group": {
+        "code": "df4k2uhqrx",
+        "state": "open",
+        "day": "2026-12-30",
+        "closesAt": "2026-12-24T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-22T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 4.09 ₾ per pack (Thu 10 Dec)"
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    },
+    {
+      "id": 323,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 8.00 ₾. You then have 24 hours to change it. Otherwise we ask you."
+      },
+      "product": {
+        "id": 27,
+        "name": "Floor cleaner",
+        "category": "cleaning",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 10.000,
+        "accept": "For tiles and wood",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "cleaning",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 1.000,
+      "maxPrice": 8.00,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 3,
+        "name": "Cleaning"
+      },
+      "group": {
+        "code": "4ucgrycrd3",
+        "state": "open",
+        "day": "2026-12-30",
+        "closesAt": "2026-12-24T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-22T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 6.37 ₾ per l (Thu 19 Nov)"
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    },
+    {
+      "id": 315,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "You are not bound. The auction ends Thu 24 Dec, 20:00 (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you."
+      },
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 4.000,
+      "maxPrice": null,
+      "autoBuy": false,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 2,
+        "name": "Family basics"
+      },
+      "group": {
+        "code": "tbk8szni4h",
+        "state": "open",
+        "day": "2026-12-30",
+        "closesAt": "2026-12-24T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-22T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 2.84 ₾ per l (Thu 10 Dec)"
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    },
+    {
+      "id": 314,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 2.00 ₾. You then have 24 hours to change it. Otherwise we ask you."
+      },
+      "product": {
+        "id": 10,
+        "name": "Onions",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Yellow, dry, 5 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 2.000,
+      "maxPrice": 2.00,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 1,
+        "name": "My 2-week list"
+      },
+      "group": {
+        "code": "5p9avat27u",
+        "state": "open",
+        "day": "2026-12-30",
+        "closesAt": "2026-12-24T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-22T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 1.24 ₾ per kg (Thu 10 Dec)"
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    },
+    {
+      "id": 313,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 1.60 ₾. You then have 24 hours to change it. Otherwise we ask you."
+      },
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 10.000,
+      "maxPrice": 1.60,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 1,
+        "name": "My 2-week list"
+      },
+      "group": {
+        "code": "kthbe5b9um",
+        "state": "open",
+        "day": "2026-12-30",
+        "closesAt": "2026-12-24T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-22T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 1.53 ₾ per kg (Thu 3 Dec)"
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    },
+    {
+      "id": 317,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 3.50 ₾. You then have 24 hours to change it. Otherwise we ask you."
+      },
+      "product": {
+        "id": 2,
+        "name": "Rice",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Long or round grain, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 1.000,
+      "maxPrice": 3.50,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 2,
+        "name": "Family basics"
+      },
+      "group": {
+        "code": "hqvfkyucjh",
+        "state": "open",
+        "day": "2026-12-30",
+        "closesAt": "2026-12-24T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-22T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 2.72 ₾ per kg (Thu 22 Oct)"
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    },
+    {
+      "id": 320,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 2.50 ₾. You then have 24 hours to change it. Otherwise we ask you."
+      },
+      "product": {
+        "id": 4,
+        "name": "Sugar",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "White, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 1.000,
+      "maxPrice": 2.50,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 2,
+        "name": "Family basics"
+      },
+      "group": {
+        "code": "rceymavn6a",
+        "state": "open",
+        "day": "2026-12-30",
+        "closesAt": "2026-12-24T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-22T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 1.95 ₾ per kg (Thu 15 Oct)"
         }
       },
       "orderId": null,
@@ -492,398 +966,17 @@
         "text": "You are not bound. The auction ends Thu 24 Dec, 20:00 (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you."
       },
       "product": {
-        "id": 19,
-        "name": "Eggs",
-        "category": "dairyBreakfast",
-        "unit": "pack",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Pack of 10, medium or large"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 2.000,
-      "maxPrice": null,
-      "autoBuy": false,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 2,
-        "name": "Family basics"
-      },
-      "group": {
-        "code": "fm9qwvhvq6",
-        "state": "open",
-        "day": "2026-12-30",
-        "closesAt": "2026-12-24T16:00:00Z",
-        "endsAt": null,
-        "price": {
-          "kind": "none",
-          "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
-        }
-      },
-      "orderId": null,
-      "endReason": null,
-      "endText": null,
-      "endedAt": null,
-      "can": {
-        "change": true,
-        "limits": true,
-        "lower": false,
-        "leave": true,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 322,
-      "state": "inGroup",
-      "status": {
-        "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 8.00. You then have 24 hours to change it. Otherwise we ask you."
-      },
-      "product": {
-        "id": 27,
-        "name": "Floor cleaner",
-        "category": "cleaning",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 10.000,
-        "accept": "For tiles and wood"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 1.000,
-      "maxPrice": 8.00,
-      "autoBuy": true,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 3,
-        "name": "Cleaning"
-      },
-      "group": {
-        "code": "vsuj32qx97",
-        "state": "open",
-        "day": "2026-12-30",
-        "closesAt": "2026-12-24T16:00:00Z",
-        "endsAt": null,
-        "price": {
-          "kind": "none",
-          "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
-        }
-      },
-      "orderId": null,
-      "endReason": null,
-      "endText": null,
-      "endedAt": null,
-      "can": {
-        "change": true,
-        "limits": true,
-        "lower": false,
-        "leave": true,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 314,
-      "state": "inGroup",
-      "status": {
-        "tone": "neutral",
-        "text": "You are not bound. The auction ends Thu 24 Dec, 20:00 (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you."
-      },
-      "product": {
-        "id": 18,
-        "name": "Milk",
-        "category": "dairyBreakfast",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 4.000,
-      "maxPrice": null,
-      "autoBuy": false,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 2,
-        "name": "Family basics"
-      },
-      "group": {
-        "code": "e3sv7v3gz5",
-        "state": "open",
-        "day": "2026-12-30",
-        "closesAt": "2026-12-24T16:00:00Z",
-        "endsAt": null,
-        "price": {
-          "kind": "none",
-          "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
-        }
-      },
-      "orderId": null,
-      "endReason": null,
-      "endText": null,
-      "endedAt": null,
-      "can": {
-        "change": true,
-        "limits": true,
-        "lower": false,
-        "leave": true,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 313,
-      "state": "inGroup",
-      "status": {
-        "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 2.00. You then have 24 hours to change it. Otherwise we ask you."
-      },
-      "product": {
-        "id": 10,
-        "name": "Onions",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "Yellow, dry, 5 cm or larger"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 2.000,
-      "maxPrice": 2.00,
-      "autoBuy": true,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 1,
-        "name": "My 2-week list"
-      },
-      "group": {
-        "code": "3sxqanr43h",
-        "state": "open",
-        "day": "2026-12-30",
-        "closesAt": "2026-12-24T16:00:00Z",
-        "endsAt": null,
-        "price": {
-          "kind": "none",
-          "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
-        }
-      },
-      "orderId": null,
-      "endReason": null,
-      "endText": null,
-      "endedAt": null,
-      "can": {
-        "change": true,
-        "limits": true,
-        "lower": false,
-        "leave": true,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 312,
-      "state": "inGroup",
-      "status": {
-        "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 1.60. You then have 24 hours to change it. Otherwise we ask you."
-      },
-      "product": {
-        "id": 9,
-        "name": "Potatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 10.000,
-      "maxPrice": 1.60,
-      "autoBuy": true,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 1,
-        "name": "My 2-week list"
-      },
-      "group": {
-        "code": "nxmxdru3xz",
-        "state": "open",
-        "day": "2026-12-30",
-        "closesAt": "2026-12-24T16:00:00Z",
-        "endsAt": null,
-        "price": {
-          "kind": "none",
-          "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
-        }
-      },
-      "orderId": null,
-      "endReason": null,
-      "endText": null,
-      "endedAt": null,
-      "can": {
-        "change": true,
-        "limits": true,
-        "lower": false,
-        "leave": true,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 316,
-      "state": "inGroup",
-      "status": {
-        "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 3.50. You then have 24 hours to change it. Otherwise we ask you."
-      },
-      "product": {
-        "id": 2,
-        "name": "Rice",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 1.000,
-      "maxPrice": 3.50,
-      "autoBuy": true,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 2,
-        "name": "Family basics"
-      },
-      "group": {
-        "code": "9tydtjp649",
-        "state": "open",
-        "day": "2026-12-30",
-        "closesAt": "2026-12-24T16:00:00Z",
-        "endsAt": null,
-        "price": {
-          "kind": "none",
-          "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
-        }
-      },
-      "orderId": null,
-      "endReason": null,
-      "endText": null,
-      "endedAt": null,
-      "can": {
-        "change": true,
-        "limits": true,
-        "lower": false,
-        "leave": true,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 319,
-      "state": "inGroup",
-      "status": {
-        "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 2.50. You then have 24 hours to change it. Otherwise we ask you."
-      },
-      "product": {
-        "id": 4,
-        "name": "Sugar",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "White, 1 kg bags"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 1.000,
-      "maxPrice": 2.50,
-      "autoBuy": true,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 2,
-        "name": "Family basics"
-      },
-      "group": {
-        "code": "chdk9gk6aq",
-        "state": "open",
-        "day": "2026-12-30",
-        "closesAt": "2026-12-24T16:00:00Z",
-        "endsAt": null,
-        "price": {
-          "kind": "none",
-          "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
-        }
-      },
-      "orderId": null,
-      "endReason": null,
-      "endText": null,
-      "endedAt": null,
-      "can": {
-        "change": true,
-        "limits": true,
-        "lower": false,
-        "leave": true,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 317,
-      "state": "inGroup",
-      "status": {
-        "tone": "neutral",
-        "text": "You are not bound. The auction ends Thu 24 Dec, 20:00 (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you."
-      },
-      "product": {
         "id": 3,
         "name": "Sunflower oil",
         "category": "foodBasics",
         "unit": "l",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Refined, 1 l bottles"
+        "accept": "Refined, 1 l bottles",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -891,6 +984,7 @@
       "amount": 1.000,
       "maxPrice": null,
       "autoBuy": false,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -898,7 +992,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "c56xc9k6jn",
+        "code": "amwx6rie5j",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -906,7 +1000,8 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": null
         }
       },
       "orderId": null,
@@ -925,11 +1020,11 @@
       }
     },
     {
-      "id": 323,
+      "id": 324,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 10.50. You then have 24 hours to change it. Otherwise we ask you."
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 10.50 ₾. You then have 24 hours to change it. Otherwise we ask you."
       },
       "product": {
         "id": 28,
@@ -938,7 +1033,11 @@
         "unit": "pack",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Pack of 8 rolls, 2 or 3 layers"
+        "accept": "Pack of 8 rolls, 2 or 3 layers",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "cleaning",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -946,6 +1045,7 @@
       "amount": 1.000,
       "maxPrice": 10.50,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -953,7 +1053,7 @@
         "name": "Cleaning"
       },
       "group": {
-        "code": "2k6ry4yy2h",
+        "code": "zcqdxmzjsd",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -961,7 +1061,8 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 8.33 ₾ per pack (Thu 12 Nov)"
         }
       },
       "orderId": null,
@@ -980,11 +1081,11 @@
       }
     },
     {
-      "id": 320,
+      "id": 321,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 34.00. You then have 24 hours to change it. Otherwise we ask you."
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 34.00 ₾. You then have 24 hours to change it. Otherwise we ask you."
       },
       "product": {
         "id": 25,
@@ -993,7 +1094,11 @@
         "unit": "pack",
         "smallest": 1.000,
         "most": 10.000,
-        "accept": "Pack of 3 kg, for white and colours"
+        "accept": "Pack of 3 kg, for white and colours",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "cleaning",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -1001,6 +1106,7 @@
       "amount": 1.000,
       "maxPrice": 34.00,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1008,7 +1114,7 @@
         "name": "Cleaning"
       },
       "group": {
-        "code": "eywntii2ua",
+        "code": "w787q7qnzg",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -1016,7 +1122,8 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 27.20 ₾ per pack (Thu 3 Dec)"
         }
       },
       "orderId": null,
@@ -1037,7 +1144,7 @@
   ],
   "ended": [
     {
-      "id": 275,
+      "id": 276,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -1050,7 +1157,11 @@
         "unit": "l",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Refined, 1 l bottles"
+        "accept": "Refined, 1 l bottles",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -1058,6 +1169,7 @@
       "amount": 1.000,
       "maxPrice": null,
       "autoBuy": false,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1065,7 +1177,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "6ncrsz2f7e",
+        "code": "5drrec43i3",
         "state": "stopped",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
@@ -1073,7 +1185,8 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-15T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 15 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 15 Dec, 20:00.",
+          "lastRound": null
         }
       },
       "orderId": null,
@@ -1092,7 +1205,7 @@
       }
     },
     {
-      "id": 262,
+      "id": 263,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1105,7 +1218,11 @@
         "unit": "pack",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Pack of 10, medium or large"
+        "accept": "Pack of 10, medium or large",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "eggs",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -1113,6 +1230,7 @@
       "amount": 2.000,
       "maxPrice": null,
       "autoBuy": false,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1120,17 +1238,76 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "kx46jpt3w3",
+        "code": "k45b5m52ds",
         "state": "ordered",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
         "endsAt": "2026-12-10T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 4.31
+          "price": 4.09
         }
       },
-      "orderId": 254,
+      "orderId": 248,
+      "endReason": null,
+      "endText": null,
+      "endedAt": "2026-12-16T14:00:00Z",
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    },
+    {
+      "id": 259,
+      "state": "received",
+      "status": {
+        "tone": "good",
+        "text": "Received"
+      },
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 4.000,
+      "maxPrice": null,
+      "autoBuy": false,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 2,
+        "name": "Family basics"
+      },
+      "group": {
+        "code": "52netsbz8q",
+        "state": "ordered",
+        "day": "2026-12-16",
+        "closesAt": "2026-12-10T16:00:00Z",
+        "endsAt": "2026-12-10T16:00:00Z",
+        "price": {
+          "kind": "final",
+          "price": 2.84
+        }
+      },
+      "orderId": 249,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-16T14:00:00Z",
@@ -1153,67 +1330,17 @@
         "text": "Received"
       },
       "product": {
-        "id": 18,
-        "name": "Milk",
-        "category": "dairyBreakfast",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 4.000,
-      "maxPrice": null,
-      "autoBuy": false,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 2,
-        "name": "Family basics"
-      },
-      "group": {
-        "code": "mdwzks8e97",
-        "state": "ordered",
-        "day": "2026-12-16",
-        "closesAt": "2026-12-10T16:00:00Z",
-        "endsAt": "2026-12-10T16:00:00Z",
-        "price": {
-          "kind": "final",
-          "price": 2.99
-        }
-      },
-      "orderId": 253,
-      "endReason": null,
-      "endText": null,
-      "endedAt": "2026-12-16T14:00:00Z",
-      "can": {
-        "change": false,
-        "limits": false,
-        "lower": false,
-        "leave": false,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 257,
-      "state": "received",
-      "status": {
-        "tone": "good",
-        "text": "Received"
-      },
-      "product": {
         "id": 10,
         "name": "Onions",
         "category": "freshProduce",
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "Yellow, dry, 5 cm or larger"
+        "accept": "Yellow, dry, 5 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -1221,6 +1348,7 @@
       "amount": 2.000,
       "maxPrice": 2.00,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1228,17 +1356,17 @@
         "name": "My 2-week list"
       },
       "group": {
-        "code": "mgng4jbbrs",
+        "code": "tggizuwr3v",
         "state": "ordered",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
         "endsAt": "2026-12-10T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 1.32
+          "price": 1.24
         }
       },
-      "orderId": 242,
+      "orderId": 239,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-16T14:00:00Z",
@@ -1254,61 +1382,7 @@
       }
     },
     {
-      "id": 256,
-      "state": "received",
-      "status": {
-        "tone": "good",
-        "text": "Received"
-      },
-      "product": {
-        "id": 9,
-        "name": "Potatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 10.000,
-      "maxPrice": 1.60,
-      "autoBuy": true,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 1,
-        "name": "My 2-week list"
-      },
-      "group": {
-        "code": "4vse6zw4ra",
-        "state": "ordered",
-        "day": "2026-12-16",
-        "closesAt": "2026-12-10T16:00:00Z",
-        "endsAt": "2026-12-10T16:00:00Z",
-        "price": {
-          "kind": "final",
-          "price": 1.40
-        }
-      },
-      "orderId": 241,
-      "endReason": null,
-      "endText": null,
-      "endedAt": "2026-12-16T14:00:00Z",
-      "can": {
-        "change": false,
-        "limits": false,
-        "lower": false,
-        "leave": false,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 263,
+      "id": 264,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -1321,7 +1395,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "White, 1 kg bags"
+        "accept": "White, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -1329,6 +1407,7 @@
       "amount": 1.000,
       "maxPrice": 2.50,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1336,7 +1415,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "pde9sqdxbx",
+        "code": "pft5qi8p54",
         "state": "stopped",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1344,7 +1423,69 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-08T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 8 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 8 Dec, 20:00.",
+          "lastRound": null
+        }
+      },
+      "orderId": null,
+      "endReason": "groupStopped",
+      "endText": "The group stopped. No supplier made a bid. You owe nothing.",
+      "endedAt": "2026-12-10T16:00:00Z",
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": true
+      }
+    },
+    {
+      "id": 262,
+      "state": "ended",
+      "status": {
+        "tone": "neutral",
+        "text": "The group stopped. No supplier made a bid. You owe nothing."
+      },
+      "product": {
+        "id": 3,
+        "name": "Sunflower oil",
+        "category": "foodBasics",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Refined, 1 l bottles",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 1.000,
+      "maxPrice": null,
+      "autoBuy": false,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 2,
+        "name": "Family basics"
+      },
+      "group": {
+        "code": "9f66pwqff7",
+        "state": "stopped",
+        "day": "2026-12-16",
+        "closesAt": "2026-12-10T16:00:00Z",
+        "endsAt": "2026-12-10T16:00:00Z",
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-08T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 8 Dec, 20:00.",
+          "lastRound": null
         }
       },
       "orderId": null,
@@ -1370,20 +1511,25 @@
         "text": "The group stopped. No supplier made a bid. You owe nothing."
       },
       "product": {
-        "id": 3,
-        "name": "Sunflower oil",
+        "id": 2,
+        "name": "Rice",
         "category": "foodBasics",
-        "unit": "l",
+        "unit": "kg",
         "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Refined, 1 l bottles"
+        "most": 30.000,
+        "accept": "Long or round grain, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 1.000,
-      "maxPrice": null,
-      "autoBuy": false,
+      "maxPrice": 3.50,
+      "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1391,7 +1537,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "pzxsaq2pz9",
+        "code": "9n5c5ys6xn",
         "state": "stopped",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1399,7 +1545,8 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-08T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 8 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 8 Dec, 20:00.",
+          "lastRound": null
         }
       },
       "orderId": null,
@@ -1425,20 +1572,25 @@
         "text": "The group stopped. No supplier made a bid. You owe nothing."
       },
       "product": {
-        "id": 2,
-        "name": "Rice",
+        "id": 1,
+        "name": "Bread flour",
         "category": "foodBasics",
         "unit": "kg",
         "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
+        "most": 50.000,
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
-      "amount": 1.000,
-      "maxPrice": 3.50,
+      "amount": 2.000,
+      "maxPrice": 1.80,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1446,7 +1598,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "vvuqv4a5hz",
+        "code": "5pksc8hsyf",
         "state": "stopped",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1454,7 +1606,8 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-08T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 8 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 8 Dec, 20:00.",
+          "lastRound": null
         }
       },
       "orderId": null,
@@ -1473,35 +1626,40 @@
       }
     },
     {
-      "id": 259,
+      "id": 257,
       "state": "ended",
       "status": {
         "tone": "neutral",
         "text": "The group stopped. No supplier made a bid. You owe nothing."
       },
       "product": {
-        "id": 1,
-        "name": "Bread flour",
-        "category": "foodBasics",
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
         "unit": "kg",
         "smallest": 1.000,
-        "most": 50.000,
-        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
-      "amount": 2.000,
-      "maxPrice": 1.80,
+      "amount": 10.000,
+      "maxPrice": 1.60,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
-        "id": 2,
-        "name": "Family basics"
+        "id": 1,
+        "name": "My 2-week list"
       },
       "group": {
-        "code": "qndd5ueha9",
+        "code": "ddr2j5q7dk",
         "state": "stopped",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1509,7 +1667,8 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-08T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 8 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 8 Dec, 20:00.",
+          "lastRound": null
         }
       },
       "orderId": null,
@@ -1535,67 +1694,17 @@
         "text": "Received"
       },
       "product": {
-        "id": 4,
-        "name": "Sugar",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "White, 1 kg bags"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 1.000,
-      "maxPrice": 2.50,
-      "autoBuy": true,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 2,
-        "name": "Family basics"
-      },
-      "group": {
-        "code": "395msec4bx",
-        "state": "done",
-        "day": "2026-12-09",
-        "closesAt": "2026-12-03T16:00:00Z",
-        "endsAt": "2026-12-03T16:00:00Z",
-        "price": {
-          "kind": "final",
-          "price": 2.02
-        }
-      },
-      "orderId": 226,
-      "endReason": null,
-      "endText": null,
-      "endedAt": "2026-12-09T14:00:00Z",
-      "can": {
-        "change": false,
-        "limits": false,
-        "lower": false,
-        "leave": false,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 254,
-      "state": "received",
-      "status": {
-        "tone": "good",
-        "text": "Received"
-      },
-      "product": {
         "id": 19,
         "name": "Eggs",
         "category": "dairyBreakfast",
         "unit": "pack",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Pack of 10, medium or large"
+        "accept": "Pack of 10, medium or large",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "eggs",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -1603,6 +1712,7 @@
       "amount": 2.000,
       "maxPrice": null,
       "autoBuy": false,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1610,71 +1720,17 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "8e9x9fg4rw",
+        "code": "nfqjptdtrs",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
         "endsAt": "2026-12-03T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 4.31
+          "price": 4.09
         }
       },
-      "orderId": 227,
-      "endReason": null,
-      "endText": null,
-      "endedAt": "2026-12-09T14:00:00Z",
-      "can": {
-        "change": false,
-        "limits": false,
-        "lower": false,
-        "leave": false,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 253,
-      "state": "received",
-      "status": {
-        "tone": "good",
-        "text": "Received"
-      },
-      "product": {
-        "id": 3,
-        "name": "Sunflower oil",
-        "category": "foodBasics",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Refined, 1 l bottles"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 1.000,
-      "maxPrice": null,
-      "autoBuy": false,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 2,
-        "name": "Family basics"
-      },
-      "group": {
-        "code": "9pza9g9dhu",
-        "state": "done",
-        "day": "2026-12-09",
-        "closesAt": "2026-12-03T16:00:00Z",
-        "endsAt": "2026-12-03T16:00:00Z",
-        "price": {
-          "kind": "final",
-          "price": 4.75
-        }
-      },
-      "orderId": 228,
+      "orderId": 226,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1697,20 +1753,25 @@
         "text": "Received"
       },
       "product": {
-        "id": 2,
-        "name": "Rice",
+        "id": 1,
+        "name": "Bread flour",
         "category": "foodBasics",
         "unit": "kg",
         "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
+        "most": 50.000,
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
-      "amount": 1.000,
-      "maxPrice": 3.50,
+      "amount": 2.000,
+      "maxPrice": 1.80,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1718,17 +1779,17 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "wmk8p4xqun",
+        "code": "2csza6f2cs",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
         "endsAt": "2026-12-03T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 2.81
+          "price": 1.36
         }
       },
-      "orderId": 225,
+      "orderId": 223,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1751,67 +1812,17 @@
         "text": "Received"
       },
       "product": {
-        "id": 1,
-        "name": "Bread flour",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 2.000,
-      "maxPrice": 1.80,
-      "autoBuy": true,
-      "neededBy": null,
-      "lastsUntil": null,
-      "subscription": {
-        "id": 2,
-        "name": "Family basics"
-      },
-      "group": {
-        "code": "rpdr65hbwg",
-        "state": "done",
-        "day": "2026-12-09",
-        "closesAt": "2026-12-03T16:00:00Z",
-        "endsAt": "2026-12-03T16:00:00Z",
-        "price": {
-          "kind": "final",
-          "price": 1.36
-        }
-      },
-      "orderId": 222,
-      "endReason": null,
-      "endText": null,
-      "endedAt": "2026-12-09T14:00:00Z",
-      "can": {
-        "change": false,
-        "limits": false,
-        "lower": false,
-        "leave": false,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 250,
-      "state": "received",
-      "status": {
-        "tone": "good",
-        "text": "Received"
-      },
-      "product": {
         "id": 18,
         "name": "Milk",
         "category": "dairyBreakfast",
         "unit": "l",
         "smallest": 1.000,
         "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -1819,6 +1830,7 @@
       "amount": 4.000,
       "maxPrice": null,
       "autoBuy": false,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -1826,7 +1838,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "3h4ge79kh9",
+        "code": "fj7n6wbu5z",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -1836,7 +1848,7 @@
           "price": 2.89
         }
       },
-      "orderId": 229,
+      "orderId": 227,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1852,7 +1864,7 @@
       }
     },
     {
-      "id": 241,
+      "id": 242,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1865,7 +1877,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -1873,11 +1889,12 @@
       "amount": 1.000,
       "maxPrice": 1.60,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-01-25T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "rpdr65hbwg",
+        "code": "2csza6f2cs",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -1887,7 +1904,7 @@
           "price": 1.36
         }
       },
-      "orderId": 220,
+      "orderId": 221,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1903,42 +1920,47 @@
       }
     },
     {
-      "id": 230,
+      "id": 231,
       "state": "received",
       "status": {
         "tone": "good",
         "text": "Received"
       },
       "product": {
-        "id": 18,
-        "name": "Milk",
-        "category": "dairyBreakfast",
-        "unit": "l",
-        "smallest": 1.000,
+        "id": 11,
+        "name": "Tomatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
         "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+        "accept": "Ripe and firm, any red kind",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 2.000,
-      "maxPrice": 3.40,
+      "maxPrice": 4.20,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-01-25T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "3h4ge79kh9",
+        "code": "6z4dusnweh",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
         "endsAt": "2026-12-03T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 2.89
+          "price": 3.57
         }
       },
-      "orderId": 215,
+      "orderId": 216,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1951,6 +1973,189 @@
         "pay": false,
         "sayNo": false,
         "wishAgain": false
+      }
+    },
+    {
+      "id": 256,
+      "state": "ended",
+      "status": {
+        "tone": "neutral",
+        "text": "The group stopped. No supplier made a bid. You owe nothing."
+      },
+      "product": {
+        "id": 4,
+        "name": "Sugar",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "White, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 1.000,
+      "maxPrice": 2.50,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 2,
+        "name": "Family basics"
+      },
+      "group": {
+        "code": "vfmmpfv73h",
+        "state": "stopped",
+        "day": "2026-12-09",
+        "closesAt": "2026-12-03T16:00:00Z",
+        "endsAt": "2026-12-03T16:00:00Z",
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-01T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 1 Dec, 20:00.",
+          "lastRound": null
+        }
+      },
+      "orderId": null,
+      "endReason": "groupStopped",
+      "endText": "The group stopped. No supplier made a bid. You owe nothing.",
+      "endedAt": "2026-12-03T16:00:00Z",
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": true
+      }
+    },
+    {
+      "id": 254,
+      "state": "ended",
+      "status": {
+        "tone": "neutral",
+        "text": "The group stopped. No supplier made a bid. You owe nothing."
+      },
+      "product": {
+        "id": 3,
+        "name": "Sunflower oil",
+        "category": "foodBasics",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Refined, 1 l bottles",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 1.000,
+      "maxPrice": null,
+      "autoBuy": false,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 2,
+        "name": "Family basics"
+      },
+      "group": {
+        "code": "vbgqwqd6cw",
+        "state": "stopped",
+        "day": "2026-12-09",
+        "closesAt": "2026-12-03T16:00:00Z",
+        "endsAt": "2026-12-03T16:00:00Z",
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-01T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 1 Dec, 20:00.",
+          "lastRound": null
+        }
+      },
+      "orderId": null,
+      "endReason": "groupStopped",
+      "endText": "The group stopped. No supplier made a bid. You owe nothing.",
+      "endedAt": "2026-12-03T16:00:00Z",
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": true
+      }
+    },
+    {
+      "id": 253,
+      "state": "ended",
+      "status": {
+        "tone": "neutral",
+        "text": "The group stopped. No supplier made a bid. You owe nothing."
+      },
+      "product": {
+        "id": 2,
+        "name": "Rice",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Long or round grain, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 1.000,
+      "maxPrice": 3.50,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 2,
+        "name": "Family basics"
+      },
+      "group": {
+        "code": "yjkb7fwa4q",
+        "state": "stopped",
+        "day": "2026-12-09",
+        "closesAt": "2026-12-03T16:00:00Z",
+        "endsAt": "2026-12-03T16:00:00Z",
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-01T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 1 Dec, 20:00.",
+          "lastRound": null
+        }
+      },
+      "orderId": null,
+      "endReason": "groupStopped",
+      "endText": "The group stopped. No supplier made a bid. You owe nothing.",
+      "endedAt": "2026-12-03T16:00:00Z",
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": true
       }
     },
     {
@@ -1961,86 +2166,40 @@
         "text": "Received"
       },
       "product": {
-        "id": 9,
-        "name": "Potatoes",
-        "category": "freshProduce",
+        "id": 35,
+        "name": "Cat food",
+        "category": "pets",
         "unit": "kg",
         "smallest": 1.000,
-        "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
+        "most": 20.000,
+        "accept": "Dry, for grown cats",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "pets",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 3.000,
-      "maxPrice": 1.80,
+      "maxPrice": 9.50,
       "autoBuy": true,
-      "neededBy": null,
-      "lastsUntil": "2027-01-25T16:00:00Z",
-      "subscription": null,
-      "group": {
-        "code": "zc8pi9f5mm",
-        "state": "done",
-        "day": "2026-12-09",
-        "closesAt": "2026-12-03T16:00:00Z",
-        "endsAt": "2026-12-03T16:00:00Z",
-        "price": {
-          "kind": "final",
-          "price": 1.53
-        }
-      },
-      "orderId": 207,
-      "endReason": null,
-      "endText": null,
-      "endedAt": "2026-12-09T14:00:00Z",
-      "can": {
-        "change": false,
-        "limits": false,
-        "lower": false,
-        "leave": false,
-        "keep": false,
-        "pay": false,
-        "sayNo": false,
-        "wishAgain": false
-      }
-    },
-    {
-      "id": 210,
-      "state": "received",
-      "status": {
-        "tone": "good",
-        "text": "Received"
-      },
-      "product": {
-        "id": 26,
-        "name": "Dish soap",
-        "category": "cleaning",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 10.000,
-        "accept": "Any scent, 0.5 l to 1 l bottles"
-      },
-      "freeText": null,
-      "freeAmount": null,
-      "matchedFrom": null,
-      "amount": 1.000,
-      "maxPrice": 6.90,
-      "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-01-18T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "isrh7z9q8s",
+        "code": "yhk3iy9cb4",
         "state": "done",
         "day": "2026-12-02",
         "closesAt": "2026-11-26T16:00:00Z",
         "endsAt": "2026-11-26T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 5.86
+          "price": 8.07
         }
       },
-      "orderId": 192,
+      "orderId": 202,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-02T14:00:00Z",
@@ -2056,7 +2215,7 @@
       }
     },
     {
-      "id": 199,
+      "id": 211,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2069,19 +2228,24 @@
         "unit": "pack",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Pack of 10, medium or large"
+        "accept": "Pack of 10, medium or large",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "eggs",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
-      "amount": 2.000,
+      "amount": 1.000,
       "maxPrice": 4.90,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-01-18T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "x6ebft8xjt",
+        "code": "bb6dza4upj",
         "state": "done",
         "day": "2026-12-02",
         "closesAt": "2026-11-26T16:00:00Z",
@@ -2091,7 +2255,63 @@
           "price": 4.16
         }
       },
-      "orderId": 187,
+      "orderId": 195,
+      "endReason": null,
+      "endText": null,
+      "endedAt": "2026-12-02T14:00:00Z",
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false
+      }
+    },
+    {
+      "id": 200,
+      "state": "received",
+      "status": {
+        "tone": "good",
+        "text": "Received"
+      },
+      "product": {
+        "id": 10,
+        "name": "Onions",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Yellow, dry, 5 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 2.000,
+      "maxPrice": 1.50,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2027-01-18T16:00:00Z",
+      "subscription": null,
+      "group": {
+        "code": "h2rdbmexah",
+        "state": "done",
+        "day": "2026-12-02",
+        "closesAt": "2026-11-26T16:00:00Z",
+        "endsAt": "2026-11-26T16:00:00Z",
+        "price": {
+          "kind": "final",
+          "price": 1.27
+        }
+      },
+      "orderId": 188,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-02T14:00:00Z",
@@ -2114,38 +2334,43 @@
         "text": "Received"
       },
       "product": {
-        "id": 10,
-        "name": "Onions",
-        "category": "freshProduce",
-        "unit": "kg",
+        "id": 27,
+        "name": "Floor cleaner",
+        "category": "cleaning",
+        "unit": "l",
         "smallest": 1.000,
-        "most": 50.000,
-        "accept": "Yellow, dry, 5 cm or larger"
+        "most": 10.000,
+        "accept": "For tiles and wood",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "cleaning",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 3.000,
-      "maxPrice": 1.50,
+      "maxPrice": 7.50,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
-      "lastsUntil": "2027-01-18T16:00:00Z",
+      "lastsUntil": "2027-01-11T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "irwm2ji9nw",
+        "code": "j5ahdwqvbz",
         "state": "done",
-        "day": "2026-12-02",
-        "closesAt": "2026-11-26T16:00:00Z",
-        "endsAt": "2026-11-26T16:00:00Z",
+        "day": "2026-11-25",
+        "closesAt": "2026-11-19T16:00:00Z",
+        "endsAt": "2026-11-19T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 1.27
+          "price": 6.37
         }
       },
-      "orderId": 180,
+      "orderId": 170,
       "endReason": null,
       "endText": null,
-      "endedAt": "2026-12-02T14:00:00Z",
+      "endedAt": "2026-11-25T14:00:00Z",
       "can": {
         "change": false,
         "limits": false,
@@ -2165,35 +2390,40 @@
         "text": "Received"
       },
       "product": {
-        "id": 27,
-        "name": "Floor cleaner",
-        "category": "cleaning",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 10.000,
-        "accept": "For tiles and wood"
+        "id": 20,
+        "name": "Yoghurt",
+        "category": "dairyBreakfast",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 20.000,
+        "accept": "Plain, 2 to 4 % fat",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 1.000,
-      "maxPrice": 7.50,
+      "maxPrice": 4.60,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-01-11T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "e9nryzdrsg",
+        "code": "qzegc5ubep",
         "state": "done",
         "day": "2026-11-25",
         "closesAt": "2026-11-19T16:00:00Z",
         "endsAt": "2026-11-19T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 6.37
+          "price": 3.91
         }
       },
-      "orderId": 163,
+      "orderId": 166,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-25T14:00:00Z",
@@ -2216,35 +2446,40 @@
         "text": "Received"
       },
       "product": {
-        "id": 20,
-        "name": "Yoghurt",
-        "category": "dairyBreakfast",
+        "id": 13,
+        "name": "Carrots",
+        "category": "freshProduce",
         "unit": "kg",
-        "smallest": 0.500,
-        "most": 20.000,
-        "accept": "Plain, 2 to 4 % fat"
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Washed, without leaves",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 2.000,
-      "maxPrice": 4.60,
+      "maxPrice": 1.70,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-01-11T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "p2v99wjrgf",
+        "code": "ph6jb59zqi",
         "state": "done",
         "day": "2026-11-25",
         "closesAt": "2026-11-19T16:00:00Z",
         "endsAt": "2026-11-19T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 3.91
+          "price": 1.44
         }
       },
-      "orderId": 158,
+      "orderId": 159,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-25T14:00:00Z",
@@ -2267,38 +2502,43 @@
         "text": "Received"
       },
       "product": {
-        "id": 13,
-        "name": "Carrots",
-        "category": "freshProduce",
-        "unit": "kg",
+        "id": 28,
+        "name": "Toilet paper",
+        "category": "cleaning",
+        "unit": "pack",
         "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Washed, without leaves"
+        "most": 20.000,
+        "accept": "Pack of 8 rolls, 2 or 3 layers",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "cleaning",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 3.000,
-      "maxPrice": 1.70,
+      "maxPrice": 9.80,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
-      "lastsUntil": "2027-01-11T16:00:00Z",
+      "lastsUntil": "2027-01-04T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "ffj6ii23ay",
+        "code": "cx5j5h9uqn",
         "state": "done",
-        "day": "2026-11-25",
-        "closesAt": "2026-11-19T16:00:00Z",
-        "endsAt": "2026-11-19T16:00:00Z",
+        "day": "2026-11-18",
+        "closesAt": "2026-11-12T16:00:00Z",
+        "endsAt": "2026-11-12T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 1.44
+          "price": 8.33
         }
       },
-      "orderId": 150,
+      "orderId": 141,
       "endReason": null,
       "endText": null,
-      "endedAt": "2026-11-25T14:00:00Z",
+      "endedAt": "2026-11-18T14:00:00Z",
       "can": {
         "change": false,
         "limits": false,
@@ -2318,35 +2558,40 @@
         "text": "Received"
       },
       "product": {
-        "id": 28,
-        "name": "Toilet paper",
-        "category": "cleaning",
-        "unit": "pack",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Pack of 8 rolls, 2 or 3 layers"
+        "id": 21,
+        "name": "Cheese",
+        "category": "dairyBreakfast",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 10.000,
+        "accept": "Imeretian or similar, fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 1.000,
-      "maxPrice": 9.80,
+      "maxPrice": 16.50,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-01-04T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "n5iq3ecygf",
+        "code": "c5e9k6ryxr",
         "state": "done",
         "day": "2026-11-18",
         "closesAt": "2026-11-12T16:00:00Z",
         "endsAt": "2026-11-12T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 8.33
+          "price": 14.02
         }
       },
-      "orderId": 135,
+      "orderId": 137,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-18T14:00:00Z",
@@ -2369,32 +2614,37 @@
         "text": "Received"
       },
       "product": {
-        "id": 21,
-        "name": "Cheese",
-        "category": "dairyBreakfast",
+        "id": 14,
+        "name": "Cabbage",
+        "category": "freshProduce",
         "unit": "kg",
-        "smallest": 0.500,
-        "most": 10.000,
-        "accept": "Imeretian or similar, fresh"
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "White, 1 to 3 kg heads",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 2.000,
-      "maxPrice": 16.50,
+      "maxPrice": 1.20,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2027-01-04T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "zv4sww2tw9",
+        "code": "8bextbpxwi",
         "state": "done",
         "day": "2026-11-18",
         "closesAt": "2026-11-12T16:00:00Z",
         "endsAt": "2026-11-12T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 14.02
+          "price": 1.02
         }
       },
       "orderId": 130,
@@ -2420,38 +2670,43 @@
         "text": "Received"
       },
       "product": {
-        "id": 14,
-        "name": "Cabbage",
-        "category": "freshProduce",
+        "id": 8,
+        "name": "Red beans",
+        "category": "foodBasics",
         "unit": "kg",
         "smallest": 1.000,
-        "most": 40.000,
-        "accept": "White, 1 to 3 kg heads"
+        "most": 20.000,
+        "accept": "Dry, this year's harvest",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 3.000,
-      "maxPrice": 1.20,
+      "maxPrice": 5.80,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
-      "lastsUntil": "2027-01-04T16:00:00Z",
+      "lastsUntil": "2026-12-28T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "3zrp5cj2pe",
+        "code": "2cnx8u64tr",
         "state": "done",
-        "day": "2026-11-18",
-        "closesAt": "2026-11-12T16:00:00Z",
-        "endsAt": "2026-11-12T16:00:00Z",
+        "day": "2026-11-11",
+        "closesAt": "2026-11-05T16:00:00Z",
+        "endsAt": "2026-11-05T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 1.02
+          "price": 4.93
         }
       },
-      "orderId": 122,
+      "orderId": 117,
       "endReason": null,
       "endText": null,
-      "endedAt": "2026-11-18T14:00:00Z",
+      "endedAt": "2026-11-11T14:00:00Z",
       "can": {
         "change": false,
         "limits": false,
@@ -2471,35 +2726,40 @@
         "text": "Received"
       },
       "product": {
-        "id": 2,
-        "name": "Rice",
-        "category": "foodBasics",
+        "id": 16,
+        "name": "Lemons",
+        "category": "freshProduce",
         "unit": "kg",
-        "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
+        "smallest": 0.500,
+        "most": 10.000,
+        "accept": "Yellow and firm",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 1.000,
-      "maxPrice": 3.20,
+      "maxPrice": 4.80,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-12-28T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "67bv529xz7",
+        "code": "fijim2hgjj",
         "state": "done",
         "day": "2026-11-11",
         "closesAt": "2026-11-05T16:00:00Z",
         "endsAt": "2026-11-05T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 2.72
+          "price": 4.08
         }
       },
-      "orderId": 107,
+      "orderId": 113,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-11T14:00:00Z",
@@ -2522,35 +2782,40 @@
         "text": "Received"
       },
       "product": {
-        "id": 16,
-        "name": "Lemons",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 10.000,
-        "accept": "Yellow and firm"
+        "id": 41,
+        "name": "Microwave",
+        "category": "homeElectronics",
+        "unit": "piece",
+        "smallest": 1.000,
+        "most": 2.000,
+        "accept": "20 l or more, 2 years guarantee",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "electronics",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
-      "amount": 2.000,
-      "maxPrice": 4.80,
+      "amount": 1.000,
+      "maxPrice": 289.00,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
-      "lastsUntil": "2026-12-28T16:00:00Z",
+      "lastsUntil": "2026-12-21T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "8dg9q2esnw",
+        "code": "ji2v2xqp29",
         "state": "done",
         "day": "2026-11-11",
-        "closesAt": "2026-11-05T16:00:00Z",
-        "endsAt": "2026-11-05T16:00:00Z",
+        "closesAt": "2026-10-29T16:00:00Z",
+        "endsAt": "2026-10-29T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 4.08
+          "price": 245.65
         }
       },
-      "orderId": 102,
+      "orderId": 93,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-11T14:00:00Z",
@@ -2573,38 +2838,43 @@
         "text": "Received"
       },
       "product": {
-        "id": 41,
-        "name": "Microwave",
-        "category": "homeElectronics",
-        "unit": "piece",
+        "id": 5,
+        "name": "Salt",
+        "category": "foodBasics",
+        "unit": "kg",
         "smallest": 1.000,
-        "most": 2.000,
-        "accept": "20 l or more, 2 years guarantee"
+        "most": 10.000,
+        "accept": "Fine table salt with iodine",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
-      "amount": 1.000,
-      "maxPrice": 289.00,
+      "amount": 3.000,
+      "maxPrice": 0.90,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-12-21T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "v4qrrvte2b",
+        "code": "ngwwgfzyia",
         "state": "done",
-        "day": "2026-11-11",
+        "day": "2026-11-04",
         "closesAt": "2026-10-29T16:00:00Z",
         "endsAt": "2026-10-29T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 245.65
+          "price": 0.76
         }
       },
-      "orderId": 84,
+      "orderId": 88,
       "endReason": null,
       "endText": null,
-      "endedAt": "2026-11-11T14:00:00Z",
+      "endedAt": "2026-11-05T06:00:00Z",
       "can": {
         "change": false,
         "limits": false,
@@ -2624,35 +2894,40 @@
         "text": "Received"
       },
       "product": {
-        "id": 4,
-        "name": "Sugar",
-        "category": "foodBasics",
+        "id": 13,
+        "name": "Carrots",
+        "category": "freshProduce",
         "unit": "kg",
         "smallest": 1.000,
-        "most": 50.000,
-        "accept": "White, 1 kg bags"
+        "most": 30.000,
+        "accept": "Washed, without leaves",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 1.000,
-      "maxPrice": 2.30,
+      "maxPrice": 1.70,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-12-21T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "i54fhu7jvd",
+        "code": "k2aepubv6u",
         "state": "done",
         "day": "2026-11-04",
         "closesAt": "2026-10-29T16:00:00Z",
         "endsAt": "2026-10-29T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 1.95
+          "price": 1.44
         }
       },
-      "orderId": 80,
+      "orderId": 84,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-04T14:00:00Z",
@@ -2675,38 +2950,43 @@
         "text": "Received"
       },
       "product": {
-        "id": 13,
-        "name": "Carrots",
-        "category": "freshProduce",
-        "unit": "kg",
+        "id": 31,
+        "name": "Nappies",
+        "category": "baby",
+        "unit": "pack",
         "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Washed, without leaves"
+        "most": 10.000,
+        "accept": "Pack of 60, size 3 to 5",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "baby",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 2.000,
-      "maxPrice": 1.70,
+      "maxPrice": 48.00,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
-      "lastsUntil": "2026-12-21T16:00:00Z",
+      "lastsUntil": "2026-12-14T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "p6h5rsga7r",
+        "code": "s856ks9r8e",
         "state": "done",
-        "day": "2026-11-04",
-        "closesAt": "2026-10-29T16:00:00Z",
-        "endsAt": "2026-10-29T16:00:00Z",
+        "day": "2026-10-28",
+        "closesAt": "2026-10-22T16:00:00Z",
+        "endsAt": "2026-10-22T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 1.44
+          "price": 40.80
         }
       },
-      "orderId": 75,
+      "orderId": 66,
       "endReason": null,
       "endText": null,
-      "endedAt": "2026-11-04T14:00:00Z",
+      "endedAt": "2026-10-28T14:00:00Z",
       "can": {
         "change": false,
         "limits": false,
@@ -2726,35 +3006,40 @@
         "text": "Received"
       },
       "product": {
-        "id": 31,
-        "name": "Nappies",
-        "category": "baby",
-        "unit": "pack",
+        "id": 2,
+        "name": "Rice",
+        "category": "foodBasics",
+        "unit": "kg",
         "smallest": 1.000,
-        "most": 10.000,
-        "accept": "Pack of 60, size 3 to 5"
+        "most": 30.000,
+        "accept": "Long or round grain, 1 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 3.000,
-      "maxPrice": 48.00,
+      "maxPrice": 3.20,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-12-14T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "uauk3636et",
+        "code": "47x3keihbr",
         "state": "done",
         "day": "2026-10-28",
         "closesAt": "2026-10-22T16:00:00Z",
         "endsAt": "2026-10-22T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 40.80
+          "price": 2.72
         }
       },
-      "orderId": 57,
+      "orderId": 61,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-10-28T14:00:00Z",
@@ -2777,35 +3062,40 @@
         "text": "Received"
       },
       "product": {
-        "id": 18,
-        "name": "Milk",
-        "category": "dairyBreakfast",
-        "unit": "l",
+        "id": 14,
+        "name": "Cabbage",
+        "category": "freshProduce",
+        "unit": "kg",
         "smallest": 1.000,
         "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
+        "accept": "White, 1 to 3 kg heads",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
       "matchedFrom": null,
       "amount": 1.000,
-      "maxPrice": 3.40,
+      "maxPrice": 1.20,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-12-14T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "6j6266qir4",
+        "code": "yuqkt5ish6",
         "state": "done",
         "day": "2026-10-28",
         "closesAt": "2026-10-22T16:00:00Z",
         "endsAt": "2026-10-22T16:00:00Z",
         "price": {
           "kind": "final",
-          "price": 2.89
+          "price": 1.02
         }
       },
-      "orderId": 53,
+      "orderId": 57,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-10-28T14:00:00Z",
@@ -2828,13 +3118,17 @@
         "text": "Received"
       },
       "product": {
-        "id": 11,
-        "name": "Tomatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 40.000,
-        "accept": "Ripe and firm, any red kind"
+        "id": 32,
+        "name": "Wet wipes",
+        "category": "baby",
+        "unit": "pack",
+        "smallest": 1.000,
+        "most": 20.000,
+        "accept": "Pack of 72, without perfume",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "baby",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -2842,24 +3136,25 @@
       "amount": 2.000,
       "maxPrice": 4.20,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
-      "lastsUntil": "2026-12-14T16:00:00Z",
+      "lastsUntil": "2026-12-07T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "t7ehgjkfsz",
+        "code": "hrfmjqvvga",
         "state": "done",
-        "day": "2026-10-28",
-        "closesAt": "2026-10-22T16:00:00Z",
-        "endsAt": "2026-10-22T16:00:00Z",
+        "day": "2026-10-21",
+        "closesAt": "2026-10-15T16:00:00Z",
+        "endsAt": "2026-10-15T16:00:00Z",
         "price": {
           "kind": "final",
           "price": 3.57
         }
       },
-      "orderId": 46,
+      "orderId": 40,
       "endReason": null,
       "endText": null,
-      "endedAt": "2026-10-28T14:00:00Z",
+      "endedAt": "2026-10-21T14:00:00Z",
       "can": {
         "change": false,
         "limits": false,
@@ -2885,7 +3180,11 @@
         "unit": "pack",
         "smallest": 1.000,
         "most": 20.000,
-        "accept": "Pack of 10, medium or large"
+        "accept": "Pack of 10, medium or large",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "eggs",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -2893,11 +3192,12 @@
       "amount": 3.000,
       "maxPrice": 4.90,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-12-07T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "hs2pdnnss7",
+        "code": "wtrz2ckryj",
         "state": "done",
         "day": "2026-10-21",
         "closesAt": "2026-10-15T16:00:00Z",
@@ -2936,7 +3236,11 @@
         "unit": "kg",
         "smallest": 0.500,
         "most": 20.000,
-        "accept": "Yellow or nearly, no black spots"
+        "accept": "Yellow or nearly, no black spots",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -2944,11 +3248,12 @@
       "amount": 1.000,
       "maxPrice": 4.40,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-12-07T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "vgad3wdme9",
+        "code": "66affvriqz",
         "state": "done",
         "day": "2026-10-21",
         "closesAt": "2026-10-15T16:00:00Z",
@@ -2987,7 +3292,11 @@
         "unit": "piece",
         "smallest": 1.000,
         "most": 10.000,
-        "accept": "Mild, 90 g"
+        "accept": "Mild, 90 g",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "baby",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -2995,11 +3304,12 @@
       "amount": 2.000,
       "maxPrice": 3.10,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-11-30T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "xmwp4spscy",
+        "code": "uy9nmhhmcp",
         "state": "done",
         "day": "2026-10-14",
         "closesAt": "2026-10-08T16:00:00Z",
@@ -3038,7 +3348,11 @@
         "unit": "kg",
         "smallest": 0.500,
         "most": 10.000,
-        "accept": "Yellow and firm"
+        "accept": "Yellow and firm",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -3046,11 +3360,12 @@
       "amount": 3.000,
       "maxPrice": 4.80,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-11-30T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "uyfegngcmk",
+        "code": "nm2mv6ww24",
         "state": "done",
         "day": "2026-10-14",
         "closesAt": "2026-10-08T16:00:00Z",
@@ -3089,7 +3404,11 @@
         "unit": "piece",
         "smallest": 1.000,
         "most": 2.000,
-        "accept": "1.7 l, steel or glass"
+        "accept": "1.7 l, steel or glass",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "electronics",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -3097,11 +3416,12 @@
       "amount": 1.000,
       "maxPrice": 79.00,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": "2026-11-09T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "c7mggzqc94",
+        "code": "6ievwpyhyr",
         "state": "done",
         "day": "2026-09-30",
         "closesAt": "2026-09-17T16:00:00Z",

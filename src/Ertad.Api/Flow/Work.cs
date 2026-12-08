@@ -21,7 +21,9 @@ public sealed class Work(AppDb db, DateTimeOffset now, Actor actor, Settings set
     public Settings Settings => settings;
     /// <summary>The rules now. A group uses its own copy from the opening of its auction on.</summary>
     public Rules Rules => settings.Rules;
-    public Payments.Payments Payments { get; } = new(db, provider);
+    private Payments.Payments? _payments;
+    /// <summary>A failed refund, Plus return or payout is told by <see cref="OrderFlow.PaymentFailed"/>.</summary>
+    public Payments.Payments Payments => _payments ??= new(Db, provider, p => OrderFlow.PaymentFailed(this, p));
 
     private static AppDb Stamp(AppDb db, DateTimeOffset now)
     {
@@ -122,6 +124,22 @@ public sealed class Work(AppDb db, DateTimeOffset now, Actor actor, Settings set
     public Task<Subscription?> FindSubscription(int id) =>
         Db.Subscriptions.Include(s => s.Household.Area).Include(s => s.Days).Include(s => s.Items).ThenInclude(i => i.Product).SingleOrDefaultAsync(s => s.Id == id);
 
-    public async Task<decimal> CategoryPercent(Category category) =>
+    private Dictionary<string, Category>? _categories;
+
+    /// <summary>The category rows by key (the table is small; read once per writer run).</summary>
+    public async Task<IReadOnlyDictionary<string, Category>> CategoryRows() =>
+        _categories ??= await Db.Categories.AsNoTracking().ToDictionaryAsync(c => c.Key);
+
+    /// <summary>A category row by key.</summary>
+    public async Task<Category> CategoryOf(string key) => (await CategoryRows()).GetValueOrDefault(key) ?? throw DomainException.NotFound();
+
+    /// <summary>M-14: what this household may want of the product (Product.MostFor with its kind).</summary>
+    public async Task<decimal> MostFor(Product product, int householdId) =>
+        product.MostFor(await Db.Households.Where(h => h.Id == householdId).Select(h => h.Kind).SingleAsync(), Rules);
+
+    /// <summary>The keys of the categories table, to check a key from outside before it is stored.</summary>
+    public async Task<IReadOnlySet<string>> CategoryKeys() => (await CategoryRows()).Keys.ToHashSet();
+
+    public async Task<decimal> CategoryPercent(string category) =>
         await Db.Categories.Where(c => c.Key == category).Select(c => (decimal?)c.CommissionPercent).SingleOrDefaultAsync() ?? 0;
 }

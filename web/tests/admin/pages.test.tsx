@@ -69,9 +69,9 @@ const pages: {
   {
     path: '/admin/payments',
     get: '/admin/payments',
-    full: d.payments,
+    full: d.paymentsPage,
     shows: /The test payout account was removed/,
-    empty: [],
+    empty: { rows: [], held: [], ertad: 0 },
     emptyShows: /No payments yet/,
   },
   {
@@ -221,29 +221,26 @@ test('a commission rate is saved for its category', async () => {
     'GET /admin/categories': d.categories,
     'PUT /admin/categories/baby': d.categories,
   })
-  const field = await screen.findByLabelText('Commission of Baby')
+  await user.click(await screen.findByRole('button', { name: 'Change Baby' }))
+  const field = within(await screen.findByRole('dialog')).getByLabelText('Commission')
   await user.clear(field)
   await user.type(field, '4.5')
-  const row = field.closest('li')!
-  await user.click(within(row).getByRole('button', { name: 'Save' }))
-  await waitFor(() =>
-    expect(calls.find((x) => x.method === 'PUT')?.body).toEqual({
-      commissionPercent: 4.5,
-    }),
-  )
+  await user.click(screen.getByRole('button', { name: 'Save the category' }))
+  await waitFor(() => expect(calls.find((x) => x.method === 'PUT')?.body).toMatchObject({ commissionPercent: 4.5, newSupplierLimit: 300 }))
 })
 
 test('a failed payout can be tried again', async () => {
   const { user, calls } = renderApp('/admin/payments', admin, {
     ...common,
-    'GET /admin/payments': d.payments,
+    'GET /admin/payments': d.paymentsPage,
     'POST /admin/payments/301/retry': {
       ...d.payments[0],
       state: 'succeeded',
       canRetry: false,
     },
   })
-  await user.click(await screen.findByRole('button', { name: 'Try again' }))
+  const row = (await screen.findByText('The test payout account was removed.')).closest('tr')!
+  await user.click(within(row).getByRole('button', { name: 'Try again now' }))
   await waitFor(() => expect(calls.some((x) => x.path === '/admin/payments/301/retry')).toBe(true))
 })
 

@@ -7,16 +7,41 @@
     "id": 1,
     "name": "Kartli Fields shop",
     "address": "5 Market Street, Green Hill (made up)",
-    "hours": "Every day 9:00 to 20:00"
+    "hours": "Every day 9:00–20:00"
   },
   "deliveries": [
     {
-      "orderId": 251,
+      "orderId": 243,
+      "dropId": 238,
       "amount": 2.000,
       "way": "pickup",
-      "household": "Natia's home",
+      "household": "The Lomidze family",
       "address": null,
       "phone": null,
+      "addressFrom": null,
+      "state": "readyForPickup",
+      "status": {
+        "tone": "neutral",
+        "text": "Ready for pickup."
+      },
+      "delivered": null,
+      "secondTryDay": null,
+      "can": {
+        "handover": false,
+        "withoutCode": false,
+        "nobodyHome": false,
+        "ready": false
+      }
+    },
+    {
+      "orderId": 244,
+      "dropId": 247,
+      "amount": 2.000,
+      "way": "pickup",
+      "household": "Giorgi's home",
+      "address": null,
+      "phone": null,
+      "addressFrom": null,
       "state": "confirmed",
       "status": {
         "tone": "good",
@@ -32,18 +57,66 @@
       }
     },
     {
-      "orderId": 252,
-      "amount": 3.000,
+      "orderId": 245,
+      "dropId": 248,
+      "amount": 2.000,
       "way": "pickup",
-      "household": "Sandro's home",
+      "household": "Tamar's home",
       "address": null,
       "phone": null,
+      "addressFrom": null,
       "state": "confirmed",
       "status": {
         "tone": "good",
         "text": "Confirmed."
       },
-      "delivered": 3.000,
+      "delivered": 2.000,
+      "secondTryDay": null,
+      "can": {
+        "handover": false,
+        "withoutCode": false,
+        "nobodyHome": false,
+        "ready": false
+      }
+    },
+    {
+      "orderId": 246,
+      "dropId": 241,
+      "amount": 2.000,
+      "way": "door",
+      "household": "David's home",
+      "address": "23 Hill Road, Green Hill (made up)",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "state": "confirmed",
+      "status": {
+        "tone": "good",
+        "text": "Confirmed."
+      },
+      "delivered": 2.000,
+      "secondTryDay": null,
+      "can": {
+        "handover": false,
+        "withoutCode": false,
+        "nobodyHome": false,
+        "ready": false
+      }
+    },
+    {
+      "orderId": 247,
+      "dropId": 242,
+      "amount": 2.000,
+      "way": "pickup",
+      "household": "Mariam's home",
+      "address": null,
+      "phone": null,
+      "addressFrom": null,
+      "state": "confirmed",
+      "status": {
+        "tone": "good",
+        "text": "Confirmed."
+      },
+      "delivered": 2.000,
       "secondTryDay": null,
       "can": {
         "handover": false,
@@ -60,27 +133,32 @@
   },
   "declineText": "Declining counts as a missed order.",
   "passedOn": null,
-  "waitingForPayout": true,
-  "id": 63,
-  "groupId": 91,
+  "waitingForPayout": false,
+  "offerText": null,
+  "id": 56,
+  "groupId": 103,
   "product": {
-    "id": 11,
-    "name": "Tomatoes",
+    "id": 15,
+    "name": "Apples",
     "category": "freshProduce",
     "unit": "kg",
-    "smallest": 0.500,
-    "most": 40.000,
-    "accept": "Ripe and firm, any red kind"
+    "smallest": 1.000,
+    "most": 50.000,
+    "accept": "Red or green, sweet, 6 cm or larger",
+    "kind": "goods",
+    "groupsBy": "area",
+    "drawing": "fruit",
+    "season": null
   },
   "areaName": "Green Hill",
   "state": "delivering",
   "takeover": false,
-  "quantity": 5.000,
-  "households": 2,
-  "price": 3.69,
-  "total": 18.45,
-  "commission": 0.92,
-  "payout": 17.53,
+  "quantity": 10.000,
+  "households": 5,
+  "price": 2.17,
+  "total": 21.70,
+  "commission": 1.10,
+  "payout": 20.60,
   "deliveryDay": "2026-12-16",
   "ways": [
     "door",
@@ -89,6 +167,6 @@
   "acceptUntil": null,
   "status": {
     "tone": "good",
-    "text": "All delivered. A payout of 17.53 ₾ comes by Fri 18 Dec, 18:00, if no problem is reported."
+    "text": "Delivering: 4 of 5 done."
   }
 }

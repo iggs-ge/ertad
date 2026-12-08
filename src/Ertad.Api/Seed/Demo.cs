@@ -6,7 +6,7 @@ using Ertad.Endpoints;
 using Ertad.Flow;
 using Ertad.Worker;
 using Microsoft.EntityFrameworkCore;
-using static Ertad.Data.Category;
+using static Ertad.Data.Categories;
 using Area = Ertad.Data.Area;
 using Group = Ertad.Data.Group;
 using Household = Ertad.Data.Household;
@@ -21,7 +21,7 @@ namespace Ertad.Seed;
 public sealed partial class Demo
 {
     private const string ShopSource = "Demo price check";
-    private static readonly TimeOnly SeedTime = new(10, 0);
+    public static readonly TimeOnly SeedTime = new(10, 0);
 
     private readonly IServiceProvider _services;
     private readonly AppClock _clock;
@@ -132,8 +132,11 @@ public sealed partial class Demo
         }
         var start = At(-120, 8);
         db.Now = start;
-        db.Add(new Settings { Id = 1, Phone = "555 000 000", Email = "help@example.com", IsDemo = true, SeededOn = _s, ClockOffsetSeconds = Offset(start) });
+        // The made-up history is from before the minimum group value (7.2); it counts from S on (FinishAsync).
+        db.Add(new Settings { Id = 1, Phone = "555 000 000", Email = "help@example.com", IsDemo = true, SeededOn = _s, ClockOffsetSeconds = Offset(start), Rules = Rules.Default with { MinGroupValue = 0 } });
         await Catalogue.AddAsync(db);
+        // The made-up history has no new suppliers (P-4a): the limits count from S on (FinishAsync).
+        await db.Categories.ExecuteUpdateAsync(c => c.SetProperty(x => x.NewSupplierLimit, 100000m));
         db.Add(new Area { Name = "Green Hill", FirstDeliveryDay = GreenFirst });
         db.Add(new Area { Name = "River Side", FirstDeliveryDay = RiverFirst });
         await db.SaveChangesAsync();
@@ -223,7 +226,8 @@ public sealed partial class Demo
             var user = await HouseholdFlow.AddUser(work, name, email, PasswordHash, Role.Member);
             work.Actor = new Actor(ActorKind.Member, user.Id);
             var household = await HouseholdFlow.Create(work, user, new NewHousehold(area.Id, people, baby, pets));
-            await HouseholdFlow.Change(work, household, new HouseholdInput(household.Name, people, baby, pets, address, address is null ? null : "555 100 200", prefers));
+            if (address is not null || prefers != Way.Door) // door without address: as a new household (Keti)
+                await HouseholdFlow.Change(work, household, new HouseholdInput(household.Name, people, baby, pets, address, address is null ? null : "555 100 200", prefers));
             if (card)
                 await HouseholdFlow.SaveCard(work, household, await work.Payments.Test.AddMethod(MethodKind.Card, $"household:{household.Id}"));
             household.DemoAnswer = answer;
@@ -232,17 +236,18 @@ public sealed partial class Demo
         return home;
     }
 
-    private async Task<SupplierInfo> SupplierAsync(string name, string contact, string code, Category[] categories, Area[] areas, bool door, bool pro, int[] stars)
+    private async Task<SupplierInfo> SupplierAsync(string name, string contact, string code, string[] categories, Area[] areas, bool door, bool pro, int[] stars)
     {
         var info = await Do(Actor.Time, async work =>
         {
             var slug = name.ToLowerInvariant().Replace(' ', '-');
-            var points = door ? [] : new List<PointInput> { new(null, $"{name} store", $"{12 + name.Length} Depot Road, {areas[0].Name} (made up)", "Mon to Sat 9:00 to 19:00") };
+            var points = door ? [] : new List<PointInput> { new(null, $"{name} store", $"{12 + name.Length} Depot Road, {areas[0].Name} (made up)",
+                [Weekday.Mon, Weekday.Tue, Weekday.Wed, Weekday.Thu, Weekday.Fri, Weekday.Sat], new TimeOnly(9, 0), new TimeOnly(19, 0)) };
             if (name == "Kartli Fields")
-                points = [new(null, "Kartli Fields shop", "5 Market Street, Green Hill (made up)", "Every day 9:00 to 20:00")];
+                points = [new(null, "Kartli Fields shop", "5 Market Street, Green Hill (made up)", [.. Enum.GetValues<Weekday>()], new TimeOnly(9, 0), new TimeOnly(20, 0))];
             var input = new SupplierSignUp(name, contact, "555 300 400", [.. categories], [.. areas.Select(a => a.Id)],
                 door ? new DoorInput([.. areas.Select(a => a.Id)], new Contract.Window(new TimeOnly(17, 0), new TimeOnly(20, 0))) : null, points,
-                code, $"{slug}@example.invalid", "made-up-password", true);
+                false, code, $"{slug}@example.invalid", "made-up-password", true); // automatic accept is turned on at the end of the seed (18)
             var supplier = await SupplierFlow.SignUp(work, input, PasswordHash);
             SupplierFlow.ConnectPayout(work, supplier, await work.Payments.Test.AddMethod(MethodKind.PayoutAccount, $"supplier:{supplier.Id}"));
             supplier.DemoAccepts = true;
@@ -262,7 +267,7 @@ public sealed partial class Demo
     private async Task PeopleAsync()
     {
         _adminUser = await Do(Actor.Time, async work => (await HouseholdFlow.AddUser(work, "Admin (demo)", EmailOf(DemoPerson.Admin), PasswordHash, Role.Admin)).Id);
-        _nino = await HouseholdAsync("Nino Lomidze", EmailOf(DemoPerson.Nino), _greenHill, 4, true, true, Way.Door, "14 Vine Street, flat 3, Green Hill (made up)", true, DemoAnswer.Pay);
+        _nino = await HouseholdAsync("Nino Lomidze", EmailOf(DemoPerson.Nino), _greenHill, 4, true, true, Way.Door, "7 Pear Street, flat 3, Green Hill (made up)", true, DemoAnswer.Pay);
         await Do(_nino.Actor, async work =>
         {
             var home = await work.Household(_nino.Id);
@@ -341,7 +346,7 @@ public sealed partial class Demo
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
         var rows = await db.Orders.Where(o => o.DeliveryDay == day && states.Contains(o.State)
                 && (o.SupplierOrder!.State == SupplierOrderState.Accepted || o.SupplierOrder.State == SupplierOrderState.Delivering))
-            .Select(o => new { o.Id, o.GroupId, o.HouseholdId, o.SupplierOrder!.SupplierId, o.Way, o.Code, o.Amount, o.Group.Product.Smallest }).OrderBy(o => o.Id).ToListAsync();
+            .Select(o => new { o.Id, o.GroupId, o.HouseholdId, o.SupplierOrder!.SupplierId, o.Way, Code = o.Drop!.Code, o.Amount, o.Group.Product.Smallest }).OrderBy(o => o.Id).ToListAsync();
         return [.. rows.Select(r => (r.Id, r.GroupId, r.HouseholdId, r.SupplierId, r.Way, r.Code!, r.Amount, r.Smallest))];
     }
 
@@ -360,7 +365,11 @@ public sealed partial class Demo
             if (_late.Contains(o.Group) != late || _notCollected.Contains((o.Group, o.Household)))
                 continue;
             var delivered = _short.Remove(o.Group) && o.Amount > o.Smallest ? o.Amount - o.Smallest : o.Amount;
-            await Do(SupplierOf(o.Supplier).Actor, async work => await OrderFlow.Handover(work, await OrderFlow.Load(work, o.Order), o.Code, delivered));
+            await Do(SupplierOf(o.Supplier).Actor, async work =>
+            {
+                var order = await OrderFlow.Load(work, o.Order);
+                return await OrderFlow.Handover(work, order, await OrderFlow.CodeOf(work, order), delivered); // the drop's code now: an earlier order of the drop moved this one to a new drop
+            });
             if (_problemFor.Remove(o.Group))
             {
                 var supplier = SupplierOf(o.Supplier);
@@ -397,6 +406,24 @@ public sealed partial class Demo
 
     // ---- Bids ----
 
+    private const int PolicyWinsMost = 3;
+
+    /// <summary>Wins in the Tbilisi month of this time, counting each auction of that month with a planned or placed Active bid as a win,
+    /// and the story wins ahead: Sunny Pantry 3 (rice, bread flour, sugar of S + 5), Kartli Fields 2 (onions and apples of S − 2).</summary>
+    private async Task<int> PolicyWins(AppDb db, int supplierId, DateTimeOffset at)
+    {
+        var from = BidFlow.MonthStart(at);
+        var day = Calendar.Day(from);
+        var to = Calendar.StartOf(day.AddMonths(1));
+        var won = await db.Bids.CountAsync(b => b.SupplierId == supplierId && b.State == BidState.Won && b.WonAt >= from && b.WonAt < to);
+        var active = await db.Bids.CountAsync(b => b.SupplierId == supplierId && b.State == BidState.Active && b.Group.EndsAt >= from && b.Group.EndsAt < to);
+        var planned = await db.DemoBids.Where(d => d.SupplierId == supplierId && d.DoneAt == null && db.Groups.Any(g => g.Id == d.GroupId && g.EndsAt >= from && g.EndsAt < to)).Select(d => d.GroupId).Distinct().CountAsync();
+        var (pantryEnd, kartliEnd) = (Calendar.ClosesAt(_s.AddDays(5), false, Rules.Default), Calendar.ClosesAt(_s.AddDays(-2), false, Rules.Default));
+        var story = supplierId == _suppliers["Sunny Pantry"].Id && pantryEnd >= from && pantryEnd < to ? 3
+            : supplierId == _suppliers["Kartli Fields"].Id && kartliEnd >= from && kartliEnd < to ? 2 : 0;
+        return won + active + planned + story;
+    }
+
     /// <summary>A planned bid in an auction that has none yet, by the seeded supplier that usually serves it (D-3).</summary>
     private async Task PlanBidsAsync()
     {
@@ -404,27 +431,27 @@ public sealed partial class Demo
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
         var now = _clock.GetUtcNow();
         var groups = await db.Groups.AsNoTracking().Include(g => g.Product).Include(g => g.Area)
-            .Where(g => g.State == GroupState.Auction && g.EndsAt > now.AddMinutes(30) && !db.DemoBids.Any(d => d.GroupId == g.Id)).ToListAsync();
+            .Where(g => g.State == GroupState.Auction && g.EndsAt > now.AddMinutes(30) && !db.DemoBids.Any(d => d.GroupId == g.Id))
+            .OrderBy(g => g.Id).ToListAsync(); // in a fixed order: each plan counts towards the Free limit of the next (PolicyWins)
         foreach (var g in groups.Where(g => !_noBid.Contains($"{g.Product.Name}/{g.AreaId}/{g.Day}")))
         {
             var name = Usual(g.Product.Category, g.AreaId);
-            if (name is null || !g.Eligible.Contains(_suppliers[name].Id))
+            if (name is null || !GroupFlow.Serves(await db.Suppliers.AsNoTracking().SingleAsync(s => s.Id == _suppliers[name].Id), g.Product.Category, g.AreaId))
                 continue;
-            // A Free supplier bids in at most 10 auctions a month: keep 4 for the groups of the story at S + 5 (product 13), whatever the day of the month.
+            // A Free supplier wins at most 3 auctions in a month by policy bids (18), so the story's bids are never refused by the win limit, whatever the day of the month.
             var id = _suppliers[name].Id;
-            var story = g.AreaId == _greenHill.Id && g.Day == _s.AddDays(5) && g.Product.Name is "Rice" or "Bread flour" or "Sugar";
+            var story = g.AreaId == _greenHill.Id && (g.Day == _s.AddDays(5) && g.Product.Name is "Rice" or "Bread flour" or "Sugar" || g.Day == _s.AddDays(-2) && g.Product.Name is "Onions" or "Apples");
             if (!story && await BidFlow.PlanOf(db, id, now) == Data.Plan.Free
-                && await BidFlow.AuctionsThisMonth(db, id, now) + await db.DemoBids.Where(d => d.SupplierId == id && d.DoneAt == null).Select(d => d.GroupId).Distinct().CountAsync()
-                    >= Rules.Default.FreeAuctions - 4)
+                && Math.Max(await PolicyWins(db, id, g.EndsAt!.Value), await PolicyWins(db, id, now.AddMinutes(30))) >= PolicyWinsMost)
                 continue;
             db.Add(await BidPlan(db, g, _suppliers[name], now.AddMinutes(30), Money.Down(g.Ceiling!.Value * 0.88m)));
+            await db.SaveChangesAsync(); // the next group counts this plan
         }
-        await db.SaveChangesAsync();
     }
 
     private bool _kartliActs = true;
 
-    private string? Usual(Category category, int areaId) => category switch
+    private string? Usual(string category, int areaId) => category switch
     {
         FreshProduce => areaId == _greenHill.Id && _kartliActs ? "Kartli Fields" : "Mountain Root",
         FoodBasics => "Sunny Pantry",

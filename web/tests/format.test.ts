@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { amount, clockOf, day, dayOf, dayWithYear, moment, money, month, parseNumber, percent, slot, time } from '../src/lib/format'
+import { amount, clockOf, day, dayOf, dayWithYear, moment, money, month, parseNumber, percent, slot, time, timeFrom } from '../src/lib/format'
 
 const plain = (text: string) => text.replaceAll('\u00a0', ' ').replaceAll('\u2060', '')
 
@@ -43,4 +43,9 @@ test.each([
   ['1.2.3', Number.NaN],
 ])('reads %j as people type it', (text, value) => {
   expect(parseNumber(text)).toEqual(value)
+})
+
+test('timeFrom says "today" on the day itself, so a deadline of hours does not read as days (Pay, review of cycle 5)', () => {
+  expect(plain(timeFrom('2026-12-07T16:00:00Z', '2026-12-07'))).toBe('today, Mon 7 Dec, 20:00')
+  expect(plain(timeFrom('2026-12-08T16:00:00Z', '2026-12-07'))).toBe('Tue 8 Dec, 20:00')
 })

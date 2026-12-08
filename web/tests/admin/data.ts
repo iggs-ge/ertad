@@ -1,7 +1,7 @@
-import type { AdminSupplier, AdminSupplierRow, AreaRow, Case, CategoryRow, Overview, PaymentRow, ProductRow, Rules, Session, Settings } from '../../src/api/types'
-import { activeOrder, apples, NOW, ownProfile, pastOrder, potatoes, publicProfile, TODAY, toAccept } from '../supplier/data'
+import type { AdminHousehold, SeasonRow, AdminSupplier, AdminSupplierRow, AreaRow, Case, CategoryRow, Overview, PaymentRow, PaymentsPage, ProductRow, Rules, Session, Settings } from '../../src/api/types'
+import { boiler, categories as supplierCategories, activeOrder, apples, NOW, ownProfile, pastOrder, potatoes, publicProfile, TODAY, toAccept } from '../supplier/data'
 
-// Made-up answers of the admin API (TECHNICAL.md 16). Also the data of the mock in web/dev/supplier.
+// Made-up answers of the admin API (TECHNICAL.md 16).
 
 export const adminSession: Session = {
   now: NOW,
@@ -13,7 +13,22 @@ export const adminSession: Session = {
   help: { phone: '+995 555 00 00 00', email: 'help@example.com' },
   plusOn: true,
   plansOn: true,
-  demo: { people: ['nino', 'keti', 'kartli', 'admin'] },
+  demo: { people: ['nino', 'keti', 'eka', 'dato', 'kartli', 'admin'] },
+  payer: null,
+  categories: supplierCategories,
+  terms: {
+    answerHours: 24,
+    reportHours: 48,
+    supplierAnswerHours: 24,
+    partAnswerHours: 24,
+    confirmWithoutCodeHours: 48,
+    cancelAfterTakeoverHours: 12,
+    handOnHours: 48,
+    collectDays: 2,
+    decideDays: 3,
+    claimRule:
+      'If the supplier disputes it, your claim record decides after 3 days: you get it back in full if you had at most 1 refunded dispute in the last 90 days, half with 2, and nothing with 3 or more.',
+  },
 }
 
 export const overview: Overview = {
@@ -84,6 +99,13 @@ export const overview: Overview = {
       how: 'Payouts in this time, after refunds and commission.',
     },
     {
+      key: 'operationsPerOrder',
+      label: 'Provider operations per order',
+      value: 2.3,
+      unit: 'number',
+      how: 'Holds, takes, moves, refunds and the share of daily payouts, per order taken in this time.',
+    },
+    {
       key: 'saved',
       label: 'Saved by households',
       value: 612.8,
@@ -96,14 +118,29 @@ export const overview: Overview = {
     { reason: 'noSupplier', count: 2 },
     { reason: 'nobodyPaid', count: 1 },
   ],
+  stopsByWeek: [
+    { week: '2026-11-30', reason: 'noValidBid', count: 2 },
+    { week: '2026-12-07', reason: 'noSupplier', count: 2 },
+    { week: '2026-12-14', reason: 'nobodyPaid', count: 1 },
+  ],
   revenue: {
     commission: 238.4,
+    extraWinFees: 9,
+    earlyFees: 1.42,
     plans: 147,
     plusFees: 40,
     plusReturns: -31.2,
-    total: 394.2,
+    disputesReversed: -0.52,
+    captainRefunds: -4.4,
+    total: 399.7,
     how: 'Commission of orders paid out, plan and Plus fees charged, minus Plus returns, all in this time.',
   },
+  providerFees: {
+    guess: 61.35,
+    afterFees: 338.35,
+    how: 'A guess at 2 % per take, 1 % more for a foreign card and 0.05 ₾ per operation; the test provider charges nothing. A guess, not a provider’s price.',
+  },
+  ertadOwes: 0,
 }
 
 export const cases: Case[] = [
@@ -124,6 +161,8 @@ export const cases: Case[] = [
       refundIfAll: 2.2,
       householdText: 'Only 4 kg came, 6 were ordered.',
       supplierReason: 'We weighed 6 kg at the door with the household.',
+      part: null,
+      byRule: 'On Sun 20 Dec, 12:00 the claim record refunds half: 1.10',
     },
     wish: null,
     email: null,
@@ -134,7 +173,7 @@ export const cases: Case[] = [
     at: '2026-12-15T10:00:00Z',
     title: 'A wish in free text',
     text: 'Nothing in the catalogue fits. Match it with a product, or answer that we cannot get it.',
-    refundsBy: null,
+    refundsBy: '2026-12-22T10:00:00Z',
     link: null,
     problem: null,
     wish: {
@@ -284,13 +323,16 @@ export const suspendedDetail: AdminSupplier = {
 }
 
 export const categories: CategoryRow[] = [
-  { category: 'foodBasics', commissionPercent: 4, products: 9 },
-  { category: 'freshProduce', commissionPercent: 5, products: 8 },
-  { category: 'dairyBreakfast', commissionPercent: 5, products: 6 },
-  { category: 'cleaning', commissionPercent: 6, products: 5 },
-  { category: 'baby', commissionPercent: 6, products: 4 },
-  { category: 'pets', commissionPercent: 6, products: 4 },
-  { category: 'homeElectronics', commissionPercent: 3, products: 3 },
+  { key: 'foodBasics', name: 'Food basics', kind: 'goods', drawing: 'grains', commissionPercent: 4.5, newSupplierLimit: 300, minCommission: 0.15, longLead: false, groupsBy: 'area', products: 9, lowest: 4.5 },
+  { key: 'freshProduce', name: 'Fresh fruit and vegetables', kind: 'goods', drawing: 'rootVeg', commissionPercent: 5, newSupplierLimit: 300, minCommission: 0.15, longLead: false, groupsBy: 'area', products: 8, lowest: 4.5 },
+  { key: 'dairyBreakfast', name: 'Dairy and breakfast', kind: 'goods', drawing: 'dairy', commissionPercent: 5, newSupplierLimit: 300, minCommission: 0.15, longLead: false, groupsBy: 'area', products: 6, lowest: 4.5 },
+  { key: 'cleaning', name: 'Cleaning', kind: 'goods', drawing: 'cleaning', commissionPercent: 6, newSupplierLimit: 300, minCommission: 0.15, longLead: false, groupsBy: 'area', products: 5, lowest: 4.5 },
+  { key: 'baby', name: 'Baby', kind: 'goods', drawing: 'baby', commissionPercent: 6, newSupplierLimit: 300, minCommission: 0.15, longLead: false, groupsBy: 'area', products: 4, lowest: 4.5 },
+  { key: 'pets', name: 'Pets', kind: 'goods', drawing: 'pets', commissionPercent: 6, newSupplierLimit: 300, minCommission: 0.15, longLead: false, groupsBy: 'area', products: 4, lowest: 4.5 },
+  { key: 'homeElectronics', name: 'Home and electronics', kind: 'goods', drawing: 'electronics', commissionPercent: 4.5, newSupplierLimit: 3000, minCommission: 0.15, longLead: true, groupsBy: 'area', products: 3, lowest: 4.5 },
+  { key: 'homeServices', name: 'Home services', kind: 'service', drawing: 'service', commissionPercent: 8, newSupplierLimit: 1500, minCommission: 0.15, longLead: false, groupsBy: 'building', products: 3, lowest: 4.5 },
+  { key: 'fuelWater', name: 'Fuel and water', kind: 'goods', drawing: 'fuel', commissionPercent: 4.5, newSupplierLimit: 3000, minCommission: 0.15, longLead: false, groupsBy: 'area', products: 2, lowest: 4.5 },
+  { key: 'feastsSchool', name: 'Feasts and school', kind: 'goods', drawing: 'feast', commissionPercent: 5, newSupplierLimit: 1000, minCommission: 0.15, longLead: false, groupsBy: 'area', products: 0, lowest: 4.5 },
 ]
 
 export const products: ProductRow[] = [
@@ -302,6 +344,7 @@ export const products: ProductRow[] = [
     shopPrice: { price: 1.8, source: 'Demo price check', seenOn: '2026-12-10' },
     shopPriceIsOld: false,
     openGroups: 2,
+    seasonId: null,
   },
   {
     ...apples,
@@ -311,8 +354,35 @@ export const products: ProductRow[] = [
     shopPrice: { price: 2.6, source: 'Demo price check', seenOn: '2026-10-01' },
     shopPriceIsOld: true,
     openGroups: 1,
+    seasonId: null,
+  },
+  {
+    ...boiler,
+    searchWords: 'boileri ბოილერი',
+    active: true,
+    unitFixed: true,
+    shopPrice: { price: 65, source: 'Reference price: three service firms asked by phone', seenOn: '2026-11-02' },
+    shopPriceIsOld: false,
+    openGroups: 1,
+    seasonId: null,
   },
 ]
+
+export const seasons: SeasonRow[] = [
+  { id: 1, name: 'Firewood and gas', rule: 'fixed', from: '09-01', to: '12-31', productIds: [], thisYear: { from: '2026-09-01', to: '2026-12-31' }, open: true, waitingWishes: 0 },
+  { id: 2, name: 'Easter feast', rule: 'easter', from: '-21', to: '-1', productIds: [], thisYear: { from: '2027-04-11', to: '2027-05-01' }, open: false, waitingWishes: 4 },
+  { id: 3, name: 'New Year feast', rule: 'fixed', from: '12-01', to: '12-31', productIds: [], thisYear: { from: '2026-12-01', to: '2026-12-31' }, open: true, waitingWishes: 0 },
+]
+
+export const household: AdminHousehold = {
+  name: 'Corner Cafe',
+  kind: 'business',
+  areaName: 'River Side',
+  linked: [],
+  claims: 0,
+  payer: null,
+  captain: false,
+}
 
 export const areaRows: AreaRow[] = [
   {
@@ -348,7 +418,33 @@ export const payments: PaymentRow[] = [
     supplierName: 'Valley Harvest',
     household: null,
     canRetry: true,
+    tries: 2,
+    nextTryAt: '2026-12-19T07:00:00Z',
     provider: 'Test provider',
+    payoutDay: null,
+    canDispute: false,
+    disputeId: null,
+  },
+  {
+    id: 299,
+    kind: 'refund',
+    state: 'failed',
+    amount: 2.62,
+    key: 'refund-problem-14',
+    reference: null,
+    error: 'The test card refused the refund.',
+    at: '2026-12-19T04:30:00Z',
+    orderId: 87,
+    supplierId: null,
+    supplierName: null,
+    household: 'Beridze family',
+    canRetry: true,
+    tries: 4,
+    nextTryAt: null,
+    provider: 'Test provider',
+    payoutDay: null,
+    canDispute: false,
+    disputeId: null,
   },
   {
     id: 300,
@@ -364,17 +460,88 @@ export const payments: PaymentRow[] = [
     supplierName: null,
     household: 'Lomidze family',
     canRetry: false,
+    tries: 1,
+    nextTryAt: null,
     provider: 'Test provider',
+    payoutDay: null,
+    canDispute: false,
+    disputeId: null,
   },
 ]
 
+/** A take of a paid order with no open dispute, and a payout of the day (cycle 5). */
+export const takeRow: PaymentRow = {
+  ...payments[2],
+  id: 302,
+  kind: 'take',
+  amount: 10.48,
+  key: 'take:120',
+  reference: 'test_take_77c1',
+  canDispute: true,
+}
+export const disputedTake: PaymentRow = {
+  ...takeRow,
+  id: 303,
+  orderId: 121,
+  key: 'take:121',
+  reference: 'test_take_91d0',
+  canDispute: false,
+  disputeId: 9,
+}
+export const pendingRow: PaymentRow = {
+  ...payments[2],
+  id: 304,
+  kind: 'move',
+  state: 'pending',
+  key: 'move:122',
+  reference: null,
+  orderId: 122,
+  nextTryAt: '2026-12-19T06:00:05Z',
+}
+
+export const paymentsPage: PaymentsPage = {
+  rows: [pendingRow, takeRow, disputedTake, ...payments],
+  held: [
+    {
+      supplierId: 1,
+      supplierName: 'Kartli Fields',
+      ours: 133.62,
+      provider: 133.62,
+    },
+    {
+      supplierId: 3,
+      supplierName: 'Valley Harvest',
+      ours: 9.96,
+      provider: 9.96,
+    },
+  ],
+  ertadOwes: 0,
+  day: null,
+  ertad: 41.37,
+}
+
+export const mismatchCase: Case = {
+  kind: 'mismatch',
+  id: 12,
+  at: '2026-12-19T03:00:00Z',
+  title: 'Reconciliation: take:118 is 10.48 here and 10.84 at the provider',
+  text: 'The nightly check found an operation whose amount differs. Look at it at the provider, then mark it.',
+  refundsBy: null,
+  link: null,
+  problem: null,
+  wish: null,
+  email: null,
+}
+
 export const rules: Rules = {
   closeDaysBefore: 6,
-  closeDaysBeforeHomeElectronics: 13,
+  closeDaysBeforeLongLead: 13,
   auctionHours: 48,
   antiSnipingMinutes: 5,
   antiSnipingMaxMinutes: 60,
   minStepPercent: 1,
+  bidFloorPercent: 50,
+  confirmBelowPercent: 20,
   answerHours: 24,
   acceptHours: 12,
   takeoverHours: 6,
@@ -382,7 +549,11 @@ export const rules: Rules = {
   confirmWithoutCodeHours: 48,
   reportHours: 48,
   supplierAnswerHours: 24,
-  decideDays: 7,
+  partAnswerHours: 24,
+  decideDays: 3,
+  claimHalfFrom: 2,
+  claimRefuseFrom: 3,
+  supplierLostHouseholds: 3,
   rateDays: 14,
   cancelAfterTakeoverHours: 12,
   collectDays: 2,
@@ -395,15 +566,47 @@ export const rules: Rules = {
   warnRatingBelow: 3.5,
   recordDays: 90,
   suspendDays: 30,
+  newSupplierDeliveries: 3,
   commissionOn: true,
   plansOn: true,
   plusOn: true,
   proFee: 49,
-  freeAuctions: 10,
+  freeWins: 5,
+  freeExtraWinFee: 3,
+  freeWinFrom: 50,
+  minGroupValue: 30,
+  plusCapFees: 5,
   freeAreas: 2,
   proReduction: 1,
-  plusFee: 4,
-  plusReturnPercent: 50,
+  plusFee: 2,
+  plusReturnPercent: 1.5,
+  ceilingMarginPercent: 5,
+  minCommission: 0.15,
+  earlyPayoutPercent: 80,
+  earlyFeePercent: 1.5,
+  earlyFeeProPercent: 1,
+  earlyMinDone: 5,
+  businessMostTimes: 10,
+  businessPlusFee: 10,
+  newPayerLimit: 150,
+  newPayerConfirmed: 2,
+  payerDisputesStop: 2,
+  captainMinNeighbours: 4,
+  captainMinOrders: 300,
+  handOnHours: 48,
+  serviceMinHouseholds: 3,
+  publicMinHouseholds: 3,
+  referenceDays: 180,
+  receiptDays: 45,
+  receiptMinHouseholds: 3,
+  receiptOutlierPercent: 40,
+  receiptBandPercent: 25,
+  suspendMissedFrom: 20,
+  suspendMissedPercent: 5,
+  suspendMinRatedOrders: 2,
+  feeTakePercent: 2,
+  feeForeignPercent: 1,
+  feeOperation: 0.05,
 }
 
 export const settings: Settings = {

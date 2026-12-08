@@ -2,8 +2,10 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Comparison, GroupCard as GroupCardData, GroupPage, GroupPrice, Money, ShopPrice, Unit } from '../api/types'
 import { amount, day, dayWithYear, money, time } from '../lib/format'
-import { CategoryTile } from './drawings'
+import { ProductTile } from './drawings'
 import { Icon } from './icons'
+import { ButtonLink, SeasonChip, WindowChip } from './ui'
+import { v5Live } from '../lib/v5'
 
 // ---- households as lit windows ----
 
@@ -11,9 +13,32 @@ const MOST_WINDOWS = 60
 
 /**
  * The sign of Ertad: a wall with one lit window for each household, never more and never an empty one, so it invents nothing.
- * `mine` gives the own window a white frame; `justJoined` lights it up once, after a join.
+ * `mine` gives the own window a white frame; `justJoined` lights it up once, after a join. `far`: the own window is lit from abroad
+ * (a payer's home, v5), in moonlight blue. `households` null: below the privacy minimum (G-18), no windows and "a few neighbours".
+ * `noun` names one window: "household", or "flat" on a captain's building.
  */
-export function Windows({ households, mine = false, justJoined = false, children }: { households: number; mine?: boolean; justJoined?: boolean; children?: ReactNode }) {
+export function Windows({
+  households,
+  mine = false,
+  far = false,
+  justJoined = false,
+  noun = 'household',
+  children,
+}: {
+  households: number | null
+  mine?: boolean
+  far?: boolean
+  justJoined?: boolean
+  noun?: string
+  children?: ReactNode
+}) {
+  if (households === null)
+    return (
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 bg-wall px-4 py-3 text-[15px] text-on-wall sm:px-5">
+        <span className="font-medium">A few neighbours{mine ? ', with you' : ''}</span>
+        {children}
+      </div>
+    )
   const shown = Math.min(households, MOST_WINDOWS)
   return (
     <div className="bg-wall px-4 py-3 text-on-wall sm:px-5">
@@ -24,7 +49,7 @@ export function Windows({ households, mine = false, justJoined = false, children
             return (
               <span
                 key={i}
-                className={`relative h-5.5 w-4 rounded-t-full bg-lamp ${own ? 'mx-1 outline-2 outline-offset-2 outline-on-wall' : ''} ${own && justJoined ? 'animate-light' : ''}`}
+                className={`relative h-5.5 w-4 rounded-t-full ${own && far ? 'bg-far' : 'bg-lamp'} ${own ? 'mx-1 outline-2 outline-offset-2 outline-on-wall' : ''} ${own && justJoined ? 'animate-light' : ''}`}
               >
                 <span className="absolute inset-x-0 top-2 h-px bg-wall/80" />
                 <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-wall/80" />
@@ -36,8 +61,9 @@ export function Windows({ households, mine = false, justJoined = false, children
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-[15px]">
         <span className="font-medium">
-          {households === 1 ? '1 household' : `${households} households`}
+          {households === 1 ? `1 ${noun}` : `${households} ${noun}s`}
           {mine && (households === 1 ? ', yours' : ', with yours')}
+          {far && ' · yours paid from abroad'}
         </span>
         {children}
       </div>
@@ -51,7 +77,9 @@ export function Windows({ households, mine = false, justJoined = false, children
 export function Price({ price, unit, size = 'normal' }: { price: Money; unit: Unit; size?: 'normal' | 'large' }) {
   return (
     <span className="whitespace-nowrap">
-      <span className={`font-semibold tracking-[-0.015em] ${size === 'large' ? 'text-[2.5rem] leading-none' : 'text-[1.75rem] leading-none'}`}>{money(price)}</span>{' '}
+      <span className={`font-semibold tracking-[-0.015em] ${size === 'large' ? 'text-[2.5rem] leading-none' : 'text-[1.75rem] leading-none'}`}>
+        {money(price)}
+      </span>{' '}
       <span className="text-muted">per {unit}</span>
     </span>
   )
@@ -80,13 +108,47 @@ export function LiveMark() {
   )
 }
 
-/** The price of a group in its three forms (GroupPrice), for cards (M-4). Member screens never say "step". */
-export function GroupPriceBlock({ price, unit, shopPrice, comparison }: { price: GroupPrice; unit: Unit; shopPrice: ShopPrice | null; comparison: Comparison | null }) {
-  if (price.kind === 'none' || (price.kind === 'live' && price.price === null)) {
+/**
+ * The price of a group in its three forms (GroupPrice), for cards (M-4). Member screens never say "step".
+ * `waiting`: the group waits (GroupCard.waitingFor), and the server's sentence says for what, so no one joins a group that looks as if it will run.
+ */
+export function GroupPriceBlock({
+  price,
+  unit,
+  shopPrice,
+  comparison,
+  waiting = false,
+}: {
+  price: GroupPrice
+  unit: Unit
+  shopPrice: ShopPrice | null
+  comparison: Comparison | null
+  waiting?: boolean
+}) {
+  if (price.kind === 'none') {
+    // v5: before the auction the card leads with what the person knows, the shop price, and when bidding opens.
     return (
       <div>
-        {price.kind === 'live' && <LiveMark />}
-        <p className="text-xl leading-8 font-semibold">{price.kind === 'live' ? 'Waiting for the first bid' : 'No price yet'}</p>
+        {/* M-4 a: the shop price, then when bidding opens on a line of its own (a separator would hang at the end of a wrapped line). */}
+        <p>
+          {shopPrice ? (
+            <>
+              <span className="text-xl leading-8 font-semibold">{money(shopPrice.price)}</span> <span className="text-muted">per {unit} in the shop</span>
+            </>
+          ) : (
+            <span className="text-xl leading-8 font-semibold">No price yet</span>
+          )}
+        </p>
+        <p className="text-[15px]">{waiting ? price.text : `Bidding opens ${time(price.opensAt)}`}</p>
+        {price.lastRound && <p className="text-sm text-muted">{price.lastRound}</p>}
+      </div>
+    )
+  }
+  if (price.kind === 'live' && price.price === null) {
+    return (
+      <div>
+        <LiveMark />
+        <p className="text-xl leading-8 font-semibold">Waiting for the first bid</p>
         <p className="text-[15px] text-muted">{shopPrice ? `Shop price ${money(shopPrice.price)} per ${unit}` : 'No recent shop price to compare with'}</p>
       </div>
     )
@@ -102,53 +164,104 @@ export function GroupPriceBlock({ price, unit, shopPrice, comparison }: { price:
       </p>
       {price.kind === 'live' && price.next && (
         <p className="text-[15px]">
-          From {amount(price.next.from, unit)}: <strong className="font-semibold">{money(price.next.price)}</strong> ({amount(price.next.missing, unit)} more needed)
+          From {amount(price.next.from, unit)}: <strong className="font-semibold">{money(price.next.price)}</strong> ({amount(price.next.missing, unit)} more
+          needed)
         </p>
       )}
     </div>
   )
 }
 
-/** A group in a list (M-4). The name is the link; `action` is the one button, "Join" or "Change". `showArea` when the list has groups of more than one area. */
+/**
+ * A group in a list (M-4). The name is the link; `action` is the one button, "Join" or "Change". `showArea` when the list has groups of more than one area.
+ * A weak group (v5, M-5.6) says so, and Share becomes the main button; the page's action steps back.
+ */
 export function GroupCard({ group, action, showArea = false }: { group: GroupCardData; action?: ReactNode; showArea?: boolean }) {
   const { product } = group
   const until = group.state === 'auction' && group.endsAt ? group.endsAt : group.closesAt
+  const marks = [group.season && <SeasonChip key="s">{group.season}</SeasonChip>, group.windows && <WindowChip key="w">{group.windows}</WindowChip>].filter(
+    Boolean,
+  )
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
+      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div className="flex items-start gap-3">
-          <CategoryTile category={product.category} />
+          <ProductTile product={product} />
           <div className="min-w-0 flex-1">
             <h3 className="text-lg leading-snug font-semibold break-words">
               <Link to={`/g/${group.code}`} className="hover:underline">
                 {product.name}
               </Link>
             </h3>
-            <p className="text-[15px] text-muted">{showArea ? `${group.areaName}. ${group.deliveryText}` : group.deliveryText}</p>
+            {/* M-4: the delivery day stands only on the group page; the card names the building or street, and the area when the list mixes areas. */}
+            {(group.place || showArea) && <p className="text-[15px] text-muted">{[group.place, showArea && group.areaName].filter(Boolean).join(' · ')}</p>}
+            <HouseholdsLine group={group} />
           </div>
         </div>
-        <GroupPriceBlock price={group.price} unit={product.unit} shopPrice={group.shopPrice} comparison={group.comparison} />
+        {marks.length > 0 && <div className="-mt-1 flex flex-wrap gap-2">{marks}</div>}
+        <GroupPriceBlock
+          price={group.price}
+          unit={product.unit}
+          shopPrice={group.shopPrice}
+          comparison={group.comparison}
+          waiting={group.waitingFor !== null}
+        />
         {group.state !== 'open' && group.state !== 'auction' && <p className="text-[15px]">{group.stateText}</p>}
+        {/* M-4: no round history on household cards; the join dialog says it only when it matters (M-5.7). */}
+        {group.weak && <p className="text-[15px]">{group.weak}</p>}
         <div className="mt-auto flex items-center justify-between gap-3">
           {group.state === 'open' || group.state === 'auction' ? (
             <p className="min-w-0 text-[15px] text-muted">
-              {group.mine === null ? (group.state === 'auction' ? 'Auction and joining end' : 'Join until') : <strong className="font-semibold text-ink">You want {amount(group.mine, product.unit)}</strong>}
-              <br />
-              <span className={group.mine === null ? 'text-ink' : ''}>
-                {group.mine === null ? '' : 'Until '}
-                {time(until)}
-              </span>
+              {group.mine === null ? (
+                <>
+                  {group.state === 'auction' ? 'Auction ends' : 'Join until'} <span className="text-ink">{time(until)}</span>
+                </>
+              ) : (
+                <>
+                  <strong className="font-semibold text-ink">You want {amount(group.mine, product.unit)}</strong>, until {time(until)}
+                </>
+              )}
             </p>
           ) : (
             group.mine !== null && <p className="text-[15px] font-semibold">You want {amount(group.mine, product.unit)}</p>
           )}
-          {action}
+          {v5Live && group.weak ? (
+            <span className="flex flex-wrap justify-end gap-2">
+              <ButtonLink kind="primary" icon="share" to={`/s/${group.code}`}>
+                Share
+              </ButtonLink>
+              {action}
+            </span>
+          ) : (
+            action
+          )}
         </div>
       </div>
-      <Windows households={group.households} mine={group.mine !== null}>
-        <span className="text-on-wall-soft">{amount(group.quantity, product.unit)} together</span>
-      </Windows>
     </article>
+  )
+}
+
+/**
+ * M-4, G-18 on a card: households and quantity in one line under the name, behind one small lit window. The full wall with a window per
+ * household stands on the group page; on a card it would outweigh the price and the button.
+ */
+function HouseholdsLine({ group }: { group: GroupCardData }) {
+  const mine = group.mine !== null
+  const households = group.few ? null : group.households
+  const who =
+    households === null
+      ? `A few neighbours${mine ? ', with you' : ''}`
+      : `${households === 1 ? '1 household' : `${households} households`}${mine ? (households === 1 ? ', yours' : ', with yours') : ''}`
+  return (
+    <p className="mt-0.5 flex items-center gap-2 text-[15px]">
+      <span aria-hidden="true" className="flex size-5 shrink-0 items-end justify-center rounded bg-wall pb-0.5">
+        <span className="h-3 w-2 rounded-t-full bg-lamp" />
+      </span>
+      <span className="min-w-0">
+        {who}
+        {households !== null && group.quantity !== null && <span className="text-muted"> · {amount(group.quantity, group.product.unit)} together</span>}
+      </span>
+    </p>
   )
 }
 
@@ -170,10 +283,31 @@ export function Timeline({ steps, beforeEnd = false }: { steps: GroupPage['timel
           </span>
           <span className={i === next ? 'font-semibold' : x.done ? '' : 'text-muted'}>
             {x.label}
-            {(x.at || x.day) && <span className="block text-[15px] font-normal text-muted">{x.at ? time(x.at) : `${beforeEnd && x.key === 'delivery' ? 'by ' : ''}${day(x.day!)}`}</span>}
+            {(x.at || x.day) && (
+              <span className="block text-[15px] font-normal text-muted">
+                {x.at ? time(x.at) : `${beforeEnd && x.key === 'delivery' ? 'by ' : ''}${day(x.day!)}`}
+              </span>
+            )}
           </span>
         </li>
       ))}
     </ol>
+  )
+}
+
+/** A payer's home (v5, M-12): the household's window lit from abroad, in moonlight blue, on the wall of the house. */
+export function FarWindow({ name, area, children }: { name: string; area: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-wall px-4 py-3 text-on-wall sm:px-5">
+      <span aria-hidden="true" className="relative h-5.5 w-4 shrink-0 rounded-t-full bg-far outline-2 outline-offset-2 outline-on-wall">
+        <span className="absolute inset-x-0 top-2 h-px bg-wall/80" />
+        <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-wall/80" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="font-medium">{name}</span>
+        <span className="text-on-wall-soft">, {area} · lit from abroad</span>
+      </span>
+      {children}
+    </div>
   )
 }

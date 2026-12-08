@@ -1,12 +1,17 @@
 import { useState } from 'react'
+import { useNewRecoveryCode } from '../../api/account'
 import { useHousehold, useRemoveCard } from '../../api/member'
 import type { HouseholdPage as Household } from '../../api/types'
 import { AreaSection } from '../../components/member/household/AreaSection'
 import { DeleteAccount } from '../../components/member/household/DeleteAccount'
 import { HomeForm } from '../../components/member/household/HomeForm'
 import { People } from '../../components/member/household/People'
+import { CaptainSection, PayerSection } from '../../components/member/household/PayerCaptain'
+import { v5Live } from '../../lib/v5'
 import { SaveCardButton } from '../../components/member/parts'
-import { Button, ConfirmDialog, Loaded, Page, Section } from '../../components/ui'
+import { RecoveryCodeNotice } from '../../components/RecoveryCode'
+import { Icon } from '../../components/icons'
+import { ActionError, Button, ConfirmDialog, Loaded, Page, Section } from '../../components/ui'
 import { useMe } from '../../layouts/AppShell'
 import { dayOf, dayWithYear, time } from '../../lib/format'
 
@@ -18,8 +23,12 @@ export default function HouseholdPage() {
       <Loaded query={household}>
         {(data) => (
           <div className="space-y-8 lg:space-y-10">
-                        <HomeForm key={data.areaId} household={data} />
+            <HomeForm key={data.areaId} household={data} />
             <People household={data} />
+            {/* v5: left out while the server does not send them (an older server) or does not answer their actions yet. */}
+            {v5Live && data.payer && <PayerSection payer={data.payer} />}
+            {v5Live && data.captain && <CaptainSection household={data} captain={data.captain} />}
+            <RecoverySection household={data} />
             <AreaSection household={data} />
             <Card household={data} />
             <History history={data.history} />
@@ -72,13 +81,54 @@ function Card({ household }: { household: Household }) {
   )
 }
 
+/** M-1: a new recovery code; the old one stops working. Shown once. */
+function RecoverySection({ household }: { household: Household }) {
+  const make = useNewRecoveryCode('member')
+  const [asking, setAsking] = useState(false)
+  return (
+    <Section title="Recovery code" hint="With your email and this code you set a new password yourself, if you forget it.">
+      {make.data ? (
+        <RecoveryCodeNotice code={make.data.code} onSaved={() => make.reset()} />
+      ) : (
+        <div className="space-y-3">
+          {household.recoveryDue && <p className="font-medium text-warn">You have not saved your recovery code yet. Make one and keep it somewhere safe.</p>}
+          <p>{household.recoveryCodeAt ? `Your code was made on ${dayWithYear(dayOf(household.recoveryCodeAt))}.` : 'You have no recovery code yet.'}</p>
+          <Button onClick={() => (household.recoveryCodeAt ? setAsking(true) : make.mutate())} busy={make.isPending}>
+            Make a new recovery code
+          </Button>
+          <ActionError error={make.error} />
+        </div>
+      )}
+      {asking && (
+        <ConfirmDialog
+          title="Make a new recovery code?"
+          confirm="Make a new code"
+          busy={make.isPending}
+          error={make.error}
+          onConfirm={() => make.mutate(undefined, { onSuccess: () => setAsking(false) })}
+          onClose={() => setAsking(false)}
+        >
+          <p>Your old code stops working at once. We show the new one only once.</p>
+        </ConfirmDialog>
+      )}
+    </Section>
+  )
+}
+
+/** G-13: folded under its heading, so the settings above are the page; the newest 5 when opened, the rest on request. */
 function History({ history }: { history: Household['history'] }) {
   const [all, setAll] = useState(false)
   const shown = all ? history : history.slice(0, 5)
+  if (history.length === 0) return null
   return (
-    <Section title="Who did what">
-      {history.length === 0 && <p className="text-muted">Nothing yet.</p>}
-      <ul className="space-y-3">
+    <details className="group">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden">
+        <span>
+          Who did what <span className="font-normal text-muted">· {history.length}</span>
+        </span>
+        <Icon name="down" className="size-4.5 text-muted transition-transform duration-150 group-open:rotate-180" />
+      </summary>
+      <ul className="mt-4 space-y-3">
         {shown.map((x, i) => (
           <li key={i}>
             <p className="break-words">
@@ -93,6 +143,6 @@ function History({ history }: { history: Household['history'] }) {
           Show the last {history.length}
         </Button>
       )}
-    </Section>
+    </details>
   )
 }

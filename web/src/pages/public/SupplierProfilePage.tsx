@@ -3,11 +3,13 @@ import { useSupplierProfile } from '../../api/account'
 import { Card, EmptyState, Facts, Loaded, Page, Section } from '../../components/ui'
 import { count, rate } from '../../components/work'
 import { day, number } from '../../lib/format'
-import { categoryName, wayName } from '../../lib/labels'
+import { useCategoryInfo } from '../../components/supplier/categories'
+import { wayName } from '../../lib/labels'
 
 /** /suppliers/:id: PRODUCT.md S-7, what anyone may know about a supplier. Never a household's name. */
 export default function SupplierProfilePage() {
   const query = useSupplierProfile(Number(useParams().id))
+  const { name } = useCategoryInfo()
   return (
     <Loaded query={query}>
       {(x) => (
@@ -15,7 +17,7 @@ export default function SupplierProfilePage() {
           <div className="space-y-8 lg:space-y-10">
             <Facts
               items={[
-                { label: 'Sells', value: x.categories.map((c) => categoryName[c]).join(', ') },
+                { label: 'Sells', value: x.categories.map(name).join(', ') },
                 { label: 'Areas', value: x.areas.join(', ') },
                 { label: 'Delivers', value: x.ways.map((w, i) => (i ? wayName[w].toLowerCase() : wayName[w])).join(' and ') },
                 { label: 'Delivered', value: count(x.delivered, 'order') },

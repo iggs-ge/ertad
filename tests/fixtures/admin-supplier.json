@@ -15,33 +15,13 @@
       "door",
       "pickup"
     ],
-    "delivered": 12,
+    "delivered": 10,
     "onTimePercent": 100,
     "rating": 4.7,
-    "ratings": 66,
+    "ratings": 60,
     "isNew": false,
     "texts": [
       {
-        "stars": 5,
-        "text": "Fresh and on time.",
-        "day": "2026-12-17"
-      },
-      {
-        "stars": 5,
-        "text": "Fresh and on time.",
-        "day": "2026-12-17"
-      },
-      {
-        "stars": 4,
-        "text": "Good quality, will order again.",
-        "day": "2026-12-17"
-      },
-      {
-        "stars": 4,
-        "text": "Friendly and quick.",
-        "day": "2026-12-17"
-      },
-      {
         "stars": 4,
         "text": "Friendly and quick.",
         "day": "2026-12-17"
@@ -53,18 +33,18 @@
       },
       {
         "stars": 5,
+        "text": "Fresh and on time.",
+        "day": "2026-12-17"
+      },
+      {
+        "stars": 4,
         "text": "Friendly and quick.",
         "day": "2026-12-10"
       },
       {
-        "stars": 5,
-        "text": "Fresh and on time.",
-        "day": "2026-12-10"
-      },
-      {
-        "stars": 5,
-        "text": "Good quality, will order again.",
-        "day": "2026-12-10"
+        "stars": 4,
+        "text": "Friendly and quick.",
+        "day": "2026-12-03"
       },
       {
         "stars": 5,
@@ -74,15 +54,10 @@
       {
         "stars": 4,
         "text": "Friendly and quick.",
-        "day": "2026-12-03"
+        "day": "2026-11-26"
       },
       {
-        "stars": 5,
-        "text": "Fresh and on time.",
-        "day": "2026-12-03"
-      },
-      {
-        "stars": 5,
+        "stars": 4,
         "text": "Fresh and on time.",
         "day": "2026-11-26"
       },
@@ -93,76 +68,83 @@
       },
       {
         "stars": 4,
-        "text": "Friendly and quick.",
-        "day": "2026-11-26"
-      },
-      {
-        "stars": 5,
-        "text": "Friendly and quick.",
-        "day": "2026-11-26"
-      },
-      {
-        "stars": 4,
-        "text": "Good quality, will order again.",
-        "day": "2026-11-19"
-      },
-      {
-        "stars": 4,
-        "text": "Friendly and quick.",
-        "day": "2026-11-19"
-      },
-      {
-        "stars": 5,
         "text": "Fresh and on time.",
         "day": "2026-11-19"
       },
       {
-        "stars": 4,
+        "stars": 5,
+        "text": "Good quality, will order again.",
+        "day": "2026-11-19"
+      },
+      {
+        "stars": 5,
         "text": "Friendly and quick.",
         "day": "2026-11-12"
+      },
+      {
+        "stars": 5,
+        "text": "Good quality, will order again.",
+        "day": "2026-11-12"
+      },
+      {
+        "stars": 4,
+        "text": "Fresh and on time.",
+        "day": "2026-11-12"
+      },
+      {
+        "stars": 5,
+        "text": "Good quality, will order again.",
+        "day": "2026-11-05"
+      },
+      {
+        "stars": 4,
+        "text": "Fresh and on time.",
+        "day": "2026-11-05"
+      },
+      {
+        "stars": 5,
+        "text": "Friendly and quick.",
+        "day": "2026-11-05"
+      },
+      {
+        "stars": 5,
+        "text": "Good quality, will order again.",
+        "day": "2026-10-29"
+      },
+      {
+        "stars": 5,
+        "text": "Fresh and on time.",
+        "day": "2026-10-29"
+      },
+      {
+        "stars": 5,
+        "text": "Friendly and quick.",
+        "day": "2026-10-29"
       }
     ]
   },
   "payoutConnected": true,
   "bids": [
     {
-      "groupId": 91,
-      "product": "Tomatoes",
-      "areaName": "Green Hill",
-      "day": "2026-12-16",
-      "state": "won",
-      "price": 3.69,
-      "at": "2026-12-08T16:30:00Z"
-    },
-    {
-      "groupId": 82,
-      "product": "Potatoes",
-      "areaName": "Green Hill",
-      "day": "2026-12-16",
-      "state": "won",
-      "price": 1.40,
-      "at": "2026-12-08T16:30:00Z"
-    },
-    {
-      "groupId": 83,
+      "groupId": 97,
       "product": "Onions",
       "areaName": "Green Hill",
       "day": "2026-12-16",
       "state": "won",
-      "price": 1.32,
+      "price": 1.24,
       "at": "2026-12-08T16:30:00Z"
     },
     {
-      "groupId": 90,
+      "groupId": 103,
       "product": "Apples",
       "areaName": "Green Hill",
       "day": "2026-12-16",
       "state": "won",
-      "price": 2.28,
+      "price": 2.17,
       "at": "2026-12-08T16:30:00Z"
     },
     {
-      "groupId": 68,
+      "groupId": 76,
       "product": "Potatoes",
       "areaName": "Green Hill",
       "day": "2026-12-09",
@@ -171,7 +153,7 @@
       "at": "2026-12-01T17:00:00Z"
     },
     {
-      "groupId": 55,
+      "groupId": 62,
       "product": "Onions",
       "areaName": "Green Hill",
       "day": "2026-12-02",
@@ -180,7 +162,7 @@
       "at": "2026-11-24T17:00:00Z"
     },
     {
-      "groupId": 45,
+      "groupId": 50,
       "product": "Carrots",
       "areaName": "Green Hill",
       "day": "2026-11-25",
@@ -189,16 +171,7 @@
       "at": "2026-11-17T17:00:00Z"
     },
     {
-      "groupId": 51,
-      "product": "Onions",
-      "areaName": "Green Hill",
-      "day": "2026-11-25",
-      "state": "won",
-      "price": 1.32,
-      "at": "2026-11-17T16:30:00Z"
-    },
-    {
-      "groupId": 36,
+      "groupId": 39,
       "product": "Cabbage",
       "areaName": "Green Hill",
       "day": "2026-11-18",
@@ -207,7 +180,7 @@
       "at": "2026-11-10T17:00:00Z"
     },
     {
-      "groupId": 26,
+      "groupId": 29,
       "product": "Apples",
       "areaName": "Green Hill",
       "day": "2026-11-11",
@@ -216,16 +189,7 @@
       "at": "2026-11-03T17:00:00Z"
     },
     {
-      "groupId": 32,
-      "product": "Carrots",
-      "areaName": "Green Hill",
-      "day": "2026-11-11",
-      "state": "won",
-      "price": 1.49,
-      "at": "2026-11-03T16:30:00Z"
-    },
-    {
-      "groupId": 18,
+      "groupId": 20,
       "product": "Cucumbers",
       "areaName": "Green Hill",
       "day": "2026-11-04",
@@ -234,7 +198,7 @@
       "at": "2026-10-27T17:00:00Z"
     },
     {
-      "groupId": 12,
+      "groupId": 13,
       "product": "Tomatoes",
       "areaName": "Green Hill",
       "day": "2026-10-28",
@@ -272,40 +236,8 @@
   ],
   "orders": [
     {
-      "id": 63,
-      "groupId": 91,
-      "product": {
-        "id": 11,
-        "name": "Tomatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 40.000,
-        "accept": "Ripe and firm, any red kind"
-      },
-      "areaName": "Green Hill",
-      "state": "delivering",
-      "takeover": false,
-      "quantity": 5.000,
-      "households": 2,
-      "price": 3.69,
-      "total": 18.45,
-      "commission": 0.92,
-      "payout": 17.53,
-      "deliveryDay": "2026-12-16",
-      "ways": [
-        "door",
-        "pickup"
-      ],
-      "acceptUntil": null,
-      "status": {
-        "tone": "neutral",
-        "text": "Delivering"
-      }
-    },
-    {
-      "id": 62,
-      "groupId": 90,
+      "id": 56,
+      "groupId": 103,
       "product": {
         "id": 15,
         "name": "Apples",
@@ -313,17 +245,21 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "Red or green, sweet, 6 cm or larger"
+        "accept": "Red or green, sweet, 6 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "delivering",
       "takeover": false,
       "quantity": 10.000,
       "households": 5,
-      "price": 2.28,
-      "total": 22.80,
-      "commission": 1.15,
-      "payout": 21.65,
+      "price": 2.17,
+      "total": 21.70,
+      "commission": 1.10,
+      "payout": 20.60,
       "deliveryDay": "2026-12-16",
       "ways": [
         "door",
@@ -336,8 +272,8 @@
       }
     },
     {
-      "id": 59,
-      "groupId": 83,
+      "id": 53,
+      "groupId": 97,
       "product": {
         "id": 10,
         "name": "Onions",
@@ -345,17 +281,21 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "Yellow, dry, 5 cm or larger"
+        "accept": "Yellow, dry, 5 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "delivering",
       "takeover": false,
       "quantity": 8.000,
       "households": 4,
-      "price": 1.32,
-      "total": 10.56,
-      "commission": 0.52,
-      "payout": 10.04,
+      "price": 1.24,
+      "total": 9.92,
+      "commission": 0.60,
+      "payout": 9.32,
       "deliveryDay": "2026-12-16",
       "ways": [
         "door",
@@ -368,8 +308,8 @@
       }
     },
     {
-      "id": 58,
-      "groupId": 82,
+      "id": 46,
+      "groupId": 76,
       "product": {
         "id": 9,
         "name": "Potatoes",
@@ -377,49 +317,21 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
-      },
-      "areaName": "Green Hill",
-      "state": "delivering",
-      "takeover": false,
-      "quantity": 10.000,
-      "households": 1,
-      "price": 1.40,
-      "total": 14.00,
-      "commission": 0.70,
-      "payout": 13.30,
-      "deliveryDay": "2026-12-16",
-      "ways": [
-        "door",
-        "pickup"
-      ],
-      "acceptUntil": null,
-      "status": {
-        "tone": "neutral",
-        "text": "Delivering"
-      }
-    },
-    {
-      "id": 47,
-      "groupId": 68,
-      "product": {
-        "id": 9,
-        "name": "Potatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
       "takeover": false,
-      "quantity": 12.000,
-      "households": 6,
+      "quantity": 7.000,
+      "households": 4,
       "price": 1.53,
-      "total": 18.36,
-      "commission": 0.92,
-      "payout": 17.44,
+      "total": 10.71,
+      "commission": 0.68,
+      "payout": 10.03,
       "deliveryDay": "2026-12-09",
       "ways": [
         "door",
@@ -433,7 +345,7 @@
     },
     {
       "id": 41,
-      "groupId": 55,
+      "groupId": 62,
       "product": {
         "id": 10,
         "name": "Onions",
@@ -441,7 +353,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "Yellow, dry, 5 cm or larger"
+        "accept": "Yellow, dry, 5 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
@@ -450,8 +366,8 @@
       "households": 5,
       "price": 1.27,
       "total": 13.97,
-      "commission": 0.70,
-      "payout": 13.27,
+      "commission": 0.83,
+      "payout": 13.14,
       "deliveryDay": "2026-12-02",
       "ways": [
         "door",
@@ -464,40 +380,8 @@
       }
     },
     {
-      "id": 40,
-      "groupId": 51,
-      "product": {
-        "id": 10,
-        "name": "Onions",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "Yellow, dry, 5 cm or larger"
-      },
-      "areaName": "Green Hill",
-      "state": "done",
-      "takeover": false,
-      "quantity": 5.000,
-      "households": 2,
-      "price": 1.32,
-      "total": 6.60,
-      "commission": 0.33,
-      "payout": 6.27,
-      "deliveryDay": "2026-11-25",
-      "ways": [
-        "door",
-        "pickup"
-      ],
-      "acceptUntil": null,
-      "status": {
-        "tone": "neutral",
-        "text": "Done"
-      }
-    },
-    {
-      "id": 34,
-      "groupId": 45,
+      "id": 35,
+      "groupId": 50,
       "product": {
         "id": 13,
         "name": "Carrots",
@@ -505,17 +389,21 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 30.000,
-        "accept": "Washed, without leaves"
+        "accept": "Washed, without leaves",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
       "takeover": false,
-      "quantity": 12.000,
-      "households": 6,
+      "quantity": 11.000,
+      "households": 5,
       "price": 1.44,
-      "total": 15.84,
-      "commission": 0.78,
-      "payout": 15.06,
+      "total": 14.40,
+      "commission": 0.89,
+      "payout": 13.51,
       "deliveryDay": "2026-11-25",
       "ways": [
         "door",
@@ -528,8 +416,8 @@
       }
     },
     {
-      "id": 28,
-      "groupId": 36,
+      "id": 29,
+      "groupId": 39,
       "product": {
         "id": 14,
         "name": "Cabbage",
@@ -537,17 +425,21 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 40.000,
-        "accept": "White, 1 to 3 kg heads"
+        "accept": "White, 1 to 3 kg heads",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
       "takeover": false,
-      "quantity": 12.000,
-      "households": 6,
+      "quantity": 11.000,
+      "households": 5,
       "price": 1.02,
-      "total": 12.24,
-      "commission": 0.60,
-      "payout": 11.64,
+      "total": 11.22,
+      "commission": 0.75,
+      "payout": 10.47,
       "deliveryDay": "2026-11-18",
       "ways": [
         "door",
@@ -560,40 +452,8 @@
       }
     },
     {
-      "id": 27,
-      "groupId": 32,
-      "product": {
-        "id": 13,
-        "name": "Carrots",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Washed, without leaves"
-      },
-      "areaName": "Green Hill",
-      "state": "done",
-      "takeover": false,
-      "quantity": 3.000,
-      "households": 2,
-      "price": 1.49,
-      "total": 4.47,
-      "commission": 0.22,
-      "payout": 4.25,
-      "deliveryDay": "2026-11-11",
-      "ways": [
-        "door",
-        "pickup"
-      ],
-      "acceptUntil": null,
-      "status": {
-        "tone": "neutral",
-        "text": "Done"
-      }
-    },
-    {
-      "id": 22,
-      "groupId": 26,
+      "id": 24,
+      "groupId": 29,
       "product": {
         "id": 15,
         "name": "Apples",
@@ -601,17 +461,21 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 50.000,
-        "accept": "Red or green, sweet, 6 cm or larger"
+        "accept": "Red or green, sweet, 6 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
       "takeover": false,
-      "quantity": 7.000,
-      "households": 4,
+      "quantity": 12.000,
+      "households": 6,
       "price": 2.21,
-      "total": 13.26,
-      "commission": 0.66,
-      "payout": 12.60,
+      "total": 24.31,
+      "commission": 1.29,
+      "payout": 23.02,
       "deliveryDay": "2026-11-11",
       "ways": [
         "door",
@@ -624,8 +488,8 @@
       }
     },
     {
-      "id": 16,
-      "groupId": 18,
+      "id": 18,
+      "groupId": 20,
       "product": {
         "id": 12,
         "name": "Cucumbers",
@@ -633,17 +497,21 @@
         "unit": "kg",
         "smallest": 0.500,
         "most": 30.000,
-        "accept": "Firm, short or long"
+        "accept": "Firm, short or long",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
       "takeover": false,
-      "quantity": 7.000,
-      "households": 4,
+      "quantity": 12.000,
+      "households": 6,
       "price": 2.89,
-      "total": 20.23,
-      "commission": 1.00,
-      "payout": 19.23,
+      "total": 34.68,
+      "commission": 1.74,
+      "payout": 32.94,
       "deliveryDay": "2026-11-04",
       "ways": [
         "door",
@@ -656,8 +524,8 @@
       }
     },
     {
-      "id": 11,
-      "groupId": 12,
+      "id": 12,
+      "groupId": 13,
       "product": {
         "id": 11,
         "name": "Tomatoes",
@@ -665,17 +533,21 @@
         "unit": "kg",
         "smallest": 0.500,
         "most": 40.000,
-        "accept": "Ripe and firm, any red kind"
+        "accept": "Ripe and firm, any red kind",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
       "takeover": false,
-      "quantity": 11.000,
-      "households": 5,
+      "quantity": 12.000,
+      "households": 6,
       "price": 3.57,
-      "total": 39.27,
-      "commission": 1.98,
-      "payout": 37.29,
+      "total": 42.84,
+      "commission": 2.16,
+      "payout": 40.68,
       "deliveryDay": "2026-10-28",
       "ways": [
         "door",
@@ -697,7 +569,11 @@
         "unit": "kg",
         "smallest": 0.500,
         "most": 20.000,
-        "accept": "Yellow or nearly, no black spots"
+        "accept": "Yellow or nearly, no black spots",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
@@ -729,7 +605,11 @@
         "unit": "kg",
         "smallest": 0.500,
         "most": 10.000,
-        "accept": "Yellow and firm"
+        "accept": "Yellow and firm",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
@@ -761,7 +641,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "areaName": "Green Hill",
       "state": "done",
@@ -770,8 +654,8 @@
       "households": 5,
       "price": 1.53,
       "total": 16.83,
-      "commission": 0.84,
-      "payout": 15.99,
+      "commission": 0.91,
+      "payout": 15.92,
       "deliveryDay": "2026-10-07",
       "ways": [
         "door",
@@ -794,12 +678,24 @@
       "text": "Kartli Fields accepted"
     },
     {
-      "at": "2026-12-11T17:00:00Z",
-      "text": "Kartli Fields accepted"
+      "at": "2026-12-11T16:00:00Z",
+      "text": "paid out 1.38 ₾"
     },
     {
-      "at": "2026-12-11T17:00:00Z",
-      "text": "Kartli Fields accepted"
+      "at": "2026-12-11T16:00:00Z",
+      "text": "paid out 4.36 ₾"
+    },
+    {
+      "at": "2026-12-11T16:00:00Z",
+      "text": "paid out 2.91 ₾"
+    },
+    {
+      "at": "2026-12-11T16:00:00Z",
+      "text": "paid out 1.38 ₾"
+    },
+    {
+      "at": "2026-12-11T16:00:00Z",
+      "text": "payout of 10.03 ₾ for 4 orders planned"
     },
     {
       "at": "2026-12-11T16:00:00Z",
@@ -810,68 +706,20 @@
       "text": "order placed with Kartli Fields"
     },
     {
-      "at": "2026-12-11T16:00:00Z",
-      "text": "order placed with Kartli Fields"
-    },
-    {
-      "at": "2026-12-11T16:00:00Z",
-      "text": "order placed with Kartli Fields"
-    },
-    {
-      "at": "2026-12-11T14:00:00Z",
-      "text": "paid out 2.91 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-12-11T14:00:00Z",
-      "text": "paid out 1.45 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-12-11T14:00:00Z",
-      "text": "paid out 4.36 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-12-11T14:00:00Z",
-      "text": "paid out 2.91 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-12-11T14:00:00Z",
-      "text": "paid out 1.45 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-12-11T14:00:00Z",
-      "text": "paid out 4.36 ₾ to Kartli Fields"
+      "at": "2026-12-10T16:00:00Z",
+      "text": "auction ended at 2.17 ₾ for 10 kg"
     },
     {
       "at": "2026-12-10T16:00:00Z",
-      "text": "auction ended at 3.69 for 5 kg"
-    },
-    {
-      "at": "2026-12-10T16:00:00Z",
-      "text": "auction ended at 2.28 for 10 kg"
-    },
-    {
-      "at": "2026-12-10T16:00:00Z",
-      "text": "auction ended at 1.32 for 8 kg"
-    },
-    {
-      "at": "2026-12-10T16:00:00Z",
-      "text": "auction ended at 1.40 for 10 kg"
+      "text": "auction ended at 1.24 ₾ for 8 kg"
     },
     {
       "at": "2026-12-08T16:30:00Z",
-      "text": "bid 2.28"
+      "text": "bid 2.17 ₾"
     },
     {
       "at": "2026-12-08T16:30:00Z",
-      "text": "bid 3.69"
-    },
-    {
-      "at": "2026-12-08T16:30:00Z",
-      "text": "bid 1.32"
-    },
-    {
-      "at": "2026-12-08T16:30:00Z",
-      "text": "bid 1.40"
+      "text": "bid 1.24 ₾"
     },
     {
       "at": "2026-12-04T17:00:00Z",
@@ -879,35 +727,39 @@
     },
     {
       "at": "2026-12-04T16:00:00Z",
+      "text": "paid out 3.62 ₾"
+    },
+    {
+      "at": "2026-12-04T16:00:00Z",
+      "text": "paid out 2.39 ₾"
+    },
+    {
+      "at": "2026-12-04T16:00:00Z",
+      "text": "paid out 1.12 ₾"
+    },
+    {
+      "at": "2026-12-04T16:00:00Z",
+      "text": "paid out 3.62 ₾"
+    },
+    {
+      "at": "2026-12-04T16:00:00Z",
+      "text": "paid out 2.39 ₾"
+    },
+    {
+      "at": "2026-12-04T16:00:00Z",
+      "text": "payout of 13.14 ₾ for 5 orders planned"
+    },
+    {
+      "at": "2026-12-04T16:00:00Z",
       "text": "order placed with Kartli Fields"
     },
     {
-      "at": "2026-12-04T14:00:00Z",
-      "text": "paid out 2.41 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-12-04T14:00:00Z",
-      "text": "paid out 1.21 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-12-04T14:00:00Z",
-      "text": "paid out 3.62 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-12-04T14:00:00Z",
-      "text": "paid out 2.41 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-12-04T14:00:00Z",
-      "text": "paid out 3.62 ₾ to Kartli Fields"
-    },
-    {
       "at": "2026-12-03T16:00:00Z",
-      "text": "auction ended at 1.53 for 12 kg"
+      "text": "auction ended at 1.53 ₾ for 7 kg"
     },
     {
       "at": "2026-12-01T17:00:00Z",
-      "text": "bid 1.53"
+      "text": "bid 1.53 ₾"
     },
     {
       "at": "2026-11-27T17:00:00Z",
@@ -915,51 +767,39 @@
     },
     {
       "at": "2026-11-27T16:00:00Z",
+      "text": "paid out 4.10 ₾"
+    },
+    {
+      "at": "2026-11-27T16:00:00Z",
+      "text": "paid out 2.73 ₾"
+    },
+    {
+      "at": "2026-11-27T16:00:00Z",
+      "text": "paid out 1.29 ₾"
+    },
+    {
+      "at": "2026-11-27T16:00:00Z",
+      "text": "paid out 4.10 ₾"
+    },
+    {
+      "at": "2026-11-27T16:00:00Z",
+      "text": "paid out 1.29 ₾"
+    },
+    {
+      "at": "2026-11-27T16:00:00Z",
+      "text": "payout of 13.51 ₾ for 5 orders planned"
+    },
+    {
+      "at": "2026-11-27T16:00:00Z",
       "text": "order placed with Kartli Fields"
-    },
-    {
-      "at": "2026-11-27T14:00:00Z",
-      "text": "paid out 3.76 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-11-27T14:00:00Z",
-      "text": "paid out 2.51 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-11-27T14:00:00Z",
-      "text": "paid out 2.74 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-11-27T14:00:00Z",
-      "text": "paid out 1.37 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-11-27T14:00:00Z",
-      "text": "paid out 4.10 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-11-27T14:00:00Z",
-      "text": "paid out 2.74 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-11-27T14:00:00Z",
-      "text": "paid out 1.37 ₾ to Kartli Fields"
-    },
-    {
-      "at": "2026-11-27T14:00:00Z",
-      "text": "paid out 2.74 ₾ to Kartli Fields"
     },
     {
       "at": "2026-11-26T16:00:00Z",
-      "text": "auction ended at 1.27 for 11 kg"
+      "text": "auction ended at 1.27 ₾ for 11 kg"
     },
     {
       "at": "2026-11-24T17:00:00Z",
-      "text": "bid 1.27"
-    },
-    {
-      "at": "2026-11-20T17:00:00Z",
-      "text": "Kartli Fields accepted"
+      "text": "bid 1.27 ₾"
     },
     {
       "at": "2026-11-20T17:00:00Z",
@@ -967,23 +807,67 @@
     },
     {
       "at": "2026-11-20T16:00:00Z",
-      "text": "order placed with Kartli Fields"
+      "text": "paid out 2.91 ₾"
+    },
+    {
+      "at": "2026-11-20T16:00:00Z",
+      "text": "paid out 1.89 ₾"
+    },
+    {
+      "at": "2026-11-20T16:00:00Z",
+      "text": "paid out 0.87 ₾"
+    },
+    {
+      "at": "2026-11-20T16:00:00Z",
+      "text": "paid out 2.91 ₾"
+    },
+    {
+      "at": "2026-11-20T16:00:00Z",
+      "text": "paid out 1.89 ₾"
+    },
+    {
+      "at": "2026-11-20T16:00:00Z",
+      "text": "payout of 10.47 ₾ for 5 orders planned"
     },
     {
       "at": "2026-11-20T16:00:00Z",
       "text": "order placed with Kartli Fields"
     },
     {
-      "at": "2026-11-20T14:00:00Z",
-      "text": "paid out 1.94 ₾ to Kartli Fields"
+      "at": "2026-11-19T16:00:00Z",
+      "text": "auction ended at 1.44 ₾ for 11 kg"
     },
     {
-      "at": "2026-11-20T14:00:00Z",
-      "text": "paid out 0.97 ₾ to Kartli Fields"
+      "at": "2026-11-17T17:00:00Z",
+      "text": "bid 1.44 ₾"
     },
     {
-      "at": "2026-11-20T14:00:00Z",
-      "text": "paid out 2.91 ₾ to Kartli Fields"
+      "at": "2026-11-13T17:00:00Z",
+      "text": "Kartli Fields accepted"
+    },
+    {
+      "at": "2026-11-13T16:00:00Z",
+      "text": "paid out 4.20 ₾"
+    },
+    {
+      "at": "2026-11-13T16:00:00Z",
+      "text": "paid out 2.06 ₾"
+    },
+    {
+      "at": "2026-11-13T16:00:00Z",
+      "text": "paid out 6.30 ₾"
+    },
+    {
+      "at": "2026-11-13T16:00:00Z",
+      "text": "paid out 4.20 ₾"
+    },
+    {
+      "at": "2026-11-13T16:00:00Z",
+      "text": "paid out 2.06 ₾"
+    },
+    {
+      "at": "2026-11-13T16:00:00Z",
+      "text": "paid out 4.20 ₾"
     }
   ],
   "id": 1,
@@ -997,12 +881,14 @@
     "missed": 0,
     "late": 0,
     "lateOf": 10,
-    "rating": 4.7,
+    "rating": 4.8,
     "ratings": 10,
+    "lostTo": 0,
+    "debt": null,
     "thresholds": [
-      "Missed: 0 of at most 1 in 90 days.",
-      "Late: 0 of your last 10 (at most 2).",
-      "Rating: 4.7 from 10 (suspended below 3.0 with at least 5 ratings)."
+      "Missed: 0 in 90 days; 2 suspend you.",
+      "Late: 0 of your last 10; 3 suspend you.",
+      "Rating: 4.8 from 10 (suspended below 3.0 with at least 5 ratings)."
     ],
     "warning": null,
     "suspended": null

@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SyntheticEvent } from 'react'
 import { ApiError } from '../api/client'
-import type { Amount, Money, Unit } from '../api/types'
+import type { AddressInput, Amount, Money, Unit } from '../api/types'
 import { amount, money, number, parseNumber, unitName } from '../lib/format'
 import { buttonClass, IconButton } from './ui'
 
 export const inputClass =
-  'min-h-11 w-full rounded-lg border border-edge bg-surface px-3 py-2 text-base text-ink placeholder:text-muted disabled:bg-well disabled:text-muted aria-invalid:border-bad aria-invalid:ring-1 aria-invalid:ring-bad lg:min-h-10 lg:text-[15px]'
+  'min-h-11 w-full rounded-lg border border-edge bg-surface px-3 py-2 text-base text-ink placeholder:text-muted disabled:bg-well disabled:text-muted aria-invalid:border-bad aria-invalid:ring-1 aria-invalid:ring-bad lg:text-[15px]'
 
 /** The sentence of the server for one field, like "items[0].amount" (G-6). */
 export const fieldError = (error: unknown, field: string) => (error instanceof ApiError ? error.problem?.errors?.[field]?.join(' ') : undefined)
@@ -48,7 +48,17 @@ export function useValidity<T extends HTMLInputElement | HTMLTextAreaElement>(me
   const ref = useRef<T>(null)
   const [touched, setTouched] = useState(false)
   useEffect(() => ref.current?.setCustomValidity(message), [message])
-  return { ref, shown: touched ? message : '', onBlur: () => ref.current?.value.trim() && setTouched(true), onInvalid: () => setTouched(true) }
+  return { ref, shown: touched ? message : '', onBlur: () => ref.current?.value.trim() && setTouched(true), onInvalid: (e: SyntheticEvent<T>) => showAtField(e, setTouched) }
+}
+
+/**
+ * Only our sentence at the field: the browser's own bubble is cancelled, so a mistake is not said twice. The browser then moves no focus,
+ * so the first invalid field of the form takes it (the events come in the order of the form).
+ */
+function showAtField(e: SyntheticEvent<HTMLElement>, setTouched: (touched: boolean) => void) {
+  e.preventDefault()
+  setTouched(true)
+  if (!document.activeElement?.matches(':invalid')) e.currentTarget.focus()
 }
 
 const MISSING = 'Please fill this in.'
@@ -357,28 +367,36 @@ export function Segmented<T extends string>({
   value,
   onChange,
   options,
+  error,
 }: {
   label: string
   showLabel?: boolean
   value: T
   onChange: (value: T) => void
   options: Choice<T>[]
+  /** What is missing or wrong, at the choice itself (DESIGN.md 6). */
+  error?: string
 }) {
   const name = useId()
   return (
-    <fieldset>
+    <fieldset aria-describedby={error ? `${name}-note` : undefined}>
       <legend className={showLabel ? 'mb-1 text-[15px] font-medium' : 'sr-only'}>{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <label
             key={o.value}
-            className="relative inline-flex min-h-11 items-center rounded-lg border border-edge bg-surface px-3.5 text-[15px] transition-colors duration-150 hover:bg-well has-checked:border-accent has-checked:bg-accent has-checked:font-medium has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent lg:min-h-9"
+            className="relative inline-flex min-h-11 items-center rounded-lg border border-edge bg-surface px-3.5 text-[15px] transition-colors duration-150 hover:bg-well has-checked:border-accent has-checked:bg-accent has-checked:font-medium has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
           >
             <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} className="absolute inset-0 opacity-0" />
             {o.label}
           </label>
         ))}
       </div>
+      {error && (
+        <p id={`${name}-note`} className="mt-1.5 text-sm text-bad">
+          {error}
+        </p>
+      )}
     </fieldset>
   )
 }
@@ -440,7 +458,7 @@ export function ChoiceCards<T extends string>({
 
 export function Checkbox({ checked, onChange, disabled, hint, children }: { checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean; hint?: ReactNode; children: ReactNode }) {
   return (
-    <label className="flex min-h-11 items-start gap-3 py-2 lg:min-h-10">
+    <label className="flex min-h-11 items-start gap-3 py-2">
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
       <span className="min-w-0">
         {children}
@@ -459,12 +477,70 @@ export function Switch({ checked, onChange, disabled, children }: { checked: boo
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="inline-flex min-h-11 items-center gap-3 rounded-lg text-left disabled:opacity-50 lg:min-h-10"
+      className="inline-flex min-h-11 items-center gap-3 rounded-lg text-left disabled:opacity-50"
     >
       <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-150 ${checked ? 'bg-accent' : 'bg-edge'}`}>
         <span className={`absolute top-1 left-1 size-5 rounded-full bg-surface transition-transform duration-150 ${checked ? 'translate-x-5' : ''}`} />
       </span>
       {children}
     </button>
+  )
+}
+
+// ---- address (v5, M-10.1): street, number and flat, never one free text ----
+
+export interface AddressDraft {
+  street: string
+  number: string
+  flat: string
+}
+export const noAddress: AddressDraft = { street: '', number: '', flat: '' }
+export const addressDraftOf = (address: AddressInput | string | null): AddressDraft =>
+  // An older server sends the address as one line of text: then the fields start empty.
+  address && typeof address === 'object' ? { street: address.street, number: address.number, flat: address.flat ?? '' } : noAddress
+/** What is sent: null while street or number is missing. */
+export const addressInputOf = (draft: AddressDraft): AddressInput | null =>
+  draft.street.trim() && draft.number.trim() ? { street: draft.street.trim(), number: draft.number.trim(), flat: draft.flat.trim() || null } : null
+export const addressReady = (draft: AddressDraft, flatNeeded = false) => addressInputOf(draft) !== null && (!flatNeeded || draft.flat.trim() !== '')
+
+/**
+ * Street, number and flat in one group. `flatNeeded` for captains and buildings (a house may leave the flat out).
+ * `error(field)` gives the server's sentence of `address.street`, `address.number` or `address.flat`.
+ */
+export function AddressFields({
+  value,
+  onChange,
+  required = false,
+  flatNeeded = false,
+  error,
+  hint = 'Only the supplier of your order sees it.',
+}: {
+  value: AddressDraft
+  onChange: (value: AddressDraft) => void
+  required?: boolean
+  flatNeeded?: boolean
+  error?: (field: string) => string | undefined
+  hint?: string
+}) {
+  return (
+    <fieldset className="space-y-3">
+      <legend className="mb-1 text-[15px] font-medium">Address</legend>
+      <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-3">
+        <TextField label="Street" required={required} autoComplete="address-line1" maxLength={100} value={value.street} onChange={(street) => onChange({ ...value, street })} error={error?.('address.street')} />
+        <TextField label="Number" required={required} maxLength={20} value={value.number} onChange={(x) => onChange({ ...value, number: x })} error={error?.('address.number')} />
+      </div>
+      <div className="max-w-48">
+        <TextField
+          label={flatNeeded ? 'Flat' : 'Flat (if any)'}
+          required={required && flatNeeded}
+          autoComplete="address-line2"
+          maxLength={20}
+          value={value.flat}
+          onChange={(flat) => onChange({ ...value, flat })}
+          error={error?.('address.flat')}
+        />
+      </div>
+      <p className="text-sm text-muted">{hint}</p>
+    </fieldset>
   )
 }

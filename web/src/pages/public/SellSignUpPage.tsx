@@ -4,18 +4,19 @@ import { useSellTerms, useSupplierSignUp } from '../../api/account'
 import type { SupplierTerms } from '../../api/types'
 import { ApiError } from '../../api/client'
 import { Checkbox, fieldError, TextField } from '../../components/forms'
+import { commissionText } from '../../components/supplier/commission'
 import { emptyProfile, ProfileFields, profileProblem, type ProfileDraft } from '../../components/supplier/ProfileFields'
 import { Actions, Button, Loaded, Notice, Page, Section } from '../../components/ui'
-import { rate } from '../../components/work'
 import { useMe } from '../../layouts/AppShell'
-import { categoryName, missedAndLate } from '../../lib/labels'
+import { planName } from '../../lib/labels'
 
 /** Fields of the first step, so that a refusal of the server sends the person back to the right one. */
 const firstStep = ['companyName', 'companyCode', 'contact', 'phone', 'email', 'password', 'categories', 'areaIds', 'door', 'pickupPoints']
 
 /**
  * /sell/sign-up: PRODUCT.md S-1.1 to S-1.4. Step 1 the company and how it delivers, step 2 the terms that follow from it
- * (commission of the chosen categories, plans, payout, refunds, suspension). After "Accept and start" the supplier is signed in and lands on Auctions.
+ * (how commission works without a rate (G-12), plans, payout, the new-supplier limit, refunds and the claim rules, suspension).
+ * After "Accept and start" the supplier is signed in, sees its recovery code once (M-1) and then lands on Auctions.
  */
 export default function SellSignUpPage() {
   const { user } = useMe()
@@ -28,7 +29,8 @@ export default function SellSignUpPage() {
   const [step, setStep] = useState<1 | 2>(1)
   const [accepted, setAccepted] = useState(false)
 
-  if (user && !signUp.isSuccess) return <Navigate replace to={user.role === 'supplier' ? '/supplier' : '/'} />
+  // Signed in already: away. Signed up just now: send takes the person to Auctions, so nothing here meanwhile.
+  if (user) return signUp.isIdle ? <Navigate replace to={user.role === 'supplier' ? '/supplier' : '/'} /> : null
 
   const free = terms.data?.plans?.find((x) => x.plan === 'free')
   const problem = profileProblem(draft)
@@ -41,9 +43,11 @@ export default function SellSignUpPage() {
   }
 
   function send() {
-    signUp.mutate(
-      {
+    // The session becomes a supplier's, which another shell shows: Auctions shows the recovery code once (useFreshRecoveryCode, M-1).
+    signUp
+      .mutateAsync({
         ...draft,
+        autoAccept: true, // S-7.4: on at sign-up; changed on the profile
         companyName: draft.companyName.trim(),
         contact: draft.contact.trim(),
         phone: draft.phone.trim(),
@@ -51,17 +55,16 @@ export default function SellSignUpPage() {
         companyCode: companyCode.trim(),
         password,
         acceptTerms: true,
-      },
-      {
-        onSuccess: () => void navigate('/supplier', { replace: true }),
-        onError: (error) => {
+      })
+      .then(
+        () => void navigate('/supplier', { replace: true }),
+        (error: unknown) => {
           // A field of step 1 was refused (code in use, email in use, too many areas): back to it, with the sentence at the field.
           const fields = error instanceof ApiError ? Object.keys(error.problem?.errors ?? {}) : []
           const code = error instanceof ApiError ? error.code : null
           if (fields.some((f) => firstStep.some((x) => f.startsWith(x))) || code === 'emailInUse' || code === 'companyCodeInUse' || code === 'planLimit') setStep(1)
         },
-      },
-    )
+      )
   }
 
   const codeInUse = signUp.error instanceof ApiError && signUp.error.code === 'companyCodeInUse' ? signUp.error.problem?.detail ?? undefined : undefined
@@ -110,7 +113,7 @@ export default function SellSignUpPage() {
         <Loaded query={terms}>
           {(x) => (
             <div className="space-y-8">
-              <Terms terms={x} chosen={draft.categories} />
+              <Terms terms={x} />
               <div>
                 <Checkbox checked={accepted} onChange={setAccepted}>
                   I accept these terms
@@ -131,29 +134,19 @@ export default function SellSignUpPage() {
 }
 
 /** S-1.3: what follows for this supplier, before it accepts. */
-function Terms({ terms, chosen }: { terms: SupplierTerms; chosen: string[] }) {
-  const categories = terms.categories.filter((x) => chosen.includes(x.category))
+function Terms({ terms }: { terms: SupplierTerms }) {
   return (
     <>
-      <Section title="Commission" hint="Taken out of your payout. Your bid is the all-inclusive price households pay.">
-        {terms.commissionOn ? (
-          <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
-            {categories.map((c) => (
-              <li key={c.category} className="flex justify-between gap-4 px-4 py-2.5">
-                <span>{categoryName[c.category]}</span>
-                <span className="tabular-nums">{rate(c.commissionPercent)}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No commission at the moment.</p>
-        )}
+      <Section title="Commission" hint="Your bid is the all-inclusive price households pay.">
+        {terms.commissionOn ? <p className="max-w-[65ch]">{commissionText}</p> : <p>No commission at the moment.</p>}
       </Section>
       {terms.plans && (
-        <Section title="Plans" hint="You start on Free. Pro can be chosen later under Money.">
+        <Section title="Plans" hint="You start on Free. Pro can be chosen later on your profile.">
           <ul className="space-y-1.5">
             {terms.plans.map((p) => (
-              <li key={p.plan}>{p.text}</li>
+              <li key={p.plan}>
+                <strong className="font-semibold">{planName[p.plan]}</strong>: {p.text}
+              </li>
             ))}
           </ul>
         </Section>
@@ -162,7 +155,17 @@ function Terms({ terms, chosen }: { terms: SupplierTerms; chosen: string[] }) {
         <p>{terms.payoutText}</p>
         <Notice>Before your first bid you connect a payout account of the test provider. Test payment: no real money.</Notice>
       </Section>
-      <Section title="Money back to households">
+      <Section title="While you are new">
+        <p>{terms.newSupplierText}</p>
+      </Section>
+      <Section title="Early payout">
+        <p>{terms.earlyText}</p>
+      </Section>
+      {/* S-1.3, M-13: the term every supplier accepts; the wording still waits for a lawyer (DECISIONS v5, Needs the owner). */}
+      <Section title="Households you meet through Ertad">
+        <p className="font-medium">{terms.noDirectDeals}</p>
+      </Section>
+      <Section title="Money back to households" hint="Also how a disputed problem is decided.">
         <ul className="list-disc space-y-1.5 pl-5">
           {terms.refundRules.map((x) => (
             <li key={x}>{x}</li>
@@ -171,7 +174,7 @@ function Terms({ terms, chosen }: { terms: SupplierTerms; chosen: string[] }) {
       </Section>
       <Section title="Suspension">
         <ul className="list-disc space-y-1.5 pl-5">
-          {[...terms.thresholds, ...missedAndLate].map((x) => (
+          {terms.thresholds.map((x) => (
             <li key={x}>{x}</li>
           ))}
         </ul>

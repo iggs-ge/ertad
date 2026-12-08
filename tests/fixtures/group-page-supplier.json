@@ -4,8 +4,8 @@
   "canJoin": false,
   "suggestedAmount": 1.000,
   "myWishes": [],
-  "waitingFor": null,
   "stopReason": null,
+  "auto": null,
   "winner": null,
   "timeline": [
     {
@@ -44,8 +44,8 @@
       "done": false
     }
   ],
-  "sharePath": "/g/nxmxdru3xz",
-  "code": "nxmxdru3xz",
+  "sharePath": "/g/kthbe5b9um",
+  "code": "kthbe5b9um",
   "product": {
     "id": 9,
     "name": "Potatoes",
@@ -53,7 +53,11 @@
     "unit": "kg",
     "smallest": 1.000,
     "most": 100.000,
-    "accept": "Washed, 5 cm or larger, no green ones"
+    "accept": "Washed, 5 cm or larger, no green ones",
+    "kind": "goods",
+    "groupsBy": "area",
+    "drawing": "rootVeg",
+    "season": null
   },
   "areaName": "Green Hill",
   "day": "2026-12-30",
@@ -64,10 +68,12 @@
   "endsAt": null,
   "households": 13,
   "quantity": 110.000,
+  "record": "Last 3 rounds: 2 ordered, 1 had no bid",
   "price": {
     "kind": "none",
     "opensAt": "2026-12-22T16:00:00Z",
-    "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+    "lastRound": "Last price: 1.53 ₾ per kg (Thu 3 Dec)"
   },
   "shopPrice": {
     "price": 1.80,
@@ -75,5 +81,6 @@
     "seenOn": "2026-12-08"
   },
   "comparison": null,
-  "mine": null
+  "mine": null,
+  "waitingFor": null
 }

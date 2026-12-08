@@ -1,20 +1,25 @@
 import { useState, type FormEvent } from 'react'
-import { useSaveProduct } from '../../api/admin'
-import type { Category, ProductInput, ProductRow, Unit } from '../../api/types'
-import { CATEGORIES, categoryName } from '../../lib/labels'
+import { useSaveProduct, useSeasons } from '../../api/admin'
+import type { Category, Drawing, ProductInput, ProductRow, Unit } from '../../api/types'
+import { useCategoryInfo } from '../supplier/categories'
+import { DRAWINGS } from './drawings'
 import { Checkbox, fieldError, NumberField, SelectField, TextField } from '../forms'
 import { Actions, Button, Dialog } from '../ui'
+import { v5Live } from '../../lib/v5'
 
 const UNITS: { value: Unit; label: string }[] = [
   { value: 'kg', label: 'kg' },
   { value: 'l', label: 'l' },
   { value: 'pack', label: 'pack' },
   { value: 'piece', label: 'piece' },
+  { value: 'visit', label: 'visit (service)' },
 ]
 
 /** New product, or change one (O-11.1). `name` fills in what a household wrote. */
 export function ProductDialog({ product, name = '', onSaved, onClose }: { product: ProductRow | null; name?: string; onSaved: (product: ProductRow) => void; onClose: () => void }) {
   const save = useSaveProduct()
+  const categories = useCategoryInfo()
+  const seasons = useSeasons(v5Live).data ?? []
   const [form, setForm] = useState<Omit<ProductInput, 'smallest' | 'most'>>(
     product
       ? {
@@ -24,6 +29,8 @@ export function ProductDialog({ product, name = '', onSaved, onClose }: { produc
           unit: product.unit,
           accept: product.accept,
           active: product.active,
+          drawing: product.drawing,
+          seasonId: product.seasonId,
         }
       : {
           name,
@@ -32,6 +39,8 @@ export function ProductDialog({ product, name = '', onSaved, onClose }: { produc
           unit: 'kg',
           accept: '',
           active: true,
+          drawing: null,
+          seasonId: null,
         },
   )
   const [smallest, setSmallest] = useState<number | null>(product?.smallest ?? 1)
@@ -70,9 +79,9 @@ export function ProductDialog({ product, name = '', onSaved, onClose }: { produc
             label="Category"
             value={form.category}
             onChange={(x) => set({ category: x })}
-            options={CATEGORIES.map((x) => ({
-              value: x,
-              label: categoryName[x],
+            options={categories.list.map((x) => ({
+              value: x.key,
+              label: x.name,
             }))}
           />
           <SelectField
@@ -107,6 +116,26 @@ export function ProductDialog({ product, name = '', onSaved, onClose }: { produc
           hint="Brands, grade, size. Members and suppliers read this."
           error={fieldError(save.error, 'accept')}
         />
+        <div className="grid grid-cols-2 gap-3">
+          <SelectField<Drawing | ''>
+            label="Picture"
+            value={form.drawing ?? ''}
+            onChange={(x) => set({ drawing: x === '' ? null : x })}
+            options={[{ value: '', label: "The category's" }, ...DRAWINGS]}
+            hint="One of the drawings of DESIGN.md (G-17)."
+            error={fieldError(save.error, 'drawing')}
+          />
+          {v5Live && (
+            <SelectField<string>
+              label="Season"
+              value={form.seasonId === null ? '' : String(form.seasonId)}
+              onChange={(x) => set({ seasonId: x === '' ? null : Number(x) })}
+              options={[{ value: '', label: 'All year' }, ...seasons.map((s) => ({ value: String(s.id), label: s.name }))]}
+              hint="Outside its season the product cannot be wished for."
+              error={fieldError(save.error, 'seasonId')}
+            />
+          )}
+        </div>
         <Checkbox checked={form.active} onChange={(x) => set({ active: x })} hint="Not active means no new wishes. Its groups go on.">
           Active
         </Checkbox>

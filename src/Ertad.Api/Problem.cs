@@ -7,7 +7,8 @@ public enum ErrorCode
 {
     Invalid, MissingKey, NotSignedIn, WrongSignIn, WrongRole, NoHousehold, NotFound, LinkNotFound, Changed, EmailInUse, CompanyCodeInUse, GroupClosed, OtherArea,
     AlreadyWanted, InOtherGroup, InSubscription, NotPossibleNow, HouseholdHasOrders, AnswersOpen, OwnerOnly, InUse, AuctionEnded, BidTooHigh, AboveCeiling,
-    MinimumTooHigh, NotEligible, PlanLimit, NoPayoutAccount, Suspended, NoSavedCard, PaymentFailed, WrongCode, TooManyTries, TooManyRequests,
+    MinimumTooHigh, BelowFloor, ConfirmNeeded, NotEligible, PlanLimit, NewSupplierLimit, NoPayoutAccount, Suspended, DebtOwed, PayoutAccountInUse, NoSavedCard,
+    WrongCode, TooManyTries, TooManyRequests,
 }
 
 /// <summary>An action that is refused. The text is a sentence that can be shown. Nothing is saved.</summary>

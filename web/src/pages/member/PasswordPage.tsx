@@ -19,7 +19,7 @@ export default function PasswordPage() {
     <Page title="Choose a new password" narrow>
       {used ? (
         <EmptyState title="This link no longer works" action={<Phone button />}>
-          It works once and for 24 hours. Call us and ask for a new link.
+          It works once and for one day. Call us and ask for a new link.
         </EmptyState>
       ) : (
         <Loaded query={link} rows={1}>

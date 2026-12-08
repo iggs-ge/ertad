@@ -24,8 +24,8 @@ public sealed partial class Demo
         foreach (var (product, k) in dairy.Select((p, k) => (p, k)))
             PastGroup(product, k, "White Cow Dairy");
         string[] pantry = ["Pasta", "Buckwheat", "Red beans", "Salt", "Rice", "Sugar"];
-        foreach (var (product, k) in pantry.Select((p, k) => (p, k)))
-            PastGroup(product, k, "Sunny Pantry", late: k is 1 or 3);
+        foreach (var (product, k) in pantry.Select((p, k) => (p, k))) // from 3 weeks before S: with the 3 story wins it stays below 5 wins in the month of S − 1 (P-15)
+            PastGroup(product, k + 2, "Sunny Pantry", late: k is 1 or 3);
         PastGroup("Bread flour", 6, "Big Barn Wholesale", second: "Sunny Pantry");
         PastGroup("Bread flour", 0, "Big Barn Wholesale", second: "Sunny Pantry");
         string[] clean = ["Washing powder", "Dish soap", "Floor cleaner", "Toilet paper", "Kitchen paper", "Bin bags", "Nappies", "Wet wipes", "Baby soap"];
@@ -45,7 +45,7 @@ public sealed partial class Demo
     {
         var product = _products[name];
         var day = _s.AddDays(-9 - 7 * k);
-        var closes = Calendar.ClosesAt(day, product.Category, Rules.Default);
+        var closes = Calendar.ClosesAt(day, product.Category == Categories.HomeElectronics, Rules.Default);
         var opens = Calendar.OpensAt(closes, Rules.Default);
         var shop = ShopPrices[name];
         Plan(closes.AddDays(-7), $"past group {name}", async () =>
@@ -57,7 +57,7 @@ public sealed partial class Demo
             {
                 var home = i == 0 && _rotation % 2 == 0 ? _nino : _green[1 + (_rotation * 5 + i) % (_green.Count - 1)];
                 var amount = Math.Min(product.Smallest * (1 + (_rotation + i) % 3) * (product.Unit == Unit.Kg && product.Smallest < 1 ? 2 : 1), product.Most);
-                if (product.Category == Category.HomeElectronics)
+                if (product.Category == Categories.HomeElectronics)
                     amount = 1;
                 try
                 {

@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useProductSearch } from '../../api/account'
 import { useOrderAgain, useParseList } from '../../api/member'
 import type { ProductHit, Saved } from '../../api/types'
-import { CategoryTile } from '../../components/drawings'
+import { ProductTile } from '../../components/drawings'
 import { TextArea } from '../../components/forms'
 import { CheckList } from '../../components/member/CheckList'
-import { draftOfProduct, draftOfRow, type Draft } from '../../components/member/drafts'
+import { draftOfProduct, draftOfRow, forgetList, keptList, type Draft } from '../../components/member/drafts'
 import { SavedThings } from '../../components/member/SavedThings'
 import { useDebounced } from '../../components/member/useDebounced'
 import { Icon } from '../../components/icons'
@@ -31,6 +31,7 @@ export default function WantPage() {
   const order = Number(params.get('order'))
   const product = Number(params.get('product'))
   if (order) return <Again orderId={order} onSaved={setSaved} />
+  if (params.has('restore')) return <Restored onSaved={setSaved} onBack={restart} />
   // A new product in the address is a new form.
   if (product) return <OneProduct key={params.toString()} id={product} params={params} onSaved={setSaved} onBack={restart} />
   return <Write key={params.toString()} start={params.get('text') ?? ''} onSaved={setSaved} />
@@ -115,7 +116,7 @@ function Write({ start, onSaved }: { start: string; onSaved: (saved: Saved) => v
 function Hit({ hit: { product, shopPrice, group }, onPick }: { hit: ProductHit; onPick: () => void }) {
   return (
     <button type="button" onClick={onPick} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors duration-150 hover:bg-well/60 sm:px-5">
-      <CategoryTile category={product.category} className="size-11" />
+      <ProductTile product={product} className="size-11" />
       <span className="min-w-0 flex-1">
         <span className="block text-lg leading-snug font-semibold break-words">{product.name}</span>
         <span className="block text-[15px] text-muted">
@@ -176,6 +177,18 @@ function Again({ orderId, onSaved }: { orderId: number; onSaved: (saved: Saved) 
           )
         }
       </Loaded>
+    </Page>
+  )
+}
+
+/** The list and ticks kept while the test card was saved (TECHNICAL.md 14.1). Read once: a reload starts with an empty form. */
+function Restored({ onSaved, onBack }: { onSaved: (saved: Saved) => void; onBack: () => void }) {
+  const [kept] = useState(keptList)
+  useEffect(forgetList, [])
+  if (!kept) return <Write start="" onSaved={onSaved} />
+  return (
+    <Page title={kept.drafts.length === 1 ? 'Check your wish' : 'Check your list'} narrow>
+      <CheckList start={kept.drafts} startDelivery={kept.delivery} onSaved={onSaved} onBack={onBack} />
     </Page>
   )
 }

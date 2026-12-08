@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "area": "Green Hill",
+      "category": "freshProduce",
+      "groups": 3,
+      "households": 14,
+      "noBid": 3
+    },
+    {
+      "area": "Green Hill",
+      "category": "cleaning",
+      "groups": 5,
+      "households": 4,
+      "noBid": 10
+    },
+    {
+      "area": "Green Hill",
+      "category": "foodBasics",
+      "groups": 6,
+      "households": 3,
+      "noBid": 20
+    },
+    {
+      "area": "Green Hill",
+      "category": "dairyBreakfast",
+      "groups": 3,
+      "households": 2,
+      "noBid": 0
+    },
+    {
+      "area": "Green Hill",
+      "category": "baby",
+      "groups": 0,
+      "households": 0,
+      "noBid": 3
+    },
+    {
+      "area": "River Side",
+      "category": "foodBasics",
+      "groups": 1,
+      "households": 4,
+      "noBid": 0
+    },
+    {
+      "area": "River Side",
+      "category": "pets",
+      "groups": 1,
+      "households": 2,
+      "noBid": 0
+    }
+  ],
+  "noBidDays": 30
+}

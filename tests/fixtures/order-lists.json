@@ -1,22 +1,9 @@
 {
   "coming": [
     {
-      "id": 246,
-      "product": {
-        "id": 15,
-        "name": "Apples",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "Red or green, sweet, 6 cm or larger"
-      },
+      "id": 244,
       "supplierName": "Kartli Fields",
-      "state": "readyForPickup",
-      "status": {
-        "tone": "good",
-        "text": "Ready for pickup. Collect by Sat 19 Dec, 00:00."
-      },
+      "day": "2026-12-16",
       "delivery": {
         "way": "pickup",
         "day": "2026-12-16",
@@ -25,31 +12,47 @@
           "id": 1,
           "name": "Kartli Fields shop",
           "address": "5 Market Street, Green Hill (made up)",
-          "hours": "Every day 9:00 to 20:00"
+          "hours": "Every day 9:00–20:00"
         },
         "collectUntil": "2026-12-18T20:00:00Z",
-        "text": "Wed 16 Dec at Kartli Fields shop, 5 Market Street, Green Hill (made up)"
+        "text": "Wed 16 Dec at Kartli Fields shop, 5 Market Street, Green Hill (made up)",
+        "collectBy": "today, Fri 18 Dec, 20:00"
       },
-      "total": 4.56,
-      "refunded": 0.00
+      "orders": [
+        {
+          "id": 243,
+          "product": {
+            "id": 15,
+            "name": "Apples",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 50.000,
+            "accept": "Red or green, sweet, 6 cm or larger",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "fruit",
+            "season": null
+          },
+          "amount": 2.000
+        }
+      ],
+      "total": 4.34,
+      "code": "397075",
+      "codeFor": null,
+      "text": "Kartli Fields, ready at Kartli Fields shop, collect by today, Fri 18 Dec, 20:00 (hours: Every day 9:00–20:00): apples, 4.34 ₾",
+      "calendar": {
+        "title": "Ertad pickup: Apples",
+        "start": "2026-12-16T05:00:00Z",
+        "end": "2026-12-18T20:00:00Z",
+        "place": "Kartli Fields shop, 5 Market Street, Green Hill (made up)",
+        "note": "Kartli Fields: apples. Ertad (made-up demo data)."
+      }
     },
     {
-      "id": 240,
-      "product": {
-        "id": 38,
-        "name": "Television, 55 inch",
-        "category": "homeElectronics",
-        "unit": "piece",
-        "smallest": 1.000,
-        "most": 2.000,
-        "accept": "4K, smart, 2 years guarantee"
-      },
+      "id": 238,
       "supplierName": "Bright Screen House",
-      "state": "ordered",
-      "status": {
-        "tone": "good",
-        "text": "Ordered. 1319.12 paid. Bright Screen House brings it: Wed 23 Dec, 17–20 at your door."
-      },
+      "day": "2026-12-23",
       "delivery": {
         "way": "door",
         "day": "2026-12-23",
@@ -59,1097 +62,1188 @@
         },
         "point": null,
         "collectUntil": null,
-        "text": "Wed 23 Dec, 17–20 at your door"
+        "text": "Wed 23 Dec, 17–20 at your door",
+        "collectBy": null
       },
-      "total": 1319.12,
-      "refunded": 0.00
+      "orders": [
+        {
+          "id": 238,
+          "product": {
+            "id": 38,
+            "name": "Television, 55 inch",
+            "category": "homeElectronics",
+            "unit": "piece",
+            "smallest": 1.000,
+            "most": 2.000,
+            "accept": "4K, smart, 2 years guarantee",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "electronics",
+            "season": null
+          },
+          "amount": 1.000
+        }
+      ],
+      "total": 1253.16,
+      "code": "556403",
+      "codeFor": null,
+      "text": "Bright Screen House, Wed 23 Dec, 17–20: television, 55 inch, 1,253.16 ₾",
+      "calendar": {
+        "title": "Ertad delivery: Television, 55 inch",
+        "start": "2026-12-23T13:00:00Z",
+        "end": "2026-12-23T16:00:00Z",
+        "place": null,
+        "note": "Bright Screen House: television, 55 inch. Ertad (made-up demo data)."
+      }
     }
   ],
-  "past": [
+  "waiting": [],
+  "months": [
     {
-      "id": 254,
-      "product": {
-        "id": 19,
-        "name": "Eggs",
-        "category": "dairyBreakfast",
-        "unit": "pack",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Pack of 10, medium or large"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "confirmed",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-16",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
+      "month": "December 2026",
+      "count": 11,
+      "total": 83.89,
+      "orders": [
+        {
+          "id": 249,
+          "product": {
+            "id": 18,
+            "name": "Milk",
+            "category": "dairyBreakfast",
+            "unit": "l",
+            "smallest": 1.000,
+            "most": 40.000,
+            "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "dairy",
+            "season": null
+          },
+          "supplierName": "White Cow Dairy",
+          "state": "confirmed",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-16",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 16 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 11.36,
+          "refunded": 0.00
         },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 16 Dec, 17–20 at your door"
-      },
-      "total": 8.62,
-      "refunded": 0.00
+        {
+          "id": 248,
+          "product": {
+            "id": 19,
+            "name": "Eggs",
+            "category": "dairyBreakfast",
+            "unit": "pack",
+            "smallest": 1.000,
+            "most": 20.000,
+            "accept": "Pack of 10, medium or large",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "eggs",
+            "season": null
+          },
+          "supplierName": "White Cow Dairy",
+          "state": "confirmed",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-16",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 16 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 8.18,
+          "refunded": 0.00
+        },
+        {
+          "id": 239,
+          "product": {
+            "id": 10,
+            "name": "Onions",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 50.000,
+            "accept": "Yellow, dry, 5 cm or larger",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "supplierName": "Kartli Fields",
+          "state": "confirmed",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-16",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 16 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 2.48,
+          "refunded": 0.00
+        },
+        {
+          "id": 227,
+          "product": {
+            "id": 18,
+            "name": "Milk",
+            "category": "dairyBreakfast",
+            "unit": "l",
+            "smallest": 1.000,
+            "most": 40.000,
+            "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "dairy",
+            "season": null
+          },
+          "supplierName": "White Cow Dairy",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-09",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 9 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 11.56,
+          "refunded": 0.00
+        },
+        {
+          "id": 226,
+          "product": {
+            "id": 19,
+            "name": "Eggs",
+            "category": "dairyBreakfast",
+            "unit": "pack",
+            "smallest": 1.000,
+            "most": 20.000,
+            "accept": "Pack of 10, medium or large",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "eggs",
+            "season": null
+          },
+          "supplierName": "White Cow Dairy",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-09",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 9 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 8.18,
+          "refunded": 0.00
+        },
+        {
+          "id": 223,
+          "product": {
+            "id": 1,
+            "name": "Bread flour",
+            "category": "foodBasics",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 50.000,
+            "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "grains",
+            "season": null
+          },
+          "supplierName": "Sunny Pantry",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-09",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 9 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 2.72,
+          "refunded": 0.00
+        },
+        {
+          "id": 221,
+          "product": {
+            "id": 1,
+            "name": "Bread flour",
+            "category": "foodBasics",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 50.000,
+            "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "grains",
+            "season": null
+          },
+          "supplierName": "Sunny Pantry",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-09",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 9 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 1.36,
+          "refunded": 0.00
+        },
+        {
+          "id": 216,
+          "product": {
+            "id": 11,
+            "name": "Tomatoes",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 0.500,
+            "most": 40.000,
+            "accept": "Ripe and firm, any red kind",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "supplierName": "Mountain Root",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-09",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 9 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 7.14,
+          "refunded": 0.00
+        },
+        {
+          "id": 202,
+          "product": {
+            "id": 35,
+            "name": "Cat food",
+            "category": "pets",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 20.000,
+            "accept": "Dry, for grown cats",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "pets",
+            "season": null
+          },
+          "supplierName": "Little Steps Trade",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "pickup",
+            "day": "2026-12-02",
+            "window": null,
+            "point": {
+              "id": 2,
+              "name": "Little Steps Trade store",
+              "address": "30 Depot Road, Green Hill (made up)",
+              "hours": "Mon–Sat 9:00–19:00"
+            },
+            "collectUntil": "2026-12-04T20:00:00Z",
+            "text": "Wed 2 Dec at Little Steps Trade store, 30 Depot Road, Green Hill (made up)",
+            "collectBy": "Fri 4 Dec, 19:00"
+          },
+          "total": 24.21,
+          "refunded": 0.00
+        },
+        {
+          "id": 195,
+          "product": {
+            "id": 19,
+            "name": "Eggs",
+            "category": "dairyBreakfast",
+            "unit": "pack",
+            "smallest": 1.000,
+            "most": 20.000,
+            "accept": "Pack of 10, medium or large",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "eggs",
+            "season": null
+          },
+          "supplierName": "White Cow Dairy",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-02",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 2 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 4.16,
+          "refunded": 0.00
+        },
+        {
+          "id": 188,
+          "product": {
+            "id": 10,
+            "name": "Onions",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 50.000,
+            "accept": "Yellow, dry, 5 cm or larger",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "supplierName": "Kartli Fields",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-12-02",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 2 Dec, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 2.54,
+          "refunded": 0.00
+        }
+      ]
     },
     {
-      "id": 253,
-      "product": {
-        "id": 18,
-        "name": "Milk",
-        "category": "dairyBreakfast",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "confirmed",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-16",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
+      "month": "November 2026",
+      "count": 11,
+      "total": 327.38,
+      "orders": [
+        {
+          "id": 170,
+          "product": {
+            "id": 27,
+            "name": "Floor cleaner",
+            "category": "cleaning",
+            "unit": "l",
+            "smallest": 1.000,
+            "most": 10.000,
+            "accept": "For tiles and wood",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "cleaning",
+            "season": null
+          },
+          "supplierName": "Clean Corner Supply",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received, with a refund of 6.37 ₾."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-25",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 25 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 19.11,
+          "refunded": 6.37
         },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 16 Dec, 17–20 at your door"
-      },
-      "total": 11.96,
-      "refunded": 0.00
+        {
+          "id": 166,
+          "product": {
+            "id": 20,
+            "name": "Yoghurt",
+            "category": "dairyBreakfast",
+            "unit": "kg",
+            "smallest": 0.500,
+            "most": 20.000,
+            "accept": "Plain, 2 to 4 % fat",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "dairy",
+            "season": null
+          },
+          "supplierName": "White Cow Dairy",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-25",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 25 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 3.91,
+          "refunded": 0.00
+        },
+        {
+          "id": 159,
+          "product": {
+            "id": 13,
+            "name": "Carrots",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 30.000,
+            "accept": "Washed, without leaves",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "supplierName": "Kartli Fields",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received, with a refund of 1.44 ₾."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-25",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 25 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 2.88,
+          "refunded": 1.44
+        },
+        {
+          "id": 141,
+          "product": {
+            "id": 28,
+            "name": "Toilet paper",
+            "category": "cleaning",
+            "unit": "pack",
+            "smallest": 1.000,
+            "most": 20.000,
+            "accept": "Pack of 8 rolls, 2 or 3 layers",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "cleaning",
+            "season": null
+          },
+          "supplierName": "Clean Corner Supply",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-18",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 18 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 24.99,
+          "refunded": 0.00
+        },
+        {
+          "id": 137,
+          "product": {
+            "id": 21,
+            "name": "Cheese",
+            "category": "dairyBreakfast",
+            "unit": "kg",
+            "smallest": 0.500,
+            "most": 10.000,
+            "accept": "Imeretian or similar, fresh",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "dairy",
+            "season": null
+          },
+          "supplierName": "White Cow Dairy",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-18",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 18 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 14.02,
+          "refunded": 0.00
+        },
+        {
+          "id": 130,
+          "product": {
+            "id": 14,
+            "name": "Cabbage",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 40.000,
+            "accept": "White, 1 to 3 kg heads",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "supplierName": "Kartli Fields",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-18",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 18 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 2.04,
+          "refunded": 0.00
+        },
+        {
+          "id": 117,
+          "product": {
+            "id": 8,
+            "name": "Red beans",
+            "category": "foodBasics",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 20.000,
+            "accept": "Dry, this year's harvest",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "grains",
+            "season": null
+          },
+          "supplierName": "Sunny Pantry",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-11",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 11 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 14.79,
+          "refunded": 0.00
+        },
+        {
+          "id": 113,
+          "product": {
+            "id": 16,
+            "name": "Lemons",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 0.500,
+            "most": 10.000,
+            "accept": "Yellow and firm",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "fruit",
+            "season": null
+          },
+          "supplierName": "Mountain Root",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-11",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 11 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 4.08,
+          "refunded": 0.00
+        },
+        {
+          "id": 93,
+          "product": {
+            "id": 41,
+            "name": "Microwave",
+            "category": "homeElectronics",
+            "unit": "piece",
+            "smallest": 1.000,
+            "most": 2.000,
+            "accept": "20 l or more, 2 years guarantee",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "electronics",
+            "season": null
+          },
+          "supplierName": "Bright Screen House",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-11",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 11 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 245.65,
+          "refunded": 0.00
+        },
+        {
+          "id": 88,
+          "product": {
+            "id": 5,
+            "name": "Salt",
+            "category": "foodBasics",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 10.000,
+            "accept": "Fine table salt with iodine",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "grains",
+            "season": null
+          },
+          "supplierName": "Sunny Pantry",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-04",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 4 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 2.28,
+          "refunded": 0.00
+        },
+        {
+          "id": 84,
+          "product": {
+            "id": 13,
+            "name": "Carrots",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 30.000,
+            "accept": "Washed, without leaves",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "supplierName": "Mountain Root",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-11-04",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 4 Nov, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 1.44,
+          "refunded": 0.00
+        }
+      ]
     },
     {
-      "id": 242,
-      "product": {
-        "id": 10,
-        "name": "Onions",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "Yellow, dry, 5 cm or larger"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "confirmed",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-16",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
+      "month": "October 2026",
+      "count": 8,
+      "total": 131.64,
+      "orders": [
+        {
+          "id": 66,
+          "product": {
+            "id": 31,
+            "name": "Nappies",
+            "category": "baby",
+            "unit": "pack",
+            "smallest": 1.000,
+            "most": 10.000,
+            "accept": "Pack of 60, size 3 to 5",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "baby",
+            "season": null
+          },
+          "supplierName": "Clean Corner Supply",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-10-28",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 28 Oct, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 81.60,
+          "refunded": 0.00
         },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 16 Dec, 17–20 at your door"
-      },
-      "total": 2.64,
-      "refunded": 0.00
+        {
+          "id": 61,
+          "product": {
+            "id": 2,
+            "name": "Rice",
+            "category": "foodBasics",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 30.000,
+            "accept": "Long or round grain, 1 kg bags",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "grains",
+            "season": null
+          },
+          "supplierName": "Sunny Pantry",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-10-28",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 28 Oct, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 8.16,
+          "refunded": 0.00
+        },
+        {
+          "id": 57,
+          "product": {
+            "id": 14,
+            "name": "Cabbage",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 1.000,
+            "most": 40.000,
+            "accept": "White, 1 to 3 kg heads",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "rootVeg",
+            "season": null
+          },
+          "supplierName": "Mountain Root",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-10-28",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 28 Oct, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 1.02,
+          "refunded": 0.00
+        },
+        {
+          "id": 40,
+          "product": {
+            "id": 32,
+            "name": "Wet wipes",
+            "category": "baby",
+            "unit": "pack",
+            "smallest": 1.000,
+            "most": 20.000,
+            "accept": "Pack of 72, without perfume",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "baby",
+            "season": null
+          },
+          "supplierName": "Clean Corner Supply",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-10-21",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 21 Oct, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 7.14,
+          "refunded": 0.00
+        },
+        {
+          "id": 35,
+          "product": {
+            "id": 19,
+            "name": "Eggs",
+            "category": "dairyBreakfast",
+            "unit": "pack",
+            "smallest": 1.000,
+            "most": 20.000,
+            "accept": "Pack of 10, medium or large",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "eggs",
+            "season": null
+          },
+          "supplierName": "White Cow Dairy",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-10-21",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 21 Oct, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 12.48,
+          "refunded": 0.00
+        },
+        {
+          "id": 29,
+          "product": {
+            "id": 17,
+            "name": "Bananas",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 0.500,
+            "most": 20.000,
+            "accept": "Yellow or nearly, no black spots",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "fruit",
+            "season": null
+          },
+          "supplierName": "Kartli Fields",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-10-21",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 21 Oct, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 3.74,
+          "refunded": 0.00
+        },
+        {
+          "id": 18,
+          "product": {
+            "id": 33,
+            "name": "Baby soap",
+            "category": "baby",
+            "unit": "piece",
+            "smallest": 1.000,
+            "most": 10.000,
+            "accept": "Mild, 90 g",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "baby",
+            "season": null
+          },
+          "supplierName": "Clean Corner Supply",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-10-14",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 14 Oct, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 5.26,
+          "refunded": 0.00
+        },
+        {
+          "id": 10,
+          "product": {
+            "id": 16,
+            "name": "Lemons",
+            "category": "freshProduce",
+            "unit": "kg",
+            "smallest": 0.500,
+            "most": 10.000,
+            "accept": "Yellow and firm",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "fruit",
+            "season": null
+          },
+          "supplierName": "Kartli Fields",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-10-14",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 14 Oct, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 12.24,
+          "refunded": 0.00
+        }
+      ]
     },
     {
-      "id": 241,
-      "product": {
-        "id": 9,
-        "name": "Potatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "confirmed",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-16",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 16 Dec, 17–20 at your door"
-      },
-      "total": 14.00,
-      "refunded": 0.00
-    },
-    {
-      "id": 229,
-      "product": {
-        "id": 18,
-        "name": "Milk",
-        "category": "dairyBreakfast",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-09",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 9 Dec, 17–20 at your door"
-      },
-      "total": 11.56,
-      "refunded": 0.00
-    },
-    {
-      "id": 228,
-      "product": {
-        "id": 3,
-        "name": "Sunflower oil",
-        "category": "foodBasics",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Refined, 1 l bottles"
-      },
-      "supplierName": "Sunny Pantry",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-09",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 9 Dec, 17–20 at your door"
-      },
-      "total": 4.75,
-      "refunded": 0.00
-    },
-    {
-      "id": 227,
-      "product": {
-        "id": 19,
-        "name": "Eggs",
-        "category": "dairyBreakfast",
-        "unit": "pack",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Pack of 10, medium or large"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-09",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 9 Dec, 17–20 at your door"
-      },
-      "total": 8.62,
-      "refunded": 0.00
-    },
-    {
-      "id": 226,
-      "product": {
-        "id": 4,
-        "name": "Sugar",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "White, 1 kg bags"
-      },
-      "supplierName": "Sunny Pantry",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-09",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 9 Dec, 17–20 at your door"
-      },
-      "total": 2.02,
-      "refunded": 0.00
-    },
-    {
-      "id": 225,
-      "product": {
-        "id": 2,
-        "name": "Rice",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
-      },
-      "supplierName": "Sunny Pantry",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-09",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 9 Dec, 17–20 at your door"
-      },
-      "total": 2.81,
-      "refunded": 0.00
-    },
-    {
-      "id": 222,
-      "product": {
-        "id": 1,
-        "name": "Bread flour",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
-      },
-      "supplierName": "Sunny Pantry",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-09",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 9 Dec, 17–20 at your door"
-      },
-      "total": 2.72,
-      "refunded": 0.00
-    },
-    {
-      "id": 220,
-      "product": {
-        "id": 1,
-        "name": "Bread flour",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "White wheat flour, highest grade, 1 to 5 kg bags"
-      },
-      "supplierName": "Sunny Pantry",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-09",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 9 Dec, 17–20 at your door"
-      },
-      "total": 1.36,
-      "refunded": 0.00
-    },
-    {
-      "id": 215,
-      "product": {
-        "id": 18,
-        "name": "Milk",
-        "category": "dairyBreakfast",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-09",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 9 Dec, 17–20 at your door"
-      },
-      "total": 5.78,
-      "refunded": 0.00
-    },
-    {
-      "id": 207,
-      "product": {
-        "id": 9,
-        "name": "Potatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-09",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 9 Dec, 17–20 at your door"
-      },
-      "total": 4.59,
-      "refunded": 0.00
-    },
-    {
-      "id": 192,
-      "product": {
-        "id": 26,
-        "name": "Dish soap",
-        "category": "cleaning",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 10.000,
-        "accept": "Any scent, 0.5 l to 1 l bottles"
-      },
-      "supplierName": "Clean Corner Supply",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-02",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 2 Dec, 17–20 at your door"
-      },
-      "total": 5.86,
-      "refunded": 0.00
-    },
-    {
-      "id": 187,
-      "product": {
-        "id": 19,
-        "name": "Eggs",
-        "category": "dairyBreakfast",
-        "unit": "pack",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Pack of 10, medium or large"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-02",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 2 Dec, 17–20 at your door"
-      },
-      "total": 8.32,
-      "refunded": 0.00
-    },
-    {
-      "id": 180,
-      "product": {
-        "id": 10,
-        "name": "Onions",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "Yellow, dry, 5 cm or larger"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-12-02",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 2 Dec, 17–20 at your door"
-      },
-      "total": 3.81,
-      "refunded": 0.00
-    },
-    {
-      "id": 163,
-      "product": {
-        "id": 27,
-        "name": "Floor cleaner",
-        "category": "cleaning",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 10.000,
-        "accept": "For tiles and wood"
-      },
-      "supplierName": "Clean Corner Supply",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-25",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 25 Nov, 17–20 at your door"
-      },
-      "total": 6.37,
-      "refunded": 0.00
-    },
-    {
-      "id": 158,
-      "product": {
-        "id": 20,
-        "name": "Yoghurt",
-        "category": "dairyBreakfast",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 20.000,
-        "accept": "Plain, 2 to 4 % fat"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-25",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 25 Nov, 17–20 at your door"
-      },
-      "total": 7.82,
-      "refunded": 0.00
-    },
-    {
-      "id": 150,
-      "product": {
-        "id": 13,
-        "name": "Carrots",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Washed, without leaves"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received. 1.44 refunded."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-25",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 25 Nov, 17–20 at your door"
-      },
-      "total": 4.32,
-      "refunded": 1.44
-    },
-    {
-      "id": 135,
-      "product": {
-        "id": 28,
-        "name": "Toilet paper",
-        "category": "cleaning",
-        "unit": "pack",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Pack of 8 rolls, 2 or 3 layers"
-      },
-      "supplierName": "Clean Corner Supply",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-18",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 18 Nov, 17–20 at your door"
-      },
-      "total": 8.33,
-      "refunded": 0.00
-    },
-    {
-      "id": 130,
-      "product": {
-        "id": 21,
-        "name": "Cheese",
-        "category": "dairyBreakfast",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 10.000,
-        "accept": "Imeretian or similar, fresh"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-18",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 18 Nov, 17–20 at your door"
-      },
-      "total": 28.04,
-      "refunded": 0.00
-    },
-    {
-      "id": 122,
-      "product": {
-        "id": 14,
-        "name": "Cabbage",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 40.000,
-        "accept": "White, 1 to 3 kg heads"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-18",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 18 Nov, 17–20 at your door"
-      },
-      "total": 3.06,
-      "refunded": 0.00
-    },
-    {
-      "id": 107,
-      "product": {
-        "id": 2,
-        "name": "Rice",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Long or round grain, 1 kg bags"
-      },
-      "supplierName": "Sunny Pantry",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-11",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 11 Nov, 17–20 at your door"
-      },
-      "total": 2.72,
-      "refunded": 0.00
-    },
-    {
-      "id": 102,
-      "product": {
-        "id": 16,
-        "name": "Lemons",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 10.000,
-        "accept": "Yellow and firm"
-      },
-      "supplierName": "Mountain Root",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-11",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 11 Nov, 17–20 at your door"
-      },
-      "total": 8.16,
-      "refunded": 0.00
-    },
-    {
-      "id": 84,
-      "product": {
-        "id": 41,
-        "name": "Microwave",
-        "category": "homeElectronics",
-        "unit": "piece",
-        "smallest": 1.000,
-        "most": 2.000,
-        "accept": "20 l or more, 2 years guarantee"
-      },
-      "supplierName": "Bright Screen House",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-11",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 11 Nov, 17–20 at your door"
-      },
-      "total": 245.65,
-      "refunded": 0.00
-    },
-    {
-      "id": 80,
-      "product": {
-        "id": 4,
-        "name": "Sugar",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 50.000,
-        "accept": "White, 1 kg bags"
-      },
-      "supplierName": "Sunny Pantry",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-04",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 4 Nov, 17–20 at your door"
-      },
-      "total": 1.95,
-      "refunded": 0.00
-    },
-    {
-      "id": 75,
-      "product": {
-        "id": 13,
-        "name": "Carrots",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 30.000,
-        "accept": "Washed, without leaves"
-      },
-      "supplierName": "Mountain Root",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-11-04",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 4 Nov, 17–20 at your door"
-      },
-      "total": 2.88,
-      "refunded": 0.00
-    },
-    {
-      "id": 57,
-      "product": {
-        "id": 31,
-        "name": "Nappies",
-        "category": "baby",
-        "unit": "pack",
-        "smallest": 1.000,
-        "most": 10.000,
-        "accept": "Pack of 60, size 3 to 5"
-      },
-      "supplierName": "Clean Corner Supply",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-10-28",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 28 Oct, 17–20 at your door"
-      },
-      "total": 122.40,
-      "refunded": 0.00
-    },
-    {
-      "id": 53,
-      "product": {
-        "id": 18,
-        "name": "Milk",
-        "category": "dairyBreakfast",
-        "unit": "l",
-        "smallest": 1.000,
-        "most": 40.000,
-        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-10-28",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 28 Oct, 17–20 at your door"
-      },
-      "total": 2.89,
-      "refunded": 0.00
-    },
-    {
-      "id": 46,
-      "product": {
-        "id": 11,
-        "name": "Tomatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 40.000,
-        "accept": "Ripe and firm, any red kind"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-10-28",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 28 Oct, 17–20 at your door"
-      },
-      "total": 7.14,
-      "refunded": 0.00
-    },
-    {
-      "id": 35,
-      "product": {
-        "id": 19,
-        "name": "Eggs",
-        "category": "dairyBreakfast",
-        "unit": "pack",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Pack of 10, medium or large"
-      },
-      "supplierName": "White Cow Dairy",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-10-21",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 21 Oct, 17–20 at your door"
-      },
-      "total": 12.48,
-      "refunded": 0.00
-    },
-    {
-      "id": 29,
-      "product": {
-        "id": 17,
-        "name": "Bananas",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 20.000,
-        "accept": "Yellow or nearly, no black spots"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-10-21",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 21 Oct, 17–20 at your door"
-      },
-      "total": 3.74,
-      "refunded": 0.00
-    },
-    {
-      "id": 18,
-      "product": {
-        "id": 33,
-        "name": "Baby soap",
-        "category": "baby",
-        "unit": "piece",
-        "smallest": 1.000,
-        "most": 10.000,
-        "accept": "Mild, 90 g"
-      },
-      "supplierName": "Clean Corner Supply",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-10-14",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 14 Oct, 17–20 at your door"
-      },
-      "total": 5.26,
-      "refunded": 0.00
-    },
-    {
-      "id": 10,
-      "product": {
-        "id": 16,
-        "name": "Lemons",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 10.000,
-        "accept": "Yellow and firm"
-      },
-      "supplierName": "Kartli Fields",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-10-14",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 14 Oct, 17–20 at your door"
-      },
-      "total": 12.24,
-      "refunded": 0.00
-    },
-    {
-      "id": 1,
-      "product": {
-        "id": 40,
-        "name": "Kettle",
-        "category": "homeElectronics",
-        "unit": "piece",
-        "smallest": 1.000,
-        "most": 2.000,
-        "accept": "1.7 l, steel or glass"
-      },
-      "supplierName": "Bright Screen House",
-      "state": "paidOut",
-      "status": {
-        "tone": "good",
-        "text": "Received."
-      },
-      "delivery": {
-        "way": "door",
-        "day": "2026-09-30",
-        "window": {
-          "from": "17:00",
-          "to": "20:00"
-        },
-        "point": null,
-        "collectUntil": null,
-        "text": "Wed 30 Sep, 17–20 at your door"
-      },
+      "month": "September 2026",
+      "count": 1,
       "total": 67.15,
-      "refunded": 0.00
+      "orders": [
+        {
+          "id": 1,
+          "product": {
+            "id": 40,
+            "name": "Kettle",
+            "category": "homeElectronics",
+            "unit": "piece",
+            "smallest": 1.000,
+            "most": 2.000,
+            "accept": "1.7 l, steel or glass",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "electronics",
+            "season": null
+          },
+          "supplierName": "Bright Screen House",
+          "state": "paidOut",
+          "status": {
+            "tone": "good",
+            "text": "Received."
+          },
+          "delivery": {
+            "way": "door",
+            "day": "2026-09-30",
+            "window": {
+              "from": "17:00",
+              "to": "20:00"
+            },
+            "point": null,
+            "collectUntil": null,
+            "text": "Wed 30 Sep, 17–20 at your door",
+            "collectBy": null
+          },
+          "total": 67.15,
+          "refunded": 0.00
+        }
+      ]
     }
   ]
 }

@@ -2,27 +2,52 @@ import type {
   BidState,
   CaseKind,
   Category,
+  CategoryInfo,
+  ChargeKind,
+  CheckoutPurpose,
   CheckoutState,
+  ConfirmedBy,
+  DecidedBy,
+  DisputeState,
   GroupState,
   HowOften,
+  LimitFrom,
   OrderState,
   PassOnReason,
   PaymentKind,
+  PaymentState,
   Plan,
   ProblemKind,
   ProblemState,
   RefundReason,
+  RefundState,
   StopReason,
   SubscriptionState,
   SupplierOrderState,
   SupplierState,
   Tone,
   Way,
+  Weekday,
 } from '../api/types'
 
 // One word for each thing, as in PRODUCT.md 1 and 7. Whole sentences with numbers and deadlines come from the server.
 
-export const CATEGORIES: Category[] = ['foodBasics', 'freshProduce', 'dairyBreakfast', 'cleaning', 'baby', 'pets', 'homeElectronics']
+/**
+ * Version 5: categories are data (A-4) and `Session.categories` is the source of names, kinds and drawings; use `categoryNameIn`.
+ * These are the seeded keys and names, kept only for places without a session (tests, the kit) and as the fallback for an unknown key.
+ */
+export const CATEGORIES: Category[] = [
+  'foodBasics',
+  'freshProduce',
+  'dairyBreakfast',
+  'cleaning',
+  'baby',
+  'pets',
+  'homeElectronics',
+  'homeServices',
+  'fuelWater',
+  'feastsSchool',
+]
 
 export const categoryName: Record<Category, string> = {
   foodBasics: 'Food basics',
@@ -32,7 +57,13 @@ export const categoryName: Record<Category, string> = {
   baby: 'Baby',
   pets: 'Pets',
   homeElectronics: 'Home and electronics',
+  homeServices: 'Home services',
+  fuelWater: 'Fuel and water',
+  feastsSchool: 'Feasts and school',
 }
+
+/** The name of a category from the session's list; an unknown key shows as itself rather than a wrong name. */
+export const categoryNameIn = (categories: CategoryInfo[], key: Category) => categories.find((x) => x.key === key)?.name ?? categoryName[key] ?? key
 
 export const howOftenName: Record<HowOften, string> = {
   once: 'Once',
@@ -44,6 +75,8 @@ export const howOftenName: Record<HowOften, string> = {
 export const wayName: Record<Way, string> = {
   door: 'To the door',
   pickup: 'Pickup',
+  captain: 'From my building’s captain',
+  visit: 'A visit at home',
 }
 
 export const planName: Record<Plan, string> = { free: 'Free', pro: 'Pro' }
@@ -103,6 +136,12 @@ export const deliveredState: StateLabel = {
   tone: 'neutral',
 }
 
+/** An order this supplier gave up (declined, no answer, "I cannot deliver"): the server keeps it WaitingToAccept for the next bids. */
+export const passedOnState: StateLabel = {
+  label: 'Passed on',
+  tone: 'warn',
+}
+
 export const supplierState: Record<SupplierState, StateLabel> = {
   active: { label: 'Active', tone: 'good' },
   suspended: { label: 'Suspended', tone: 'bad' },
@@ -116,6 +155,7 @@ export const subscriptionState: Record<SubscriptionState, StateLabel> = {
 
 export const problemState: Record<ProblemState, StateLabel> = {
   open: { label: 'Waiting for the supplier', tone: 'warn' },
+  partOffered: { label: 'Part offered', tone: 'warn' },
   accepted: { label: 'Accepted', tone: 'good' },
   disputed: { label: 'Disputed', tone: 'warn' },
   decided: { label: 'Decided', tone: 'neutral' },
@@ -129,17 +169,28 @@ export const problemKind: Record<ProblemKind, string> = {
   didNotGet: 'I did not get it',
   wasAtHome: 'I was at home',
   goodsNotThere: 'The goods were not there',
+  noOneCame: 'No one came',
+  notFinished: 'The work is not finished',
+  doneBadly: 'The work was done badly',
 }
 
 export const refundReason: Record<RefundReason, string> = {
   shortHandover: 'Less was handed over',
   problem: 'Problem',
   notDelivered: 'Not delivered',
-  supplierCancelled: 'The supplier cancelled',
   noSupplier: 'No supplier took the order',
   cancelledAfterTakeover: 'You cancelled after the supplier changed',
+  wayNotKept: 'The new supplier delivers another way, and you did not keep it',
   belowMinimum: 'Below the supplier’s minimum',
   tooLate: 'Too late to deliver',
+  captainMiss: 'The captain was not at home twice',
+}
+
+/** R-8: only a refund the provider has not done yet gets a tag; the server's sentence says the rest. */
+export const refundState: Record<RefundState, StateLabel> = {
+  done: { label: 'Refunded', tone: 'good' },
+  onItsWay: { label: 'Refund on its way', tone: 'neutral' },
+  delayed: { label: 'Refund delayed', tone: 'warn' },
 }
 
 export const stopReason: Record<StopReason, string> = {
@@ -151,16 +202,72 @@ export const stopReason: Record<StopReason, string> = {
   belowMinimum: 'Below the supplier’s minimum',
   supplierFailed: 'Supplier failed',
   tooLate: 'Too late',
+  tooSmall: 'Too few households',
 }
 
 export const paymentKind: Record<PaymentKind, string> = {
   hold: 'Hold',
   release: 'Release',
   take: 'Take',
+  move: 'Move',
   refund: 'Refund',
   plusReturn: 'Plus return',
   payout: 'Payout',
   charge: 'Charge',
+  answer: 'Card dispute answer',
+}
+
+export const paymentState: Record<PaymentState, StateLabel> = {
+  pending: { label: 'Pending', tone: 'neutral' },
+  succeeded: { label: 'Succeeded', tone: 'good' },
+  failed: { label: 'Failed', tone: 'bad' },
+}
+
+export const chargeKind: Record<ChargeKind, string> = {
+  extraWinFee: 'Extra-win fee',
+  cardDispute: 'Card dispute',
+  disputeReturned: 'Card dispute returned',
+  earlySettle: 'Early payout settled',
+}
+
+export const disputeState: Record<DisputeState, StateLabel> = {
+  open: { label: 'Card dispute open', tone: 'warn' },
+  forHousehold: { label: 'Decided for the household', tone: 'neutral' },
+  forSupplier: { label: 'Decided for the supplier', tone: 'neutral' },
+}
+
+export const limitFrom: Record<LimitFrom, string> = {
+  typed: 'Typed',
+  shopPrice: 'Shop price',
+  lastPrice: 'Last price',
+}
+
+export const confirmedBy: Record<ConfirmedBy, string> = {
+  code: 'By the code',
+  gotIt: '“Yes, I got it”',
+  time: 'By time',
+  afterClaim: 'After a claim',
+  captain: 'By the captain’s code',
+}
+
+export const decidedBy: Record<DecidedBy, string> = {
+  admin: 'By Ertad',
+  claimRecord: 'By the claim record',
+  supplierRecord: 'By the supplier’s record',
+  cardDispute: 'By a card dispute',
+  captain: 'A captain claim',
+}
+
+export const weekdayName: Record<Weekday, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }
+
+/** What a test checkout is for (14.4), shown on the test provider's page. */
+export const checkoutPurpose: Record<CheckoutPurpose, string> = {
+  pay: 'Payment',
+  saveCard: 'Save a test card',
+  pro: 'Pro plan',
+  payoutAccount: 'Payout account',
+  debt: 'Pay what you owe',
+  payerCard: 'Save a card for paying from abroad',
 }
 
 export const checkoutState: Record<CheckoutState, StateLabel> = {
@@ -178,18 +285,16 @@ export const caseKind: Record<CaseKind, string> = {
   noPriceLimit: 'No highest price',
   oldShopPrice: 'Old shop price',
   failedPayment: 'Failed payment',
+  mismatch: 'Provider mismatch',
   failedEmail: 'Failed email',
   systemError: 'Error of the system',
+  receiptsOff: 'Receipt prices far from the shop price',
+  noReferencePrice: 'No reference price',
 }
 
 export const passOnReason: Record<PassOnReason, string> = {
   declined: 'Declined',
   noAnswer: 'Did not answer in time',
   suspended: 'Suspended',
+  cannotDeliver: 'Could not deliver',
 }
-
-/** What counts as missed and as late (PRODUCT.md 7.8), shown beside the thresholds (S-1.3, S-7.3). */
-export const missedAndLate = [
-  'An order counts as missed if it was passed on to the next bid because you declined it or did not accept it in time, if you cancelled it, or if one of its households’ orders was not delivered.',
-  'It counts as late if at least one of its households’ orders was delivered late and it is not missed.',
-]

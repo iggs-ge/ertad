@@ -15,6 +15,7 @@ public static class Start
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
         await db.Database.MigrateAsync();
+        await ConvertHoursAsync(db);
         var demo = services.GetRequiredService<IConfiguration>().GetValue<bool>("Demo:Enabled");
         if (!await db.Settings.AnyAsync())
             await FillAsync(services, db, demo);
@@ -24,6 +25,22 @@ public static class Start
                 ? "The database holds demo data, but Demo:Enabled is false. Use an empty database for real data, or set Demo:Enabled to true again."
                 : "The database holds real data, but Demo:Enabled is true. Set Demo:Enabled to false, or use another database for the demo.");
         services.GetRequiredService<AppClock>().Offset = TimeSpan.FromSeconds(settings.ClockOffsetSeconds);
+    }
+
+    /// <summary>8.7, once: pickup points without open days get them from their old free-text hours; "Check your open days" until saved.</summary>
+    public static async Task ConvertHoursAsync(AppDb db)
+    {
+        var points = await db.PickupPoints.Where(p => p.OpenDays == null).ToListAsync();
+        if (points.Count == 0)
+            return;
+        db.Now = DateTimeOffset.UtcNow;
+        foreach (var p in points)
+        {
+            var (days, opens, closes) = Domain.Calendar.ReadOldHours(p.Hours);
+            (p.OpenDays, p.Opens, p.Closes, p.DaysChecked) = (days, opens, closes, false);
+            p.Hours = Domain.Calendar.HoursText(days, opens, closes);
+        }
+        await db.SaveChangesAsync();
     }
 
     private static async Task FillAsync(IServiceProvider services, AppDb db, bool demo)

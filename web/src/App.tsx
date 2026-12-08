@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { ButtonLink, EmptyState, Page } from './components/ui'
 import { AppShell, homeOf, MemberGate, RoleGate, useMe } from './layouts/AppShell'
+import { v5Live } from './lib/v5'
 
 // Routes as in TECHNICAL.md 2. Each page is a file of its own, loaded when it is opened. Supplier pages have an S and admin pages an A, because names repeat.
 
@@ -12,6 +13,7 @@ const SignUpPage = lazy(() => import('./pages/member/SignUpPage'))
 const GroupPage = lazy(() => import('./pages/member/GroupPage'))
 const JoinPage = lazy(() => import('./pages/member/JoinPage'))
 const PasswordPage = lazy(() => import('./pages/member/PasswordPage'))
+const RecoverPage = lazy(() => import('./pages/member/RecoverPage'))
 const HowPage = lazy(() => import('./pages/member/HowPage'))
 const HelpPage = lazy(() => import('./pages/member/HelpPage'))
 const GroupsPage = lazy(() => import('./pages/member/GroupsPage'))
@@ -27,11 +29,24 @@ const OrderPage = lazy(() => import('./pages/member/OrderPage'))
 const SavingsPage = lazy(() => import('./pages/member/SavingsPage'))
 const HouseholdPage = lazy(() => import('./pages/member/HouseholdPage'))
 const NotificationsPage = lazy(() => import('./pages/member/NotificationsPage'))
+const CaptainPage = lazy(() => import('./pages/member/CaptainPage'))
+const ReceiptPage = lazy(() => import('./pages/member/ReceiptPage'))
+
+const PayerHomePage = lazy(() => import('./pages/payer/PayerHomePage'))
+const PayerHouseholdPage = lazy(() => import('./pages/payer/PayerHouseholdPage'))
+const PayerPayPage = lazy(() => import('./pages/payer/PayerPayPage'))
+const PayerOrdersPage = lazy(() => import('./pages/payer/PayerOrdersPage'))
+const PayerOrderPage = lazy(() => import('./pages/payer/PayerOrderPage'))
+const PayerSavingsPage = lazy(() => import('./pages/payer/PayerSavingsPage'))
+const PayerCardPage = lazy(() => import('./pages/payer/PayerCardPage'))
 
 const SellPage = lazy(() => import('./pages/public/SellPage'))
 const SupplierProfilePage = lazy(() => import('./pages/public/SupplierProfilePage'))
 const SellSignUpPage = lazy(() => import('./pages/public/SellSignUpPage'))
-const OldLinkPage = lazy(() => import('./pages/public/OldLinkPage'))
+const SharePage = lazy(() => import('./pages/public/SharePage'))
+const PricesPage = lazy(() => import('./pages/public/PricesPage'))
+const SendHomePage = lazy(() => import('./pages/public/SendHomePage'))
+const SendHomeTokenPage = lazy(() => import('./pages/public/SendHomeTokenPage'))
 const TestPayPage = lazy(() => import('./pages/public/TestPayPage'))
 
 const SAuctionsPage = lazy(() => import('./pages/supplier/AuctionsPage'))
@@ -42,6 +57,9 @@ const SHandoverPage = lazy(() => import('./pages/supplier/HandoverPage'))
 const SProblemsPage = lazy(() => import('./pages/supplier/ProblemsPage'))
 const SMoneyPage = lazy(() => import('./pages/supplier/MoneyPage'))
 const SProfilePage = lazy(() => import('./pages/supplier/ProfilePage'))
+const SPriceListPage = lazy(() => import('./pages/supplier/PriceListPage'))
+const SDeliveriesPage = lazy(() => import('./pages/supplier/DeliveriesPage'))
+const SForecastPage = lazy(() => import('./pages/supplier/ForecastPage'))
 
 const AOverviewPage = lazy(() => import('./pages/admin/OverviewPage'))
 const ACasesPage = lazy(() => import('./pages/admin/CasesPage'))
@@ -51,6 +69,8 @@ const ACataloguePage = lazy(() => import('./pages/admin/CataloguePage'))
 const AAreasPage = lazy(() => import('./pages/admin/AreasPage'))
 const APaymentsPage = lazy(() => import('./pages/admin/PaymentsPage'))
 const ASettingsPage = lazy(() => import('./pages/admin/SettingsPage'))
+const ASeasonsPage = lazy(() => import('./pages/admin/SeasonsPage'))
+const AHouseholdPage = lazy(() => import('./pages/admin/HouseholdPage'))
 
 // In a build this is false, and the page with all its examples is not in it.
 const KitPage = import.meta.env.DEV ? lazy(() => import('./pages/dev/KitPage')) : null
@@ -65,8 +85,16 @@ export function App() {
         <Route path="g/:code" element={<GroupPage />} />
         <Route path="join/:token" element={<JoinPage />} />
         <Route path="password/:token" element={<PasswordPage />} />
+        <Route path="recover" element={<RecoverPage />} />
         <Route path="how" element={<HowPage />} />
         <Route path="help" element={<HelpPage />} />
+        <Route path="prices" element={<PricesPage />} />
+        {v5Live && (
+          <>
+            <Route path="send-home" element={<SendHomePage />} />
+            <Route path="send-home/:token" element={<SendHomeTokenPage />} />
+          </>
+        )}
 
         <Route element={<MemberGate withoutHousehold orSupplier />}>
           <Route path="notifications" element={<NotificationsPage />} />
@@ -84,12 +112,26 @@ export function App() {
           <Route path="savings" element={<SavingsPage />} />
           <Route path="household" element={<HouseholdPage />} />
           <Route path="plus" element={<PlusPage />} />
+          {v5Live && <Route path="captain" element={<CaptainPage />} />}
+          {v5Live && <Route path="receipt" element={<ReceiptPage />} />}
         </Route>
+
+        {v5Live && (
+        <Route element={<RoleGate only="payer" />}>
+          <Route path="payer" element={<PayerHomePage />} />
+          <Route path="payer/card" element={<PayerCardPage />} />
+          <Route path="payer/h/:householdId" element={<PayerHouseholdPage />} />
+          <Route path="payer/h/:householdId/pay" element={<PayerPayPage />} />
+          <Route path="payer/h/:householdId/orders" element={<PayerOrdersPage />} />
+          <Route path="payer/h/:householdId/orders/:orderId" element={<PayerOrderPage />} />
+          <Route path="payer/h/:householdId/savings" element={<PayerSavingsPage />} />
+        </Route>
+        )}
 
         <Route path="sell" element={<SellPage />} />
         <Route path="suppliers/:id" element={<SupplierProfilePage />} />
         <Route path="sell/sign-up" element={<SellSignUpPage />} />
-        <Route path="s/:token" element={<OldLinkPage />} />
+        <Route path="s/:token" element={<SharePage />} />
         <Route path="test-pay/:id" element={<TestPayPage />} />
 
         <Route element={<RoleGate only="supplier" />}>
@@ -101,6 +143,9 @@ export function App() {
           <Route path="supplier/problems" element={<SProblemsPage />} />
           <Route path="supplier/money" element={<SMoneyPage />} />
           <Route path="supplier/profile" element={<SProfilePage />} />
+          <Route path="supplier/price-list" element={<SPriceListPage />} />
+          <Route path="supplier/deliveries" element={<SDeliveriesPage />} />
+          {v5Live && <Route path="supplier/forecast" element={<SForecastPage />} />}
         </Route>
 
         <Route element={<RoleGate only="admin" />}>
@@ -112,6 +157,8 @@ export function App() {
           <Route path="admin/areas" element={<AAreasPage />} />
           <Route path="admin/payments" element={<APaymentsPage />} />
           <Route path="admin/settings" element={<ASettingsPage />} />
+          {v5Live && <Route path="admin/seasons" element={<ASeasonsPage />} />}
+          <Route path="admin/households/:id" element={<AHouseholdPage />} />
         </Route>
 
         <Route path="*" element={<UnknownPage />} />

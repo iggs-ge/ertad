@@ -1,6 +1,7 @@
 import { useAreas } from '../../api/account'
-import type { Category, SupplierProfileInput, Window } from '../../api/types'
-import { CATEGORIES, categoryName } from '../../lib/labels'
+import type { Category, SupplierProfileInput, Weekday, Window } from '../../api/types'
+import { weekdayName } from '../../lib/labels'
+import { useCategoryInfo } from './categories'
 import { Checkbox, ClockField, fieldError, TextField } from '../forms'
 import { Button, IconButton } from '../ui'
 
@@ -15,9 +16,13 @@ export const emptyProfile: ProfileDraft = {
   areaIds: [],
   door: null,
   pickupPoints: [],
+  autoAccept: true,
 }
 
 const toggle = <T,>(list: T[], value: T, on: boolean) => (on ? [...list, value] : list.filter((x) => x !== value))
+
+/** Mon to Sun, in the order of a week. */
+export const WEEKDAYS = Object.keys(weekdayName) as Weekday[]
 
 /** What is missing before the form can be sent, in words. Empty = ready. */
 export function profileProblem(x: ProfileDraft) {
@@ -26,15 +31,32 @@ export function profileProblem(x: ProfileDraft) {
   if (!x.door && x.pickupPoints.length === 0) return 'Deliver to the door, or add a pickup point.'
   if (x.door && x.door.areaIds.length === 0) return 'Choose the areas where you deliver to the door.'
   if (x.door && x.door.window.from >= x.door.window.to) return 'The door window must end after it starts.'
+  if (x.pickupPoints.some((p) => p.openDays.length === 0)) return 'Tick the days each pickup point is open.'
+  if (x.pickupPoints.some((p) => p.opens >= p.closes)) return 'A pickup point must close after it opens.'
   return ''
 }
 
 /**
  * S-1.1 and S-7.1: company, contact, categories, areas and delivery ways. The identification code, email and password are
  * asked by the sign-up only. `areaLimit`: Free allows only so many areas (P-15); the server refuses more with `planLimit`.
+ * Pickup points: open days as 7 ticks and from–to hours (S-1.1); the hours text households read is made by the server from them.
+ * `daysToCheck`: points whose days were read from an old hours text, marked until the profile is saved (S-7.1).
  */
-export function ProfileFields({ value, onChange, error, areaLimit }: { value: ProfileDraft; onChange: (value: ProfileDraft) => void; error: unknown; areaLimit: number | null }) {
+export function ProfileFields({
+  value,
+  onChange,
+  error,
+  areaLimit,
+  daysToCheck = [],
+}: {
+  value: ProfileDraft
+  onChange: (value: ProfileDraft) => void
+  error: unknown
+  areaLimit: number | null
+  daysToCheck?: number[]
+}) {
   const areas = useAreas().data ?? []
+  const categories = useCategoryInfo()
   const set = <K extends keyof ProfileDraft>(key: K, x: ProfileDraft[K]) => onChange({ ...value, [key]: x })
   const door = value.door
   const setAreas = (areaIds: number[]) =>
@@ -68,7 +90,7 @@ export function ProfileFields({ value, onChange, error, areaLimit }: { value: Pr
           value={value.phone}
           onChange={(x) => set('phone', x)}
           autoComplete="tel"
-          hint="Households with door delivery see it."
+          hint="Households of your orders see it, for the door and for pickup."
           error={fieldError(error, 'phone')}
         />
         <TextField
@@ -86,11 +108,11 @@ export function ProfileFields({ value, onChange, error, areaLimit }: { value: Pr
 
       <fieldset>
         <legend className="mb-1 text-xl font-semibold">What you sell</legend>
-        <p className="mb-2 text-sm text-muted">You see the auctions of these categories. Changes count for auctions that open later.</p>
+        <p className="mb-2 text-sm text-muted">You see and bid in the auctions of these categories. A change counts at once for new bids; bids already placed stay.</p>
         <div className="grid sm:grid-cols-2">
-          {CATEGORIES.map((c: Category) => (
-            <Checkbox key={c} checked={value.categories.includes(c)} onChange={(on) => set('categories', toggle(value.categories, c, on))}>
-              {categoryName[c]}
+          {categories.list.map(({ key: c, kind }) => (
+            <Checkbox key={c} checked={value.categories.includes(c)} onChange={(on) => set('categories', toggle<Category>(value.categories, c, on))} hint={kind === 'service' ? 'Visits in time windows, by building or street' : undefined}>
+              {categories.name(c)}
             </Checkbox>
           ))}
         </div>
@@ -185,22 +207,31 @@ export function ProfileFields({ value, onChange, error, areaLimit }: { value: Pr
                       )
                     }
                   />
-                  <div className="sm:col-span-2">
-                    <TextField
-                      label="Opening hours"
-                      required
-                      maxLength={100}
-                      value={p.hours}
-                      onChange={(hours) => setPoint({ hours })}
-                      placeholder="Mon to Sat 09:00 to 20:00"
-                      error={fieldError(error, `pickupPoints[${i}].hours`)}
-                    />
-                  </div>
+                  <fieldset className="sm:col-span-2">
+                    <legend className="mb-1 text-[15px] font-medium">Open on</legend>
+                    {p.id !== null && daysToCheck.includes(p.id) && (
+                      <p className="mb-2 text-sm font-medium text-warn">Check your open days: we read them from your old hours text. Saving the profile keeps them.</p>
+                    )}
+                    <div className="flex flex-wrap gap-x-4">
+                      {WEEKDAYS.map((d) => (
+                        <Checkbox key={d} checked={p.openDays.includes(d)} onChange={(on) => setPoint({ openDays: WEEKDAYS.filter((x) => (x === d ? on : p.openDays.includes(x))) })}>
+                          <span className="sr-only">{p.name || `Pickup point ${i + 1}`}: </span>
+                          {weekdayName[d]}
+                        </Checkbox>
+                      ))}
+                    </div>
+                    <div className="mt-2 grid max-w-xs grid-cols-2 gap-3">
+                      <ClockField label="Opens" value={p.opens} onChange={(opens) => setPoint({ opens })} />
+                      <ClockField label="Closes" value={p.closes} onChange={(closes) => setPoint({ closes })} />
+                    </div>
+                    <FieldNote text={fieldError(error, `pickupPoints[${i}].openDays`) ?? fieldError(error, `pickupPoints[${i}].opens`) ?? fieldError(error, `pickupPoints[${i}].closes`)} />
+                    <p className="mt-1 text-sm text-muted">Households collect only on these days. The last day to collect moves to the next open day.</p>
+                  </fieldset>
                 </li>
               )
             })}
           </ul>
-          <Button icon="plus" onClick={() => set('pickupPoints', [...value.pickupPoints, { id: null, name: '', address: '', hours: '' }])}>
+          <Button icon="plus" onClick={() => set('pickupPoints', [...value.pickupPoints, { id: null, name: '', address: '', openDays: [], opens: '09:00', closes: '19:00' }])}>
             Add a pickup point
           </Button>
         </div>

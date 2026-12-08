@@ -1,6 +1,6 @@
 import type { Saved, Wish } from '../../api/types'
 import { amount, day, money } from '../../lib/format'
-import { CategoryTile } from '../drawings'
+import { ProductTile } from '../drawings'
 import { ButtonLink, linkClass, RowList, rowClass, StatusText } from '../ui'
 import { Link } from 'react-router'
 
@@ -18,7 +18,7 @@ export function SavedThings({ saved }: { saved: Saved }) {
         {saved.things.map((x, i) => (
           <li key={i} className={`space-y-2 ${rowClass}`}>
             <div className="flex items-start gap-3">
-              {x.wish?.product && <CategoryTile category={x.wish.product.category} className="size-11" />}
+              {x.wish?.product && <ProductTile product={x.wish.product} className="size-11" />}
               <div className="min-w-0 flex-1">
                 {x.wish && (
                   <p className="text-lg leading-snug font-semibold break-words">

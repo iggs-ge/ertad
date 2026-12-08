@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { MonthBars, NameBars } from '../../components/charts'
-import { CategoryTile } from '../../components/drawings'
+import { CategoryTile, ProductTile } from '../../components/drawings'
 import { GroupCard, GroupPriceBlock, Timeline, Windows } from '../../components/group'
 import { Icon, ICONS, Logo } from '../../components/icons'
 import { CollectCode, CopyField } from '../../components/share'
@@ -33,6 +33,7 @@ import { CATEGORIES, categoryName } from '../../lib/labels'
 import { admin, groupPage, groups, months, nino, visitor } from './data'
 import { FormParts, JoinForm } from './FormParts'
 import { GroupExample, HomeExample } from './screens'
+import { Version5Parts } from './Version5'
 
 /** Only in development: every shared component, and how they come together on the key screens. */
 export default function KitPage() {
@@ -168,7 +169,7 @@ function Parts() {
             <StatusText
               status={{
                 tone: 'neutral',
-                text: 'You are not bound. The auction ends Sun 20 Dec, 20:00 (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you.',
+                text: 'You are not bound. The auction ends Sun 20 Dec, 20:00 (a little later if bids come at the end). Then you have a day to pay. Without paying we buy nothing for you.',
               }}
             />
             <StatusText status={{ tone: 'good', text: 'Ordered. 13.10 paid. Kartli Fields brings it on Sat 26 Dec, 17–20.' }} />
@@ -237,7 +238,7 @@ function Parts() {
               {groups.slice(0, 3).map((x) => (
                 <LinkRow key={x.code} to="/dev/kit/parts">
                   <span className="flex items-center gap-3">
-                    <CategoryTile category={x.product.category} className="size-11" />
+                    <ProductTile product={x.product} className="size-11" />
                     <span className="min-w-0">
                       <span className="block font-medium">{x.product.name}</span>
                       <span className="block text-sm text-muted">Delivery Sat 26 Dec</span>
@@ -296,6 +297,7 @@ function Parts() {
           <p>Your 10 kg leave the group. You owe nothing, and you can join again until Sun 20 Dec, 20:00.</p>
         </ConfirmDialog>
       )}
+      <Version5Parts />
     </Page>
   )
 }

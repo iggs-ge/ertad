@@ -1,52 +1,58 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useSellTerms } from '../../api/account'
-import { useChoosePlan, useRemoveCard, useSupplierMoney, useSupplierOrders } from '../../api/supplier'
-import type { SupplierMoney } from '../../api/types'
+import { useConnectPayout, useEarlyPayout, usePayDebt, useSupplierMoney } from '../../api/supplier'
+import type { MoneyOrder, SupplierMoney } from '../../api/types'
+import { Switch } from '../../components/forms'
+import { RangeChoice, useRange } from '../../components/supplier/RangeChoice'
 import { useToast } from '../../components/toast'
-import {
-  ActionError,
-  Button,
-  cellClass,
-  ConfirmDialog,
-  EmptyState,
-  Facts,
-  Loaded,
-  Notice,
-  numberCellClass,
-  Page,
-  RowList,
-  rowClass,
-  Section,
-  StatusText,
-  Table,
-  Tag,
-} from '../../components/ui'
-import { count, Period, useFilter } from '../../components/work'
+import { ActionError, Button, cellClass, ConfirmDialog, Due, EmptyState, Facts, linkClass, Loaded, Notice, numberCellClass, Page, RowList, rowClass, Section, Table, Tag } from '../../components/ui'
+import { count } from '../../components/work'
+import { useMe } from '../../layouts/AppShell'
 import { day, money, time } from '../../lib/format'
-import { planName } from '../../lib/labels'
+import { chargeKind, paymentState, planName } from '../../lib/labels'
+import { v5Live } from '../../lib/v5'
 
-/** /supplier/money: PRODUCT.md S-6. Per order and in total for a chosen time; the plan and its charges. */
+/**
+ * /supplier/money: PRODUCT.md S-6. Opens with one number, the next payout; then early payout, what is coming, what is owed,
+ * and the chosen days by payout day. Every amount is the server's; the browser adds nothing up.
+ */
 export default function MoneyPage() {
-  const filter = useFilter()
-  const range = {
-    from: filter.get('from') || undefined,
-    to: filter.get('to') || undefined,
-  }
-  const query = useSupplierMoney(range)
+  const { today } = useMe()
+  const range = useRange()
+  const query = useSupplierMoney({ from: range.from, to: range.to })
   return (
     <Page title="Money" lead="Test payment: no real money.">
       <Loaded query={query}>
         {(x) => (
+          // Inside Loaded the spacing of Page does not reach the sections (DESIGN.md 2).
           <div className="space-y-8 lg:space-y-10">
-            <Open rows={x.coming} total={x.totals.waiting} />
-            <div className="space-y-2">
-              <Period from={x.from} to={x.to} onChange={filter.set} />
-              <p className="text-[15px] text-muted">An order counts on the day the money was taken from the households, a few days before delivery.</p>
-            </div>
-            <PaidOut money={x} />
-            <Orders money={x} />
-            <Plan money={x} />
+            {x.debt ? <Debt debt={x.debt} /> : <Next money={x} />}
+            {x.payoutFailed && <PayoutFailed text={x.payoutFailed} />}
+            {x.proCharging && <Notice title="Charging Pro">The test provider is charging the Pro fee. This page updates by itself.</Notice>}
+            {/* v5: early payout, left out while the server does not send or answer it yet. */}
+            {v5Live && x.early && <Early early={x.early} />}
+            <Coming money={x} />
+            <Owed money={x} />
+            <section aria-label="Chosen days" className="space-y-8">
+              <RangeChoice
+                from={x.from}
+                to={x.to}
+                today={today}
+                onChange={range.set}
+              />
+              {/* `paidDays` is v5 (G-14); today's server sends the v3 `paidOut` list, drawn as one fold until then. */}
+              {x.paidDays ? <PaidDays money={x} days={x.paidDays} /> : <PaidOut money={x} orders={x.paidOut ?? []} />}
+              <Together money={x} />
+              <AllOrders money={x} />
+            </section>
+            {/* S-6: the plan lives on Profile now; one line here. */}
+            <p className="text-[15px] text-muted">
+              Plan: {x.plansOn ? planName[x.plan] : 'plans are off'}.{' '}
+              <Link to="/supplier/profile#plan" className={linkClass}>
+                {x.plan === 'free' && x.plansOn ? 'Compare with Pro' : 'Your plan'}
+              </Link>
+              {x.plan === 'free' && x.proCompare && <span className="block">{x.proCompare}</span>}
+            </p>
           </div>
         )}
       </Loaded>
@@ -54,118 +60,206 @@ export default function MoneyPage() {
   )
 }
 
-/**
- * The payouts still to come, whatever days are chosen below (TECHNICAL.md SupplierMoney.coming), so that the first view of a month does not hide them.
- * One line per supplier order; the server's sentence of a fully handed-over order (its payout and by when) leads, the households open below it.
- * The browser adds no money together: the total is the server's (totals.waiting); an order still delivering shows only its households' payouts.
- */
-function Open({ rows, total }: { rows: Row[]; total: number }) {
-  const lists = useSupplierOrders().data
-  const sentence = (id: number) => lists?.waitingForPayout.find((x) => x.id === id)?.status
-  const groups = new Map<number, Row[]>()
-  for (const o of rows) groups.set(o.supplierOrderId, [...(groups.get(o.supplierOrderId) ?? []), o])
+/** S-6: one number first, the next payout at 40 px, then what still waits on a handover or a problem. */
+function Next({ money: x }: { money: SupplierMoney }) {
+  const later = x.coming.find((c) => c.at === null)
+  // `next` is v5 and today's server does not send it: the first dated coming payout is the same thing (`coming` is nearest first).
+  const next = x.next ?? x.coming.find((c) => c.at !== null)
   return (
-    <Section
-      title="Waiting for payout"
-      hint={rows.length > 0 ? 'Every payout still to come, whatever days you choose below.' : undefined}
-      actions={
-        rows.length > 0 && (
-          <strong className="font-semibold tabular-nums">
-            {rows.some((o) => o.state === 'held') && 'at most '}
-            {money(total)}
-          </strong>
-        )
-      }
-    >
-      {rows.length > 0 ? (
-        <RowList>
-          {[...groups].map(([id, list]) => {
-            const status = sentence(id)
-            const first = list[0]
-            return (
-              <li key={id} className={rowClass}>
-                <p className="flex flex-wrap items-baseline gap-x-3">
-                  <Link to={`/supplier/orders/${id}`} className="font-semibold underline-offset-4 hover:underline">
-                    {first.product}
-                  </Link>
-                  <span className="text-[15px] text-muted">
-                    Delivery {day(first.day)}, {count(list.length, 'household')}
-                  </span>
-                </p>
-                {status && (
-                  <div className="mt-1">
-                    <StatusText status={status} />
-                  </div>
-                )}
-                <details className="mt-1.5">
-                  <summary className="cursor-pointer text-[15px] text-accent">Per household</summary>
-                  <ul className="mt-2 divide-y divide-line border-t border-line">
-                    {list.map((o) => (
-                      <li key={o.orderId} className="flex flex-col gap-1 py-2 text-[15px] sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                        <p className="min-w-0 text-muted">
-                          Order {o.orderId}.{' '}
-                          {o.state === 'failed'
-                            ? 'The payout failed.'
-                            : o.state === 'held'
-                              ? o.held
-                              : o.until
-                                ? `Waiting until ${time(o.until)}.`
-                                : 'Waiting for the household to confirm.'}
-                          {o.state === 'failed' && (
-                            <>
-                              {' '}
-                              <Tag tone="bad">Failed</Tag>
-                            </>
-                          )}
-                        </p>
-                        <div className="tabular-nums sm:shrink-0 sm:text-right">
-                          {o.payout !== null && (
-                            <p className="font-medium">
-                              {o.state === 'held' && 'at most '}
-                              {money(o.payout)} to you
-                            </p>
-                          )}
-                          <p className="text-muted">
-                            {money(o.taken)} taken
-                            {o.refunds > 0 && `, ${money(o.refunds)} refunded`}
-                            {o.commission !== null && `, ${money(o.commission)} commission`}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              </li>
-            )
-          })}
-        </RowList>
+    <section aria-label="Next payout" className="space-y-1">
+      {next?.at ? (
+        <>
+          <p className="text-sm text-muted">Next payout</p>
+          <p className="text-[2.5rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">{money(next.amount)}</p>
+          <p className="text-lg">on {time(next.at)}</p>
+        </>
       ) : (
-        <p className="text-muted">Nothing waits for a payout.</p>
+        <p className="text-lg font-semibold">No payout is coming yet.</p>
+      )}
+      {later && <p className="pt-1 text-[15px] text-muted">Waiting on a handover or a problem: {money(later.amount)}</p>}
+    </section>
+  )
+}
+
+/**
+ * P-22, 8.15: early payout. Before switching on, the server's example from the supplier's own last order says the fee
+ * ("Paid tonight at 20:00 instead of …"). Not allowed: what is missing, and the switch rests.
+ */
+function Early({ early: e }: { early: NonNullable<SupplierMoney['early']> }) {
+  const save = useEarlyPayout()
+  const toast = useToast()
+  const [asking, setAsking] = useState(false)
+  return (
+    <Section title="Early payout" hint={`Most of an order’s payout at 20:00 on the day of the household’s code, the rest at the normal time. Fee ${e.feePercent} % of that order’s payout.`}>
+      <div className="space-y-3">
+        <Switch
+          checked={e.on}
+          disabled={(!e.allowed && !e.on) || save.isPending}
+          onChange={(on) => (on ? setAsking(true) : save.mutate(false, { onSuccess: () => toast({ text: 'Early payout is off. Orders are paid at the normal time.' }) }))}
+        >
+          Pay me early
+        </Switch>
+        {/* The fee is shown before it is switched on, not after. */}
+        {!e.on && e.allowed && <p className="text-[15px]">{e.text}</p>}
+        {!e.allowed && e.why && (
+          <p className="text-[15px] text-muted">
+            Not available yet: {e.why}.
+          </p>
+        )}
+        {e.on && <p className="text-[15px] text-muted">Only goods confirmed by a household’s or captain’s code. Each order below says when it is not paid early.</p>}
+        {!asking && <ActionError error={save.error} />}
+      </div>
+      {asking && (
+        <ConfirmDialog
+          title="Switch on early payout?"
+          confirm="Switch it on"
+          busy={save.isPending}
+          error={save.error}
+          onClose={() => setAsking(false)}
+          onConfirm={() =>
+            save.mutate(true, {
+              onSuccess: () => {
+                setAsking(false)
+                toast({ text: 'Early payout is on' })
+              },
+            })
+          }
+        >
+          <p>{e.text}</p>
+          <p>The fee comes off the rest. If a household is refunded after an early payout, the refund comes from your held money and you owe the rest from your next payouts.</p>
+        </ConfirmDialog>
       )}
     </Section>
   )
 }
 
-type Row = SupplierMoney['orders'][number]
-
-/** Payouts made in the chosen days, whatever day the money was taken (TECHNICAL.md SupplierMoney.paidOut), so a month shows what arrived in it. */
-function PaidOut({ money: x }: { money: SupplierMoney }) {
+/** Coming payouts (S-6, P-13): one payout per day at 20:00, nearest first. Its orders are collapsed under it. */
+function Coming({ money: x }: { money: SupplierMoney }) {
   return (
-    <Section title="Paid out in these days" actions={<strong className="font-semibold tabular-nums">{money(x.paidOutTotal)}</strong>}>
-      {x.paidOut.length > 0 ? (
+    <Section title="Coming payouts" hint="Paid at the first 20:00 after the report time ends." actions={x.coming.length > 0 && <strong className="font-semibold tabular-nums">{money(x.totals.waiting)}</strong>}>
+      {x.coming.length > 0 ? (
         <RowList>
-          {x.paidOut.map((o) => (
-            <li key={o.orderId} className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 ${rowClass}`}>
-              <p className="min-w-0">
-                <span className="font-medium">{o.product}</span>
-                <span className="text-muted">
-                  {' '}
-                  order {o.orderId}, paid {o.paidAt ? time(o.paidAt) : ''}
-                </span>
-              </p>
-              <span className="font-medium tabular-nums">{o.payout === null ? '–' : money(o.payout)}</span>
+          {x.coming.map((c, i) => (
+            <li key={c.at ?? `later-${i}`} className={rowClass}>
+              <DayLine title={c.text} amount={c.amount} orders={c.orders} />
             </li>
           ))}
+        </RowList>
+      ) : (
+        <p className="text-muted">Nothing waits for a payout. Orders appear here once households paid.</p>
+      )}
+    </Section>
+  )
+}
+
+/** A payout day: its date, its amount, and its orders behind one tap. */
+function DayLine({ title, amount, orders }: { title: string; amount: number; orders: MoneyOrder[] }) {
+  return (
+    <details className="group">
+      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="font-semibold">{title}</span>
+          <span className="block text-sm text-accent group-open:hidden">{count(orders.length, 'order')}: show</span>
+          <span className="hidden text-sm text-accent group-open:block">{count(orders.length, 'order')}: hide</span>
+        </span>
+        <span className="font-semibold tabular-nums">{money(amount)}</span>
+      </summary>
+      <ul className="mt-2 divide-y divide-line border-t border-line">
+        {orders.map((o) => (
+          <OrderLine key={o.orderId} row={o} />
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+/** One household order: why it waits, its early part, and its own taken, refund, card dispute and commission lines. */
+function OrderLine({ row: o }: { row: MoneyOrder }) {
+  return (
+    <li className="flex flex-col gap-1 py-2.5 text-[15px] sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+      <div className="min-w-0">
+        <p>
+          <Link to={`/supplier/orders/${o.supplierOrderId}`} className="font-medium underline-offset-4 hover:underline">
+            {o.product}
+          </Link>
+          <span className="text-muted">
+            {' '}
+            {day(o.day)}, order {o.orderId}. {waitText(o)}
+          </span>
+          {o.state === 'failed' && (
+            <>
+              {' '}
+              <Tag tone="bad">Failed</Tag>
+            </>
+          )}
+        </p>
+        {o.early && <p className="text-muted">{o.early.text}</p>}
+        {/* 8.15: why this order is not paid early (the cover rule, a code missing). */}
+        {o.earlyText && <p className="text-muted">{o.earlyText}</p>}
+      </div>
+      <div className="tabular-nums sm:shrink-0 sm:text-right">
+        {o.payout !== null && (
+          <p className="font-medium">
+            {o.state === 'held' && 'at most '}
+            {money(o.payout)} to you
+          </p>
+        )}
+        <p className="text-muted">
+          {money(o.taken)} taken
+          {o.refunds > 0 && `, ${money(o.refunds)} refunded`}
+          {o.disputes > 0 && `, ${money(o.disputes)} card disputes`}
+          {o.commission !== null && `, ${money(o.commission)} commission`}
+        </p>
+      </div>
+    </li>
+  )
+}
+
+function waitText(o: MoneyOrder) {
+  if (o.state === 'failed') return o.until ? `The payout failed. Tried again by itself on ${time(o.until)}.` : 'The payout failed. Ertad looks at it.'
+  if (o.state === 'held') return o.held ?? ''
+  if (o.state === 'paid') return o.paidAt ? `Paid on ${time(o.paidAt)}.` : ''
+  if (o.state === 'refunded') return 'Refunded to the household.'
+  return o.until ? `Report time ends ${time(o.until)}.` : 'Waiting for the household’s code.'
+}
+
+/** S-6, R-8: a payout failed. The sentence is the server's; connecting again makes the next try at once. */
+function PayoutFailed({ text }: { text: string }) {
+  const connect = useConnectPayout()
+  const navigate = useNavigate()
+  return (
+    <Notice
+      tone="bad"
+      title="A payout failed"
+      actions={
+        <Button kind="primary" busy={connect.isPending} onClick={() => connect.mutate({}, { onSuccess: (x) => void navigate(x.checkoutPath) })}>
+          Connect payout account again
+        </Button>
+      }
+    >
+      <p>{text}</p>
+      <p className="mt-1">Test payout account, no real money.</p>
+      <ActionError error={connect.error} />
+    </Notice>
+  )
+}
+
+/** G-14: what was paid out in the chosen days, one line per payout day, its orders collapsed under it. */
+function PaidDays({ money: x, days }: { money: SupplierMoney; days: NonNullable<SupplierMoney['paidDays']> }) {
+  return (
+    <Section title="Paid out" hint="One payout per day at 20:00. What you owed is covered from it first." actions={<strong className="font-semibold tabular-nums">{money(x.paidOutTotal)}</strong>}>
+      {days.length > 0 ? (
+        <RowList>
+          {days.map((d) => {
+            const payout = x.payouts.find((p) => p.at.slice(0, 10) === d.day)
+            return (
+              <li key={d.day} className={rowClass}>
+                <DayLine title={day(d.day)} amount={d.total} orders={d.orders} />
+                {payout && payout.covered > 0 && <p className="text-[15px] text-muted">Of it {money(payout.covered)} covered what you owed.</p>}
+                {payout && payout.state !== 'succeeded' && <Tag tone={paymentState[payout.state].tone}>{paymentState[payout.state].label}</Tag>}
+              </li>
+            )
+          })}
         </RowList>
       ) : (
         <p className="text-muted">Nothing was paid out to you in these days.</p>
@@ -174,22 +268,87 @@ function PaidOut({ money: x }: { money: SupplierMoney }) {
   )
 }
 
-const OrderCell = ({ row: o }: { row: Row }) => (
-  <th scope="row" className={`min-w-36 font-normal ${cellClass}`}>
-    <span className="font-medium">{o.product}</span>
-    <span className="block text-muted">
-      {day(o.day)}, order {o.orderId}
-    </span>
-  </th>
-)
+/** v3 shape of "Paid out" (the server sends `paidOut`, not `paidDays` yet): the orders paid out in the chosen days, one fold. */
+function PaidOut({ money: x, orders }: { money: SupplierMoney; orders: MoneyOrder[] }) {
+  return (
+    <Section title="Paid out" hint="One payout per day at 20:00. What you owed is covered from it first." actions={<strong className="font-semibold tabular-nums">{money(x.paidOutTotal)}</strong>}>
+      {orders.length > 0 ? (
+        <RowList>
+          <li className={rowClass}>
+            <DayLine title={`${day(x.from)} to ${day(x.to)}`} amount={x.paidOutTotal} orders={orders} />
+          </li>
+        </RowList>
+      ) : (
+        <p className="text-muted">Nothing was paid out to you in these days.</p>
+      )}
+    </Section>
+  )
+}
 
-const StateCell = ({ row: o }: { row: Row }) => (
-  <td className={`min-w-40 ${cellClass}`}>
-    <Tag tone={payoutState[o.state].tone}>{payoutState[o.state].label}</Tag>
-    {(o.state === 'waiting' || o.state === 'held') && o.until && <span className="mt-1 block text-muted">until {time(o.until)}</span>}
-    {o.state === 'paid' && o.paidAt && <span className="mt-1 block text-muted">on {time(o.paidAt)}</span>}
-  </td>
-)
+/** R-9, P-15, P-22: extra-win fees, card disputes and early-payout settlements, covered from the next payouts. */
+function Owed({ money: x }: { money: SupplierMoney }) {
+  if (x.owed.length === 0) return null
+  return (
+    <Section title="What you owe" hint="Covered from your next payouts, card disputes first.">
+      <RowList>
+        {x.owed.map((o, i) => (
+          <li key={`${o.at}-${i}`} className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 ${rowClass}`}>
+            <p className="min-w-0">
+              <span className="font-medium">{o.text}</span>
+              <span className="block text-sm text-muted">
+                {chargeKind[o.kind]}, {time(o.at)}
+                {o.covered > 0 && `. Covered so far: ${money(o.covered)}`}
+              </span>
+            </p>
+            <span className="font-medium tabular-nums">{money(o.amount)}</span>
+          </li>
+        ))}
+      </RowList>
+    </Section>
+  )
+}
+
+/** 6.6: a card-dispute or early-settle debt older than 30 days stops new bids. "Pay now" opens the test provider. */
+function Debt({ debt }: { debt: NonNullable<SupplierMoney['debt']> }) {
+  const pay = usePayDebt()
+  const navigate = useNavigate()
+  return (
+    <Due
+      title="Pay what you owe to bid again"
+      deadline={`Owed since ${time(debt.since)}`}
+      action={
+        <Button kind="primary" busy={pay.isPending} onClick={() => pay.mutate(debt.chargeId, { onSuccess: (x) => void navigate(x.checkoutPath) })}>
+          Pay now
+        </Button>
+      }
+    >
+      <p>
+        {debt.text}: {money(debt.amount)}. Test payment: no real money.
+      </p>
+      <ActionError error={pay.error} />
+    </Due>
+  )
+}
+
+/** Not a sum of the rows: commission and payout are known only for orders paid out (TECHNICAL.md SupplierMoney). */
+function Together({ money: x }: { money: SupplierMoney }) {
+  return (
+    <Section title="Together">
+      <div className="max-w-xl [&_dd]:whitespace-nowrap">
+        <Facts
+          items={[
+            { label: 'Taken from households', value: money(x.totals.taken) },
+            { label: 'Refunds', value: money(x.totals.refunds) },
+            { label: 'Card disputes', value: money(x.totals.disputes) },
+            { label: 'Commission on orders paid out', value: money(x.totals.commission) },
+            { label: 'Extra-win fees', value: money(x.totals.fees) },
+            { label: 'Paid out for orders taken in these days', value: <strong className="font-semibold">{money(x.totals.payout)}</strong> },
+          ]}
+        />
+      </div>
+    </Section>
+  )
+}
 
 const payoutState = {
   waiting: { label: 'Waiting', tone: 'neutral' },
@@ -199,182 +358,58 @@ const payoutState = {
   failed: { label: 'Failed', tone: 'bad' },
 } as const
 
-function Orders({ money: x }: { money: SupplierMoney }) {
+/** Every order taken in these days, behind one tap: a table at a desk with the card disputes column. */
+function AllOrders({ money: x }: { money: SupplierMoney }) {
+  if (x.orders.length === 0)
+    return <EmptyState title="No money taken in these days">Choose other days above. Orders delivered early in a month were often paid for in the month before.</EmptyState>
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10">
-      {/* Not a sum: commission and payout are known only for orders paid out, taken and refunds for all (TECHNICAL.md SupplierMoney). */}
-      <Section title="Together">
-        <div className="space-y-3">
-          <Facts
-            items={[
-              { label: 'Taken from households', value: money(x.totals.taken) },
-              { label: 'Refunds', value: money(x.totals.refunds) },
-              {
-                label: 'Commission on orders paid out',
-                value: money(x.totals.commission),
-              },
-              {
-                label: 'Paid out for these orders',
-                value: <strong className="font-semibold">{money(x.totals.payout)}</strong>,
-              },
-            ]}
-          />
-          <p className="text-[15px] text-muted">An order’s commission and payout count here once it is paid out. Until then its row shows “–”.</p>
-        </div>
-      </Section>
-      <Section title="Per order">
-        {x.orders.length > 0 ? (
-          <Table
-            label="Payouts per order"
-            head={[
-              { text: 'Order' },
-              { text: 'Taken', right: true },
-              { text: 'Refunds', right: true },
-              { text: 'Commission', right: true },
-              { text: 'Payout', right: true },
-              { text: 'State' },
-            ]}
-          >
-            {x.orders.map((o) => (
-              <tr key={o.orderId}>
-                <OrderCell row={o} />
-                <td className={numberCellClass}>{money(o.taken)}</td>
-                <td className={numberCellClass}>{o.refunds > 0 ? money(o.refunds) : '–'}</td>
-                <td className={numberCellClass}>{o.commission === null ? '–' : money(o.commission)}</td>
-                <td className={numberCellClass}>{o.payout === null ? '–' : money(o.payout)}</td>
-                <StateCell row={o} />
-              </tr>
-            ))}
-          </Table>
-        ) : (
-          <EmptyState title="No money taken in this time">Choose other days above. Orders delivered early in a month were often paid for in the month before.</EmptyState>
-        )}
-      </Section>
-    </div>
-  )
-}
-
-/** P-15: Free or Pro. Pro is charged now on the test provider's page; back to Free counts from the next period. */
-function Plan({ money: x }: { money: SupplierMoney }) {
-  const choose = useChoosePlan()
-  const removeCard = useRemoveCard()
-  const navigate = useNavigate()
-  const toast = useToast()
-  const [ask, setAsk] = useState<'free' | 'card' | null>(null)
-  const plans = useSellTerms().data?.plans?.map((t) => t.text) ?? []
-  if (!x.plansOn) {
-    return (
-      <Section title="Plan">
-        <p>Plans are switched off: you have no limits and the normal commission, free of charge.</p>
-      </Section>
-    )
-  }
-  return (
-    <Section title="Plan" actions={<Tag tone={x.plan === 'pro' ? 'good' : 'neutral'}>{planName[x.plan]}</Tag>}>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-        <div className="space-y-3">
-          {x.plan === 'free' ? (
-            <>
-              <ul className="max-w-[65ch] space-y-1">
-                {plans.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
+    <details className="group">
+      <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-medium text-accent">Every order of these days ({x.orders.length})</summary>
+      <div className="mt-3 lg:hidden">
+        <RowList>
+          {x.orders.map((o) => (
+            <li key={o.orderId} className={rowClass}>
+              <ul>
+                <OrderLine row={o} />
               </ul>
-              <Button
-                kind="primary"
-                busy={choose.isPending}
-                onClick={() =>
-                  choose.mutate('pro', {
-                    onSuccess: (answer) => answer.checkout && void navigate(answer.checkout.checkoutPath),
-                  })
-                }
-              >
-                Switch to Pro for {money(x.proFee)}
-              </Button>
-              <p className="text-sm text-muted">Opens the test provider. Nothing is charged before you approve there.</p>
-            </>
-          ) : (
-            x.pro && (
-              <>
-                <Facts
-                  items={[
-                    { label: 'Fee', value: `${money(x.pro.fee)} per 30 days` },
-                    { label: 'Paid until', value: time(x.pro.paidUntil) },
-                    {
-                      label: 'Next period',
-                      value: x.pro.renews ? 'Charged at the start' : 'Free from then on',
-                    },
-                  ]}
-                />
-                {x.pro.renews && <Button onClick={() => setAsk('free')}>Back to Free from the next period</Button>}
-              </>
-            )
-          )}
-          {!ask && <ActionError error={choose.error} />}
-        </div>
-        <div className="space-y-3">
-          <h3 className="text-lg font-semibold">Saved test payment method</h3>
-          {x.card ? (
-            <>
-              <p>Test card, saved {day(x.card.savedAt.slice(0, 10))}. Used for the next Pro charge.</p>
-              <Button onClick={() => setAsk('card')}>Remove</Button>
-            </>
-          ) : (
-            <p className="text-muted">None. It is saved when you approve Pro.</p>
-          )}
-          {x.charges.length > 0 && (
-            <>
-              <h3 className="pt-2 text-lg font-semibold">Charges</h3>
-              <ul className="divide-y divide-line border-y border-line">
-                {x.charges.map((c, i) => (
-                  <li key={i} className="flex justify-between gap-3 py-2 tabular-nums">
-                    <span>{time(c.at)}</span>
-                    <span>
-                      {money(c.amount)} {c.state === 'failed' && <Tag tone="bad">Failed</Tag>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
+            </li>
+          ))}
+        </RowList>
       </div>
-      {ask === 'free' && (
-        <ConfirmDialog
-          title="Back to Free?"
-          confirm="Back to Free"
-          busy={choose.isPending}
-          error={choose.error}
-          onClose={() => setAsk(null)}
-          onConfirm={() =>
-            choose.mutate('free', {
-              onSuccess: () => (
-                toast({
-                  text: 'You go back to Free at the end of this period',
-                }),
-                setAsk(null)
-              ),
-            })
-          }
+      <div className="mt-3 max-lg:hidden">
+        <Table
+          label="Every order of these days"
+          head={[
+            { text: 'Order' },
+            { text: 'Taken', right: true },
+            { text: 'Refunds', right: true },
+            { text: 'Card disputes', right: true },
+            { text: 'Commission', right: true },
+            { text: 'Payout', right: true },
+            { text: 'State' },
+          ]}
         >
-          <p>Pro runs until the end of the paid period. Then the limits of Free count: {plans[0] ?? 'fewer auctions and areas'}</p>
-          <p>Before your next bid in a new auction you keep only the areas Free allows.</p>
-        </ConfirmDialog>
-      )}
-      {ask === 'card' && (
-        <ConfirmDialog
-          title="Remove the saved test payment method?"
-          confirm="Remove"
-          danger
-          busy={removeCard.isPending}
-          error={removeCard.error}
-          onClose={() => setAsk(null)}
-          onConfirm={() => removeCard.mutate({}, { onSuccess: () => setAsk(null) })}
-        >
-          <p>The next Pro charge then fails, and you are on Free from then on.</p>
-        </ConfirmDialog>
-      )}
-      {x.plan === 'pro' && <Notice>Your commission is 1 point lower in auctions where you first bid while on Pro.</Notice>}
-    </Section>
+          {x.orders.map((o) => (
+            <tr key={o.orderId}>
+              <th scope="row" className={`min-w-36 font-normal ${cellClass}`}>
+                <span className="font-medium">{o.product}</span>
+                <span className="block text-muted">
+                  {day(o.day)}, order {o.orderId}
+                </span>
+              </th>
+              <td className={numberCellClass}>{money(o.taken)}</td>
+              <td className={numberCellClass}>{o.refunds > 0 ? money(o.refunds) : 'None'}</td>
+              <td className={numberCellClass}>{o.disputes > 0 ? money(o.disputes) : 'None'}</td>
+              <td className={numberCellClass}>{o.commission === null ? 'Not yet' : money(o.commission)}</td>
+              <td className={numberCellClass}>{o.payout === null ? 'Not yet' : money(o.payout)}</td>
+              <td className={`min-w-40 ${cellClass}`}>
+                <Tag tone={payoutState[o.state].tone}>{payoutState[o.state].label}</Tag>
+                <span className="mt-1 block text-muted">{waitText(o)}</span>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      </div>
+    </details>
   )
 }

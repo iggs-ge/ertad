@@ -28,11 +28,11 @@ public static class MemberEndpoints
     private static void MapHomeAndWishes(RouteGroupBuilder member)
     {
         member.MapGet("/home", (Call call) => call.Read(HouseholdViews.Home));
-        member.MapGet("/groups", (Call call, Pick<Category>? category, string? q, Pick<GroupSort>? sort) => call.Read(v => GroupViews.Open(v, category?.Value, q, sort?.Value ?? GroupSort.Closing)));
+        member.MapGet("/groups", (Call call, string? category, string? q, Pick<GroupSort>? sort) => call.Read(v => GroupViews.Open(v, category, q, sort?.Value ?? GroupSort.Closing)));
         member.MapPost("/groups/{code}/join", (Call call, string code, JoinGroup input) => call.SaveOwn(async (work, home, look) =>
         {
             var id = await work.Db.Groups.Where(g => g.Code == code).Select(g => (int?)g.Id).SingleOrDefaultAsync() ?? throw DomainException.NotFound();
-            var wish = await WishFlow.Join(work, home, await work.Group(id), input.Amount, input.MaxPrice, input.AutoBuy, input.Move);
+            var wish = await WishFlow.Join(work, home, await work.Group(id), input.Amount, input.MaxPrice, input.AutoBuy, input.Move, input.LimitFrom);
             var saved = await WishViews.One(await look(), wish.Id);
             return new Saved([new SavedThing(saved.Status.Text, saved, null, null)], NotByEmail);
         }));
@@ -87,10 +87,10 @@ public static class MemberEndpoints
                 var path = $"items[{i}].";
                 Validation.Run(v =>
                 {
-                    v.AmountOf(wish.Product!, line.Amount, path + "amount");
+                    v.AmountOf(wish.Product!, line.Amount, path + "amount", wish.Product!.MostFor(home.Kind, work.Rules));
                     v.Check(line.Amount <= wish.Amount, path + "amount", "The amount can only be lowered, because the price was won for this quantity.");
                     v.Check(WishFlow.Ways(group.WinningBid!).Contains(line.Way), path + "way", "The supplier does not offer this way.");
-                    v.Check(line.Way != Way.Door || (home.Address is not null && home.Phone is not null), path + "way", "Add your address for door delivery");
+                    v.Check(line.Way != Way.Door || (home.Address is not null && home.Phone is not null), path + "way", "Add your address and phone for door delivery");
                 });
                 items.Add(new CheckoutItem(wish.Id, line.Price, line.Amount, line.Way));
             }
@@ -102,6 +102,7 @@ public static class MemberEndpoints
         member.MapPost("/pay/{wishId:int}/no", (Call call, int wishId, KeepWishInput input) => OnPay(call, wishId, (work, wish) => WishFlow.SayNo(work, wish, input.KeepWish)));
         member.MapPost("/pay/{wishId:int}/amount", (Call call, int wishId, AmountInput input) => OnPay(call, wishId, (work, wish) => WishFlow.Lower(work, wish, input.Amount)));
         member.MapPost("/pay/{wishId:int}/way", (Call call, int wishId, WayInput input) => OnPay(call, wishId, (work, wish) => WishFlow.ChooseWay(work, wish, input.Way)));
+        member.MapPost("/pay/{wishId:int}/next-time", (Call call, int wishId) => OnPay(call, wishId, SubscriptionFlow.NextTime));
     }
 
     private static Task<IResult> OnPay(Call call, int id, Func<Work, Data.Wish, Task> action) => call.SaveOwn(async (work, home, look) =>
@@ -194,10 +195,18 @@ public static class MemberEndpoints
             Validation.Run(v => v.Text(input.Text, "text", Validation.MaxText));
             await ProblemFlow.Report(work, order, input.Kind, input.Quantity, input.Text.Trim());
         }));
+        member.MapPost("/problems/{id:int}/part", (Call call, int id, PartAnswer input) => call.SaveOwn(async (work, home, look) =>
+        {
+            var orderId = await work.Db.Problems.Where(p => p.Id == id && p.HouseholdId == home.Id).Select(p => (int?)p.OrderId).SingleOrDefaultAsync() ?? throw DomainException.NotFound();
+            var problem = await ProblemFlow.Load(work, id);
+            await (input.Accept ? ProblemFlow.AcceptPart(work, problem) : ProblemFlow.DeclinePart(work, problem));
+            return await OrderViews.Page(await look(), orderId);
+        }));
         member.MapPost("/orders/{id:int}/rating", (Call call, int id, RatingInput input) => OnOrder(call, id, (work, order) => OrderFlow.Rate(work, order, input.Stars, input.Text)));
         member.MapPost("/orders/{id:int}/cancel", (Call call, int id) => OnOrder(call, id, OrderFlow.CancelAfterTakeover));
+        member.MapPost("/orders/{id:int}/keep", (Call call, int id, KeepInput input) => OnOrder(call, id, (work, order) => OrderFlow.Keep(work, order, input.Address, input.Phone)));
         member.MapGet("/savings", (Call call) => call.Read(Savings.Page));
-        member.MapGet("/savings/lines", (Call call, string? month, Pick<Category>? category) => call.Read(v => Savings.Lines(v, month, category?.Value)));
+        member.MapGet("/savings/lines", (Call call, string? month, string? category) => call.Read(v => Savings.Lines(v, month, category)));
     }
 
     private static Task<IResult> OnOrder(Call call, int id, Func<Work, Order, Task> action) => call.SaveOwn(async (work, home, look) =>
@@ -214,23 +223,31 @@ public static class MemberEndpoints
     {
         member.MapGet("/household", (Call call) => call.Read(HouseholdViews.Page));
         member.MapPut("/household", (Call call, HouseholdInput input) => OnHousehold(call, (work, home) => HouseholdFlow.Change(work, home, input)));
-        member.MapPut("/household/save-on", (Call call, SaveOnInput input) => OnHousehold(call, (_, home) =>
+        member.MapPut("/household/save-on", (Call call, SaveOnInput input) => OnHousehold(call, async (work, home) =>
         {
+            var known = await work.CategoryKeys();
+            Validation.Run(v => v.Categories(input.Categories, known, "categories"));
             home.SaveOn = [.. input.Categories.Distinct().Order()];
-            return Task.CompletedTask;
         }));
         member.MapPost("/household/invitation", (Call call) => call.SaveOwn(async (work, home, look) =>
         {
             var (path, expires) = await HouseholdFlow.Invite(work, home);
             return new LinkAnswer(path, expires);
         }));
+        member.MapPost("/household/people/{userId:int}/password-link", (Call call, int userId) => call.SaveOwn(async (work, home, look) =>
+        {
+            var (path, expires) = await AccountFlow.HouseholdLink(work, home, call.User!.Id, userId);
+            return new LinkAnswer(path, expires);
+        }));
         member.MapPost("/household/people/{userId:int}/remove", (Call call, int userId) => OnHousehold(call, (work, home) => HouseholdFlow.RemoveMember(work, home, userId)));
         member.MapGet("/household/area/{areaId:int}", (Call call, int areaId) => call.Read(v => HouseholdViews.AreaChange(v, areaId)));
+        member.MapPost("/household/delivery", (Call call, DeliveryChoice input) => OnHousehold(call, (work, home) => HouseholdFlow.SetDelivery(work, home, input)));
         member.MapPost("/household/area", (Call call, AreaChoice input) => OnHousehold(call, (work, home) => HouseholdFlow.ChangeArea(work, home, input.AreaId)));
         member.MapPost("/card", (Call call, CardInput input) => call.SaveOwn(async (work, home, look) =>
         {
             string[] paths = ["/household", "/plus", "/list", "/pay"];
-            Validation.Run(v => v.Check(input.ReturnPath is null || paths.Contains(input.ReturnPath), "returnPath", "Choose a page to come back to."));
+            var group = input.ReturnPath is { } path && path.StartsWith("/g/") && await work.Db.Groups.AnyAsync(g => g.Code == path.Substring(3));
+            Validation.Run(v => v.Check(input.ReturnPath is null || paths.Contains(input.ReturnPath) || group, "returnPath", "Choose a page to come back to."));
             var checkout = await CheckoutFlow.Start(work, CheckoutPurpose.SaveCard, input.ReturnPath ?? "/household", home.Id);
             return new CheckoutStart(work.Payments.Test.HostedPath(checkout));
         }));

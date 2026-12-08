@@ -25,10 +25,14 @@ public static class SupplierEndpoints
             var limits = await BidFlow.Limits(work.Db, group, active);
             var own = active.SingleOrDefault(b => b.SupplierId == s.Id);
             var removed = own is null ? [] : input.Steps.Except(Auction.KeptSteps(input.Price, input.Steps)).ToList();
-            string? refusal = null;
+            string? refusal = null, confirm = null;
             try
             {
-                await BidFlow.Place(work, group, s, input);
+                await BidFlow.Place(work, group, s, input with { Confirmed = false }, settle: false);
+            }
+            catch (DomainException e) when (e.Code == ErrorCode.ConfirmNeeded)
+            {
+                confirm = e.Message;
             }
             catch (DomainException e) when (e.Code != ErrorCode.Invalid)
             {
@@ -36,9 +40,14 @@ public static class SupplierEndpoints
             }
             var steps = own is null ? input.Steps : [.. Auction.KeptSteps(input.Price, input.Steps)];
             var priceNow = Money.PriceAt(input.Price, steps, limits.Quantity);
-            var total = Money.Line(priceNow, limits.Quantity);
-            var commission = Money.Commission(total, own?.CommissionPercent ?? await BidFlow.RateFor(work.Db, group, s.Id, work.Now));
-            return new BidPreview(priceNow, total, commission, Money.Payout(total, commission), removed, refusal);
+            var percent = own?.CommissionPercent ?? await BidFlow.RateFor(work.Db, group, s.Id, work.Now);
+            var (automatic, all) = await BidFlow.AmountsAt(work.Db, group, input.Price);
+            // per household order, as PayoutFlow counts it: the minimum commission applies to each order, not to the whole group
+            var (total, commission) = Money.OrdersAt(priceNow, all, percent, work.RulesOf(group).MinCommission);
+            var extra = await BidFlow.ExtraWinText(work.Db, group, s.Id, work.Now, true);
+            var fee = extra is null ? (decimal?)null : Money.ExtraWinFee(work.RulesOf(group).FreeExtraWinFee, Money.Payout(total, commission));
+            var totals = Texts.BidTotals(input.Price, steps, percent, work.RulesOf(group).MinCommission, automatic, all, group.Product.Unit);
+            return new BidPreview(priceNow, total, commission, Money.Payout(total, commission), fee, removed, refusal, confirm, extra, totals);
         }));
         supplier.MapPost("/auctions/{groupId:int}/bid", (Call call, int groupId, BidInput input) => call.SaveSupplier(async (work, s, look) =>
         {
@@ -66,19 +75,23 @@ public static class SupplierEndpoints
             });
             return hit is null ? ProblemDocument.From(new DomainException(ErrorCode.WrongCode, "This code is not one of your orders to hand over.")) : Call.Answer(hit);
         });
-        supplier.MapPost("/deliveries/{orderId:int}/handover", (Call call, int orderId, HandoverInput input, CodeGuard guard) => call.SaveSupplier<object>(async (work, s, look) =>
+        supplier.MapGet("/drops", (Call call, DateOnly? day) => call.Read(v => SupplierViews.Drops(v, day)));
+        supplier.MapPost("/drops/{dropId:int}/handover", (Call call, int dropId, HandoverInput input, CodeGuard guard) => call.SaveSupplier<object>(async (work, s, look) =>
         {
             guard.Check(s.Id);
-            var order = await OrderFlow.Load(work, orderId);
-            switch (await OrderFlow.Handover(work, order, input.Code.Trim(), input.Delivered))
+            var drop = await work.Db.Drops.SingleOrDefaultAsync(d => d.Id == dropId && d.SupplierId == s.Id) ?? throw DomainException.NotFound();
+            var (result, left, done) = await OrderFlow.Handover(work, drop, input.Code.Trim(), input.Items ?? []);
+            switch (result)
             {
                 case HandoverResult.WrongCode:
                     guard.Wrong(s.Id);
-                    return new Refused(new DomainException(ErrorCode.WrongCode, "This is not the code of this order. Ask the household for the code on its order page."));
+                    return new Refused(new DomainException(ErrorCode.WrongCode, "This is not the code of this delivery. Ask the household for the code on its order page."));
                 case HandoverResult.TooManyTries:
-                    return new Refused(new DomainException(ErrorCode.TooManyTries, "Too many wrong codes for this order. Use \"Handed over without code\"."));
+                    return new Refused(new DomainException(ErrorCode.TooManyTries, "Too many wrong codes for this delivery. Use \"Handed over without code\"."));
             }
-            return await SupplierViews.OrderPage(await look(), order.SupplierOrderId!.Value);
+            var v = await look();
+            return new HandoverDone($"You confirmed {string.Join(", ", done.Select(o => $"{o.Group.Product.Name.ToLowerInvariant()} {Texts.Amount(o.Delivered!.Value, o.Group.Product.Unit)}"))}.",
+                left is null ? null : await SupplierViews.Hit(v, left.Id));
         }));
         supplier.MapPost("/deliveries/{orderId:int}/without-code", (Call call, int orderId) => OnDelivery(call, orderId, OrderFlow.WithoutCode));
         supplier.MapPost("/deliveries/{orderId:int}/nobody-home", (Call call, int orderId) => OnDelivery(call, orderId, OrderFlow.NobodyHome));
@@ -91,7 +104,12 @@ public static class SupplierEndpoints
             var problem = await ProblemFlow.Load(work, id);
             if (problem.Order.SupplierOrder?.SupplierId != s.Id)
                 throw DomainException.NotFound();
-            await (input.Accept ? ProblemFlow.Accept(work, problem) : ProblemFlow.Dispute(work, problem, input.Reason));
+            await (input.Answer switch
+            {
+                ProblemAnswerKind.Accept => ProblemFlow.Accept(work, problem),
+                ProblemAnswerKind.Part => ProblemFlow.OfferPart(work, problem, input.Quantity ?? 0),
+                _ => ProblemFlow.Dispute(work, problem, input.Reason),
+            });
             var v = await look();
             return SupplierViews.Problem(v, await v.Db.Problems.AsNoTracking().Include(p => p.Order.Group.Product).Include(p => p.Order.Household).SingleAsync(p => p.Id == id));
         }));
@@ -124,16 +142,45 @@ public static class SupplierEndpoints
             await SupplierFlow.ChangeProfile(work, s, input);
             return await SupplierViews.OwnProfile(await look());
         }));
+        supplier.MapPost("/debts/{chargeId:int}/pay", (Call call, int chargeId) => call.SaveSupplier(async (work, s, look) =>
+        {
+            var debt = await BidFlow.Debt(work.Db, s.Id, work.Now);
+            if (debt?.Id != chargeId)
+                throw DomainException.NotNow("Nothing is owed for 30 days or more on this charge.");
+            var checkout = await CheckoutFlow.Start(work, CheckoutPurpose.Debt, "/supplier/money", supplierId: s.Id, amount: debt.Owed);
+            checkout.ChargeId = debt.Id;
+            await work.Save();
+            return new CheckoutStart(work.Payments.Test.HostedPath(checkout));
+        }));
+
+        // ---- Price list (S-8) ----
+        supplier.MapGet("/price-list", (Call call) => call.Read(SupplierViews.PriceList));
+        supplier.MapPost("/price-list", (Call call, PriceRowInput input) => call.SaveSupplier(async (work, s, look) =>
+        {
+            await PriceListFlow.SaveRow(work, s, null, input);
+            return await SupplierViews.PriceList(await look());
+        }));
+        supplier.MapPut("/price-list/{id:int}", (Call call, int id, PriceRowInput input) => OnRow(call, id, (work, s, row) => PriceListFlow.SaveRow(work, s, row, input)));
+        supplier.MapPost("/price-list/{id:int}/on", (Call call, int id, OnInput input) => OnRow(call, id, (work, s, row) => PriceListFlow.SwitchRow(work, s, row, input.On)));
+        supplier.MapDelete("/price-list/{id:int}", (Call call, int id) => OnRow(call, id, PriceListFlow.DeleteRow));
+
         supplier.MapPost("/payout-account", (Call call) => call.SaveSupplier(async (work, s, look) =>
             new CheckoutStart(work.Payments.Test.HostedPath(await CheckoutFlow.Start(work, CheckoutPurpose.PayoutAccount, "/supplier", supplierId: s.Id)))));
     }
+
+    /// <summary>A row of the supplier's own price list (another supplier's row is not found).</summary>
+    private static Task<IResult> OnRow(Call call, int id, Func<Work, Supplier, PriceRow, Task> action) => call.SaveSupplier(async (work, s, look) =>
+    {
+        await action(work, s, await work.Db.PriceRows.SingleOrDefaultAsync(r => r.Id == id && r.SupplierId == s.Id) ?? throw DomainException.NotFound());
+        return await SupplierViews.PriceList(await look());
+    });
 
     /// <summary>A group the supplier may see as an auction: eligible, or with an own bid (else 404, as the page).</summary>
     private static async Task<Group> VisibleGroup(Work work, int groupId)
     {
         var group = await work.Db.Groups.Where(g => g.Id == groupId).Select(g => (int?)g.Id).SingleOrDefaultAsync() is { } id ? await work.Group(id) : throw DomainException.NotFound();
         var supplierId = work.Actor.SupplierId!.Value;
-        if (!group.Eligible.Contains(supplierId) && !await work.Db.Bids.AnyAsync(b => b.GroupId == groupId && b.SupplierId == supplierId))
+        if (!GroupFlow.Serves(await work.SupplierRow(supplierId), group.Product.Category, group.AreaId) && !await work.Db.Bids.AnyAsync(b => b.GroupId == groupId && b.SupplierId == supplierId))
             throw DomainException.NotFound();
         return group;
     }

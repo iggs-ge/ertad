@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { json, problem, renderApp } from '../app'
 import * as d from './data'
@@ -19,7 +19,7 @@ const pages: {
     path: '/supplier',
     get: '/supplier/auctions',
     full: d.auctions,
-    shows: /You used 3 of 10 auctions/,
+    shows: /You won 3 auctions this month/,
     empty: { ...d.auctions, usage: null, live: [], coming: [], ended: [] },
     emptyShows: /No live auction/,
   },
@@ -50,11 +50,29 @@ const pages: {
     shows: /Kapanadze family/,
   },
   {
+    path: '/supplier/orders/33',
+    get: '/supplier/orders/33',
+    full: d.passedOnPage,
+    shows: /We are asking other suppliers until/,
+  },
+  {
+    path: '/supplier/orders/34',
+    get: '/supplier/orders/34',
+    full: d.takenOverPage,
+    shows: /for the household to keep door delivery/,
+  },
+  {
+    path: '/supplier/orders/32',
+    get: '/supplier/orders/32',
+    full: d.takeoverPage,
+    shows: /17 kg keep their way/,
+  },
+  {
     path: '/supplier/problems',
     get: '/supplier/problems',
-    full: d.problems,
+    full: d.problemsPage,
     shows: /soft and brown/,
-    empty: [],
+    empty: { ...d.problemsPage, rows: [] },
     emptyShows: /No problems/,
   },
   {
@@ -63,7 +81,7 @@ const pages: {
     full: d.money,
     shows: /122.74/,
     empty: { ...d.money, orders: [] },
-    emptyShows: /No money taken in this time/,
+    emptyShows: /No money taken in these days/,
   },
   {
     path: '/supplier/profile',
@@ -101,15 +119,18 @@ test('an auction that is not there for this supplier', async () => {
 })
 
 test('payouts still to come show whatever days are chosen, and the summary does not pretend to add up (S-6)', async () => {
-  renderApp('/supplier/money', kartli, {
+  const { user } = renderApp('/supplier/money', kartli, {
     ...common,
     'GET /supplier/money': d.money,
   })
-  const open = (await screen.findByRole('heading', { name: 'Waiting for payout' })).closest('section')!
+  const open = (await screen.findByRole('heading', { name: 'Coming payouts' })).closest('section')!
+  within(open).getByText('Mon 21 Dec, 20:00')
+  await user.click(within(open).getByText('1 order: show'))
   within(open).getByText('Apples')
   within(open).getByText(/^5.84.₾ to you$/)
   expect(within(open).queryByText('Onions')).toBeNull()
-  screen.getByText('Paid out for these orders')
+  screen.getByText('Paid out for orders taken in these days')
+  screen.getByRole('heading', { name: 'Paid out' })
   screen.getByText('Tue 1 Dec to Thu 31 Dec 2026')
   expect(screen.queryByText('Your payout')).toBeNull()
 })
@@ -145,6 +166,30 @@ test('the live auction shows the lowest price, never a name, and own bids as "yo
   expect(within(bids).getAllByRole('listitem')).toHaveLength(2)
 })
 
+test('a bid binds, so a tap before its totals are shown asks for them and places nothing (DESIGN.md 9)', async () => {
+  const waiting: ((x: unknown) => void)[] = []
+  const { user, calls } = renderApp('/supplier/auctions/12', kartli, {
+    'GET /supplier/auctions/12': d.firstBid,
+    'POST /supplier/auctions/12/preview': () => new Promise((resolve) => waiting.push(resolve)),
+    'POST /supplier/auctions/12/bid': d.firstBid,
+  })
+  await user.type(await screen.findByLabelText('Your price'), '1.30')
+  await user.click(screen.getByLabelText('Sat 26 Dec'))
+  // At once, before the server answered: the button asks for the totals, and a tap sends no bid.
+  await user.click(screen.getByRole('button', { name: 'Check the totals' }))
+  expect(calls.some((x) => x.path.endsWith('/bid'))).toBe(false)
+  await waitFor(() => expect(waiting.length).toBeGreaterThan(0))
+  await act(async () => waiting.forEach((x) => x(json(d.previewOk))))
+  await screen.findByText(d.previewOk.totals)
+  await user.click(screen.getByRole('button', { name: 'Place my bid' }))
+  await waitFor(() => expect(calls.filter((x) => x.path.endsWith('/bid'))).toHaveLength(1))
+})
+
+test('Your bid says its money, not only the rate', async () => {
+  renderApp('/supplier/auctions/11', kartli, { 'GET /supplier/auctions/11': d.auction })
+  await screen.findByText(d.auction.myBid!.totals!)
+})
+
 test('a refused bid says why and keeps what was typed (S-3.3)', async () => {
   const { user, calls } = renderApp('/supplier/auctions/12', kartli, {
     'GET /supplier/auctions/12': d.firstBid,
@@ -153,8 +198,12 @@ test('a refused bid says why and keeps what was typed (S-3.3)', async () => {
       total: 34.2,
       commission: 1.71,
       payout: 32.49,
+      fee: null,
       removedSteps: [],
       refusal: null,
+      confirm: null,
+      extraWinText: null,
+      totals: 'Nothing pays automatically yet. At 18 kg, if every interested household pays: 34.20, commission 1.71, you get 32.49.',
     },
     'POST /supplier/auctions/12/bid': problem(409, 'bidTooHigh', 'Someone bid 1.91 first. Your bid must be 1.89 or lower.'),
   })
@@ -174,6 +223,8 @@ test('a refused bid says why and keeps what was typed (S-3.3)', async () => {
     deliveryDay: '2026-12-26',
     door: { from: '17:00', to: '20:00' },
     pickupPointId: 7,
+    confirmed: false,
+    windows: null,
   })
 })
 
@@ -185,7 +236,8 @@ test('the form refuses a price above the highest allowed now before sending', as
   await user.type(field, '1.39')
   await user.tab()
   await screen.findByText('Your price must be 1.38 ₾ or lower.')
-  expect(screen.getByRole('button', { name: 'Lower my bid' })).toHaveProperty('disabled', true)
+  // The button stays usable; a try keeps the mistake at the field and sends nothing.
+  await user.click(screen.getByRole('button', { name: 'Lower my bid' }))
   expect(calls.some((x) => x.path.endsWith('/bid'))).toBe(false)
 })
 
@@ -224,8 +276,9 @@ test('S-7.3: the record says what counts as missed and as late', async () => {
     ...common,
     'GET /supplier/profile': d.suspendedProfile,
   })
-  await screen.findByText(/counts as missed if it was passed on/)
+  await screen.findByText(/counts as missed if you passed it on/)
   screen.getByText(/counts as late if/)
+  screen.getByText(/A late mark is never cleared/)
 })
 
 test('the live auction asks again every 3 seconds, an ended one does not (TECHNICAL.md 17)', async () => {
@@ -280,36 +333,32 @@ test('declining says it counts as missed; a takeover says it does not', async ()
 })
 
 test('handover: a wrong code says so, the right one hands over less and says the difference goes back', async () => {
-  const hit = {
-    supplierOrderId: 30,
-    product: d.apples,
-    delivery: d.deliveries[0],
-  }
   const { user, calls } = renderApp('/supplier/handover?code=482913', kartli, {
-    'GET /supplier/codes/111111': problem(409, 'wrongCode', 'This code belongs to no order of yours that waits for a handover.'),
-    'GET /supplier/codes/482913': hit,
-    'POST /supplier/deliveries/101/handover': d.activeOrderPage,
+    'GET /supplier/codes/111111': problem(409, 'wrongCode', 'This code belongs to no delivery of yours that waits for a handover.'),
+    'GET /supplier/codes/482913': d.codeHit,
+    'POST /supplier/drops/601/handover': { text: 'You confirmed apples 3 kg.', left: null },
   })
   const code = await screen.findByLabelText('Delivery code')
   await user.clear(code)
   await user.type(code, '111111')
-  await user.click(screen.getByRole('button', { name: 'Find the order' }))
-  await screen.findByText('This code belongs to no order of yours that waits for a handover.')
+  await user.click(screen.getByRole('button', { name: 'Find the delivery' }))
+  await screen.findByText('This code belongs to no delivery of yours that waits for a handover.')
   await user.clear(code)
   await user.type(code, '482913')
-  await user.click(screen.getByRole('button', { name: 'Find the order' }))
-  await user.click(await screen.findByRole('button', { name: 'Hand over' }))
-  const dialog = await screen.findByRole('dialog')
-  const delivered = within(dialog).getByLabelText('Delivered')
+  await user.click(screen.getByRole('button', { name: 'Find the delivery' }))
+  await user.click(await screen.findByLabelText('Apples, 4 kg'))
+  const delivered = screen.getByLabelText('Apples handed over')
   await user.clear(delivered)
   await user.type(delivered, '3')
-  await user.click(within(dialog).getByRole('button', { name: /^Delivered 3/ }))
-  await waitFor(() => expect(calls.find((x) => x.path === '/supplier/deliveries/101/handover')?.body).toEqual({ code: '482913', delivered: 3 }))
+  await user.click(screen.getByRole('button', { name: 'Show the household' }))
+  await user.click(screen.getByRole('button', { name: 'Confirm the handover' }))
+  await waitFor(() => expect(calls.find((x) => x.path === '/supplier/drops/601/handover')?.body).toEqual({ code: '482913', items: [{ orderId: 101, delivered: 3 }] }))
+  await screen.findByText('You confirmed apples 3 kg.')
 })
 
 test('a problem can be disputed only with a reason', async () => {
   const { user, calls } = renderApp('/supplier/problems', kartli, {
-    'GET /supplier/problems': d.problems,
+    'GET /supplier/problems': d.problemsPage,
     'POST /supplier/problems/41/answer': {
       ...d.problems[0],
       state: 'disputed',
@@ -325,15 +374,17 @@ test('a problem can be disputed only with a reason', async () => {
   await user.click(within(dialog).getByRole('button', { name: 'Dispute' }))
   await waitFor(() =>
     expect(calls.find((x) => x.method === 'POST')?.body).toEqual({
-      accept: false,
+      answer: 'dispute',
+      quantity: null,
       reason: 'It was fine.',
     }),
   )
 })
 
-test('switching to Pro goes to the test provider', async () => {
-  const { user, address } = renderApp('/supplier/money', kartli, {
+test('switching to Pro goes to the test provider, from the plan on the profile (version 5)', async () => {
+  const { user, address } = renderApp('/supplier/profile', kartli, {
     ...common,
+    'GET /supplier/profile': d.ownProfile,
     'GET /supplier/money': d.money,
     'POST /supplier/plan': {
       checkout: { checkoutPath: '/test-pay/abc' },
@@ -372,18 +423,21 @@ test('sign-up: a used identification code brings the person back to its field', 
   await user.type(screen.getByLabelText('Identification code'), '000123456')
   await user.type(screen.getByLabelText('Password'), 'long enough password')
   await user.click(screen.getByRole('button', { name: 'See the terms' }))
-  await screen.findByText(/Taken out of your payout/)
-  expect(screen.getByText(/^5\s%$/)).toBeTruthy()
-  screen.getByText(/counts as missed if it was passed on/) // S-1.3
+  // G-12, S-1.3: how commission works, without a rate.
+  await screen.findByText(/only a bid binds you to it/)
+  // Version 5, S-1.3: early payout and its fee are part of the terms; still no commission rate.
+  expect(document.body.textContent!.replace(d.terms.earlyText!, '')).not.toMatch(/%/)
+  screen.getByText(/counts as missed if you passed it on/)
   await user.click(screen.getByLabelText('I accept these terms'))
   await user.click(screen.getByRole('button', { name: 'Accept and start' }))
   await screen.findByText('This identification code is already signed up.')
   expect((screen.getByLabelText('Company name') as HTMLInputElement).value).toBe('New Farm')
 })
 
-test('an old supplier link says it no longer works', async () => {
+test('an old supplier link leads to sign-in', async () => {
   renderApp('/s/abc', { ...kartli, user: null, supplier: null })
-  await screen.findByRole('heading', { name: 'This link no longer works' })
+  await screen.findByRole('heading', { name: 'This group has ended' })
+  screen.getByText(/old price-request link/)
 })
 
 test('the public profile of a supplier shows its record and texts, never who wrote them', async () => {
@@ -439,23 +493,17 @@ test('a handed-over order waiting for payout is tagged Delivered, and a state th
   expect(screen.queryByText('Done')).toBeNull()
 })
 
-test('payouts to come: one line per supplier order with the sentence of the server, the households under it (S-6)', async () => {
-  const second = { ...d.money.coming[0], orderId: 106, payout: 4.2 }
-  const sentence = 'All delivered. A payout of 10.04 ₾ comes by Mon 21 Dec, 10:00.'
-  renderApp('/supplier/money', kartli, {
+test('payouts to come: one line per day with the sentence of the server, its orders under it (S-6, P-13)', async () => {
+  const day = d.money.coming[0]
+  const second = { ...day.orders[0], orderId: 106, payout: 4.2 }
+  const { user } = renderApp('/supplier/money', kartli, {
     ...common,
-    'GET /supplier/money': { ...d.money, coming: [d.money.coming[0], second] },
-    'GET /supplier/orders': {
-      toAccept: [],
-      active: [],
-      past: [],
-      waitingForPayout: [{ ...d.activeOrder, status: { tone: 'good', text: sentence } }],
-    },
+    'GET /supplier/money': { ...d.money, coming: [{ ...day, amount: 10.04, text: 'Mon 21 Dec, 20:00', orders: [day.orders[0], second] }] },
   })
-  const open = (await screen.findByRole('heading', { name: 'Waiting for payout' })).closest('section')!
-  expect(within(open).getAllByRole('link', { name: 'Apples' })).toHaveLength(1)
-  within(open).getByText(/2 households/)
-  await within(open).findByText(sentence)
+  const open = (await screen.findByRole('heading', { name: 'Coming payouts' })).closest('section')!
+  within(open).getByText('Mon 21 Dec, 20:00')
+  await user.click(within(open).getByText('2 orders: show'))
+  expect(within(open).getAllByRole('link', { name: 'Apples' })).toHaveLength(2)
   within(open).getByText(/^4.20.₾ to you$/)
 })
 
@@ -479,27 +527,23 @@ test('the auction page before the start uses the same sentence as the card', asy
 
 test('a payout held by a problem says so instead of a time, and what was paid out in the chosen days is listed (S-6)', async () => {
   const held = 'Held: Giorgi’s home reported a problem. Ertad decides by Fri 11 Dec, 13:00. A refund lowers the payout.'
-  renderApp('/supplier/money', kartli, {
+  const { user } = renderApp('/supplier/money', kartli, {
     ...common,
     'GET /supplier/money': {
       ...d.money,
-      coming: [
-        {
-          ...d.money.coming[0],
-          state: 'held',
-          until: '2026-12-11T09:00:00Z',
-          held,
-        },
-      ],
+      coming: [{ ...d.money.coming[0], at: null, text: 'Waits until the problem ends', orders: [{ ...d.money.coming[0].orders[0], state: 'held', until: null, held }] }],
     },
   })
-  const open = (await screen.findByRole('heading', { name: 'Waiting for payout' })).closest('section')!
+  const open = (await screen.findByRole('heading', { name: 'Coming payouts' })).closest('section')!
+  within(open).getByText('Waits until the problem ends')
+  await user.click(within(open).getByText('1 order: show'))
   within(open).getByText(held, { exact: false })
   within(open).getByText(/at most 5.84.₾ to you/)
-  expect(within(open).queryByText(/Waiting until/)).toBeNull()
-  const paid = screen.getByRole('heading', { name: 'Paid out in these days' }).closest('section')!
+  // G-14: paid out by payout day, its orders under it.
+  const paid = screen.getByRole('heading', { name: 'Paid out' }).closest('section')!
+  within(paid).getByText(/Of it 3.00.₾ covered what you owed/)
+  await user.click(within(paid).getAllByText(/orders?: show$/)[0])
   within(paid).getByText('Onions')
-  expect(within(paid).getAllByText(/4.18.₾/).length).toBeGreaterThan(0)
 })
 
 test('the order page tags a fully handed-over order Delivered, as the list does', async () => {
@@ -528,6 +572,41 @@ test('payouts to come show the total of the server beside the heading (S-6)', as
       totals: { ...d.money.totals, waiting: 23.45 },
     },
   })
-  const open = (await screen.findByRole('heading', { name: 'Waiting for payout' })).closest('section')!
+  const open = (await screen.findByRole('heading', { name: 'Coming payouts' })).closest('section')!
   within(open).getByText(/^23.45.₾$/)
+})
+
+test('a card names the own price once, also for a screen reader', async () => {
+  renderApp('/supplier', kartli, {
+    ...common,
+    'GET /supplier/auctions': d.auctions,
+  })
+  const terms = await screen.findAllByRole('term')
+  const own = terms.filter((t) => t.textContent === 'Your price')
+  expect(own.length).toBeGreaterThan(0)
+  for (const t of own) expect(t.nextElementSibling!.textContent).not.toMatch(/Your price/)
+})
+
+test('a double tap on Lower my bid sends one bid and does not then ask to fill in the emptied price', async () => {
+  const { user, calls } = renderApp('/supplier/auctions/11', kartli, {
+    'GET /supplier/auctions/11': d.auction,
+    'POST /supplier/auctions/11/preview': d.previewOk,
+    // A new bid has a new time, so the page starts a new, empty form.
+    'POST /supplier/auctions/11/bid': {
+      ...d.auction,
+      myBid: {
+        ...d.auction.myBid!,
+        price: 1.31,
+        placedAt: '2026-12-19T06:01:00Z',
+      },
+    },
+  })
+  await user.type(await screen.findByLabelText('Your new price'), '1.31')
+  await screen.findByText(d.previewOk.totals)
+  const button = screen.getByRole('button', { name: 'Lower my bid' })
+  await user.click(button)
+  await screen.findByText(/is placed/)
+  await user.click(screen.getByRole('button', { name: 'Lower my bid' }))
+  expect(screen.queryByText('Please fill this in.')).toBeNull()
+  expect(calls.filter((x) => x.path.endsWith('/bid'))).toHaveLength(1)
 })

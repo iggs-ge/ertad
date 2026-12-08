@@ -64,7 +64,7 @@ export default function GroupsPage() {
                 <h2 id="open-groups" className="sr-only">
                   Open groups in {household.areaName}
                 </h2>
-                <GroupCards groups={data} />
+                <GroupCards groups={data} first={8} />
               </section>
             ) : q || category ? (
               <EmptyState

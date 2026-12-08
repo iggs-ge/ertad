@@ -2,7 +2,7 @@ import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useProductSearch } from '../api/account'
 import type { ProductHit } from '../api/types'
 import { money } from '../lib/format'
-import { CategoryTile } from './drawings'
+import { ProductTile } from './drawings'
 import { FieldShell, inputClass, type FieldProps } from './forms'
 
 export interface ComboOption {
@@ -151,8 +151,9 @@ export function ProductPicker({ onPick, placeholder = 'Potatoes, milk, nappiesâ€
         key: hit.product.id,
         text: (
           <span className="flex items-center gap-3">
-            <CategoryTile category={hit.product.category} className="size-9" />
-            {hit.product.name}
+            <ProductTile product={hit.product} className="size-9" />
+            {/* M-3, v5: a guess must be chosen by the person; nothing is bought on a guess. */}
+            {hit.guess ? `Did you mean ${hit.product.name}?` : hit.product.name}
           </span>
         ),
         note: hit.shopPrice ? (

@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { useCannotGet, useCases, useDecideProblem, useMatchWish, usePasswordRequestDone } from '../../api/admin'
+import { answersItself, useCannotGet, useCases, useDecideProblem, useMatchWish, useMismatchDone, usePasswordRequestDone } from '../../api/admin'
 import type { Case, Product } from '../../api/types'
 import { PasswordLinkDialog } from '../../components/admin/PasswordLink'
 import { ProductPicker } from '../../components/Combobox'
 import { AmountField, ChoiceCards, TextArea, NumberField } from '../../components/forms'
 import { useToast } from '../../components/toast'
-import { ActionError, Actions, Button, ButtonLink, Card, Dialog, EmptyState, Facts, Loaded, Page, Tag } from '../../components/ui'
+import { ActionError, Actions, Button, ButtonLink, Card, Dialog, EmptyState, Facts, Loaded, Page, Section, Tag } from '../../components/ui'
 import { amount, money, time } from '../../lib/format'
 import { caseKind } from '../../lib/labels'
 
-/** /admin/cases: PRODUCT.md A-2, the only to-do list. Oldest first. */
+/** /admin/cases: PRODUCT.md A-2, the only to-do list. What needs the admin first, then what answers itself on its date; oldest first in each. */
 export default function CasesPage() {
   const query = useCases()
   return (
@@ -17,15 +17,14 @@ export default function CasesPage() {
       <Loaded query={query}>
         {(cases) =>
           cases.length > 0 ? (
-            <ul className="space-y-3">
-              {cases.map((x) => (
-                <li key={`${x.kind}-${x.id}`}>
-                  <CaseCard item={x} />
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-8">
+              <CaseList title="Needs you" cases={cases.filter((c) => !answersItself(c))} />
+              <CaseList title="Answers itself if you do nothing" hint="On its date the rule decides. Act only when you know better." cases={cases.filter(answersItself)} />
+            </div>
           ) : (
-            <EmptyState title="Nothing needs you">Disputed problems, password requests, free text wishes and failed payments come here when they happen.</EmptyState>
+            <EmptyState title="Nothing needs you">
+              Disputed problems, password requests, free text wishes, failed payments, provider mismatches, receipt prices far from yours and services without a reference price come here when they happen.
+            </EmptyState>
           )
         }
       </Loaded>
@@ -33,9 +32,27 @@ export default function CasesPage() {
   )
 }
 
+function CaseList({ title, hint, cases }: { title: string; hint?: string; cases: Case[] }) {
+  if (cases.length === 0) return null
+  return (
+    <Section title={`${title} (${cases.length})`} hint={hint}>
+      <ul className="space-y-3">
+        {cases.map((x) => (
+          <li key={`${x.kind}-${x.id}`}>
+            <CaseCard item={x} />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
 function CaseCard({ item }: { item: Case }) {
+  // A case that answers itself never asks for the admin's first look: its buttons are secondary.
+  const lead = answersItself(item) ? 'secondary' : 'primary'
   const [open, setOpen] = useState<'decide' | 'match' | 'cannot' | 'link' | null>(null)
   const done = usePasswordRequestDone()
+  const mismatchDone = useMismatchDone()
   const toast = useToast()
   return (
     <Card>
@@ -44,12 +61,23 @@ function CaseCard({ item }: { item: Case }) {
           <p className="text-lg leading-snug font-semibold break-words">{item.title}</p>
           <p className="text-sm text-muted">Since {time(item.at)}</p>
         </div>
-        <Tag tone={item.kind === 'disputedProblem' || item.kind === 'failedPayment' || item.kind === 'systemError' ? 'warn' : 'neutral'} icon="info">
-          {caseKind[item.kind]}
-        </Tag>
+        <div className="flex flex-wrap gap-2">
+          <Tag tone={item.kind === 'disputedProblem' || item.kind === 'failedPayment' || item.kind === 'mismatch' || item.kind === 'systemError' ? 'warn' : 'neutral'} icon="info">
+            {caseKind[item.kind]}
+          </Tag>
+          {item.refundsBy && <Tag>By itself on {time(item.refundsBy)}</Tag>}
+        </div>
       </div>
       <p className="mt-2 max-w-[70ch] text-[15px] break-words">{item.text}</p>
-      {item.refundsBy && <p className="mt-1 text-[15px] font-medium">Without a decision the household gets the refund by itself on {time(item.refundsBy)}.</p>}
+      {/* R-6: without the admin, the claim record decides by itself at refundsBy. The sentence is the server's. */}
+      {item.problem && <p className="mt-1 text-[15px] font-medium">{item.problem.byRule}</p>}
+      {/* Version 5 (M-17, P-16): what the admin does about a price case. The numbers are in the server's text above. */}
+      {item.kind === 'receiptsOff' && (
+        <p className="mt-1 text-[15px] text-muted">Receipts do not move the shop price while they are this far from your entry. Check the shop and enter a new price if yours is old.</p>
+      )}
+      {item.kind === 'noReferencePrice' && (
+        <p className="mt-1 text-[15px] text-muted">A service needs a reference price before its groups can get a ceiling. Enter one on the product.</p>
+      )}
 
       {item.problem && (
         <div className="mt-3">
@@ -73,6 +101,14 @@ function CaseCard({ item }: { item: Case }) {
                 label: 'Supplier says',
                 value: `“${item.problem.supplierReason}”`,
               },
+              ...(item.problem.part !== null
+                ? [
+                    {
+                      label: 'Part offered',
+                      value: `${number3(item.problem.part)}, declined. A decision is never below it.`,
+                    },
+                  ]
+                : []),
             ]}
           />
         </div>
@@ -96,13 +132,13 @@ function CaseCard({ item }: { item: Case }) {
 
       <div className="mt-4 flex flex-wrap gap-2">
         {item.kind === 'disputedProblem' && (
-          <Button kind="primary" onClick={() => setOpen('decide')}>
+          <Button kind={lead} onClick={() => setOpen('decide')}>
             Decide
           </Button>
         )}
         {item.kind === 'freeText' && (
           <>
-            <Button kind="primary" onClick={() => setOpen('match')}>
+            <Button kind={lead} onClick={() => setOpen('match')}>
               Match a product
             </Button>
             <Button onClick={() => setOpen('cannot')}>We cannot get this</Button>
@@ -125,13 +161,26 @@ function CaseCard({ item }: { item: Case }) {
             </Button>
           </>
         )}
+        {item.kind === 'mismatch' && (
+          <Button
+            kind="primary"
+            busy={mismatchDone.isPending}
+            onClick={() =>
+              mismatchDone.mutate(item.id, {
+                onSuccess: () => toast({ text: 'Mismatch marked as looked at' }),
+              })
+            }
+          >
+            I looked at it
+          </Button>
+        )}
         {item.link && (
           <ButtonLink to={item.link} kind={item.kind === 'disputedProblem' || item.kind === 'freeText' || item.kind === 'passwordRequest' ? 'plain' : 'secondary'}>
             Open
           </ButtonLink>
         )}
       </div>
-      <ActionError error={done.error} />
+      <ActionError error={done.error ?? mismatchDone.error} />
       {open === 'decide' && item.problem && <DecideDialog item={item} onClose={() => setOpen(null)} />}
       {open === 'match' && item.wish && <MatchDialog item={item} onClose={() => setOpen(null)} />}
       {open === 'cannot' && item.wish && <CannotGetDialog item={item} onClose={() => setOpen(null)} />}
@@ -189,8 +238,18 @@ function DecideDialog({ item, onClose }: { item: Case; onClose: () => void }) {
           ]}
         />
         {choice === 'refund' && (
-          <NumberField label="Quantity to refund" decimals={3} min={0.001} max={problem.quantity} required value={quantity} onChange={setQuantity} hint={`Claimed: ${number3(problem.quantity)}.`} />
+          <NumberField
+            label="Quantity to refund"
+            decimals={3}
+            min={problem.part ?? 0.001}
+            max={problem.quantity}
+            required
+            value={quantity}
+            onChange={setQuantity}
+            hint={`Claimed: ${number3(problem.quantity)}.${problem.part !== null ? ` The supplier offered ${number3(problem.part)}; not less.` : ''}`}
+          />
         )}
+        <p className="text-sm text-muted">{problem.byRule}</p>
         <TextArea label="Reason" hint="The household and the supplier read it." rows={3} maxLength={1000} required value={reason} onChange={setReason} />
         <Actions error={decide.error}>
           <Button type="submit" kind="primary" busy={decide.isPending} disabled={choice === null}>

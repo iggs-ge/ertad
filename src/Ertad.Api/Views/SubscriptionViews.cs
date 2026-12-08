@@ -58,7 +58,7 @@ public static class SubscriptionViews
         var dayWishes = await DayWishes(v);
         var card = Card(v, s, dayWishes);
         var shop = await Map.RecentShopPrices(v, [.. s.Items.Select(i => i.ProductId)]);
-        var items = s.Items.OrderBy(i => i.Product.Category).ThenBy(i => i.Product.Name).Select(i => new C.SubscriptionLine(Map.Product(i.Product), i.Amount, i.MaxPrice, i.AutoBuy, shop.GetValueOrDefault(i.ProductId))).ToList();
+        var items = s.Items.OrderBy(i => i.Product.Category).ThenBy(i => i.Product.Name).Select(i => new C.SubscriptionLine(Map.Product(v, i.Product), i.Amount, i.MaxPrice, i.AutoBuy, i.LimitFrom, shop.GetValueOrDefault(i.ProductId))).ToList();
         var days = Days(v, s, dayWishes).ToList();
         var wishes = (await WishViews.Load(v, v.Db.Wishes.Where(w => w.SubscriptionId == id && days.Contains(w.Day!.Value)).OrderBy(w => w.Product!.Name).ThenBy(w => w.Id))).ToLookup(w => w.Group?.Day);
         // The day of a wish, also when its group was moved after the order.
@@ -138,8 +138,9 @@ public static class SubscriptionViews
         var existing = (await WishViews.Existing(v, products)).Where(e => e.SubscriptionId is not null).ToList();
         return [.. baskets.Select(b =>
         {
-            var lines = b.Items.Where(i => i.Product.Active).OrderBy(i => i.Id).Select(i => new C.BasketLine(Map.Product(i.Product),
-                Math.Min(i.Product.Most, i.PerPerson ? Money.RoundUpTo(i.Amount * home.People, i.Product.Smallest) : i.Amount), shop.GetValueOrDefault(i.ProductId))).ToList();
+            var lines = b.Items.Where(i => i.Product.Active).OrderBy(i => i.Id).Select(i => new C.BasketLine(Map.Product(v, i.Product),
+                Math.Min(i.Product.MostFor(home.Kind, v.Rules), i.PerPerson ? Money.RoundUpTo(i.Amount * home.People, i.Product.Smallest) : i.Amount), shop.GetValueOrDefault(i.ProductId),
+                shop.GetValueOrDefault(i.ProductId)?.Price)).ToList();
             return new C.Basket(b.Id, b.Name, b.Rhythm, IsSuggested(b.SuggestFor, home), b.Items.Any(i => i.PerPerson) ? $"for {(home.People == 1 ? "1 person" : $"{home.People} people")}" : "for your home", lines,
                 lines.Sum(l => l.ShopPrice is { } price ? Money.Line(price.Price, l.Amount) : 0), lines.Count(l => l.ShopPrice is null), [.. existing.Where(e => lines.Any(l => l.Product.Id == e.ProductId))]);
         })];
@@ -150,8 +151,8 @@ public static class SubscriptionViews
         BasketFor.Everyone => true,
         BasketFor.Baby => home.HasBaby,
         BasketFor.Pets => home.HasPets,
-        BasketFor.Cleaning => home.SaveOn.Contains(Category.Cleaning),
-        BasketFor.DairyBreakfast => home.SaveOn.Contains(Category.DairyBreakfast),
-        _ => home.SaveOn.Contains(Category.FreshProduce),
+        BasketFor.Cleaning => home.SaveOn.Contains(Categories.Cleaning),
+        BasketFor.DairyBreakfast => home.SaveOn.Contains(Categories.DairyBreakfast),
+        _ => home.SaveOn.Contains(Categories.FreshProduce),
     };
 }

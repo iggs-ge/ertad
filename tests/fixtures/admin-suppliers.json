@@ -13,9 +13,11 @@
       "lateOf": 2,
       "rating": null,
       "ratings": 0,
+      "lostTo": 0,
+      "debt": null,
       "thresholds": [
-        "Missed: 2 of at most 1 in 90 days.",
-        "Late: 0 of your last 2 (at most 2).",
+        "Missed: 2 in 90 days; 2 suspend you.",
+        "Late: 0 of your last 2; 3 suspend you.",
         "Rating: none yet (suspended below 3.0 with at least 5 ratings)."
       ],
       "warning": "One more missed order in 90 days and your account is suspended for 30 days.",
@@ -40,12 +42,14 @@
       "missed": 0,
       "late": 0,
       "lateOf": 4,
-      "rating": 4.7,
+      "rating": 4.8,
       "ratings": 10,
+      "lostTo": 0,
+      "debt": null,
       "thresholds": [
-        "Missed: 0 of at most 1 in 90 days.",
-        "Late: 0 of your last 4 (at most 2).",
-        "Rating: 4.7 from 10 (suspended below 3.0 with at least 5 ratings)."
+        "Missed: 0 in 90 days; 2 suspend you.",
+        "Late: 0 of your last 4; 3 suspend you.",
+        "Rating: 4.8 from 10 (suspended below 3.0 with at least 5 ratings)."
       ],
       "warning": null,
       "suspended": null
@@ -64,12 +68,14 @@
       "missed": 0,
       "late": 0,
       "lateOf": 9,
-      "rating": 4.6,
+      "rating": 4.5,
       "ratings": 10,
+      "lostTo": 0,
+      "debt": null,
       "thresholds": [
-        "Missed: 0 of at most 1 in 90 days.",
-        "Late: 0 of your last 9 (at most 2).",
-        "Rating: 4.6 from 10 (suspended below 3.0 with at least 5 ratings)."
+        "Missed: 0 in 90 days; 2 suspend you.",
+        "Late: 0 of your last 9; 3 suspend you.",
+        "Rating: 4.5 from 10 (suspended below 3.0 with at least 5 ratings)."
       ],
       "warning": null,
       "suspended": null
@@ -88,12 +94,14 @@
       "missed": 0,
       "late": 0,
       "lateOf": 10,
-      "rating": 4.7,
+      "rating": 4.8,
       "ratings": 10,
+      "lostTo": 0,
+      "debt": null,
       "thresholds": [
-        "Missed: 0 of at most 1 in 90 days.",
-        "Late: 0 of your last 10 (at most 2).",
-        "Rating: 4.7 from 10 (suspended below 3.0 with at least 5 ratings)."
+        "Missed: 0 in 90 days; 2 suspend you.",
+        "Late: 0 of your last 10; 3 suspend you.",
+        "Rating: 4.8 from 10 (suspended below 3.0 with at least 5 ratings)."
       ],
       "warning": null,
       "suspended": null
@@ -112,12 +120,14 @@
       "missed": 0,
       "late": 0,
       "lateOf": 2,
-      "rating": 4.4,
+      "rating": 4.5,
       "ratings": 10,
+      "lostTo": 0,
+      "debt": null,
       "thresholds": [
-        "Missed: 0 of at most 1 in 90 days.",
-        "Late: 0 of your last 2 (at most 2).",
-        "Rating: 4.4 from 10 (suspended below 3.0 with at least 5 ratings)."
+        "Missed: 0 in 90 days; 2 suspend you.",
+        "Late: 0 of your last 2; 3 suspend you.",
+        "Rating: 4.5 from 10 (suspended below 3.0 with at least 5 ratings)."
       ],
       "warning": null,
       "suspended": null
@@ -138,9 +148,11 @@
       "lateOf": 8,
       "rating": 4.2,
       "ratings": 10,
+      "lostTo": 0,
+      "debt": null,
       "thresholds": [
-        "Missed: 0 of at most 1 in 90 days.",
-        "Late: 1 of your last 8 (at most 2).",
+        "Missed: 0 in 90 days; 2 suspend you.",
+        "Late: 1 of your last 8; 3 suspend you.",
         "Rating: 4.2 from 10 (suspended below 3.0 with at least 5 ratings)."
       ],
       "warning": null,
@@ -159,13 +171,15 @@
       "tone": "warn",
       "missed": 0,
       "late": 2,
-      "lateOf": 10,
-      "rating": 4.1,
+      "lateOf": 8,
+      "rating": 4,
       "ratings": 10,
+      "lostTo": 0,
+      "debt": null,
       "thresholds": [
-        "Missed: 0 of at most 1 in 90 days.",
-        "Late: 2 of your last 10 (at most 2).",
-        "Rating: 4.1 from 10 (suspended below 3.0 with at least 5 ratings)."
+        "Missed: 0 in 90 days; 2 suspend you.",
+        "Late: 2 of your last 8; 3 suspend you.",
+        "Rating: 4.0 from 10 (suspended below 3.0 with at least 5 ratings)."
       ],
       "warning": "One more late order among your last 10 and your account is suspended for 30 days.",
       "suspended": null
@@ -186,9 +200,11 @@
       "lateOf": 0,
       "rating": null,
       "ratings": 0,
+      "lostTo": 0,
+      "debt": null,
       "thresholds": [
-        "Missed: 0 of at most 1 in 90 days.",
-        "Late: 0 of your last 0 (at most 2).",
+        "Missed: 0 in 90 days; 2 suspend you.",
+        "Late: 0 of your last 0; 3 suspend you.",
         "Rating: none yet (suspended below 3.0 with at least 5 ratings)."
       ],
       "warning": null,
@@ -208,12 +224,14 @@
       "missed": 0,
       "late": 0,
       "lateOf": 10,
-      "rating": 4.5,
+      "rating": 4.6,
       "ratings": 10,
+      "lostTo": 0,
+      "debt": null,
       "thresholds": [
-        "Missed: 0 of at most 1 in 90 days.",
-        "Late: 0 of your last 10 (at most 2).",
-        "Rating: 4.5 from 10 (suspended below 3.0 with at least 5 ratings)."
+        "Missed: 0 in 90 days; 2 suspend you.",
+        "Late: 0 of your last 10; 3 suspend you.",
+        "Rating: 4.6 from 10 (suspended below 3.0 with at least 5 ratings)."
       ],
       "warning": null,
       "suspended": null

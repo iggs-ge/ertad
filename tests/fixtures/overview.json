@@ -12,23 +12,30 @@
     {
       "key": "groupsOrdered",
       "label": "Groups ordered",
-      "value": 30,
+      "value": 22,
       "unit": "number",
       "how": "Groups whose orders were placed in this time."
     },
     {
       "key": "groupsStopped",
       "label": "Groups stopped",
-      "value": 26,
+      "value": 43,
       "unit": "number",
       "how": "Groups that stopped in this time, for any reason."
     },
     {
       "key": "bidsPerAuction",
       "label": "Bids per auction",
-      "value": 0.9,
+      "value": 0.5,
       "unit": "number",
       "how": "Suppliers that bid, per auction that ended in this time."
+    },
+    {
+      "key": "priceListBidsPerAuction",
+      "label": "Price-list bids per auction",
+      "value": 0,
+      "unit": "number",
+      "how": "Bids placed by a price-list row, per auction that ended in this time."
     },
     {
       "key": "suppliersActive",
@@ -47,52 +54,134 @@
     {
       "key": "taken",
       "label": "Taken",
-      "value": 2534.76,
+      "value": 2335.33,
       "unit": "money",
-      "how": "Money taken from households at the pay deadlines."
+      "how": "Money taken from households at the pay deadlines, into the winners' held accounts."
+    },
+    {
+      "key": "stillHeld",
+      "label": "Still held",
+      "value": 1304.32,
+      "unit": "money",
+      "how": "Now: money in suppliers' held accounts at the provider that is not paid out yet. Not on Ertad's account with the test provider; a real provider must support split settlement (Needs the owner 1)."
     },
     {
       "key": "refunded",
       "label": "Refunded",
-      "value": 1.44,
+      "value": 7.81,
       "unit": "money",
       "how": "Refunds to households, without Plus returns."
     },
     {
       "key": "paidOut",
       "label": "Paid out",
-      "value": 1374.79,
+      "value": 1326.30,
       "unit": "money",
-      "how": "Payouts to suppliers."
+      "how": "Daily payouts from the held accounts: supplier, commission and Plus returns."
+    },
+    {
+      "key": "cardDisputes",
+      "label": "Card disputes",
+      "value": 0,
+      "unit": "number",
+      "how": "Card disputes the provider reported in this time."
+    },
+    {
+      "key": "debtsOwed",
+      "label": "Debts owed",
+      "value": 0.0,
+      "unit": "money",
+      "how": "Now: card-dispute shares suppliers still owe."
+    },
+    {
+      "key": "operationsPerOrder",
+      "label": "Provider operations per order",
+      "value": 2.4,
+      "unit": "number",
+      "how": "Holds, releases, takes, moves, refunds and payouts called in this time, per order taken. With a fee per operation this is its cost driver."
     },
     {
       "key": "saved",
       "label": "Saved by households",
-      "value": 253.13,
+      "value": 234.70,
       "unit": "money",
       "how": "Shop price minus price, times the amount kept, of orders paid out in this time."
     }
   ],
   "stops": [
     {
-      "reason": "nobodyPaid",
-      "count": 15
+      "reason": "noValidBid",
+      "count": 36
     },
     {
-      "reason": "noValidBid",
-      "count": 9
+      "reason": "nobodyPaid",
+      "count": 5
     },
     {
       "reason": "noWishes",
       "count": 2
     }
   ],
+  "stopsByWeek": [
+    {
+      "week": "2026-11-16",
+      "reason": "noValidBid",
+      "count": 5
+    },
+    {
+      "week": "2026-11-16",
+      "reason": "nobodyPaid",
+      "count": 2
+    },
+    {
+      "week": "2026-11-23",
+      "reason": "noValidBid",
+      "count": 6
+    },
+    {
+      "week": "2026-11-23",
+      "reason": "nobodyPaid",
+      "count": 1
+    },
+    {
+      "week": "2026-11-30",
+      "reason": "noValidBid",
+      "count": 7
+    },
+    {
+      "week": "2026-11-30",
+      "reason": "nobodyPaid",
+      "count": 2
+    },
+    {
+      "week": "2026-12-07",
+      "reason": "noWishes",
+      "count": 1
+    },
+    {
+      "week": "2026-12-07",
+      "reason": "noValidBid",
+      "count": 12
+    },
+    {
+      "week": "2026-12-14",
+      "reason": "noWishes",
+      "count": 1
+    },
+    {
+      "week": "2026-12-14",
+      "reason": "noValidBid",
+      "count": 6
+    }
+  ],
   "revenue": {
-    "commission": 62.38,
+    "commission": 60.49,
+    "extraWinFees": 0.0,
     "plans": 147.00,
-    "plusFees": 4.00,
-    "plusReturns": -2.58,
-    "total": 210.80,
-    "how": "Commission of orders paid out, plus plan and Plus fees charged, minus Plus returns. All through the test provider."
+    "plusFees": 2.00,
+    "plusReturns": -1.77,
+    "disputesReversed": 0,
+    "total": 207.72,
+    "how": "Commission of orders paid out and extra-win fees, plus plan and Plus fees charged, minus Plus returns and commission reversed by card disputes. All through the test provider."
   }
 }

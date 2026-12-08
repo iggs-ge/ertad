@@ -130,6 +130,18 @@ public sealed class SignInGuard(AppClock clock)
     /// <summary>Throws with the same text whether the email or the password is wrong.</summary>
     public User Check(string email, User? user, string password)
     {
+        Count(email, () => Hasher.VerifyHashedPassword(Nobody, user?.PasswordHash ?? NobodysHash, password) != PasswordVerificationResult.Failed && user?.PasswordHash is not null,
+            () => new DomainException(ErrorCode.WrongSignIn, "This email and password do not fit together."));
+        return user!;
+    }
+
+    /// <summary>"Forgot password" with the recovery code (M-1): the same text for an unknown email, a person without a code and a wrong code;
+    /// counts in the same five tries of the email.</summary>
+    public void CheckCode(string email, User? user, string code) => Count(email, () => Flow.AccountFlow.Fits(user, code), Flow.AccountFlow.WrongCode);
+
+    /// <summary>Returns when it fits; else counts the wrong try and throws.</summary>
+    private void Count(string email, Func<bool> fits, Func<DomainException> wrong)
+    {
         var now = clock.RealNow;
         foreach (var (old, entry) in _entries)
             lock (entry)
@@ -142,10 +154,10 @@ public sealed class SignInGuard(AppClock clock)
             if (own.Until is { } until && until > now)
                 throw new DomainException(ErrorCode.TooManyTries, $"Too many wrong tries. Please try again after {Texts.Time(clock.GetUtcNow() + (until - now))}.") { RetryAt = clock.GetUtcNow() + (until - now) };
             own.Until = null;
-            if (Hasher.VerifyHashedPassword(Nobody, user?.PasswordHash ?? NobodysHash, password) != PasswordVerificationResult.Failed && user?.PasswordHash is not null)
+            if (fits())
             {
                 _entries.TryRemove(email, out _);
-                return user;
+                return;
             }
             own.Wrong.RemoveAll(at => at <= now - Wait);
             own.Wrong.Add(now);
@@ -154,7 +166,7 @@ public sealed class SignInGuard(AppClock clock)
                 own.Until = now + Wait;
                 own.Wrong.Clear();
             }
-            throw new DomainException(ErrorCode.WrongSignIn, "This email and password do not fit together.");
+            throw wrong();
         }
     }
 }

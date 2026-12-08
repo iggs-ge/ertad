@@ -1,5 +1,6 @@
-import type { GroupCard, ListRow, OrderPage, PayItem, Session, TestCheckout, Wish } from '../../src/api/types'
+import type { AddressInput, GroupCard, HouseholdPage, ListRow, OrderPage, PayItem, Session, TestCheckout, Wish } from '../../src/api/types'
 import * as d from './data'
+import * as v5 from './data5'
 
 // A small backend of its own for the member pages while the real one is built (TECHNICAL.md 13 and 14). It keeps its state in memory and
 // answers like the contract says, so the pages can be looked at in a browser. It is not the rules of the server: numbers are made up.
@@ -7,6 +8,8 @@ import * as d from './data'
 interface Answer {
   status: number
   body: unknown
+  /** Not JSON: the body is sent as it is (the share card SVG). */
+  type?: string
 }
 
 const problem = (status: number, code: string, detail: string, errors: Record<string, string[]> | null = null): Answer => ({
@@ -25,10 +28,16 @@ function fresh() {
     pay: d.payPage(wishes),
     orders: d.orderPages(),
     household: d.household(),
+    ketiHousehold: { ...d.household(), id: 7, name: 'Maisuradze home', address: null, phone: null, askDelivery: true, card: null, persons: [{ id: 5, name: 'Keti', isOwner: true, isMe: true, since: d.TODAY, canRemove: false, canMakeLink: false }], recoveryCodeAt: d.NOW, history: [] } as HouseholdPage,
     plus: d.plus(),
     notifications: d.notifications(),
     checkouts: new Map<string, TestCheckout & { items?: PayItem[] }>(),
     started: Date.now(),
+    /** 6.4: a hold or a charge is Pending for a moment after the approval, so the pages can be seen asking again every second. */
+    holding: new Map<number, number>(),
+    chargingUntil: 0,
+    recoverTries: 0,
+    captain: v5.captain(),
   }
 }
 let state = fresh()
@@ -81,6 +90,7 @@ function parse(text: string): ListRow[] {
         notes: [],
         shopPrice: product ? d.shop(product) : null,
         existing: null,
+        auto: product ? d.autoOffer(product, /week/.test(written) ? `Without this, your weekly ${product.name.toLowerCase()} needs a yes every week.` : null) : null,
         possible: product ? { day: '2026-12-31', closesAt: '2026-12-25T16:00:00Z', groupCode: null, firstDay: '2026-12-31', text: 'Delivery between Tue 29 Dec and Thu 31 Dec. Join until Fri 25 Dec, 20:00.' } : null,
       }
     })
@@ -110,12 +120,19 @@ function payItems() {
   const items = state.pay.items.map((x) => {
     const w = state.wishes.find((y) => y.id === x.wishId)!
     const total = Number((x.price * w.amount!).toFixed(2))
-    return { ...x, amount: w.amount!, total, answer: w.state === 'yes' ? 'yes' : w.state === 'no' ? 'no' : 'asked', status: x.automatic && w.state === 'yes' ? x.status : w.status, canPay: w.can.pay, canNo: w.can.sayNo } as PayItem
+    const pending = (state.holding.get(x.wishId) ?? 0) > Date.now()
+    const answer = w.state === 'yes' ? 'yes' : w.state === 'no' ? 'no' : 'asked'
+    // M-6.7: a paid subscription item that does not buy automatically at this price yet.
+    const nextTime = w.subscription && answer === 'yes' && !(w.autoBuy && (w.maxPrice ?? 0) >= x.price) ? { text: `Next time buy automatically up to ${x.price.toFixed(2)} (this price)` } : null
+    const status = pending ? { tone: 'neutral' as const, text: `Holding ${total.toFixed(2)} on your test card…` } : x.automatic && w.state === 'yes' ? x.status : w.status
+    return { ...x, amount: w.amount!, total, answer, status, canPay: w.can.pay && !pending, canNo: w.can.sayNo && !pending, pending, nextTime, calendar: answer === 'asked' ? x.calendar : null } as PayItem
   })
   const toPayTotal = Number(items.filter((x) => x.canPay).reduce((sum, x) => sum + x.total, 0).toFixed(2))
   const held = Number(items.filter((x) => x.answer === 'yes').reduce((sum, x) => sum + x.total, 0).toFixed(2))
   return { ...state.pay, items, toPayTotal, held }
 }
+
+const RECOVERY_CODE = 'k7Qm-2xTp-9bWe'
 
 const signIn = (session: Session) => {
   state.session = d.withDemo(session)
@@ -136,23 +153,82 @@ export function handle(method: string, path: string, body: Record<string, unknow
     return ok({})
   }
   if (is('GET', /^\/session$/)) return ok({ ...state.session, unread: isKeti() || !signedIn ? 0 : state.notifications.filter((x) => !x.read).length })
-  if (is('POST', /^\/account\/demo$/)) return body.as === 'keti' ? signIn(d.sessions.keti) : body.as === 'nino' ? signIn(d.sessions.nino) : problem(404, 'notFound', 'Only Nino and Keti in the member mock.')
+  if (is('POST', /^\/account\/demo$/)) return body.as === 'keti' ? signIn(d.sessions.keti) : body.as === 'nino' ? signIn(d.sessions.nino) : body.as === 'dato' ? signIn(v5.dato) : body.as === 'eka' ? signIn(v5.eka) : problem(404, 'notFound', 'Only Nino, Keti, Dato and Eka in the member mock.')
   if (is('POST', /^\/account\/sign-in$/)) return signIn(d.sessions.nino)
-  if (is('POST', /^\/account\/sign-up$/)) return signIn(d.sessions.keti)
+  if (is('POST', /^\/account\/sign-up$/)) {
+    signIn(d.sessions.keti)
+    return ok({ session: state.session, recoveryCode: RECOVERY_CODE })
+  }
+  // 13.1: the made-up pair is nino@example.com and k7Qm-2xTp-9bWe; 5 wrong tries, then a wait.
+  if (is('POST', /^\/account\/recover$/)) {
+    if (state.recoverTries >= 5) return { ...problem(429, 'tooManyTries', 'Too many tries. Wait a moment.'), body: { status: 429, title: 'Too many tries', detail: 'Too many tries. You can try again in 15 minutes.', code: 'tooManyTries', errors: null, retryAt: '2026-12-19T06:15:00Z', wish: null } }
+    if (String(body.password ?? '').length < 10) return problem(400, 'invalid', 'Check the password.', { password: ['At least 10 characters.'] })
+    if (body.email !== 'nino@example.com' || String(body.code).trim() !== RECOVERY_CODE) {
+      state.recoverTries++
+      return problem(401, 'wrongSignIn', 'Email or recovery code is not right.')
+    }
+    signIn(d.sessions.nino)
+    return ok({ session: state.session, recoveryCode: 'Zp4r-8Lw2-Qe6n' })
+  }
+  if (is('POST', /^\/account\/recovery-code$/)) return signedIn ? ok({ code: 'Hn3v-7Kd9-Rw2x' }) : problem(401, 'notSignedIn', 'Please sign in.')
   if (is('POST', /^\/account\/sign-out$/)) {
     state.session = d.withDemo(d.sessions.visitor)
     return ok(undefined)
   }
   if (is('POST', /^\/account\/forgot$/)) return ok({ text: 'We will make you a new link; ask at +995 555 00 00 00 or help@example.com.' })
-  if (is('GET', /^\/start$/)) return ok({ areas: d.areas, groups: cards().filter((x) => x.state === 'open' || x.state === 'auction').slice(0, 3) })
+  if (is('GET', /^\/start$/)) return ok({ areas: d.areas, groups: cards().filter((x) => x.state === 'open' || x.state === 'auction').slice(0, 3), ...v5.start })
+  if (is('GET', /^\/prices$/)) return ok(v5.prices(Number(query.get('areaId') ?? 1)))
+  const shared = route.match(/^\/share\/([^/]+)(\/card\.svg)?$/)
+  if (method === 'GET' && shared) {
+    const card = cards().find((x) => x.code === shared[1])
+    if (!card) return problem(404, 'notFound', 'This group does not exist.')
+    const page = v5.share(card.code, card.product, card.households)
+    return shared[2] ? { status: 200, body: v5.cardSvg(page), type: 'image/svg+xml' } : ok(page)
+  }
+  if (is('GET', /^\/payer-invitations\/[^/]+$/))
+    return route.endsWith('/demo-link') ? ok({ householdName: 'Lomidze family', areaName: 'Green Hill', invitedBy: 'Nino', expiresAt: '2026-12-22T06:00:00Z' }) : problem(404, 'linkNotFound', 'This link no longer works.')
+  if (is('POST', /^\/account\/payer-sign-up$/)) {
+    signIn(v5.dato)
+    return ok({ session: state.session, recoveryCode: RECOVERY_CODE })
+  }
+  if (is('GET', /^\/products$/)) {
+    const q = (query.get('q') ?? '').toLowerCase()
+    // M-3: a word that only starts a longer name is a guess ("pot" → Potatoes), to be chosen by the person.
+    const hits = d.products.filter((x) => x.name.toLowerCase().includes(q))
+    const guesses = hits.length ? [] : d.products.filter((x) => q.length >= 3 && x.name.toLowerCase().startsWith(q.slice(0, 3)))
+    return ok([...hits.map((x) => ({ product: x, shopPrice: d.shop(x), group: null, lastAmount: null, guess: false })), ...guesses.map((x) => ({ product: x, shopPrice: d.shop(x), group: null, lastAmount: null, guess: true }))])
+  }
+
+  // ---- payer (14.5): Dato pays for the Lomidze family; household 1 only ----
+  if (route.startsWith('/payer')) {
+    if (state.session.user?.role !== 'payer') return problem(signedIn ? 403 : 401, signedIn ? 'forbidden' : 'notSignedIn', 'Only for a payer.')
+    const p = route.replace(/^\/payer/, '')
+    const hh = p.match(/^\/h\/(\d+)/)
+    if (hh && hh[1] !== '1') return problem(404, 'notFound', 'You do not pay for this home.')
+    const toPay = state.wishes.filter((x) => x.can.pay).length
+    if (method === 'GET' && p === '/home') return ok(v5.payerHome(toPay))
+    if (method === 'GET' && p === '/h/1') return ok(v5.payerHousehold(state.wishes))
+    if (method === 'GET' && p === '/h/1/pay') return ok({ ...payItems(), items: payItems().items.map((x) => ({ ...x, calendar: null })) })
+    if (method === 'GET' && p === '/h/1/orders') {
+      const dropped = d.drops(state.orders).map((x) => ({ ...x, code: null, codeFor: null }))
+      return ok({ coming: dropped, months: v5.byMonth(state.orders.filter((x) => !coming(x)).map(d.orderCard)) })
+    }
+    const order = p.match(/^\/h\/1\/orders\/(\d+)$/)
+    if (method === 'GET' && order) {
+      const x = state.orders.find((y) => y.id === Number(order[1]))
+      return x ? ok({ ...x, code: null, confirmedText: x.confirmedText?.replace(/your code/, 'code') ?? null, paidBy: 'Paid by you' }) : problem(404, 'notFound', 'This order does not exist.')
+    }
+    if (method === 'GET' && p === '/h/1/savings') return ok({ ...d.savings(), plusReturns: 0, plusFees: 0 })
+    if (method === 'POST' && p === '/h/1/pay') return checkout('pay', 'Pay for the Lomidze family', [], payItems().toPayTotal, '/payer/h/1/pay')
+    if (method === 'POST' && p === '/h/1/wishes') return ok({ things: [], note: 'They see it on their list as added by you.' })
+    if (method === 'PUT' && p === '/h/1/limit') return ok({ ...v5.payerHousehold(state.wishes), limit: Number(body.limit) })
+    if (method === 'POST' && p === '/card') return checkout('payerCard', 'Save a foreign test card', [], null, '/payer/card')
+    return problem(404, 'notFound', 'Not in the member mock.')
+  }
   if (is('GET', /^\/areas$/)) return ok(d.areas)
   if (is('GET', /^\/groups\/[^/]+$/)) {
     const page = groupPage(route.split('/')[2])
     return page ? ok(page) : problem(404, 'notFound', 'This group does not exist.')
-  }
-  if (is('GET', /^\/products$/)) {
-    const q = (query.get('q') ?? '').toLowerCase()
-    return ok(d.products.filter((x) => x.name.toLowerCase().includes(q)).map((x) => ({ product: x, shopPrice: d.shop(x), group: null, lastAmount: null })))
   }
   if (is('GET', /^\/suppliers\/\d+$/)) {
     const profile = d.supplierProfile(id)
@@ -168,10 +244,13 @@ export function handle(method: string, path: string, body: Record<string, unknow
     if (found.state !== 'open') return problem(409, 'notPossibleNow', 'This payment was already answered.')
     const approved = route.endsWith('/approve')
     found.state = approved ? 'approved' : 'declined'
-    if (approved && body.saveCard) state.household = { ...state.household, card: { savedAt: d.NOW } }
-    if (found.purpose === 'saveCard' && approved) state.household = { ...state.household, card: { savedAt: d.NOW } }
+    if (approved && (body.saveCard || found.purpose === 'saveCard')) {
+      if (isKeti()) state.ketiHousehold = { ...state.ketiHousehold, card: { savedAt: d.NOW } }
+      else state.household = { ...state.household, card: { savedAt: d.NOW } }
+    }
     if (found.purpose === 'pay' && approved) {
       for (const x of found.items ?? []) {
+        state.holding.set(x.wishId, Date.now() + 2500)
         setWish(x.wishId, (w) => ({
           ...w,
           state: 'yes',
@@ -192,7 +271,35 @@ export function handle(method: string, path: string, body: Record<string, unknow
   const m = route.replace(/^\/member/, '')
   const mis = (x: string, pattern: RegExp) => method === x && pattern.test(m)
 
-  if (mis('GET', /^\/home$/)) return ok(d.home(cards(), state.orders, isKeti()))
+  const isEka = state.session.user?.id === v5.eka.user!.id
+  if (mis('GET', /^\/home$/))
+    return ok(
+      isEka
+        ? { ...d.home(cards(), [], true), header: '14 Vine Street: 5 households', firstDelivery: null, captain: { text: "Thu 24 Dec: 3 flats' orders, 29 kg, 17–20. Your captain code: 615 204", link: '/captain' } }
+        : d.home(cards(), state.orders, isKeti()),
+    )
+
+  // ---- v5: captain (14.6), receipts (14.7), the household's payer (14.3) ----
+  if (mis('GET', /^\/captain$/)) return isEka ? ok(state.captain) : problem(404, 'notFound', 'You are not a captain.')
+  if (mis('POST', /^\/captain\/hand-on$/)) {
+    const code = String(body.code ?? '')
+    if (code !== '1234567') return problem(400, 'invalid', 'This is not the neighbour’s code.', { code: ['This is not the code of this order. Ask again; after 5 wrong tries the order waits for the supplier.'] })
+    state.captain = { ...state.captain, drops: state.captain.drops.map((x) => ({ ...x, orders: x.orders.map((o) => (o.id === body.orderId ? { ...o, handedOn: 'Code 09:14', until: null } : o)) })) }
+    return ok(state.captain)
+  }
+  if (mis('POST', /^\/captain\/was-home$/)) return ok(state.captain)
+  if (mis('POST', /^\/captain\/(start|stop)$/)) return problem(409, 'notPossibleNow', 'Not in the member mock.')
+  if (mis('POST', /^\/receipts\/check$/)) return ok(v5.receipt(body as never, false))
+  if (mis('POST', /^\/receipts$/)) return ok(v5.receipt(body as never, true))
+  if (mis('POST', /^\/household\/payer\/token$/)) return ok({ path: '/send-home/demo-link', expiresAt: '2026-12-22T06:00:00Z' })
+  if (mis('POST', /^\/household\/payer\/end$/)) {
+    state.household = { ...state.household, hasPayer: false, payer: { link: null, canInvite: true } }
+    return ok(state.household)
+  }
+  if (mis('POST', /^\/wishes\/\d+\/(remove|next-season)$/)) {
+    state.wishes = state.wishes.filter((x) => x.id !== id || m.endsWith('next-season'))
+    return ok(wishList(state.wishes))
+  }
   if (mis('GET', /^\/groups$/)) {
     const q = (query.get('q') ?? '').toLowerCase()
     const category = query.get('category')
@@ -213,12 +320,13 @@ export function handle(method: string, path: string, body: Record<string, unknow
       amount: Number(body.amount),
       maxPrice: (body.maxPrice as number | null) ?? null,
       autoBuy: Boolean(body.autoBuy),
+      limitFrom: (body.limitFrom as Wish['limitFrom']) ?? 'typed',
       subscription: null,
       group: { code, state: card.state, day: card.day, closesAt: card.closesAt, endsAt: card.endsAt, price: card.price },
       status: { tone: 'neutral', text: `You are not bound. The auction ends Fri 25 Dec, 20:00 (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you.` },
     }
     state.wishes.push(w)
-    state.cards = state.cards.map((x) => (x.code === code ? { ...x, households: x.households + 1, quantity: x.quantity + w.amount!, mine: w.amount } : x))
+    state.cards = state.cards.map((x) => (x.code === code ? { ...x, households: (x.households ?? 0) + 1, quantity: (x.quantity ?? 0) + w.amount!, mine: w.amount } : x))
     return ok(saved([w]))
   }
   if (mis('GET', /^\/wishes$/)) return ok(wishList(isKeti() ? [] : state.wishes))
@@ -271,6 +379,12 @@ export function handle(method: string, path: string, body: Record<string, unknow
     setWish(id, (w) => ({ ...w, amount: Number(body.amount) }))
     return ok(payItems())
   }
+  if (mis('POST', /^\/pay\/\d+\/next-time$/)) {
+    if (!state.household.card) return problem(409, 'noSavedCard', 'Buying automatically needs a saved test card.')
+    const item = state.pay.items.find((x) => x.wishId === id)!
+    setWish(id, (w) => ({ ...w, autoBuy: true, maxPrice: item.price, limitFrom: 'lastPrice' }))
+    return ok(payItems())
+  }
   if (mis('POST', /^\/pay\/\d+\/way$/)) {
     state.pay = { ...state.pay, items: state.pay.items.map((x) => (x.wishId === id ? { ...x, way: body.way as PayItem['way'] } : x)) }
     return ok(payItems())
@@ -278,7 +392,24 @@ export function handle(method: string, path: string, body: Record<string, unknow
 
   // ---- orders ----
   const orders = isKeti() ? [] : state.orders
-  if (mis('GET', /^\/orders$/)) return ok({ coming: orders.filter(coming).map(d.orderCard), past: orders.filter((x) => !coming(x)).map(d.orderCard) })
+  if (mis('GET', /^\/orders$/)) {
+    const dropped = d.drops(orders)
+    const inDrop = (x: OrderPage) => dropped.some((y) => y.orders.some((z) => z.id === x.id))
+    return ok({ coming: dropped, waiting: orders.filter((x) => coming(x) && !inDrop(x)).map(d.orderCard), months: v5.byMonth(orders.filter((x) => !coming(x)).map(d.orderCard)) })
+  }
+  // R-4: accept the part, or decline it (Disputed, decided by the claim record).
+  if (mis('POST', /^\/problems\/\d+\/part$/)) {
+    const owner = orders.find((x) => x.problems.some((y) => y.id === id))
+    const problemOf = owner?.problems.find((y) => y.id === id)
+    if (!owner || !problemOf?.part) return problem(404, 'notFound', 'This problem does not exist.')
+    if (!problemOf.part.canAnswer) return problem(409, 'notPossibleNow', 'The time to answer this offer has ended. The part was accepted.')
+    const part = problemOf.part
+    const changed: OrderPage['problems'][number] = body.accept
+      ? { ...problemOf, state: 'accepted', part: { ...part, canAnswer: false }, refund: part.refund, steps: [...problemOf.steps, `You accepted ${part.refund.toFixed(2)} back.`] }
+      : { ...problemOf, state: 'disputed', part: { ...part, canAnswer: false }, steps: [...problemOf.steps, 'You said no to the part. It is decided by the rule by Tue 22 Dec, 14:10, never below 0.61.'] }
+    state.orders = state.orders.map((x) => (x.id === owner.id ? { ...x, problems: x.problems.map((y) => (y.id === id ? changed : y)) } : x))
+    return ok(state.orders.find((x) => x.id === owner.id))
+  }
   const found = orders.find((x) => x.id === id)
   const setOrder = (change: (x: OrderPage) => OrderPage) => {
     state.orders = state.orders.map((x) => (x.id === id ? change(x) : x))
@@ -294,34 +425,64 @@ export function handle(method: string, path: string, body: Record<string, unknow
       ...x,
       canGotIt: false,
       reportMost: Number((x.reportMost - Number(body.quantity)).toFixed(3)),
-      problems: [...x.problems, { id: nextId++, kind: body.kind as OrderPage['problems'][number]['kind'], quantity: Number(body.quantity), text: String(body.text), state: 'open', steps: ['You reported it on Sat 19 Dec, 10:00.', `${x.supplierName} answers by Sun 20 Dec, 10:00. Without an answer you get the money back by itself.`], refund: null }],
+      problems: [...x.problems, { id: nextId++, kind: body.kind as OrderPage['problems'][number]['kind'], quantity: Number(body.quantity), text: String(body.text), state: 'open', steps: ['You reported it on Sat 19 Dec, 10:00.', `${x.supplierName} answers by Sun 20 Dec, 10:00. Without an answer you get the money back by itself.`], refund: null, part: null, decision: null, byTime: false }],
     }))
   }
   if (mis('POST', /^\/orders\/\d+\/rating$/)) return setOrder((x) => ({ ...x, canRate: false, stars: Number(body.stars), ratingText: (body.text as string | null) ?? null }))
+  if (mis('POST', /^\/orders\/\d+\/keep$/)) {
+    const keep = found!.keep
+    if (!keep) return problem(409, 'notPossibleNow', 'This order keeps its way. Nothing to confirm.')
+    return setOrder((x) => ({ ...x, keep: null, delivery: { way: 'door', day: '2026-12-24', window: { from: '17:00', to: '20:00' }, point: null, collectUntil: null, collectBy: null, text: 'Thu 24 Dec, 17:00–20:00 at your door' }, status: { tone: 'good', text: `Ordered. ${x.total.toFixed(2)} paid. ${x.supplierName} brings it on Thu 24 Dec, 17–20.` } }))
+  }
   if (mis('POST', /^\/orders\/\d+\/cancel$/)) return setOrder((x) => ({ ...x, state: 'refunded', canCancel: false, refunded: x.total, status: { tone: 'neutral', text: `Cancelled. ${x.total.toFixed(2)} back to your test card.` } }))
 
   // ---- savings, household, card, Plus ----
   if (mis('GET', /^\/savings$/)) return ok(isKeti() ? { ...d.savings(), thisMonth: 0, total: 0, months: d.savings().months.map((x) => ({ ...x, saved: 0 })), categories: [], plusReturns: 0, plusFees: 0, costMore: 0, notCompared: 0 } : d.savings())
   if (mis('GET', /^\/savings\/lines$/)) return ok(isKeti() ? [] : d.savingsLines())
-  if (mis('GET', /^\/household$/)) return ok(isKeti() ? { ...state.household, id: 7, name: 'Maisuradze home', card: null, persons: [{ id: 5, name: 'Keti', isOwner: true, isMe: true, since: d.TODAY, canRemove: false }], history: [] } : state.household)
+  if (mis('GET', /^\/household$/)) return ok(isKeti() ? state.ketiHousehold : state.household)
+  if (mis('POST', /^\/household\/delivery$/)) {
+    // P /household/delivery (TECHNICAL.md 14.3): door needs address and phone, given or stored.
+    const home = isKeti() ? state.ketiHousehold : state.household
+    const address = (body.address as AddressInput | null) ?? home.address
+    const phone = (body.phone as string | null) ?? home.phone
+    if (body.prefers === 'door' && (!address || !phone)) return problem(400, 'invalid', 'Add your address and phone for door delivery.', { address: address ? [] : ['Add your address for door delivery.'], phone: phone ? [] : ['Add your phone for door delivery.'] })
+    const next = { ...home, prefers: body.prefers as HouseholdPage['prefers'], address, phone, askDelivery: body.prefers === 'door' && (!address || !phone) }
+    if (isKeti()) state.ketiHousehold = next
+    else state.household = next
+    if (state.session.household) state.session = { ...state.session, household: { ...state.session.household, prefers: next.prefers, askDelivery: next.askDelivery } }
+    return ok(next)
+  }
   if (mis('PUT', /^\/household$/)) {
     if (body.prefers === 'door' && !body.address) return problem(400, 'invalid', 'Something is missing.', { address: ['Add your address for door delivery.'] })
-    state.household = { ...state.household, ...(body as object) }
-    return ok(state.household)
+    const next = { ...(isKeti() ? state.ketiHousehold : state.household), ...(body as Partial<HouseholdPage>), askDelivery: body.prefers === 'door' && (!body.address || !body.phone) }
+    if (isKeti()) state.ketiHousehold = next
+    else state.household = next
+    if (state.session.household) state.session = { ...state.session, household: { ...state.session.household, prefers: next.prefers, askDelivery: next.askDelivery } }
+    return ok(next)
   }
   if (mis('POST', /^\/card$/)) return checkout('saveCard', 'Save a test card', [], null, String(body.returnPath ?? '/household'))
   if (mis('DELETE', /^\/card$/)) {
     state.household = { ...state.household, card: null }
     return ok(state.household)
   }
-  if (mis('GET', /^\/plus$/)) return ok(state.plus)
+  if (mis('GET', /^\/plus$/)) {
+    if (state.plus.charging && Date.now() > state.chargingUntil) state.plus = { ...state.plus, charging: false, member: { since: d.TODAY, paidUntil: '2027-01-18T06:00:00Z', renews: true }, paid: state.plus.paid + state.plus.fee }
+    return ok(state.plus)
+  }
+  if (mis('POST', /^\/household\/people\/\d+\/password-link$/)) {
+    const home = isKeti() ? state.ketiHousehold : state.household
+    if (!home.persons.some((x) => x.id === id && !x.isMe)) return problem(404, 'notFound', 'This person is not in your household.')
+    return ok({ path: '/password/made-up-demo-link', expiresAt: '2026-12-20T06:00:00Z' })
+  }
   if (mis('POST', /^\/plus\/cancel$/)) {
-    state.plus = { ...state.plus, member: state.plus.member && { ...state.plus.member, renews: false } }
+    state.plus = { ...state.plus, review: null, member: state.plus.member && { ...state.plus.member, renews: false } }
     return ok(state.plus)
   }
   if (mis('POST', /^\/plus\/join$/)) {
     if (!state.household.card) return problem(409, 'noSavedCard', 'Plus needs a saved test card.')
-    state.plus = { ...state.plus, member: { since: d.TODAY, paidUntil: '2027-01-18T06:00:00Z', renews: true }, canJoin: false, paid: state.plus.paid + 4 }
+    // 6.4: the charge is Pending first; GET /plus shows the member once it is recorded.
+    state.chargingUntil = Date.now() + 2500
+    state.plus = { ...state.plus, charging: true, canJoin: false }
     return ok(state.plus)
   }
 

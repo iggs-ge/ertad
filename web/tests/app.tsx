@@ -8,6 +8,7 @@ import { createQueryClient } from '../src/api/queryClient'
 import type { ErrorCode, Session } from '../src/api/types'
 import { App } from '../src/App'
 import { ToastProvider } from '../src/components/toast'
+import { categories, householdV5, terms } from '../src/pages/dev/v5'
 
 // For the tests of all pages: the whole app at one address, with answers of the API that the test gives.
 
@@ -22,11 +23,22 @@ const visitor: Session = {
   help: { phone: '+995 555 00 00 00', email: 'help@example.com' },
   plusOn: true,
   plansOn: true,
+  terms,
+  categories,
+  payer: null,
 }
 const member: Session = {
   ...visitor,
   user: { id: 1, name: 'Nino', role: 'member' },
-  household: { id: 1, name: 'Lomidze family', areaId: 1, areaName: 'Green Hill' },
+  household: {
+    id: 1,
+    name: 'Lomidze family',
+    areaId: 1,
+    areaName: 'Green Hill',
+    prefers: 'door',
+    askDelivery: false,
+    ...householdV5,
+  },
 }
 export const sessions = {
   visitor,
@@ -34,6 +46,7 @@ export const sessions = {
   /** Was removed from the household (M-10.3). */
   homeless: { ...member, household: null },
   admin: { ...visitor, user: { id: 2, name: 'Olga', role: 'admin' } },
+  payer: { ...visitor, user: { id: 3, name: 'Dato', role: 'payer' }, payer: { id: 1, households: [{ id: 1, name: 'Lomidze family', areaName: 'Green Hill' }], cardSaved: true } },
 } satisfies Record<string, Session>
 
 export interface Call {

@@ -17,19 +17,24 @@ public static partial class Texts
         StopReason.NobodyPaid => "Nobody paid.",
         StopReason.BelowMinimum => "Too little was paid for the supplier's minimum.",
         StopReason.SupplierFailed => "The supplier could not deliver and nobody took over.",
+        StopReason.TooSmall => "Too few households joined for a supplier to make the trip.",
         _ => "It became too late to deliver on time.",
     };
 
-    public static string Waiting(WaitingFor reason) => reason == WaitingFor.NoSupplier
-        ? "No supplier for this yet."
-        : "Suppliers can bid once someone gives a highest price. Add yours?";
+    /// <param name="more">For more households: the amount still needed ("10 kg"), when known.</param>
+    public static string Waiting(WaitingFor reason, string? more = null) => reason switch
+    {
+        WaitingFor.NoSupplier => "No supplier for this yet.",
+        WaitingFor.MoreHouseholds => $"Waiting for more households. Suppliers bid once the group is big enough for a trip{(more is null ? "" : $", about {more} more")}. Share it?",
+        _ => "Suppliers can bid once someone gives a highest price. Add yours?",
+    };
 
     public static string RefundName(RefundReason reason) => reason switch
     {
         RefundReason.ShortHandover => "less was handed over",
         RefundReason.Problem => "problem",
         RefundReason.NotDelivered => "not delivered",
-        RefundReason.SupplierCancelled => "the supplier cancelled",
+        RefundReason.WayNotKept => "the new supplier's delivery way was not kept",
         RefundReason.NoSupplier => "no supplier took the order",
         RefundReason.CancelledAfterTakeover => "you cancelled after the supplier changed",
         RefundReason.BelowMinimum => "too little was paid for the supplier's minimum",
@@ -81,11 +86,11 @@ public static partial class Texts
                     return new(Tone.Neutral, $"You are not bound yet. When the auction ends on {end} or a little later, we hold the price on your saved test card if it is at or below {Price(max)}. You then have 24 hours to change it. Otherwise we ask you.");
                 return new(Tone.Neutral, $"You are not bound. The auction ends {end} (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you.");
             case WishState.Asked when group is not null && price is not null:
-                return new(Tone.Warn, $"{PricePer(price.Value, group.Product.Unit)}, {Price(Domain.Money.Line(price.Value, wish.Amount!.Value))} in total. Pay until {Time(group.AnswerUntil!.Value)} to say yes. No answer means no."
+                return new(Tone.Warn, $"{PricePer(price.Value, group.Product.Unit)}, {Price(Domain.Money.Line(price.Value, wish.Amount!.Value))} in total. Pay until {Time(group.AnswerUntil!.Value, now)} to say yes. No answer means no."
                     + (wish.AskedReason is { } why ? $" {why}." : ""));
             case WishState.Yes when group is not null:
                 var held = Price(order?.Total ?? Domain.Money.Line(price ?? 0, wish.Amount ?? 0));
-                var change = $"You can change to no until {Time(group.AnswerUntil!.Value)}; the hold is then let go.";
+                var change = $"You can change to no until {Time(group.AnswerUntil!.Value, now)}; the hold is then let go.";
                 return SaidYesForYou(wish, order) && price is { } p && wish.MaxPrice is { } highest
                     ? new(Tone.Good, $"We said yes for you at {Price(p)} (your highest {Price(highest)}). {held} is held on your test card, not taken. {change}")
                     : new(Tone.Good, $"You said yes. {held} is held on your test card, not taken. {change}");
@@ -123,23 +128,30 @@ public static partial class Texts
     };
 
     /// <summary>The state of a group on the auction page of a supplier, who bids and cannot join. After the auction as for members.</summary>
-    public static string SupplierGroupText(Group group, decimal? live, int bids, Rules rules, string afterAuction) => group.State switch
+    /// <param name="more">For a group waiting for more households: the amount still needed ("10 kg"), when known.</param>
+    public static string SupplierGroupText(Group group, decimal? live, int bids, Rules rules, string afterAuction, string? more = null) => group.State switch
     {
-        Data.GroupState.Open => group.WaitingFor == WaitingFor.NoPriceLimit
-            ? "Bidding opens once a household gives a highest price."
-            : $"Bidding opens {Time(group.OpensAt)}.",
+        Data.GroupState.Open => SupplierWaiting(group.WaitingFor, more) ?? $"Bidding opens {Time(group.OpensAt)}.",
         Data.GroupState.Auction => $"{(bids == 0 || live is null ? "No bids yet" : $"Lowest price {PricePer(live.Value, group.Product.Unit)}")}. Ends {Time(group.EndsAt!.Value)}, later if bids come in the last {rules.AntiSnipingMinutes} minutes.",
         Data.GroupState.Answering => $"Ended at {PricePer(group.Price!.Value, group.Product.Unit)}. Households pay until {Time(group.AnswerUntil!.Value)}.",
         _ => afterAuction,
     };
 
+    /// <summary>Why an open group has not opened its auction, for suppliers, in place of an opening time that may have passed. Null: it opens on time.</summary>
+    public static string? SupplierWaiting(WaitingFor? reason, string? more) => reason switch
+    {
+        WaitingFor.NoPriceLimit => "Bidding opens once a household gives a highest price.",
+        WaitingFor.MoreHouseholds => $"Waiting for more households. Bidding opens once the group is big enough for a trip{(more is null ? "" : $", about {more} more")}.",
+        _ => null,
+    };
+
     /// <summary>The state of a group for members (product 7.2). The supplier's name only for viewers that may see it.</summary>
-    public static string GroupText(Group group, decimal? live, int bids, string? supplierName, DateTimeOffset? acceptUntil)
+    public static string GroupText(Group group, decimal? live, int bids, string? supplierName, DateTimeOffset? acceptUntil, string? more = null)
     {
         switch (group.State)
         {
             case Data.GroupState.Open:
-                return group.WaitingFor is { } waiting ? Waiting(waiting) : $"No price yet. You can join until {Time(group.ClosesAt)}.";
+                return group.WaitingFor is { } waiting ? Waiting(waiting, more) : $"No price yet. You can join until {Time(group.ClosesAt)}.";
             case Data.GroupState.Auction:
                 return bids == 0 || live is null
                     ? $"Waiting for the first bid. You can join until {Time(group.JoinUntil)} (a little later if bids come at the end)."

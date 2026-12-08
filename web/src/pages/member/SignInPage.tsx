@@ -9,7 +9,14 @@ import { homeOf, useMe } from '../../layouts/AppShell'
 import { time } from '../../lib/format'
 import { wayBack } from '../../components/member/wayBack'
 
-const demoNames: Record<DemoPerson, string> = { nino: 'Nino, a member', keti: 'Keti, a new neighbour', kartli: 'Kartli Fields, a supplier', admin: 'Admin' }
+const demoNames: Record<DemoPerson, string> = {
+  nino: 'Nino, a member',
+  keti: 'Keti, a new neighbour',
+  eka: 'Eka, a building captain',
+  dato: 'Dato, paying from abroad',
+  kartli: 'Kartli Fields, a supplier',
+  admin: 'Admin',
+}
 
 /** /sign-in?to=: PRODUCT.md M-1.6 to M-1.8, D-1 */
 export default function SignInPage() {
@@ -84,13 +91,19 @@ export default function SignInPage() {
   )
 }
 
-/** M-1: always the same sentence, also for an unknown email. The admin makes the link. */
+/** M-1: with the recovery code on /recover; "I have no code" always gets the same sentence, also for an unknown email. */
 function Forgot() {
   const forgot = useForgotPassword()
   const [email, setEmail] = useState('')
   return (
     <details>
       <summary className="min-h-9 font-medium text-accent hover:underline">Forgot your password</summary>
+      <p className="mt-2">
+        <Link to="/recover" className={linkClass}>
+          Set a new password with your recovery code
+        </Link>
+      </p>
+      <p className="mt-3 font-medium">I have no code</p>
       {forgot.data ? (
         <div role="status" className="mt-2">
           <Notice tone="good">{forgot.data.text}</Notice>

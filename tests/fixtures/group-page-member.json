@@ -2,14 +2,14 @@
   "viewer": "ownArea",
   "otherAreaText": null,
   "canJoin": true,
-  "suggestedAmount": 10.000,
+  "suggestedAmount": 1.000,
   "myWishes": [
     {
-      "id": 312,
+      "id": 313,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
-        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 1.60. You then have 24 hours to change it. Otherwise we ask you."
+        "text": "You are not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 1.60 ₾. You then have 24 hours to change it. Otherwise we ask you."
       },
       "product": {
         "id": 9,
@@ -18,7 +18,11 @@
         "unit": "kg",
         "smallest": 1.000,
         "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones"
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
       },
       "freeText": null,
       "freeAmount": null,
@@ -26,6 +30,7 @@
       "amount": 10.000,
       "maxPrice": 1.60,
       "autoBuy": true,
+      "limitFrom": "typed",
       "neededBy": null,
       "lastsUntil": null,
       "subscription": {
@@ -33,7 +38,7 @@
         "name": "My 2-week list"
       },
       "group": {
-        "code": "nxmxdru3xz",
+        "code": "kthbe5b9um",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -41,7 +46,8 @@
         "price": {
           "kind": "none",
           "opensAt": "2026-12-22T16:00:00Z",
-          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 1.53 ₾ per kg (Thu 3 Dec)"
         }
       },
       "orderId": null,
@@ -60,8 +66,12 @@
       }
     }
   ],
-  "waitingFor": null,
   "stopReason": null,
+  "auto": {
+    "shopPrice": 1.80,
+    "text": "Buy automatically up to 1.80 (shop price, 8 Dec)",
+    "note": null
+  },
   "winner": null,
   "timeline": [
     {
@@ -100,8 +110,8 @@
       "done": false
     }
   ],
-  "sharePath": "/g/nxmxdru3xz",
-  "code": "nxmxdru3xz",
+  "sharePath": "/g/kthbe5b9um",
+  "code": "kthbe5b9um",
   "product": {
     "id": 9,
     "name": "Potatoes",
@@ -109,7 +119,11 @@
     "unit": "kg",
     "smallest": 1.000,
     "most": 100.000,
-    "accept": "Washed, 5 cm or larger, no green ones"
+    "accept": "Washed, 5 cm or larger, no green ones",
+    "kind": "goods",
+    "groupsBy": "area",
+    "drawing": "rootVeg",
+    "season": null
   },
   "areaName": "Green Hill",
   "day": "2026-12-30",
@@ -120,10 +134,12 @@
   "endsAt": null,
   "households": 13,
   "quantity": 110.000,
+  "record": "Last 3 rounds: 2 ordered, 1 had no bid",
   "price": {
     "kind": "none",
     "opensAt": "2026-12-22T16:00:00Z",
-    "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00."
+    "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+    "lastRound": "Last price: 1.53 ₾ per kg (Thu 3 Dec)"
   },
   "shopPrice": {
     "price": 1.80,
@@ -131,5 +147,6 @@
     "seenOn": "2026-12-08"
   },
   "comparison": null,
-  "mine": 10.000
+  "mine": 10.000,
+  "waitingFor": null
 }

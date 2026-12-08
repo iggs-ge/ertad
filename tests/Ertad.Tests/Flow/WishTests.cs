@@ -28,7 +28,7 @@ public class WishTests(TestDatabase database) : FlowTest(database)
         var wishes = new[]
         {
             (high, await Wish(high, product, 2, 1.40m, auto: true), "0.10 ₾ above your highest price"),
-            (noAddress, await Wish(noAddress, product, 2, 2.00m, auto: true), "Add your address for door delivery"),
+            (noAddress, await Wish(noAddress, product, 2, 2.00m, auto: true), "Add your address and phone for door delivery, or choose pickup"), // both ways offered: nothing chosen in advance
             (noCard, await Wish(noCard, product, 2, 2.00m, auto: true), "No saved test card"),
             (early, await Wish(early, product, 2, 2.00m, auto: true), "The supplier delivers on Sat 26 Dec, after your date"),
             (door, await Wish(door, pickupOnly, 2, 2.00m, auto: true), "Only pickup: please choose"),

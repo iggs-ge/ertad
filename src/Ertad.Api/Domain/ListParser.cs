@@ -11,10 +11,11 @@ public sealed record NearProduct(Product Product, decimal Amount, List<string> N
 /// <summary>Reads a written list (M-3.3 to M-3.5): "milk 4 l weekly, 2 kg rice, washing powder monthly max 25".</summary>
 public static partial class ListParser
 {
-    public static List<ParsedRow> Parse(string text, IReadOnlyList<Product> products) =>
-        [.. Separator().Split(text).Select(p => p.Trim()).Where(p => p.Length > 0).Select(p => ParseRow(p, products))];
+    /// <param name="most">What one household may want of a product (Product.MostFor); its own most when not given.</param>
+    public static List<ParsedRow> Parse(string text, IReadOnlyList<Product> products, Func<Product, decimal>? most = null) =>
+        [.. Separator().Split(text).Select(p => p.Trim()).Where(p => p.Length > 0).Select(p => ParseRow(p, products, most ?? (x => x.Most)))];
 
-    private static ParsedRow ParseRow(string written, IReadOnlyList<Product> products)
+    private static ParsedRow ParseRow(string written, IReadOnlyList<Product> products, Func<Product, decimal> most)
     {
         var rest = written;
         var maxPrice = Take(ref rest, HighestPrice(), m => Number(m.Groups["number"].Value));
@@ -31,13 +32,13 @@ public static partial class ListParser
             (rest, freeAmount, amount) = (written, null, null);
 
         var product = ProductSearch.Match(products, rest);
-        var (value, notes) = product is null ? ((decimal?)null, new List<string>()) : AmountFor(product, amount);
+        var (value, notes) = product is null ? ((decimal?)null, new List<string>()) : AmountFor(product, amount, most(product));
         return new ParsedRow(written, product, value, howOften, rest, freeAmount, maxPrice, notes,
-            product is not null ? [] : [.. ProductSearch.Similar(products, rest).Select(p => new NearProduct(p, AmountFor(p, amount).Amount, AmountFor(p, amount).Notes))]);
+            product is not null ? [] : [.. ProductSearch.Similar(products, rest).Select(p => new NearProduct(p, AmountFor(p, amount, most(p)).Amount, AmountFor(p, amount, most(p)).Notes))]);
     }
 
     /// <summary>The written amount in the unit of the product, rounded up to its smallest amount.</summary>
-    private static (decimal Amount, List<string> Notes) AmountFor(Product product, (decimal Number, string Unit)? written)
+    private static (decimal Amount, List<string> Notes) AmountFor(Product product, (decimal Number, string Unit)? written, decimal most)
     {
         if (written is not { Number: > 0 } w)
             return (product.Smallest, []);
@@ -63,8 +64,8 @@ public static partial class ListParser
         var amount = Money.RoundUpTo(exact, product.Smallest);
         if (amount != exact)
             notes.Add($"Rounded up to {Texts.Amount(amount, product.Unit)}, because it is sold in steps of {Texts.Amount(product.Smallest, product.Unit)}.");
-        if (amount > product.Most)
-            notes.Add($"At most {Texts.Amount(product.Most, product.Unit)} for one household.");
+        if (amount > most)
+            notes.Add($"At most {Texts.Amount(most, product.Unit)} for one household.");
         return (amount, notes);
     }
 

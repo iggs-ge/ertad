@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import type { Session } from '../src/api/types'
 import { problem, renderApp, sessions } from './app'
+import { kartliSession } from './supplier/data'
 
 test.each<[string, Session, string, string]>([
   ['a visitor signs in first and comes back', sessions.visitor, '/orders?all=1', '/sign-in?to=%2Forders%3Fall%3D1'],
@@ -20,9 +21,11 @@ test('a member has the five places at hand, and the present one is marked', asyn
   expect(within(menu).getByRole('link', { name: 'Groups' }).getAttribute('aria-current')).toBe('page')
 })
 
-test('an old supplier link says it no longer works, without sign-in', async () => {
+test('an unknown share link says the group has ended, and still points an old supplier link to sign-in, without sign-in', async () => {
   const { address } = renderApp('/s/abc', sessions.visitor)
-  await screen.findByRole('heading', { name: 'This link no longer works' })
+  await screen.findByRole('heading', { level: 1, name: 'This group has ended' })
+  screen.getByRole('link', { name: 'See what neighbours buy' })
+  screen.getByRole('link', { name: 'sign in' })
   expect(address()).toBe('/s/abc')
   expect(screen.queryByRole('navigation')).toBeNull()
 })
@@ -39,4 +42,14 @@ test('when the app does not answer, the person can try again', async () => {
   running = true
   await user.click(again)
   await screen.findByRole('heading', { level: 1, name: 'Groups' })
+})
+
+test.each([
+  ['/supplier/price-list', 'Price list'],
+  ['/supplier/deliveries', 'Delivery list'],
+])('the supplier reaches %s, a visitor signs in first', async (path, title) => {
+  renderApp(path, kartliSession)
+  await screen.findByRole('heading', { level: 1, name: title })
+  const { address } = renderApp(path, sessions.visitor)
+  await waitFor(() => expect(address()).toBe(`/sign-in?to=${encodeURIComponent(path)}`))
 })

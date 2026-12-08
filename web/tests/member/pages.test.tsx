@@ -10,7 +10,13 @@ afterEach(() => vi.useRealTimers())
 
 const empty: HomePage = {
   isNew: true,
+  header: 'Green Hill: 21 households this week',
+  firstDelivery: null,
+  payer: null,
+  captain: null,
   toPay: null,
+  collect: [],
+  decide: [],
   deliveries: [],
   savedThisMonth: 0,
   live: [],
@@ -20,7 +26,7 @@ const empty: HomePage = {
 test.each([
   ['/', 'GET /member/home', empty, 'Choose a basket'],
   ['/list', 'GET /member/wishes', { needAnswer: [], active: [], ended: [] }, 'You want nothing now'],
-  ['/orders', 'GET /member/orders', { coming: [], past: [] }, 'No order yet'],
+  ['/orders', 'GET /member/orders', { coming: [], waiting: [], months: [] }, 'No order yet'],
   ['/notifications', 'GET /notifications', [], 'Nothing yet'],
 ])('%s with nothing in it says what comes here', async (path, call, body, title) => {
   renderApp(path, sessions.member, { [call]: body })
@@ -30,7 +36,7 @@ test.each([
 test('a page that could not be loaded can be tried again', async () => {
   let running = false
   const { user } = renderApp('/orders', sessions.member, {
-    'GET /member/orders': () => (running ? { coming: [], past: [] } : problem(500, 'notFound', 'Broken.')),
+    'GET /member/orders': () => (running ? { coming: [], waiting: [], months: [] } : problem(500, 'notFound', 'Broken.')),
   })
   const again = await screen.findByRole('button', { name: 'Try again' }, { timeout: 4000 })
   running = true
@@ -126,8 +132,10 @@ test('Plus: a member sees what was paid and got back, and can stop it', async ()
       member: { ...plus().member!, renews: false },
     },
   })
-  await screen.findByText(/^Paid 8\.00.₾, got back 9\.26.₾$/)
-  await user.click(screen.getByRole('button', { name: 'Stop Plus' }))
+  await screen.findByText('Paid 4.00, got back 1.30: 2.70 more paid than returned')
+  // The membership's own button; the review's "Stop Plus" is tested in version3.test.tsx.
+  const membership = screen.getByRole('heading', { name: 'Your membership' }).closest('section')!
+  await user.click(within(membership).getByRole('button', { name: 'Stop Plus' }))
   await user.click(
     within(screen.getByRole('dialog')).getByRole('button', {
       name: 'Stop Plus',
@@ -179,19 +187,24 @@ test('home shows what to pay, the next deliveries and live auctions of the house
     'GET /member/home': data.home(cards, orders),
   })
   await screen.findByText('2 prices to pay by Sat 19 Dec, 20:00')
-  expect(screen.getByRole('link', { name: 'Pay or say no' }).getAttribute('href')).toBe('/pay')
-  screen.getByText('Television, 55 inch')
-  screen.getByText('Apples')
+  expect(screen.getByRole('link', { name: /^Television, 55 inch, 1.piece$/ }).getAttribute('href')).toBe('/orders/21')
+  // DESIGN.md 5: one Due and one primary button. The apples on their last collect day lead and stand once, not again among the deliveries;
+  // the prices to pay are folded under "N more need you" (v5).
+  expect(screen.getAllByText(/Apples/)).toHaveLength(1)
+  expect(screen.getByRole('link', { name: 'See the order' }).getAttribute('href')).toBe('/orders/23')
+  expect(screen.getByRole('link', { name: /^2 prices to pay by Sat 19 Dec, 20:00/ }).getAttribute('href')).toBe('/pay')
+  expect(screen.queryByText('To collect')).toBeNull()
+  expect(document.querySelectorAll('.border-accent.border-2')).toHaveLength(1)
 })
 
-test('a pickup that waits for the household says to collect it and by when, not "Next delivery" (M-8)', async () => {
-  renderApp('/', sessions.member, {
-    'GET /member/home': data.home(data.groups(), orderPages()),
-  })
-  const row = (await screen.findByText('Apples')).closest('a')!
-  within(row).getByText('To collect')
-  within(row).getByText(/Collect by Sat 19 Dec.*Kartli Fields shop, 5 Market Street/)
-  expect(within(row).queryByText('Next delivery')).toBeNull()
+test('a pickup drop before its last collect day is a delivery card with the sentence of the server, no Due (M-2.2)', async () => {
+  const base = data.home(data.groups(), orderPages())
+  const apples = data.drops(orderPages()).find((x) => x.id === 3)!
+  renderApp('/', sessions.member, { 'GET /member/home': { ...base, collect: [], deliveries: [apples] } })
+  const card = (await screen.findByText(apples.text)).closest('li')!
+  expect(within(card).getByRole('link', { name: /^Apples, 3.kg$/ }).getAttribute('href')).toBe('/orders/23')
+  within(card).getByRole('button', { name: 'Add to my calendar' })
+  expect(screen.queryByRole('link', { name: 'See the order' })).toBeNull()
 })
 
 test('before the auction a household in the group reads "No price yet" once, and the delivery day as the last one (M-5.2, G-11)', async () => {
@@ -273,7 +286,7 @@ test('a coming order says its state once: no tag when the sentence of the server
     status: { tone: 'good' as const, text: 'Done.' },
   }
   renderApp('/orders', sessions.member, {
-    'GET /member/orders': { coming: [coming, other], past: [past] },
+    'GET /member/orders': { coming: [], waiting: [coming, other], months: [{ month: 'December 2026', orders: [past] }] },
   })
   await screen.findByText('Ready for pickup. Collect by Sat 26 Dec.')
   expect(screen.queryByText('Ready for pickup')).toBeNull()

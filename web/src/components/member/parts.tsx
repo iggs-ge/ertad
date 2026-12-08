@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useHousehold, useSaveCard, type CardReturn } from '../../api/member'
-import type { Money, PickupPoint, SavingsPage, ShopPrice, SupplierBrief, Unit, Way, Window } from '../../api/types'
-import { slot } from '../../lib/format'
+import type { CalendarEvent, LimitFrom, Money, PickupPoint, SavingsPage, ShopPrice, SupplierBrief, Unit, Way, Window } from '../../api/types'
+import { saveIcs } from '../../lib/calendar'
+import { hours, slot } from '../../lib/format'
 import { useMe } from '../../layouts/AppShell'
 import { Checkbox, MoneyField, SuggestPrice } from '../forms'
 import { ActionError, Button, buttonClass, linkClass } from '../ui'
@@ -68,6 +69,7 @@ export function LimitFields({
   shopPrice,
   maxPrice,
   autoBuy,
+  limitFrom = 'typed',
   onChange,
   error,
   cardReturn = '/list',
@@ -77,11 +79,15 @@ export function LimitFields({
   shopPrice: ShopPrice | null
   maxPrice: Money | null
   autoBuy: boolean
-  onChange: (limits: { maxPrice: Money | null; autoBuy: boolean }) => void
+  /** Where the present number came from; kept while only the tick changes, so a number from the shop price or the last price stays marked so. */
+  limitFrom?: LimitFrom
+  /** A number typed or chosen here is never marked as taken from the shop price: only the offer of `AutoOfferField` is (P-3). */
+  onChange: (limits: { maxPrice: Money | null; autoBuy: boolean; limitFrom: LimitFrom }) => void
   error?: string
   cardReturn?: CardReturn
   children?: ReactNode
 }) {
+  const { terms } = useMe()
   return (
     <div className="space-y-2">
       <MoneyField
@@ -90,15 +96,15 @@ export function LimitFields({
         value={maxPrice}
         required={autoBuy}
         error={error}
-        onChange={(price) => onChange({ maxPrice: price, autoBuy })}
+        onChange={(price) => onChange({ maxPrice: price, autoBuy, limitFrom: 'typed' })}
       />
-      <ShopPriceHint shopPrice={shopPrice} value={maxPrice} onUse={(price) => onChange({ maxPrice: price, autoBuy })} />
+      <ShopPriceHint shopPrice={shopPrice} value={maxPrice} onUse={(price) => onChange({ maxPrice: price, autoBuy, limitFrom: 'typed' })} />
       <Checkbox
         checked={autoBuy}
-        onChange={(on) => onChange({ maxPrice, autoBuy: on })}
+        onChange={(on) => onChange({ maxPrice, autoBuy: on, limitFrom })}
         hint={
           autoBuy
-            ? 'When the auction ends at this price or less, we hold the amount on your saved test card. You then have 24 hours to change it.'
+            ? `When the auction ends at this price or less, we hold the amount on your saved test card. You then have ${hours(terms.answerHours)} to change it.`
             : 'Off: we ask you when the final price is known. No answer means no.'
         }
       >
@@ -144,4 +150,13 @@ export function SupplierLink({ supplier }: { supplier: SupplierBrief }) {
 export function wayText(way: Way, window: Window | null, point: PickupPoint | null) {
   if (way === 'door') return `To your door${window ? `, ${slot(window)}` : ''}`
   return point ? `Pickup at ${point.name}, ${point.address} (${point.hours})` : 'Pickup'
+}
+
+/** M-11: an .ics file of the deadline, the door window or the collect days, made in the browser (lib/calendar.ts). */
+export function CalendarButton({ event, kind = 'secondary' }: { event: CalendarEvent; kind?: 'secondary' | 'plain' }) {
+  return (
+    <Button kind={kind} icon="calendar" onClick={() => saveIcs(event)}>
+      Add to my calendar
+    </Button>
+  )
 }

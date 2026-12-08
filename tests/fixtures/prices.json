@@ -1,0 +1,137 @@
+{
+  "areas": [
+    {
+      "id": 1,
+      "name": "Green Hill",
+      "nextDeliveryDay": "2026-12-23"
+    },
+    {
+      "id": 2,
+      "name": "River Side",
+      "nextDeliveryDay": "2026-12-18"
+    }
+  ],
+  "areaId": 1,
+  "week": {
+    "from": "2026-12-07",
+    "to": "2026-12-13"
+  },
+  "rows": [
+    {
+      "product": {
+        "id": 1,
+        "name": "Bread flour",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
+      },
+      "paid": 1.36,
+      "shopPrice": {
+        "price": 1.60,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "percentLess": 15,
+      "households": 4
+    },
+    {
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "paid": 2.89,
+      "shopPrice": {
+        "price": 3.40,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "percentLess": 15,
+      "households": 7
+    },
+    {
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "paid": 1.53,
+      "shopPrice": {
+        "price": 1.80,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "percentLess": 15,
+      "households": 4
+    },
+    {
+      "product": {
+        "id": 11,
+        "name": "Tomatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 40.000,
+        "accept": "Ripe and firm, any red kind",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "paid": 3.57,
+      "shopPrice": {
+        "price": 4.20,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "percentLess": 15,
+      "households": 5
+    },
+    {
+      "product": {
+        "id": 25,
+        "name": "Washing powder",
+        "category": "cleaning",
+        "unit": "pack",
+        "smallest": 1.000,
+        "most": 10.000,
+        "accept": "Pack of 3 kg, for white and colours",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "cleaning",
+        "season": null
+      },
+      "paid": 27.20,
+      "shopPrice": {
+        "price": 32.00,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "percentLess": 15,
+      "households": 4
+    }
+  ],
+  "empty": null
+}
