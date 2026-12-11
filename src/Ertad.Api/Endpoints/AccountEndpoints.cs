@@ -28,6 +28,15 @@ public static class AccountEndpoints
         var guarded = api.MapGroup("").RequireRateLimiting(Access.Guarded);
         guarded.MapPost("/account/sign-up", SignUpAsync);
         guarded.MapPost("/account/supplier-sign-up", SupplierSignUpAsync);
+        guarded.MapPost("/account/payer-sign-up", PayerSignUpAsync);
+        guarded.MapGet("/payer-invitations/{token}", (Call call, string token) => call.Read(async v =>
+        {
+            var link = await PayerFlow.FindToken(v.Db, token, v.Now);
+            // The member who made the link: its history row is written in the same run, so at the same moment.
+            var by = await v.Db.History.Where(h => h.HouseholdId == link.HouseholdId && h.CreatedAt == link.CreatedAt && h.ActorKind == ActorKind.Member)
+                .OrderByDescending(h => h.Id).Select(h => h.ActorUser!.Name).FirstOrDefaultAsync();
+            return new PayerInvitationView(link.Household.Name, link.Household.Area.Name, by ?? link.Household.Name, link.ExpiresAt);
+        }));
         guarded.MapPost("/account/sign-in", SignInAsync);
         guarded.MapPost("/account/forgot", (Call call, Writer writer, EmailInput input) =>
         {
@@ -94,6 +103,13 @@ public static class AccountEndpoints
         });
         var hash = SignInGuard.Hash(input.Password);
         return EnterNew(http, call, writer, async work => (await SupplierFlow.SignUp(work, input, hash)).User);
+    }
+
+    private static Task<IResult> PayerSignUpAsync(HttpContext http, Call call, Writer writer, PayerSignUp input)
+    {
+        Validation.Run(v => CheckPerson(v, input.Name, input.Email, input.Password));
+        var hash = SignInGuard.Hash(input.Password);
+        return EnterNew(http, call, writer, work => PayerFlow.SignUp(work, input, hash));
     }
 
     /// <summary>Always the same answer, so nobody learns whether an email has an account (M-1).</summary>

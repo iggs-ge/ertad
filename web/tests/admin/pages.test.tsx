@@ -133,6 +133,7 @@ test('deciding a disputed problem: refund a quantity with a reason both read', a
     'GET /admin/cases': () => json(decided ? d.cases.slice(1) : d.cases),
     'POST /admin/cases/problems/40/decide': () => ((decided = true), json(d.cases.slice(1))),
   })
+  await screen.findByText(/^2.kg; refund /) // the claimed quantity has its unit (version 5.2)
   await user.click(await screen.findByRole('button', { name: 'Decide' }))
   const dialog = await screen.findByRole('dialog')
   await user.click(within(dialog).getByLabelText(/^Refund/))

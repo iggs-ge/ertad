@@ -1,8 +1,8 @@
 {
-  "now": "2026-12-18T06:00:00.022Z",
+  "now": "2026-12-18T06:00:00.405Z",
   "today": "2026-12-18",
   "user": {
-    "id": 28,
+    "id": 35,
     "name": "Mamuka Kartvelishvili",
     "role": "supplier"
   },
@@ -25,6 +25,8 @@
     "people": [
       "nino",
       "keti",
+      "eka",
+      "dato",
       "kartli",
       "admin"
     ]
@@ -102,5 +104,6 @@
     "collectDays": 2,
     "decideDays": 3,
     "claimRule": "If the supplier disputes it, your claim record decides after 3 days: you get it back in full if you had at most 1 refunded dispute in the last 90 days, half with 2, and nothing with 3 or more."
-  }
+  },
+  "payer": null
 }

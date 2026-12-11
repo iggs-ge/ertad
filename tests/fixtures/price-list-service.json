@@ -1,0 +1,75 @@
+{
+  "rows": [
+    {
+      "productId": 1,
+      "areaIds": [
+        1
+      ],
+      "limit": 52.20,
+      "door": false,
+      "pickupPointId": null,
+      "dayOffset": 2,
+      "minimum": null,
+      "on": true,
+      "id": 1,
+      "product": {
+        "id": 1,
+        "name": "Boiler service",
+        "category": "homeServices",
+        "unit": "visit",
+        "smallest": 1.000,
+        "most": 1.000,
+        "accept": "One visit",
+        "kind": "service",
+        "groupsBy": "building",
+        "drawing": "service",
+        "season": null
+      },
+      "areaNames": [
+        "Green Hill"
+      ],
+      "doorWindow": null,
+      "note": null,
+      "live": [
+        {
+          "groupId": 1,
+          "areaName": "Green Hill",
+          "myPrice": 71.25,
+          "lowest": 71.25,
+          "leading": true
+        }
+      ],
+      "windows": [
+        {
+          "dayOffset": 1,
+          "from": "10:00",
+          "to": "14:00",
+          "visits": 6
+        },
+        {
+          "dayOffset": 2,
+          "from": "10:00",
+          "to": "14:00",
+          "visits": 2
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "Boiler service",
+      "category": "homeServices",
+      "unit": "visit",
+      "smallest": 1.000,
+      "most": 1.000,
+      "accept": "One visit",
+      "kind": "service",
+      "groupsBy": "building",
+      "drawing": "service",
+      "season": null
+    }
+  ],
+  "text": "When an auction for a row's product opens in its areas, the row bids just under the lowest price; with no other bid, the ceiling or the last winning price there in 90 days, whichever is lower. Each time it is outbid it bids again just under the lowest price, never under your limit. The same rules bind it as a bid by hand. Nobody ever sees your limit; a bid you change by hand stays yours.",
+  "extraWinText": "On Free, from your 6th counted win in a month (50.00 or more), 3.00 comes off its payout. Counted wins this month: 0."
+}

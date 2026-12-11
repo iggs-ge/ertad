@@ -15,10 +15,10 @@ public static class SupplierFlow
     /// <summary>One run: the user with role Supplier and the supplier. The password hash is made before the writer.</summary>
     public static async Task<Supplier> SignUp(Work work, SupplierSignUp input, string passwordHash)
     {
-        var known = await work.CategoryKeys();
+        var rows = await work.CategoryRows();
         Validation.Run(v =>
         {
-            CheckProfile(v, known, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
+            CheckProfile(v, rows, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
             v.Check(System.Text.RegularExpressions.Regex.IsMatch(input.CompanyCode ?? "", "^[0-9]{9}$"), "companyCode", "The company code has exactly 9 digits.");
             v.Email(input.Email);
             v.Password(input.Password);
@@ -68,10 +68,10 @@ public static class SupplierFlow
 
     public static async Task ChangeProfile(Work work, Supplier supplier, SupplierProfileChange input)
     {
-        var known = await work.CategoryKeys();
+        var rows = await work.CategoryRows();
         Validation.Run(v =>
         {
-            CheckProfile(v, known, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
+            CheckProfile(v, rows, input.CompanyName, input.Contact, input.Phone, input.Categories, input.AreaIds, input.Door, input.PickupPoints);
             v.Email(input.Email);
             foreach (var (point, i) in input.PickupPoints.Select((p, i) => (p, i)))
                 v.Check(point.Id is null || supplier.PickupPoints.Any(p => p.Id == point.Id), $"pickupPoints[{i}].id", "This pickup point is not yours.");
@@ -92,16 +92,18 @@ public static class SupplierFlow
         await TellLiveAuctions(work, supplier, before);
     }
 
-    private static void CheckProfile(Validation v, IReadOnlySet<string> known, string name, string contact, string phone, List<string> categories, List<int> areaIds, DoorInput? door,
+    private static void CheckProfile(Validation v, IReadOnlyDictionary<string, Category> rows, string name, string contact, string phone, List<string> categories, List<int> areaIds, DoorInput? door,
         List<PointInput> points)
     {
         v.Text(name, "companyName");
         v.Text(contact, "contact");
         v.Phone(phone);
         if (v.Check(categories is { Count: > 0 }, "categories", "Choose at least one category."))
-            v.Categories(categories, known, "categories");
+            v.Categories(categories, rows.Keys.ToHashSet(), "categories");
         v.Check(areaIds is { Count: > 0 }, "areaIds", "Choose at least one area.");
-        v.Check(door is not null || points.Count > 0, "door", "Offer door delivery, a pickup point, or both.");
+        // S-9: a supplier of services only visits homes; it needs neither door delivery nor a pickup point.
+        var servicesOnly = categories is { Count: > 0 } && categories.All(c => rows.GetValueOrDefault(c)?.Kind == CategoryKind.Service);
+        v.Check(servicesOnly || door is not null || points.Count > 0, "door", "Offer door delivery, a pickup point, or both.");
         if (door is not null)
         {
             v.Check(door.AreaIds.Count > 0 && door.AreaIds.All(areaIds.Contains), "door.areaIds", "Door delivery only in areas you serve.");
@@ -286,5 +288,37 @@ public static class SupplierFlow
             pro.Renew = false;
         work.History("removed the saved test card", supplier: supplier.Id);
         await work.Save();
+    }
+
+    /// <summary>P-22, 8.15: early payout on (only while allowed) or off (at any time; orders already paid early settle at their report time).</summary>
+    public static async Task SetEarly(Work work, Supplier supplier, bool on)
+    {
+        if (on && !supplier.EarlyPayout && await EarlyWhy(work.Db, supplier, work.Rules, work.Now) is { } why)
+            throw DomainException.NotNow($"Early payout is not available yet: {why}.");
+        if (supplier.EarlyPayout == on)
+            return;
+        supplier.EarlyPayout = on;
+        work.History(on ? "early payout on" : "early payout off", supplier: supplier.Id);
+        await work.Save();
+    }
+
+    /// <summary>8.15 EarlyAllowed: null when the supplier may be paid early at t, else what is missing ("3 more done orders; a lost dispute on Wed 2 Dec").</summary>
+    public static async Task<string?> EarlyWhy(AppDb db, Supplier supplier, Rules rules, DateTimeOffset t)
+    {
+        var missing = new List<string>();
+        var done = await db.SupplierOrders.CountAsync(so => so.SupplierId == supplier.Id && so.State == SupplierOrderState.Done);
+        if (done < rules.EarlyMinDone)
+            missing.Add(rules.EarlyMinDone - done == 1 ? "1 more done order" : $"{rules.EarlyMinDone - done} more done orders");
+        var since = t.AddDays(-rules.RecordDays);
+        if (await db.RecordEvents.Where(r => r.SupplierId == supplier.Id && r.Kind == RecordKind.Missed && r.At >= since).MaxAsync(r => (DateTimeOffset?)r.At) is { } missed)
+            missing.Add($"a missed order on {Texts.Day(Calendar.Day(missed))}");
+        if (await db.Problems.Where(p => p.Order.SupplierOrder!.SupplierId == supplier.Id && p.State == ProblemState.Decided && p.DecidedAt >= since && p.Refund > 0
+                && (p.DecidedBy == DecidedBy.Admin || p.DecidedBy == DecidedBy.ClaimRecord || p.DecidedBy == DecidedBy.SupplierRecord)).MaxAsync(p => p.DecidedAt) is { } lost)
+            missing.Add($"a lost dispute on {Texts.Day(Calendar.Day(lost))}");
+        if (await db.SupplierCharges.AnyAsync(c => c.SupplierId == supplier.Id && (c.Kind == ChargeKind.CardDispute || c.Kind == ChargeKind.EarlySettle) && c.EndedAt == null && c.Covered < c.Amount))
+            missing.Add("an open card dispute or early-payout debt");
+        if (await BidFlow.RecordShort(db, supplier.Id, rules))
+            missing.Add("the new-supplier limit still counts for you");
+        return missing.Count == 0 ? null : string.Join("; ", missing);
     }
 }

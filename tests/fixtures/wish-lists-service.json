@@ -1,0 +1,98 @@
+{
+  "needAnswer": [],
+  "active": [
+    {
+      "id": 1,
+      "state": "yes",
+      "status": {
+        "tone": "good",
+        "text": "We said yes for you at 58.00 ₾ (your highest 75.00 ₾). 58.00 ₾ is held on your test card, not taken. You can change to no until Mon 21 Dec, 20:00; the hold is then let go. Visit on Fri 25 Dec, 10:00–14:00."
+      },
+      "product": {
+        "id": 1,
+        "name": "Boiler service",
+        "category": "homeServices",
+        "unit": "visit",
+        "smallest": 1.000,
+        "most": 1.000,
+        "accept": "One visit",
+        "kind": "service",
+        "groupsBy": "building",
+        "drawing": "service",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 1.000,
+      "maxPrice": 75.00,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2027-02-11T06:00:00Z",
+      "subscription": null,
+      "group": {
+        "code": "eapc48ebux",
+        "state": "answering",
+        "day": "2026-12-26",
+        "closesAt": "2026-12-20T16:00:00Z",
+        "endsAt": "2026-12-20T16:00:00Z",
+        "price": {
+          "kind": "final",
+          "price": 58.00
+        }
+      },
+      "orderId": 1,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": true,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": true,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": {
+        "day": "2026-12-25",
+        "from": "10:00",
+        "to": "14:00",
+        "visits": 8,
+        "index": 0,
+        "left": 1,
+        "text": "Fri 25 Dec, 10:00–14:00"
+      },
+      "place": "14 Vine Street",
+      "windows": [
+        {
+          "day": "2026-12-25",
+          "from": "10:00",
+          "to": "14:00",
+          "visits": 8,
+          "index": 0,
+          "left": 1,
+          "text": "Fri 25 Dec, 10:00–14:00"
+        },
+        {
+          "day": "2026-12-26",
+          "from": "10:00",
+          "to": "14:00",
+          "visits": 8,
+          "index": 1,
+          "left": 0,
+          "text": "Sat 26 Dec, 10:00–14:00"
+        }
+      ]
+    }
+  ],
+  "ended": []
+}

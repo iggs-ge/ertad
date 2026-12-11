@@ -13,6 +13,7 @@ test('amounts have the unit in the right number', () => {
   expect(plain(amount(10, 'kg'))).toBe('10 kg')
   expect(plain(amount(0.5, 'l'))).toBe('0.5 l')
   expect(plain(amount(1, 'pack'))).toBe('1 pack')
+  expect(plain(amount(14, 'm3'))).toBe('14 m³')
   expect(plain(amount(2, 'piece'))).toBe('2 pieces')
 })
 

@@ -21,8 +21,8 @@ const forecast: Forecast = {
   upsell: 'Pro shows 4 weeks with a range',
   note: 'From subscriptions and the last 4 rounds. Households can still change them.',
   rows: [
-    { product: s.potatoes, areaName: 'Green Hill', place: null, weeks: [{ week: '2026-12-21', low: null, high: 55, subscriptions: 9, text: 'up to 55 kg next week' }] },
-    { product: s.apples, areaName: 'Green Hill', place: null, weeks: [{ week: '2026-12-21', low: null, high: 30, subscriptions: 6, text: 'up to 30 kg next week' }] },
+    { product: s.potatoes, areaName: 'Green Hill', place: null, weeks: [{ week: '2026-12-21', low: null, high: 55, subscriptions: 9, inGroup: false, text: 'up to 55 kg next week' }] },
+    { product: s.apples, areaName: 'Green Hill', place: null, weeks: [{ week: '2026-12-21', low: null, high: 30, subscriptions: 6, inGroup: false, text: 'up to 30 kg next week' }] },
   ],
 }
 const proForecast: Forecast = {
@@ -35,10 +35,10 @@ const proForecast: Forecast = {
       areaName: 'Green Hill',
       place: null,
       weeks: [
-        { week: '2026-12-21', low: 40, high: 55, subscriptions: 9, text: '40–55 kg, from 9 subscriptions' },
-        { week: '2026-12-28', low: 35, high: 50, subscriptions: 8, text: '35–50 kg, from 8 subscriptions' },
-        { week: '2027-01-04', low: 30, high: 52, subscriptions: 8, text: '30–52 kg, from 8 subscriptions' },
-        { week: '2027-01-11', low: null, high: null, subscriptions: 2, text: 'Too few households to show' },
+        { week: '2026-12-21', low: 40, high: 55, subscriptions: 9, inGroup: false, text: '40–55 kg, from 9 subscriptions' },
+        { week: '2026-12-28', low: 35, high: 50, subscriptions: 8, inGroup: false, text: '35–50 kg, from 8 subscriptions' },
+        { week: '2027-01-04', low: 30, high: 52, subscriptions: 8, inGroup: false, text: '30–52 kg, from 8 subscriptions' },
+        { week: '2027-01-11', low: null, high: null, subscriptions: 2, inGroup: false, text: 'Too few households to show' },
       ],
     },
     {
@@ -46,10 +46,10 @@ const proForecast: Forecast = {
       areaName: 'Green Hill',
       place: '14 Vine Street',
       weeks: [
-        { week: '2026-12-21', low: 3, high: 5, subscriptions: 4, text: '3–5 visits, from 4 subscriptions' },
-        { week: '2026-12-28', low: 2, high: 4, subscriptions: 3, text: '2–4 visits, from 3 subscriptions' },
-        { week: '2027-01-04', low: null, high: null, subscriptions: 1, text: 'Too few households to show' },
-        { week: '2027-01-11', low: 3, high: 6, subscriptions: 4, text: '3–6 visits, from 4 subscriptions' },
+        { week: '2026-12-21', low: 3, high: 5, subscriptions: 4, inGroup: false, text: '3–5 visits, from 4 subscriptions' },
+        { week: '2026-12-28', low: 2, high: 4, subscriptions: 3, inGroup: false, text: '2–4 visits, from 3 subscriptions' },
+        { week: '2027-01-04', low: null, high: null, subscriptions: 1, inGroup: false, text: 'Too few households to show' },
+        { week: '2027-01-11', low: 3, high: 6, subscriptions: 4, inGroup: false, text: '3–6 visits, from 4 subscriptions' },
       ],
     },
   ],

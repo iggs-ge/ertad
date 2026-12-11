@@ -1,0 +1,201 @@
+{
+  "people": 1,
+  "hasBaby": false,
+  "hasPets": false,
+  "saveOn": [],
+  "address": {
+    "street": "Linden Street",
+    "number": "3",
+    "flat": null
+  },
+  "addressText": "3 Linden Street",
+  "phone": "555 100 200",
+  "area": {
+    "id": 1,
+    "name": "Green Hill",
+    "nextDeliveryDay": "2026-12-23"
+  },
+  "card": {
+    "savedAt": "2026-08-20T04:00:00Z"
+  },
+  "persons": [
+    {
+      "id": 33,
+      "name": "Tamar Lomidze",
+      "isOwner": true,
+      "isMe": true,
+      "since": "2026-08-20",
+      "canRemove": false,
+      "canMakeLink": false
+    }
+  ],
+  "recoveryCodeAt": null,
+  "history": [
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Milk at 2.84 ₾"
+    },
+    {
+      "at": "2026-12-17T16:00:00Z",
+      "who": "By time",
+      "text": "5.68 ₾ held for Milk"
+    },
+    {
+      "at": "2026-12-17T08:30:00Z",
+      "who": "Dato Lomidze",
+      "text": "joined with 2 kg of Tomatoes, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-17T08:30:00Z",
+      "who": "Dato Lomidze",
+      "text": "wished for 2 kg of Tomatoes"
+    },
+    {
+      "at": "2026-12-16T11:00:00Z",
+      "who": "Tamar Lomidze",
+      "text": "joined with 5 kg of Potatoes, delivery Wed 30 Dec"
+    },
+    {
+      "at": "2026-12-12T06:40:00Z",
+      "who": "Tamar Lomidze",
+      "text": "joined with 2 l of Milk, delivery Wed 23 Dec"
+    },
+    {
+      "at": "2026-12-12T06:40:00Z",
+      "who": "Tamar Lomidze",
+      "text": "wished for 2 l of Milk"
+    },
+    {
+      "at": "2026-12-04T16:00:00Z",
+      "who": "By time",
+      "text": "paid out 3.99 ₾"
+    },
+    {
+      "at": "2026-12-02T14:00:00Z",
+      "who": "Supplier",
+      "text": "handed over 1 pack with the code"
+    },
+    {
+      "at": "2026-11-26T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Eggs at 4.16 ₾"
+    },
+    {
+      "at": "2026-11-26T16:00:00Z",
+      "who": "By time",
+      "text": "4.16 ₾ held for Eggs"
+    },
+    {
+      "at": "2026-11-19T16:40:00Z",
+      "who": "Tamar Lomidze",
+      "text": "joined with 1 pack of Eggs, delivery Wed 2 Dec"
+    },
+    {
+      "at": "2026-11-13T16:00:00Z",
+      "who": "By time",
+      "text": "paid out 19.58 ₾"
+    },
+    {
+      "at": "2026-11-11T14:00:00Z",
+      "who": "Supplier",
+      "text": "handed over 1 kg with the code"
+    },
+    {
+      "at": "2026-11-06T16:00:00Z",
+      "who": "By time",
+      "text": "paid out 3.92 ₾"
+    },
+    {
+      "at": "2026-11-05T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Butter at 20.40 ₾"
+    },
+    {
+      "at": "2026-11-05T16:00:00Z",
+      "who": "By time",
+      "text": "20.40 ₾ held for Butter"
+    },
+    {
+      "at": "2026-11-04T14:00:00Z",
+      "who": "Supplier",
+      "text": "handed over 1 kg with the code"
+    },
+    {
+      "at": "2026-10-29T16:40:00Z",
+      "who": "Tamar Lomidze",
+      "text": "joined with 1 kg of Butter, delivery Wed 11 Nov"
+    },
+    {
+      "at": "2026-10-29T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Oats at 4.08 ₾"
+    },
+    {
+      "at": "2026-10-29T16:00:00Z",
+      "who": "By time",
+      "text": "4.08 ₾ held for Oats"
+    },
+    {
+      "at": "2026-10-22T16:40:00Z",
+      "who": "Tamar Lomidze",
+      "text": "joined with 1 kg of Oats, delivery Wed 4 Nov"
+    },
+    {
+      "at": "2026-10-19T05:00:00Z",
+      "who": "Dato Lomidze",
+      "text": "Dato Lomidze pays for the household from abroad, up to 200.00 ₾ in any 30 days"
+    },
+    {
+      "at": "2026-10-19T05:00:00Z",
+      "who": "Tamar Lomidze",
+      "text": "made a link for someone abroad to pay"
+    },
+    {
+      "at": "2026-08-20T04:00:00Z",
+      "who": "Tamar Lomidze",
+      "text": "saved a test card"
+    },
+    {
+      "at": "2026-08-20T04:00:00Z",
+      "who": "Tamar Lomidze",
+      "text": "changed the household"
+    },
+    {
+      "at": "2026-08-20T04:00:00Z",
+      "who": "Tamar Lomidze",
+      "text": "made the household"
+    }
+  ],
+  "captain": {
+    "isCaptain": false,
+    "captainOfBuilding": null,
+    "canStart": false,
+    "why": "Add your street, number and flat first."
+  },
+  "payer": {
+    "link": {
+      "state": "active",
+      "payerName": "Dato Lomidze",
+      "limit": 200.00,
+      "text": "Dato Lomidze pays for your orders, up to 200.00 ₾ in any 30 days.",
+      "canAccept": false,
+      "canEnd": true,
+      "id": 1
+    },
+    "canInvite": false,
+    "ended": null,
+    "holds": "Automatic yeses are held on Dato Lomidze's card while they fit Dato Lomidze's limit of 200.00 ₾ in any 30 days; above it you are asked and can pay with your own card."
+  },
+  "company": null,
+  "id": 31,
+  "name": "Tamar",
+  "areaId": 1,
+  "areaName": "Green Hill",
+  "prefers": "door",
+  "askDelivery": false,
+  "buildingName": "3 Linden Street",
+  "isCaptain": false,
+  "hasPayer": true,
+  "kind": "home"
+}

@@ -103,7 +103,8 @@ test('the bid form shows the commission rate, and a refusal at the bid (notEligi
     'POST /supplier/auctions/12/preview': { priceNow: 1.9, total: 34.2, commission: 1.71, payout: 32.49, removedSteps: [], refusal: null, totals: 'Nothing pays automatically yet.' },
     'POST /supplier/auctions/12/bid': problem(409, 'notEligible', 'You cannot bid here: you do not deliver fresh fruit and vegetables in Green Hill. Add them in your profile.'),
   })
-  await screen.findByText(/Commission 5 %, at least 0.15\s₾ per household order/)
+  await screen.findByText(/the commission\. Your commission here is 5 %, at least 0.15\s₾ per household order/)
+  expect(screen.queryByText(/Commission Your/)).toBeNull()
   await user.type(await screen.findByLabelText('Your price'), '1.90')
   await user.click(screen.getByLabelText('Sat 26 Dec'))
   await screen.findByText(/^Commission 5\s%, at least the minimum$/, {}, { timeout: 3000 })

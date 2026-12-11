@@ -29,11 +29,24 @@ public static partial class Texts
     /// <summary>"1,044.75 ₾", as the pages write it.</summary>
     public static string Money(decimal money) => $"{(money < 0 ? "−" : "")}{Math.Abs(money).ToString("#,##0.00", En)} ₾";
     public static string Number(decimal number) => number.ToString("0.###", En);
-    public static string UnitName(Unit unit) => unit switch { Unit.Kg => "kg", Unit.L => "l", Unit.Pack => "pack", _ => "piece" };
+    public static string UnitName(Unit unit) => unit switch { Unit.Kg => "kg", Unit.L => "l", Unit.Pack => "pack", Unit.Visit => "visit", Unit.M3 => "m³", _ => "piece" };
     public static string Per(Unit unit) => $"per {UnitName(unit)}";
     /// <summary>"10 kg", "0.5 kg", "2 packs"</summary>
     public static string Amount(decimal amount, Unit unit) =>
-        $"{Number(amount)} {UnitName(unit)}{(unit is Unit.Pack or Unit.Piece && amount != 1 ? "s" : "")}";
+        $"{Number(amount)} {UnitName(unit)}{(unit is Unit.Pack or Unit.Piece or Unit.Visit && amount != 1 ? "s" : "")}";
+    /// <summary>
+    /// The handover's answer to the supplier: "You confirmed potatoes 10 kg, onions 2 kg."; on a captain drop each flat with what it got
+    /// in flat number order ("You confirmed flat 5: potatoes 8 kg; flat 12: potatoes 9 kg."), so the supplier can tell which flat got what.
+    /// </summary>
+    public static string Confirmed(IEnumerable<(string? Flat, string Product, decimal Amount, Unit Unit)> done)
+    {
+        static string Line((string? Flat, string Product, decimal Amount, Unit Unit) x) => $"{x.Product.ToLowerInvariant()} {Amount(x.Amount, x.Unit)}";
+        var list = done.ToList();
+        var parts = list.Any(x => x.Flat is not null)
+            ? list.GroupBy(x => x.Flat).OrderBy(g => Addresses.FlatOrder(g.Key)).Select(g => $"flat {g.Key}: {string.Join(", ", g.Select(Line))}")
+            : list.Select(Line);
+        return $"You confirmed {string.Join(list.Any(x => x.Flat is not null) ? "; " : ", ", parts)}.";
+    }
     /// <summary>"3 of 6 pieces": the unit once.</summary>
     public static string AmountOf(decimal part, decimal whole, Unit unit) => $"{Number(part)} of {Amount(whole, unit)}";
     public static string Households(int count) => count == 1 ? "1 household" : $"{count} households";

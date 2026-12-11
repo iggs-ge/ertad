@@ -15,7 +15,8 @@ export const meta = {
 }
 
 const ROOT = 'C:/Users/giorg/OneDrive/Desktop/Personal/ertad'
-const CYCLES = (args && args.cycles) || 1 // discover → build → review, repeated on the improved product
+const FINISH = (args && args.finish) || [] // finish mode: [{ name, prompt }] instead of discover and decide
+const CYCLES = FINISH.length ? 0 : (args && args.cycles) || 1 // discover → build → review, repeated on the improved product
 const ROUNDS = (args && args.rounds) || 3
 const SCOPE = (args && args.scope) || 12 // most items built per cycle
 const VERSION = (args && args.version) || '3'
@@ -188,7 +189,45 @@ for (let cycle = 1; cycle <= CYCLES; cycle++) {
     as('frontend-developer', GOAL) + `Put the parts together. ${app('join', PORTS.integrate)}Walk the whole story of PRODUCT.md 13 in a browser as every role. Fix every mismatch in web or backend, remove mocks nobody needs, update README.md. All checks must pass: \`dotnet build Ertad.sln\` without warnings and \`dotnet test Ertad.sln\` (Debug), in web/ \`npm run lint\`, \`npm test\` and the tsc and vite build of the rules above. Reports of the developers:\n${built.map((b) => b || '(no report)').join('\n---\n')}`,
     { label: 'frontend-developer: integrate', phase: 'Build' })
 
-  // 5. Review and fix until clean.
+  const { clean, previous } = await reviewAndFix(GOAL, `Cycle ${cycle}`)
+  summary.cycles.push({ cycle, gaps: gaps.length, openProduct, openTechnical, clean, lastFindings: previous })
+}
+
+// Finish mode: args.finish = [{ name, prompt }] built one after another; each item is built and then proven
+// in the running app by a tester, and built again with what is missing until it is proven (at most 3 tries).
+if (FINISH.length) {
+  const GOAL = `Version ${VERSION}: finish what docs/PRODUCT.md, docs/TECHNICAL.md and docs/HANDOFF.md describe as not built yet, completely, so it works in a built app. ${GUARDRAILS}`
+  const DONE = {
+    type: 'object',
+    required: ['done', 'proven', 'missing'],
+    properties: { done: { type: 'boolean' }, proven: { type: 'string' }, missing: { type: 'array', items: { type: 'string' } } },
+  }
+  summary.finish = []
+  for (const item of FINISH) {
+    phase('Build')
+    let missing = []
+    let proof = null
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const extra = missing.length ? `\nA tester found this still missing or broken after the last try; finish it first:\n${missing.map((m) => '- ' + m).join('\n')}` : ''
+      await parallel([
+        () => agent(as('backend-developer', GOAL) + `Build the server side of: ${item.name}. ${item.prompt} Follow docs/PRODUCT.md and the contract in docs/TECHNICAL.md; where the contract is missing or wrong, decide the smallest correct form, write it into TECHNICAL.md and tell the web developer's side by writing it in your answer. Endpoints, data, migration if needed, worker steps, demo seed rows for it, tests (with contract fixtures for the web). Do not stop before it is complete: an answer "waiting" or "next step" is not done. All .NET checks pass.${extra}`, { label: `backend: ${item.name} ${attempt}`, phase: 'Build' }),
+        () => agent(as('frontend-developer', GOAL) + `Make the web side of: ${item.name} work against the real server. ${item.prompt} Switch its screens on in a build (web/src/lib/v5.ts) as soon as its endpoints exist, follow the contract in docs/TECHNICAL.md (the backend developer builds the server at the same time and may correct the contract there), follow DESIGN.md and the design skills. Tests, lint, tsc and the vite build to the tmp folder pass. Do not stop before it is complete.${extra}`, { label: `web: ${item.name} ${attempt}`, phase: 'Build' }),
+      ])
+      proof = await agent(
+        as('qa-tester', GOAL) + `Prove that this works in a built app, or say what is missing: ${item.name}. ${item.prompt} ${app('verify', 5084)}Run the .NET build and the tests of this feature, then use it in a browser as every role it touches, including one bad path and one way to cheat it. done is true only if everything of it works end to end in the built app; missing lists exactly what does not, with the screen, request or file.`,
+        { label: `verify: ${item.name} ${attempt}`, phase: 'Build', schema: DONE })
+      missing = (proof && proof.missing) || ['the tester gave no answer']
+      log(`${item.name}, try ${attempt}: ${proof && proof.done ? 'proven' : `${missing.length} missing`}`)
+      if (proof && proof.done) break
+    }
+    summary.finish.push({ item: item.name, done: !!(proof && proof.done), missing })
+  }
+  const { clean, previous } = await reviewAndFix(GOAL, 'Finish')
+  summary.cycles.push({ finish: true, clean, lastFindings: previous })
+}
+
+// Review and fix until clean.
+async function reviewAndFix(GOAL, tag) {
   phase('Review and fix')
   let previous = []
   let clean = false
@@ -207,7 +246,7 @@ for (let cycle = 1; cycle <= CYCLES; cycle++) {
     const missing = results.filter((r) => !r).length
     const all = results.filter(Boolean).flatMap((r) => r.findings)
     const serious = all.filter((f) => f.severity !== 'nice')
-    log(`Cycle ${cycle}, round ${round}: ${serious.length} serious, ${all.length - serious.length} small${missing ? `, ${missing} reviewer without an answer` : ''}`)
+    log(`${tag}, round ${round}:${serious.length} serious, ${all.length - serious.length} small${missing ? `, ${missing} reviewer without an answer` : ''}`)
     previous = all
     clean = !serious.length && !missing
     if (!all.length) break
@@ -224,7 +263,7 @@ for (let cycle = 1; cycle <= CYCLES; cycle++) {
       as('scrum-master', GOAL) + `Round ${round} of fixes is done. Run all checks (dotnet build without warnings and dotnet test in Debug; in web/ npm run lint, npm test, tsc and the vite build to the tmp folder). ${app('close', PORTS['scrum-master'])}Check that it answers and the main pages load without console errors. Repair small things that the two sides broke for each other. Update docs/HANDOFF.md (short: state, what was checked with results, not proven, next steps).\nFindings: ${JSON.stringify(all.map(({ severity, where, problem }) => ({ severity, where, problem })))}\nAnswers: ${fixes.filter(Boolean).join('\n')}`,
       { label: `scrum-master: close ${round}`, phase: 'Review and fix' })
   }
-  summary.cycles.push({ cycle, gaps: gaps.length, openProduct, openTechnical, clean, lastFindings: previous })
+  return { clean, previous }
 }
 
 // 6. Final check on a fresh copy.
@@ -252,7 +291,10 @@ if (DOCS) {
 
 // 8. Demo video.
 let video = null
-if (VIDEO) {
+// The video is made only when all the work is finished: every finish item proven and the final check passed.
+const allFinished = verdict && verdict.allPass && (summary.finish || []).every((f) => f.done)
+if (VIDEO && !allFinished) log('No video: not all work is finished (see finish items and the final check)')
+if (VIDEO && allFinished) {
   phase('Demo')
   video = await agent(
     as('demo-producer', `Version ${VERSION}: the narrated demo video.`) + `Make the demo video of this version, following the skill demo-video and the story of docs/PRODUCT.md 13. Reuse the tools in C:/Users/giorg/ertad-tools/demo (BRIEF.md is the brief of version 2: write BRIEF_V${VERSION}.md for this one, keep script.json of version 2 as script-v2.json). ${app('video3', PORTS['demo-producer'])}Reset the demo before the final recording. Video: 1920 x 1080, 30 fps, 2 to 3 minutes, same look and voice (Kokoro af_heart, American female) as version 2, a "Made-up data" label, the first line says all data is made up, nothing names a real company, person or address. Save to C:/Users/giorg/Videos/Ertad-demo-v${VERSION}.mp4 (never OneDrive, never overwrite the older videos), index at the front. Extract at least one frame per scene from the final file and look at it: right page, fully loaded, no error, caption equal to the voice; record again until nothing is wrong. Frames into C:/Users/giorg/ertad-tools/demo/checks/v${VERSION}-final. Answer with length, size, scenes with start times, what you checked and anything that does not match.`,

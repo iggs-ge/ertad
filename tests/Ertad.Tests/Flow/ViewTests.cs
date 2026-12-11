@@ -76,7 +76,7 @@ public class ViewTests(TestDatabase database) : FlowTest(database)
         Assert.Empty(paidOut.Coming);
         // Without days: the last 30 days up to today, not the month that has just begun.
         Assert.Equal((Ertad.Domain.Calendar.Day(Clock.Now).AddDays(-29), Ertad.Domain.Calendar.Day(Clock.Now)), (paidOut.From, paidOut.To));
-        Assert.NotEmpty(paidOut.PaidOut);
+        Assert.NotEmpty(paidOut.PaidDays);
         Assert.Equal(0, paidOut.Totals.Waiting);
         Assert.EndsWith("Delivered.", (await Look(sale.Seller.UserId, v => SupplierViews.AuctionPage(v, sale.Group.Id))).Result);
     }
@@ -98,6 +98,36 @@ public class ViewTests(TestDatabase database) : FlowTest(database)
         await GoTo(At(18, 21));
         row = (await Look(seller.UserId, SupplierViews.AuctionsPage)).Live.Single(r => r.Product.Id == product.Id);
         Assert.Equal((1.71m, 10m), (row.Ceiling, row.AutomaticAtLowest));
+    }
+
+    [Fact]
+    public async Task An_open_group_without_any_ceiling_asks_for_a_highest_price_before_its_opening_time()
+    {
+        var product = await Product("Honey", Unit.Pack);
+        await Supplier("Bee Farm");
+        var home = await Household();
+        await Wish(home, product, 2); // no shop price, no last win, no highest price
+        var group = await GroupOf(product);
+        Assert.True(Clock.Now < group.OpensAt);
+        var page = await Look(home.UserId, v => GroupViews.Page(v, group.Code));
+        Assert.Equal(WaitingFor.NoPriceLimit, page.WaitingFor);
+        Assert.Equal("Suppliers can bid once someone gives a highest price. Add yours?", page.StateText);
+        Assert.Null(page.Timeline[0].At);
+        // With a highest price it opens on time again.
+        await Wish(await Household(), product, 2, 9.00m);
+        page = await Look(home.UserId, v => GroupViews.Page(v, group.Code));
+        Assert.Null(page.WaitingFor);
+        Assert.Equal(group.OpensAt, page.Timeline[0].At);
+    }
+
+    [Fact]
+    public async Task An_ended_auction_counts_the_bids_placed_in_it()
+    {
+        var sale = await Sold(Way.Pickup);
+        var row = (await Look(sale.Seller.UserId, SupplierViews.AuctionsPage)).Ended.Single(r => r.GroupId == sale.Group.Id);
+        Assert.True(row.Leading); // won
+        Assert.Equal(1, row.Bids); // its own winning bid, no longer Active
+        Assert.Equal(1, (await Look(sale.Seller.UserId, v => SupplierViews.AuctionPage(v, sale.Group.Id))).Bids);
     }
 
     [Fact]
@@ -205,7 +235,7 @@ public class ViewTests(TestDatabase database) : FlowTest(database)
         // Paid out in these days, though the money was taken before them.
         var late = await Look(sale.Seller.UserId, v => SupplierViews.Money(v, Dec(28), Dec(31)));
         Assert.Empty(late.Orders);
-        var paid = Assert.Single(late.PaidOut);
+        var paid = Assert.Single(Assert.Single(late.PaidDays).Orders);
         Assert.Equal(MoneyRowState.Paid, paid.State);
         Assert.Equal(paid.Payout, late.PaidOutTotal);
     }

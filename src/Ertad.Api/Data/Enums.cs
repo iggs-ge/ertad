@@ -20,7 +20,8 @@ public enum LinkSide { Payer, Household }
 public enum CaptainEnd { Stopped, Claims, NoCodes, Misses }
 public enum SeasonRule { Fixed, Easter }
 public enum DisputeKind { Fraud, NotReceived }
-public enum Unit { Kg, L, Pack, Piece, Visit }
+/// <summary>M3: cubic metres (firewood, PRODUCT 13).</summary>
+public enum Unit { Kg, L, Pack, Piece, Visit, M3 }
 public enum Rhythm { Weekly, Every2Weeks, Every4Weeks }
 public enum HowOften { Once, Weekly, Every2Weeks, Every4Weeks }
 public enum BasketFor { Everyone, Baby, Pets, Cleaning, DairyBreakfast, FreshProduce }
@@ -72,7 +73,7 @@ public enum NotificationKind
     NobodyHome, NotCollected, ProblemAnswered, PaidOut, SubscriptionSoon, WishEnding, FreeTextAnswered, PlusCharged, PlusFailed,
     SupplierGaveUp, LastDayToCollect, RefundDelayed, PlusReview, CodeUsed, PartOffered, DisputeDecided,
     // member, version 5
-    PayerInvited, PayerAdded, PayerEnded, WithCaptain, HandedOn, CaptainNotHome, CaptainEnded, FreePlus, HandOnAgain, WorkerNamed, SeasonOver,
+    PayerInvited, PayerAdded, PayerEnded, WithCaptain, HandedOn, CaptainNotHome, CaptainEnded, FreePlus, HandOnAgain, CaptainRecord, WorkerNamed, SeasonOver,
     // payer
     PayerMonth,
     // supplier

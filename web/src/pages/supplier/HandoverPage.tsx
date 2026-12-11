@@ -55,7 +55,7 @@ export default function HandoverPage() {
                   find.reset()
                 }}
                 check={(x) => (/^\d{3}\s?\d{3}$/.test(x.trim()) ? '' : 'The code has 6 digits.')}
-                hint="6 digits. The household reads it out, or you scan its QR code with the phone's camera."
+                hint="6 digits. The household reads it out, or you scan its QR code with the phone’s camera."
               />
               <Actions error={find.error}>
                 <Button type="submit" kind="primary" busy={find.isPending}>
@@ -78,7 +78,7 @@ function dropText(hit: CodeHit) {
     hit.way === 'door'
       ? `to the door${window}`
       : hit.way === 'captain'
-        ? `to the captain's door${window}`
+        ? `to the captain’s door${window}`
         : hit.way === 'visit'
           ? `visit${window}`
           : hit.point
@@ -89,14 +89,17 @@ function dropText(hit: CodeHit) {
 
 type HitOrder = CodeHit['orders'][number]
 
-/** M-13: a captain code lists its orders per flat label ("flat 5"), never a neighbour's name. Other drops have one group without a label. */
+/** M-13: a captain code lists its orders per flat label ("flat 5"), never a neighbour's name, flat 5 before flat 12. Other drops have one group without a label. */
 function byFlat(orders: HitOrder[]) {
   const groups = new Map<string | null, HitOrder[]>()
   for (const o of orders) groups.set(o.flat ?? null, [...(groups.get(o.flat ?? null) ?? []), o])
-  return [...groups.entries()]
+  return [...groups.entries()].toSorted(([a], [b]) => (a ?? '').localeCompare(b ?? '', undefined, { numeric: true }))
 }
 
 const flatLabel = (flat: string) => flat.charAt(0).toUpperCase() + flat.slice(1)
+
+/** "Milk 2 l", and for a captain drop "flat 5: milk 2 l": two flats can both have milk. */
+const orderText = (o: HitOrder) => `${o.flat ? `${flatLabel(o.flat)}: ${o.product.name.toLowerCase()}` : o.product.name} ${amount(o.amount, o.product.unit)}`
 
 function Drop({ hit, code, onDone, onBack }: { hit: CodeHit; code: string; onDone: (done: HandoverDone) => void; onBack: () => void }) {
   const handover = useHandover()
@@ -121,6 +124,47 @@ function Drop({ hit, code, onDone, onBack }: { hit: CodeHit; code: string; onDon
       { onSuccess: onDone },
     )
   }
+
+  /** A row per order: its box and, once ticked, the amount handed over. */
+  const rows = (flat: string | null, list: HitOrder[]) =>
+    list.map((o) => {
+      const on = o.orderId in ticked
+      return (
+        <div key={o.orderId} className="py-1">
+          <Checkbox
+            checked={on}
+            onChange={(x) =>
+              setTicked((t) => {
+                const next = { ...t }
+                if (x) next[o.orderId] = o.amount
+                else delete next[o.orderId]
+                return next
+              })
+            }
+          >
+            {/* The flat stands once, above its rows; a screen reader hears it with each box. */}
+            {flat && <span className="sr-only">{flatLabel(flat)}: </span>}
+            {o.product.name}, {amount(o.amount, o.product.unit)}
+          </Checkbox>
+          {on && (
+            <div className="max-w-56 pb-1 pl-8">
+              <NumberField
+                label={`${o.product.name} handed over`}
+                unit={o.product.unit}
+                decimals={3}
+                min={0.001}
+                max={o.amount}
+                tooHigh={`At most the ${amount(o.amount, o.product.unit)} that were ordered.`}
+                required
+                value={ticked[o.orderId]}
+                onChange={(v) => setTicked((t) => ({ ...t, [o.orderId]: v }))}
+                hint={(ticked[o.orderId] ?? o.amount) < o.amount ? `Less than ordered: the ${flat ? 'flat' : 'household'} gets the difference back.` : undefined}
+              />
+            </div>
+          )}
+        </div>
+      )
+    })
 
   const captain = hit.way === 'captain'
   const visit = hit.way === 'visit'
@@ -147,8 +191,8 @@ function Drop({ hit, code, onDone, onBack }: { hit: CodeHit; code: string; onDon
             Not in this handover:{' '}
             {hit.orders
               .filter((o) => !(o.orderId in ticked))
-              .map((o) => o.product.name)
-              .join(', ')}
+              .map((o) => orderText(o))
+              .join('; ')}
             . They stay open with a new code.
           </p>
         )}
@@ -163,54 +207,23 @@ function Drop({ hit, code, onDone, onBack }: { hit: CodeHit; code: string; onDon
 
   return (
     <Card>
-      <p className="text-lg font-semibold break-words">{captain ? `Captain: ${hit.household}` : hit.household}</p>
+      <p className="text-lg font-semibold wrap-anywhere">{captain ? `Captain: ${hit.household}` : hit.household}</p>
       <p className="text-[15px] text-muted">{dropText(hit)}</p>
       {/* S-9.3: the code is asked on arrival, before the work starts. */}
       {visit && <p className="mt-2 text-[15px] font-medium">Ask for the code before you start. No code: the household is not at home for this visit.</p>}
       <fieldset className="mt-4">
         <legend className="mb-1 text-[15px] font-medium">{captain ? 'Tick what you hand over, flat by flat' : visit ? 'Tick the visit you start now' : 'Tick what you hand over now'}</legend>
-        {byFlat(hit.orders).map(([flat, list]) => (
-          <div key={flat ?? 'drop'} className="border-t border-line pt-2 first-of-type:border-t-0">
-            {flat && <p className="pt-1 font-semibold">{flatLabel(flat)}</p>}
-        {list.map((o) => {
-          const on = o.orderId in ticked
-          return (
-            <div key={o.orderId} className="py-1">
-              <Checkbox
-                checked={on}
-                onChange={(x) =>
-                  setTicked((t) => {
-                    const next = { ...t }
-                    if (x) next[o.orderId] = o.amount
-                    else delete next[o.orderId]
-                    return next
-                  })
-                }
-              >
-                {flat ? `${flatLabel(flat)}: ` : ''}
-                {o.product.name}, {amount(o.amount, o.product.unit)}
-              </Checkbox>
-              {on && (
-                <div className="max-w-56 pb-1 pl-8">
-                  <NumberField
-                    label={`${o.product.name} handed over`}
-                    unit={o.product.unit}
-                    decimals={3}
-                    min={0.001}
-                    max={o.amount}
-                    tooHigh={`At most the ${amount(o.amount, o.product.unit)} that were ordered.`}
-                    required
-                    value={ticked[o.orderId]}
-                    onChange={(v) => setTicked((t) => ({ ...t, [o.orderId]: v }))}
-                    hint={(ticked[o.orderId] ?? o.amount) < o.amount ? 'Less than ordered: the household gets the difference back.' : undefined}
-                  />
-                </div>
-              )}
-            </div>
-          )
-        })}
-          </div>
-        ))}
+        {byFlat(hit.orders).map(([flat, list]) =>
+          // A captain drop groups by flat: a nested fieldset, so a screen reader also hears the flat with each amount field ("Flat 5, Milk handed over").
+          flat ? (
+            <fieldset key={flat} className="border-t border-line pt-2 first-of-type:border-t-0">
+              <legend className="pt-1 font-semibold">{flatLabel(flat)}</legend>
+              {rows(flat, list)}
+            </fieldset>
+          ) : (
+            <div key="drop">{rows(null, list)}</div>
+          ),
+        )}
       </fieldset>
       <Actions>
         <Button kind="primary" onClick={() => (ready ? setShowing(true) : setTried(true))}>
@@ -227,19 +240,23 @@ function Drop({ hit, code, onDone, onBack }: { hit: CodeHit; code: string; onDon
   )
 }
 
+/** Stable, so React calls it once, when the element mounts. */
+const focusOnMount = (el: HTMLElement | null) => el?.focus()
+
 /** The server's sentence of what the code confirmed, and what stays open with the household's new code. */
 function Done({ done, onNext }: { done: HandoverDone; onNext: () => void }) {
+  // The handover screen is gone: focus goes to the result, so a keyboard or screen-reader user lands on it and not on the page's top.
   return (
-    <div className="space-y-4">
+    <div ref={focusOnMount} tabIndex={-1} className="space-y-4 outline-none">
       <Notice tone="good" title="Handed over">
         {done.text}
       </Notice>
       {done.left && (
         <Notice tone="warn" title="Still to hand over">
           <p>
-            {done.left.orders.map((o) => `${o.product.name} ${amount(o.amount, o.product.unit)}`).join(', ')}: {dropText(done.left)}.
+            {done.left.orders.map((o) => orderText(o)).join('; ')}: {dropText(done.left)}.
           </p>
-          <p className="mt-1">The household got a new code for these. Ask for it at the next handover, or mark them on the delivery list.</p>
+          <p className="mt-1">The {done.left.way === 'captain' ? 'captain' : 'household'} got a new code for these. Ask for it at the next handover, or mark them on the delivery list.</p>
         </Notice>
       )}
       <div className="flex flex-wrap items-center gap-4">

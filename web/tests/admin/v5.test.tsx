@@ -47,6 +47,18 @@ describe('seasons', () => {
     within(easter).getByText(/4 wishes waiting for it to open/)
   })
 
+  test('a season names its products, and its dialog lists them first', async () => {
+    const withApples = d.seasons.map((x) => (x.id === 2 ? { ...x, productIds: [d.products[1].id] } : x))
+    const { user } = renderApp('/admin/seasons', admin, { ...common, 'GET /admin/seasons': withApples })
+    const easter = (await screen.findByRole('button', { name: 'Easter feast' })).closest('li')!
+    await within(easter).findByText(new RegExp(`^${d.products[1].name} · 4 wishes waiting`))
+    within((await screen.findByRole('button', { name: 'New Year feast' })).closest('li')!).getByText('No products yet')
+    await user.click(within(easter).getByRole('button', { name: 'Easter feast' }))
+    const boxes = within(await screen.findByRole('dialog')).getAllByRole('checkbox')
+    expect((boxes[0] as HTMLInputElement).checked).toBe(true)
+    expect(boxes[0].closest('label')!.textContent).toContain(d.products[1].name)
+  })
+
   test('a new season around Easter is sent with its offsets and products', async () => {
     const { user, calls } = renderApp('/admin/seasons', admin, { ...common, 'GET /admin/seasons': d.seasons, 'POST /admin/seasons': d.seasons })
     await user.click(await screen.findByRole('button', { name: 'New season' }))
@@ -137,6 +149,23 @@ describe('payments', () => {
   })
 })
 
+test('a captain-drop dispute decided for the supplier can still be decided for the household (R-9)', async () => {
+  const succeeded = d.payments.find((x) => x.state === 'succeeded')!
+  const page: PaymentsPage = { ...d.paymentsPage, rows: [{ ...succeeded, canDispute: false, disputeId: 3, disputeCaptain: true }] }
+  const { user, calls } = renderApp('/admin/payments', admin, { ...common, 'GET /admin/payments': page, 'POST /admin/payments/disputes/3/decide': page })
+  await screen.findByText(/captain drop: decided for the supplier/)
+  expect(screen.queryByRole('button', { name: 'Decide for the supplier (test)' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Decide for the household (test)' }))
+  await waitFor(() => expect(calls.find((x) => x.path === '/admin/payments/disputes/3/decide')?.body).toEqual({ forSupplier: false }))
+})
+
+test('the overview shows what Ertad paid for captains and the free captain Plus', async () => {
+  renderApp('/admin', admin, { ...common, 'GET /admin/overview': { ...d.overview, revenue: { ...d.overview.revenue, captainRefunds: -7.2, captainPlus: -5 }, ertadOwes: 3.1 } })
+  await screen.findByText('Paid by Ertad for captain misses and disputes')
+  screen.getByText('Free Plus for captains')
+  screen.getByText(/^Owed by Ertad: 3.10.₾$/)
+})
+
 // ---- A-1, P-21: Overview after fees ----
 
 test('the overview leads with revenue after provider fees and says it is a guess', async () => {
@@ -146,6 +175,10 @@ test('the overview leads with revenue after provider fees and says it is a guess
   expect(screen.getAllByText(/^338.35.₾$/)[0].className).toContain('text-[40px]')
   screen.getByText(d.overview.providerFees!.how, { exact: false })
   screen.getByText('Early payout fees')
+  // P-21: per order and per category, as the server sends them.
+  screen.getByText(/^0.42.₾$/)
+  const row = within(screen.getByRole('region', { name: 'Revenue after provider fees per category' })).getByRole('row', { name: /Fresh fruit and vegetables/ })
+  expect(row.textContent).toMatch(/120.60.₾.*180.40.₾.*40.20.₾.*120$/)
 })
 
 // ---- A-7: Settings with every version 5 key and its range ----
@@ -167,4 +200,48 @@ test('a household shows its kind, payer and linked accounts', async () => {
   await screen.findByText('Business')
   screen.getByText('Itself')
   screen.getByText('2 linked accounts')
+})
+
+// ---- P-16: the catalogue names where the counting shop price comes from ----
+
+test('the catalogue names the source of the shop price, also when it is the households\' receipts', async () => {
+  const fromReceipts = { price: 1.5, source: "Households' receipts, 4 households", seenOn: '2026-12-08' }
+  const products = d.products.map((x, i) => (i === 0 ? { ...x, shopPrice: fromReceipts } : x))
+  const own = { id: 7, price: 1.5, source: 'Demo price check', seenOn: '2026-11-30', canRemove: false }
+  const { user } = renderApp('/admin/catalogue', admin, { ...common, 'GET /admin/products': products, [`GET /admin/products/${products[0].id}/shop-prices`]: [own] })
+  await screen.findByText(/Households' receipts, 4 households/)
+  screen.getByText(/Demo price check/) // another row: the admin's own entry
+  await user.click(screen.getByRole('button', { name: `Shop price of ${products[0].name}` }))
+  const dialog = await screen.findByRole('dialog')
+  within(dialog).getByText(/^Counts now:/)
+  within(dialog).getByText(/Households' receipts, 4 households, 8 Dec 2026/)
+})
+
+test('v5.2: a household that was captain shows the server’s captain sentence with the claims that hold a new start back', async () => {
+  const text = 'Captain of 14 Vine Street until Wed 23 Dec: ended by rule, 2 captain drops missed twice. Captain claims in 90 days: 2; can start again on Tue 23 Mar.'
+  renderApp('/admin/households/26', admin, { ...common, 'GET /admin/households/26': { ...d.household, name: 'Eka’s home', kind: 'home', captainText: text } })
+  await screen.findByText(text)
+})
+
+test('v5.2: a disputed captain drop is one case, decided for the captain or the supplier with no quantity field', async () => {
+  const base = d.cases[0]
+  const drop = {
+    ...base,
+    id: 61,
+    title: 'Disputed captain drop: Milk, Yoghurt',
+    problem: { ...base.problem!, product: 'Milk, Yoghurt', household: 'The building’s captain (4 flats)', supplierName: 'White Cow Dairy', quantity: 12, refundIfAll: 34.08, part: null, captainDrop: true, unit: null },
+  }
+  const { user, calls } = renderApp('/admin/cases', admin, { ...common, 'GET /admin/cases': [drop], 'POST /admin/cases/problems/61/decide': [] })
+  await screen.findByText('Disputed captain drop: Milk, Yoghurt')
+  screen.getByText(/34.08.₾ of the supplier's payout goes to Ertad/)
+  expect(screen.queryByText(/Quantity 12/)).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Decide' }))
+  const dialog = within(await screen.findByRole('dialog'))
+  await user.click(dialog.getByLabelText(/^For the captain/))
+  expect(dialog.queryByLabelText('Quantity to refund')).toBeNull()
+  await user.type(dialog.getByLabelText('Reason'), 'The neighbours saw her at home.')
+  await user.click(dialog.getByRole('button', { name: 'Decide for the captain' }))
+  await waitFor(() => expect(calls.find((x) => x.method === 'POST')?.body).toEqual({ quantity: 12, reason: 'The neighbours saw her at home.' }))
+  // the decided case leaves the list with its Decide button: focus goes to the page, not to its top
+  await waitFor(() => expect(document.activeElement?.id).toBe('main'))
 })

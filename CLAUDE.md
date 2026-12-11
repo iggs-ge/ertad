@@ -12,7 +12,7 @@ People say what they want to buy. Ertad adds the wishes of many households toget
 
 ## Commands (Git Bash)
 ```bash
-source ~/ge-deal-tools/env.sh                 # portable .NET 10 SDK
+# needs a .NET 10 SDK and the PostgreSQL 17 bin folder on PATH, installed by any means (team PC: see CLAUDE.local.md, not in git)
 dotnet build Ertad.sln && dotnet test Ertad.sln   # PostgreSQL on 127.0.0.1:5434, own test databases
 cd web && npm run lint && npm test && npm run build
 ```
@@ -20,7 +20,7 @@ Run the app (the user does this): `powershell -ExecutionPolicy Bypass -File scri
 
 Agents: running the scripts with `-ExecutionPolicy Bypass` was denied on 2026-12-05. Do not try it again and do not change the policy. Check first whether http://127.0.0.1:5090/api/health answers. If not, start the built app as a background task, and the same way with `reset-demo` behind it for fresh demo data (stop the app first):
 ```bash
-source ~/ge-deal-tools/env.sh && cd src/Ertad.Api/bin/Release/net10.0 && dotnet Ertad.Api.dll
+cd src/Ertad.Api/bin/Release/net10.0 && dotnet Ertad.Api.dll   # with a .NET 10 SDK on PATH
 ```
 Say in the report that the scripts themselves were not run.
 

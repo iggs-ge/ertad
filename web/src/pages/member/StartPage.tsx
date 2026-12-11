@@ -53,6 +53,12 @@ export default function StartPage() {
                 </Link>
               </p>
               {firstDelivery && <p className="text-muted">{firstDelivery}</p>}
+              <p>
+                Living abroad?{' '}
+                <Link to="/send-home" className={linkClass}>
+                  Pay for your family’s shopping at home
+                </Link>
+              </p>
             </div>
             {groups.length > 0 && (
               <Section title="Neighbours are buying now" hint="Each lit window is one household that has joined.">

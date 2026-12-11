@@ -29,10 +29,10 @@ const proForecast: Forecast = {
       areaName: 'Green Hill',
       place: null,
       weeks: [
-        { week: '2026-12-21', low: 40, high: 55, subscriptions: 9, text: '40–55 kg, from 9 subscriptions' },
-        { week: '2026-12-28', low: 35, high: 50, subscriptions: 8, text: '35–50 kg, from 8 subscriptions' },
-        { week: '2027-01-04', low: 30, high: 52, subscriptions: 8, text: '30–52 kg, from 8 subscriptions' },
-        { week: '2027-01-11', low: null, high: null, subscriptions: 2, text: 'Too few households to show' },
+        { week: '2026-12-21', low: 40, high: 55, subscriptions: 9, inGroup: false, text: '40–55 kg, from 9 subscriptions' },
+        { week: '2026-12-28', low: 35, high: 50, subscriptions: 8, inGroup: false, text: '35–50 kg, from 8 subscriptions' },
+        { week: '2027-01-04', low: 30, high: 52, subscriptions: 8, inGroup: false, text: '30–52 kg, from 8 subscriptions' },
+        { week: '2027-01-11', low: null, high: null, subscriptions: 2, inGroup: false, text: 'Too few households to show' },
       ],
     },
   ],
@@ -41,8 +41,10 @@ const freeForecast: Forecast = {
   pro: false,
   upsell: 'Pro shows 4 weeks with a range',
   note: proForecast.note,
-  rows: [{ ...proForecast.rows[0], weeks: [{ week: '2026-12-21', low: null, high: 55, subscriptions: 9, text: 'up to 55 kg next week' }] }],
+  rows: [{ ...proForecast.rows[0], weeks: [{ week: '2026-12-21', low: null, high: 55, subscriptions: 9, inGroup: false, text: 'up to 55 kg next week' }] }],
 }
+
+const fewHouseholds = (week: string) => ({ week, low: null, high: null, subscriptions: 1, inGroup: false, text: 'A few households' })
 
 describe('/supplier/forecast', () => {
   test('Pro shows each of the 4 weeks as a range with its sentence', async () => {
@@ -52,6 +54,15 @@ describe('/supplier/forecast', () => {
     within(weeks).getByText('40–55 kg, from 9 subscriptions')
     within(weeks).getByText('Too few households to show')
     expect(screen.queryByText('Pro shows 4 weeks with a range')).toBeNull()
+  })
+
+  test('a row with no number in any week ("A few households") draws no bars and no made-up scale', async () => {
+    const rows = [{ ...proForecast.rows[0], weeks: ['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11'].map(fewHouseholds) }]
+    renderApp('/supplier/forecast', kartli, { 'GET /supplier/forecast': { ...proForecast, rows } })
+    const weeks = await screen.findByRole('list', { name: 'Weeks ahead, in kg' })
+    expect(within(weeks).getAllByText('A few households')).toHaveLength(4)
+    expect(screen.queryByText('1 kg')).toBeNull()
+    expect(weeks.querySelectorAll('.bg-well')).toHaveLength(0)
   })
 
   test('Free shows one number for next week and the way to Pro', async () => {
@@ -127,15 +138,49 @@ describe('captain drop', () => {
     within(stop).getByText('Eka Beridze')
     within(stop).getByText(/^Flat 5:/)
     within(stop).getByText(/^Flat 9:/)
+    within(stop).getByText('To the captain’s door', { exact: false })
+    expect(stop.textContent).not.toMatch(/my building/)
+  })
+
+  test('a second "Nobody at home" at the captain says the neighbours are refunded by Ertad, not "no refund"', async () => {
+    const drops = { ...d.drops, drops: d.drops.drops.map((x) => (x.dropId === 605 ? { ...x, orders: x.orders.map((o) => ({ ...o, state: 'nobodyHome' as const, secondTry: true })) } : x)) }
+    const { user } = renderApp('/supplier/deliveries', kartli, { 'GET /supplier/drops': drops })
+    const stop = (await screen.findByText('Captain: 14 Vine Street, 3 households, 14 kg')).closest('li')!
+    await user.click(within(stop).getAllByRole('button', { name: 'Nobody at home' })[0])
+    const dialog = within(await screen.findByRole('dialog'))
+    dialog.getByText(/neighbours get their money back from Ertad/)
+    expect(dialog.queryByText(/no refund/)).toBeNull()
+  })
+
+  test('"Nobody at home" stands once for the captain drop and counts for every flat; "without code" per flat names the flat', async () => {
+    const { user, calls } = renderApp('/supplier/deliveries', kartli, {
+      'GET /supplier/drops': d.drops,
+      'POST /supplier/deliveries/150/nobody-home': {},
+    })
+    const stop = (await screen.findByText('Captain: 14 Vine Street, 3 households, 14 kg')).closest('li')!
+    expect(within(stop).getAllByRole('button', { name: 'Nobody at home' })).toHaveLength(1)
+    await user.click(within(stop).getAllByRole('button', { name: 'Handed over without code' })[0])
+    const without = within(await screen.findByRole('dialog'))
+    without.getByText(/flat 5/)
+    without.getByText(/The captain is told, and the flat is asked to confirm/)
+    await user.click(without.getByRole('button', { name: 'Back' }))
+    await user.click(within(stop).getByRole('button', { name: 'Nobody at home' }))
+    const nobody = within(await screen.findByRole('dialog'))
+    nobody.getByText(/all 3 flats/)
+    nobody.getByText(/This counts for every flat of the drop/)
+    await user.click(nobody.getByRole('button', { name: 'Nobody was at home' }))
+    await waitFor(() => expect(calls.some((x) => x.method === 'POST' && x.path === '/supplier/deliveries/150/nobody-home')).toBe(true))
   })
 
   test('the handover ticks per flat and the large print groups by flat', async () => {
     const { user, calls } = renderApp('/supplier/handover?code=731552', kartli, {
       'GET /supplier/codes/731552': d.captainHit,
-      'POST /supplier/drops/605/handover': { text: 'You confirmed 3 orders for the captain.', left: null },
+      'POST /supplier/drops/605/handover': { text: 'You confirmed 3 orders for the captain.', left: { ...d.captainHit, dropId: 606, orders: [d.captainHit.orders[1]] } },
     })
     await user.click(await screen.findByRole('button', { name: 'Find the delivery' }))
     await screen.findByText('Captain: Eka Beridze')
+    // each flat is a group, so a screen reader hears the flat with its amount fields too
+    within(screen.getByRole('group', { name: 'Flat 5' })).getByLabelText('Flat 5: Onions, 2 kg')
     const five = screen.getByLabelText('Flat 5: Apples, 4 kg') as HTMLInputElement
     expect(five.checked).toBe(false)
     await user.click(five)
@@ -143,11 +188,86 @@ describe('captain drop', () => {
     await user.click(screen.getByRole('button', { name: 'Show the captain' }))
     const list = screen.getByRole('list', { name: 'You confirm' })
     expect(within(list).getAllByRole('listitem').map((x) => x.textContent!.replace(/\s/g, ' '))).toEqual(['Flat 5Apples 4 kg', 'Flat 7Apples 6 kg'])
-    screen.getByText(/Not in this handover: Onions/)
+    // two flats can both have apples, so what is left names its flat
+    screen.getByText(/Not in this handover: Flat 5: onions 2 kg\./)
     await user.click(screen.getByRole('button', { name: 'Confirm the handover' }))
     await screen.findByText('You confirmed 3 orders for the captain.')
+    screen.getByText(/^Flat 5: onions 2 kg: Sat 19 Dec, to the captain’s door/)
+    screen.getByText(/^The captain got a new code for these\./)
+    // the handover screen is gone: focus lands on the result, not on the page top
+    expect(document.activeElement?.textContent).toMatch(/^Handed over/)
     expect(calls.find((x) => x.path === '/supplier/drops/605/handover')?.body).toEqual({ code: '731552', items: [{ orderId: 150, delivered: 4 }, { orderId: 151, delivered: 6 }] })
   })
+})
+
+test('v5.2: a captain drop lists flat 5 before flat 12 and names each flat once', async () => {
+  const hit = { ...d.captainHit, orders: [{ ...d.captainHit.orders[2], orderId: 160, flat: 'flat 12' }, ...d.captainHit.orders] }
+  const { user } = renderApp('/supplier/handover?code=731552', kartli, { 'GET /supplier/codes/731552': hit })
+  await user.click(await screen.findByRole('button', { name: 'Find the delivery' }))
+  await screen.findByText('Captain: Eka Beridze')
+  const heads = screen.getAllByText(/^Flat \d+$/).map((x) => x.textContent)
+  expect(heads).toEqual(['Flat 5', 'Flat 7', 'Flat 12'])
+  // The box keeps the flat for a screen reader, but on screen the flat stands once, above its rows.
+  const box = screen.getByLabelText('Flat 12: Apples, 6 kg').closest('label')!
+  const shown = [...box.querySelectorAll('*')].filter((x) => x.classList.contains('sr-only')).map((x) => x.textContent)
+  expect(shown).toEqual(['Flat 12: '])
+})
+
+test('the captain’s "I was at home" is one problem for its flats, and accepting says the money goes to Ertad, not to a household', async () => {
+  const row = {
+    ...d.problems[0],
+    id: 77,
+    kind: 'wasAtHome' as const,
+    household: 'The building’s captain',
+    refundIfAccepted: 17.04,
+    canOfferPart: false,
+    captainDrop: {
+      day: '2026-12-13',
+      flats: [3, 5, 12].map((n, i) => ({ orderId: 270 + i, flat: i === 0 ? `flat ${n}` : String(n), product: 'Milk', amount: 2, unit: 'l' as const, toErtad: 5.68 })),
+      acceptText: 'Your neighbours were refunded by Ertad already. If you accept, 17.04 of your payout goes to Ertad; nobody gets money back.',
+    },
+  }
+  const { user, calls } = renderApp('/supplier/problems', kartli, {
+    'GET /supplier/problems': { ...d.problemsPage, rows: [row] },
+    'POST /supplier/problems/77/answer': { ...row, state: 'accepted', canAnswer: false },
+  })
+  const flats = await screen.findByRole('list', { name: 'Flats of this drop' })
+  expect(within(flats).getAllByRole('listitem')).toHaveLength(3)
+  within(flats).getByText('Flat 5')
+  within(flats).getByText('flat 3')
+  within(flats).getAllByText(/5.68.₾ to Ertad/)
+  screen.getByText(/^Captain drop of .*13 Dec: “I was at home”$/)
+  expect(document.body.textContent).not.toMatch(/The household gets/)
+  screen.getByText(/17.04.₾ if you accept/)
+  await user.click(screen.getByRole('button', { name: 'Accept' }))
+  const dialog = within(await screen.findByRole('dialog'))
+  dialog.getByText(/nobody gets money back/)
+  expect(dialog.queryByText(/The household gets/)).toBeNull()
+  await user.click(dialog.getByRole('button', { name: /to Ertad/ }))
+  await waitFor(() => expect(calls.some((x) => x.method === 'POST' && x.path === '/supplier/problems/77/answer')).toBe(true))
+})
+
+const dropFlat = (orderId: number, flat: string, product: string, amount: number, unit: 'l' | 'kg') => ({ orderId, flat, product, amount, unit, toErtad: 4 })
+
+test('v5.2: the captain’s "I was at home" names a flat with two orders once', async () => {
+  const row = {
+    ...d.problems[0],
+    id: 78,
+    kind: 'wasAtHome' as const,
+    household: 'The building’s captain (2 flats)',
+    captainDrop: {
+      day: '2026-12-22',
+      flats: [dropFlat(1, '5', 'Milk', 2, 'l'), dropFlat(2, '5', 'Yoghurt', 1, 'kg'), dropFlat(3, '12', 'Milk', 2, 'l')],
+      acceptText: 'You agree the captain was at home.',
+    },
+  }
+  renderApp('/supplier/problems', kartli, { 'GET /supplier/problems': { ...d.problemsPage, rows: [row] } })
+  const flats = await screen.findByRole('list', { name: 'Flats of this drop' })
+  const items = within(flats).getAllByRole('listitem')
+  expect(items.map((x) => x.firstElementChild!.textContent)).toEqual(['Flat 5', 'Flat 12'])
+  within(items[0]).getByText('Milk, 2 l')
+  within(items[0]).getByText('Yoghurt, 1 kg')
+  expect(within(flats).getAllByText(/^Flat 5/)).toHaveLength(1)
 })
 
 // ---- M-12, M-14: who pays ----
@@ -195,6 +315,27 @@ describe('early payout', () => {
     renderApp('/supplier/money', kartli, { ...common, 'GET /supplier/money': money })
     await screen.findByText(cover)
   })
+
+  test('an order paid early is marked until it settles, and a refund after it is explained while on', async () => {
+    const text = 'Sat 19 Dec, 20:00: 4.67 ₾ paid early. 1.08 ₾ less the fee at the normal time.'
+    const day = d.money.coming[0]
+    const early = { amount: 4.67, fee: 0.09, rest: null, settledAt: null, text }
+    const money: SupplierMoney = { ...d.money, early: { ...d.money.early!, on: true }, coming: [{ ...day, orders: [{ ...day.orders[0], early }] }] }
+    renderApp('/supplier/money', kartli, { ...common, 'GET /supplier/money': money })
+    const coming = (await screen.findByRole('heading', { name: 'Coming payouts' })).closest('section')!
+    within(coming).getByText(text)
+    within(coming).getByText('Paid early')
+    screen.getByText(/A refund after an early payout reaches the household in full at once/)
+  })
+
+  test('a settled early order is no longer marked "Paid early"', async () => {
+    const paid = d.money.paidDays![0]
+    const early = { amount: 3.34, fee: 0.06, rest: 0.78, settledAt: '2026-12-14T16:00:00Z', text: 'Paid early 3.34 ₾; 0.78 ₾ on Mon 14 Dec (fee 0.06 ₾).' }
+    const money: SupplierMoney = { ...d.money, paidDays: [{ ...paid, orders: [{ ...paid.orders[0], early }] }] }
+    renderApp('/supplier/money', kartli, { ...common, 'GET /supplier/money': money })
+    await screen.findByText(early.text)
+    expect(screen.queryByText('Paid early')).toBeNull()
+  })
 })
 
 // ---- S-6, G-14: Money ----
@@ -214,6 +355,24 @@ describe('Money', () => {
     const table = screen.getByRole('region', { name: 'Every order of these days' })
     within(table).getByRole('columnheader', { name: 'Card disputes' })
     within(table).getByText(/^2.50.₾$/)
+  })
+
+  test('a paid-out day is what that night sent: its early lines and what it covered are said under it', async () => {
+    const paid = d.money.paidDays![0]
+    const money: SupplierMoney = { ...d.money, paidDays: [{ ...paid, total: 56.84, early: 53.27, covered: 0 }, { ...paid, day: '2026-12-11', total: 0, early: 0, covered: 2.1 }], paidOutTotal: 56.84 }
+    renderApp('/supplier/money', kartli, { ...common, 'GET /supplier/money': money })
+    const section = (await screen.findByRole('heading', { name: 'Paid out' })).closest('section')!
+    within(section).getByText(/^56.84.₾$/, { selector: 'summary span' })
+    within(section).getByText(/Of it 53.27.₾ paid early/)
+    within(section).getByText(/Before it was sent, 2.10.₾ covered what you owed/)
+  })
+
+  test('"What you owe" states what is still owed once part of it is covered', async () => {
+    const owed = [{ at: '2026-12-10T16:00:00Z', kind: 'earlySettle' as const, amount: 16.93, covered: 2.1, text: 'Early payout settled, Milk, Wed 9 Dec: −16.93' }]
+    renderApp('/supplier/money', kartli, { ...common, 'GET /supplier/money': { ...d.money, owed } })
+    const section = (await screen.findByRole('heading', { name: 'What you owe' })).closest('section')!
+    within(section).getByText(/^14.83.₾ still owed$/)
+    within(section).getByText(/16.93.₾, covered so far 2.10.₾/)
   })
 
   test('an early settlement owed shows "Pay now" once it stops bidding', async () => {

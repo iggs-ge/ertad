@@ -5,10 +5,11 @@ import { ApiError } from '../../api/client'
 import { useHousehold, useJoinGroup, useSaveCard, useSaveDelivery } from '../../api/member'
 import type { GroupPage, Saved } from '../../api/types'
 import { useMe } from '../../layouts/AppShell'
-import { amount, day, money } from '../../lib/format'
+import { amount, day, money, unitName } from '../../lib/format'
 import { AmountField, fieldError } from '../forms'
 import { ActionError, Actions, Button, ButtonLink, Dialog, linkClass, Loaded, Notice } from '../ui'
-import { AutoOfferField, BINDING, DeliveryAsk, deliveryChoice, deliveryReady, noDelivery, useMissing, type DeliveryDraft, type Limits } from './autoBuy'
+import { AddressNeeded, isAddressNeeded } from './AddressNeeded'
+import { AutoOfferField, binding, DeliveryAsk, deliveryChoice, deliveryReady, noDelivery, useMissing, type DeliveryDraft, type Limits } from './autoBuy'
 import { LimitFields } from './parts'
 import { wantProduct } from './wantLink'
 
@@ -41,10 +42,10 @@ export function JoinDialog({ code, name, onJoined, onClose }: { code: string; na
 
 /** What it costs, at the moment of joining: on a phone the dialog covers the price of the page. */
 function priceText({ price, product: { unit }, shopPrice }: GroupPage) {
-  if (price.kind === 'none') return `No price yet.${price.lastRound ? ` ${price.lastRound}.` : ''}${shopPrice ? ` Shop price ${money(shopPrice.price)} per ${unit}.` : ''}`
-  if (price.kind === 'final') return `Final price ${money(price.price)} per ${unit}, everything included.`
+  if (price.kind === 'none') return `No price yet.${price.lastRound ? ` ${price.lastRound}.` : ''}${shopPrice ? ` Shop price ${money(shopPrice.price)} per ${unitName(1, unit)}.` : ''}`
+  if (price.kind === 'final') return `Final price ${money(price.price)} per ${unitName(1, unit)}, everything included.`
   if (price.price === null) return `Live auction, waiting for the first bid. ${price.ceilingText}.`
-  return `Live price ${money(price.price)} per ${unit}, everything included. It can still fall.`
+  return `Live price ${money(price.price)} per ${unitName(1, unit)}, everything included. It can still fall.`
 }
 
 function JoinForm({ group, kept, onJoined, onClose }: { group: GroupPage; kept: Kept | null; onJoined: (saved: Saved) => void; onClose: () => void }) {
@@ -59,9 +60,12 @@ function JoinForm({ group, kept, onJoined, onClose }: { group: GroupPage; kept: 
   const [delivery, setDelivery] = useState<DeliveryDraft>(kept?.delivery ?? noDelivery)
   // M-5.7: a tick while the household prefers the door without address or phone asks for them here, as "Check your list" does (M-3.9); they are saved first.
   // Without a tick the first join stays one tap: it binds nothing, and /pay asks in place (M-6.6).
-  const asking = Boolean(useMe().household?.askDelivery) && limits.autoBuy
+  const me = useMe().household
+  const asking = Boolean(me?.askDelivery) && limits.autoBuy
   const elsewhere = join.error instanceof ApiError && join.error.code === 'inOtherGroup' ? join.error.problem?.wish : null
   const error = join.error ?? saveDelivery.error
+  // S-9: a service groups by building or street; without the address fields the server refuses and the form asks for them in place.
+  const addressNeeded = isAddressNeeded(join.error)
 
   function send(move: boolean) {
     if (value === null || (limits.autoBuy && limits.maxPrice === null) || (asking && !deliveryReady(delivery, missing))) return
@@ -115,12 +119,12 @@ function JoinForm({ group, kept, onJoined, onClose }: { group: GroupPage; kept: 
       {group.auto ? (
         <div className="space-y-2">
           <AutoOfferField offer={group.auto} unit={product.unit} limits={limits} onChange={setLimits} error={fieldError(join.error, 'maxPrice')} />
-          <p className="text-[15px]">{BINDING}</p>
+          <p className="text-[15px]">{binding(me?.hasPayer, me?.kind === 'business')}</p>
         </div>
       ) : (
         <LimitFields unit={product.unit} shopPrice={group.shopPrice} {...limits} onChange={setLimits} cardReturn={`/g/${group.code}`} error={fieldError(join.error, 'maxPrice')} />
       )}
-      {group.auto && limits.autoBuy && card === null && (
+      {group.auto && limits.autoBuy && card === null && !me?.hasPayer && (
         <Notice
           actions={
             <Button icon="money" busy={saveCard.isPending} onClick={toCard}>
@@ -133,10 +137,14 @@ function JoinForm({ group, kept, onJoined, onClose }: { group: GroupPage; kept: 
         </Notice>
       )}
       {asking && <DeliveryAsk value={delivery} onChange={setDelivery} error={(field) => fieldError(saveDelivery.error, field)} />}
-      <p className="text-[15px] text-muted">Joining does not bind you. {group.deliveryText}</p>
-      <Actions error={error}>
+      {/* A business that buys automatically is bound once its amount counted and is held (P-10), so it is not told that joining does not bind it. */}
+      <p className="text-[15px] text-muted">{me?.kind === 'business' ? group.deliveryText : `Joining does not bind you. ${group.deliveryText}`}</p>
+      {/* M-14, P-10: a business amount that counts for the price binds once the auction ends; the form says so before the join. */}
+      {group.joinText && <p className="text-[15px]">{typedJoinText(group.joinText, value === null || group.mine !== null ? null : amount(value, product.unit))}</p>}
+      {addressNeeded && <AddressNeeded error={join.error} busy={join.isPending} onSaved={() => send(false)} />}
+      <Actions error={addressNeeded ? null : error}>
         {group.canJoin ? (
-          <Button type="submit" kind="primary" busy={join.isPending || saveDelivery.isPending}>
+          <Button type="submit" kind={addressNeeded ? 'secondary' : 'primary'} busy={join.isPending || saveDelivery.isPending}>
             {value === null ? 'Join' : `Join for ${amount(value, product.unit)}`}
           </Button>
         ) : (
@@ -159,3 +167,8 @@ function JoinForm({ group, kept, onJoined, onClose }: { group: GroupPage; kept: 
     </form>
   )
 }
+
+/** M-14: before its first join the server's `joinText` names the amount the form starts with; while the business types another, its first clause names the typed one.
+ * Once it is in the group the sentence names its amount already there, and the form adds to it, so the text stays. */
+const typedJoinText = (text: string, typed: string | null) =>
+  typed === null ? text : text.replace(/^Your .+? counts for the price/, `Your ${typed} counts for the price`)

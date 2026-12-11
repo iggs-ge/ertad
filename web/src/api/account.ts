@@ -146,6 +146,13 @@ export const useRecover = () => useSignedUp<{ email: string; code: string; passw
 /** A new recovery code (member in Household, supplier on Profile); the old one stops working. The code is in the answer only. */
 export const useNewRecoveryCode = (side: 'member' | 'supplier' | 'payer') => useAction((_: void, k) => api.post<{ code: string }>('/account/recovery-code', {}, k), { side })
 
+/** A payer's first recovery code, made from a reminder on any payer page: kept in memory, where the shell shows it once (RecoveryDueNotice). */
+export function useFirstPayerRecoveryCode() {
+  const client = useQueryClient()
+  const make = useNewRecoveryCode('payer')
+  return [make, () => make.mutate(undefined, { onSuccess: (x) => client.setQueryData(freshCode, x.code) })] as const
+}
+
 /** The answer is always the same sentence, also for an unknown email (M-1). */
 export const useForgotPassword = () => useAction((email: string, k) => api.post<{ text: string }>('/account/forgot', { email }, k), { side: 'public', saves: () => false })
 

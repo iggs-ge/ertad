@@ -11,8 +11,8 @@
   },
   "deliveries": [
     {
-      "orderId": 243,
-      "dropId": 238,
+      "orderId": 288,
+      "dropId": 266,
       "amount": 2.000,
       "way": "pickup",
       "household": "The Lomidze family",
@@ -30,12 +30,20 @@
         "handover": false,
         "withoutCode": false,
         "nobodyHome": false,
-        "ready": false
-      }
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": null,
+      "worker": null,
+      "workerUntil": null
     },
     {
-      "orderId": 244,
-      "dropId": 247,
+      "orderId": 289,
+      "dropId": 278,
       "amount": 2.000,
       "way": "pickup",
       "household": "Giorgi's home",
@@ -53,12 +61,20 @@
         "handover": false,
         "withoutCode": false,
         "nobodyHome": false,
-        "ready": false
-      }
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": null,
+      "worker": null,
+      "workerUntil": null
     },
     {
-      "orderId": 245,
-      "dropId": 248,
+      "orderId": 290,
+      "dropId": 279,
       "amount": 2.000,
       "way": "pickup",
       "household": "Tamar's home",
@@ -76,16 +92,24 @@
         "handover": false,
         "withoutCode": false,
         "nobodyHome": false,
-        "ready": false
-      }
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": null,
+      "worker": null,
+      "workerUntil": null
     },
     {
-      "orderId": 246,
-      "dropId": 241,
+      "orderId": 291,
+      "dropId": 269,
       "amount": 2.000,
       "way": "door",
       "household": "David's home",
-      "address": "23 Hill Road, Green Hill (made up)",
+      "address": "23 Hill Road",
       "phone": "555 100 200",
       "addressFrom": null,
       "state": "confirmed",
@@ -99,12 +123,20 @@
         "handover": false,
         "withoutCode": false,
         "nobodyHome": false,
-        "ready": false
-      }
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": null,
+      "worker": null,
+      "workerUntil": null
     },
     {
-      "orderId": 247,
-      "dropId": 242,
+      "orderId": 292,
+      "dropId": 270,
       "amount": 2.000,
       "way": "pickup",
       "household": "Mariam's home",
@@ -122,8 +154,16 @@
         "handover": false,
         "withoutCode": false,
         "nobodyHome": false,
-        "ready": false
-      }
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": null,
+      "worker": null,
+      "workerUntil": null
     }
   ],
   "can": {
@@ -135,8 +175,8 @@
   "passedOn": null,
   "waitingForPayout": false,
   "offerText": null,
-  "id": 56,
-  "groupId": 103,
+  "id": 58,
+  "groupId": 105,
   "product": {
     "id": 15,
     "name": "Apples",

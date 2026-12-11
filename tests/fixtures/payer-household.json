@@ -1,0 +1,146 @@
+{
+  "id": 31,
+  "name": "Tamar",
+  "areaName": "Green Hill",
+  "limit": 200.00,
+  "used": 9.84,
+  "room": 190.16,
+  "text": "190.16 ₾ left of 200.00 ₾ in the last 30 days",
+  "wishes": [
+    {
+      "id": 343,
+      "state": "yes",
+      "status": {
+        "tone": "good",
+        "text": "We said yes for Tamar at 2.84 ₾ (Tamar's highest 3.40 ₾). 5.68 ₾ is held on your card, not taken. Tamar can change to no until today, Fri 18 Dec, 20:00; the hold is then let go."
+      },
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 2.000,
+      "maxPrice": 3.40,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2027-02-10T06:40:00Z",
+      "subscription": null,
+      "group": {
+        "code": "pbfpvc53e4",
+        "state": "answering",
+        "day": "2026-12-23",
+        "closesAt": "2026-12-17T16:00:00Z",
+        "endsAt": "2026-12-17T16:00:00Z",
+        "price": {
+          "kind": "final",
+          "price": 2.84
+        }
+      },
+      "orderId": 304,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": "You pay",
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
+    },
+    {
+      "id": 375,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "Tamar is not bound yet. When the auction ends on Thu 24 Dec, 20:00 or a little later, we hold the price on your saved card if it is at or below 4.00 ₾. Tamar then has 24 hours to change it. Otherwise we ask Tamar."
+      },
+      "product": {
+        "id": 11,
+        "name": "Tomatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 40.000,
+        "accept": "Ripe and firm, any red kind",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 2.000,
+      "maxPrice": 4.00,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2027-02-15T08:30:00Z",
+      "subscription": null,
+      "group": {
+        "code": "b4d2pngsdw",
+        "state": "open",
+        "day": "2026-12-30",
+        "closesAt": "2026-12-24T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-22T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+          "lastRound": "Last price: 3.57 ₾ per kg (Thu 3 Dec)"
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": true,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": "Added by you",
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
+    }
+  ],
+  "subscriptions": [],
+  "savedThisMonth": 0.74,
+  "ended": null
+}

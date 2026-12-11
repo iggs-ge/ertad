@@ -18,7 +18,7 @@
       "text": "49.00 per 30 days. No limits, and a rate 1 point lower on every new bid."
     }
   ],
-  "payoutText": "Paid at the first 20:00 after the 48-hour report time ends. That is 2 days after the household's code, 4 days after a handover without code, 3 days after the last collect day when the goods were not collected; a day later when the report time ends after 20:00. An order with an open problem is paid at the first 20:00 after the problem ends. Until then the money of an order waits in its held account at the payment provider, not with Ertad. All orders due that day come in one payout, each with its own line. All payments go through the test provider in this version.",
+  "payoutText": "Paid at the first 20:00 after the 48-hour report time ends. That is 2 days after the household's code (on a captain drop, after the neighbour's hand-on), 4 days after a handover without code, 3 days after the last collect day when the goods were not collected; a day later when the report time ends after 20:00. An order with an open problem is paid at the first 20:00 after the problem ends. Until then the money of an order waits in its held account at the payment provider, not with Ertad. All orders due that day come in one payout, each with its own line. All payments go through the test provider in this version.",
   "newSupplierText": "Limit while your record is short: until 3 deliveries of 50.00 or more, or 3 or more deliveries worth 150.00 together, your auctions and open orders in a category can be worth up to its limit together (300.00; Home and electronics 3,000.00).",
   "refundRules": [
     "A household says no, or the group stops, before money is taken: the hold is let go.",
@@ -34,5 +34,7 @@
     "2 missed orders in 90 days suspend your account for 30 days. Missed: declined, not accepted in time, given up (\"I cannot deliver\"), not delivered, or a claim that nothing came that you accepted, left unanswered, or Ertad decided for the household.",
     "3 late orders among your last 10 suspend your account.",
     "An average rating below 3.0 over your last 10 rated orders, with at least 5 ratings, suspends your account."
-  ]
+  ],
+  "earlyText": "You can switch it on in Money once you have 5 done orders, no missed order and no lost dispute in 90 days, no open debt, and the new-supplier limit has ended. Then 80 % of an order's payout is paid at 20:00 on the day of the household's or the captain's code, the rest at the normal payout. Fee: 1.5 % of the order's payout (1 % on Pro), taken from the rest. Goods only, not services, and not an order paid by a new payer from abroad. If a refund is larger than what the order still holds, the household is refunded in full at once and you owe the difference off your next payouts.",
+  "noDirectDeals": "No direct deals with households met through Ertad."
 }

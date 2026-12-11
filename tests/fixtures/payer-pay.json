@@ -1,0 +1,81 @@
+{
+  "items": [
+    {
+      "wishId": 343,
+      "groupCode": "mf6kyz2wyn",
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "amount": 2.000,
+      "price": 2.84,
+      "total": 5.68,
+      "comparison": {
+        "price": 3.40,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08",
+        "percentBelow": 16,
+        "difference": 0.56,
+        "forAmount": 1.12
+      },
+      "maxPrice": 3.40,
+      "aboveBy": null,
+      "supplier": {
+        "id": 4,
+        "name": "White Cow Dairy",
+        "rating": 4.7,
+        "ratings": 82,
+        "isNew": false
+      },
+      "deliveryDay": "2026-12-23",
+      "ways": [
+        "door"
+      ],
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "way": "door",
+      "payUntil": "2026-12-18T16:00:00Z",
+      "answer": "yes",
+      "automatic": true,
+      "status": {
+        "tone": "good",
+        "text": "Yes, because 2.84 ₾ is at or below Tamar's 3.40 ₾. 5.68 ₾ is held."
+      },
+      "canPay": false,
+      "canNo": false,
+      "canLower": false,
+      "canKeepWish": false,
+      "keepWish": true,
+      "result": null,
+      "pending": false,
+      "nextTime": null,
+      "calendar": null,
+      "paidBy": "You pay: 5.68 is held on your card, not taken.",
+      "bound": false,
+      "windows": null,
+      "chosenWindow": null
+    }
+  ],
+  "toPayTotal": 0,
+  "held": 5.68,
+  "terms": [
+    "Your card is only held now, not charged. The payment provider takes the amount on today, Fri 18 Dec, 20:00, when we order; until then Tamar can say no, and the hold is let go. From then until delivery the money waits in the supplier's held account at the payment provider, not with Ertad. After the order it cannot be cancelled.",
+    "Tamar receives the delivery. If nobody is at home twice or it is not collected, the money is not returned.",
+    "If the goods do not come, are missing or bad, Tamar reports it, and the money comes back to the card that paid it, your card for what you pay, by the rules in How it works."
+  ],
+  "checkout": null,
+  "needsAddress": false,
+  "heldText": "Held on your card now, not taken"
+}

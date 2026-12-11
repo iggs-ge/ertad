@@ -54,7 +54,7 @@ function Content({ profile }: { profile: SupplierOwnProfile }) {
                 },
               ]}
             />
-            <Link to={`/suppliers/${profile.public.id}`} className={`mt-3 inline-block ${linkClass}`}>
+            <Link to={`/suppliers/${profile.public.id}`} className={`mt-1 inline-flex min-h-11 items-center ${linkClass}`}>
               See it as households do
             </Link>
           </Section>
@@ -68,7 +68,7 @@ function Content({ profile }: { profile: SupplierOwnProfile }) {
 function Record({ record }: { record: RecordView }) {
   const state = supplierState[record.state]
   return (
-    <Section title="Your record" hint="Counted over the last 90 days." actions={<Tag tone={state.tone}>{state.label}</Tag>}>
+    <Section title="Your record" actions={<Tag tone={state.tone}>{state.label}</Tag>}>
       <div className="space-y-4">
         {record.suspended && (
           <Notice tone="bad" title={`Suspended until ${time(record.suspended.until)}`}>
@@ -87,34 +87,16 @@ function Record({ record }: { record: RecordView }) {
             {record.warning}
           </Notice>
         )}
-        <dl className="grid grid-cols-3 gap-3 tabular-nums">
-          <Count label="Missed orders" value={String(record.missed)} note={record.missedText} />
-          <Count label="Late orders" value={`${record.late} of ${record.lateOf}`} />
-          <Count
-            label="Rating counted"
-            value={record.rating === null ? 'None yet' : record.rating.toFixed(1)}
-            note={record.countedRatings === undefined ? `Your last ${record.ratings} rated orders` : `${record.countedRatings} of your last ${record.ratings} ratings counted`}
-          />
-        </dl>
-        {/* R-6: households it lost disputes to. Never a household's own claim count. */}
-        <p className="text-[15px]">Disputes lost to {record.lostTo === 1 ? '1 household' : `${record.lostTo} households`} in 90 days.</p>
-        <ul className="list-disc space-y-1 pl-5 text-[15px] text-muted">
+        {/* DESIGN 4 and 8: each count once, with what suspends beside it, as the server says it; no tiles that look like cards. */}
+        <ul className="list-disc space-y-1 pl-5 tabular-nums">
           {record.thresholds.map((x) => (
             <li key={x}>{x}</li>
           ))}
+          {/* R-6: households it lost disputes to. Never a household's own claim count. */}
+          <li>Disputes lost to {record.lostTo === 1 ? '1 household' : `${record.lostTo} households`} in 90 days.</li>
         </ul>
       </div>
     </Section>
-  )
-}
-
-function Count({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface px-3 py-3 sm:px-4">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="text-2xl font-semibold">{value}</dd>
-      {note && <dd className="text-sm text-muted">{note}</dd>}
-    </div>
   )
 }
 
@@ -122,6 +104,7 @@ function ProfileForm({ profile }: { profile: SupplierOwnProfile }) {
   const save = useSaveProfile()
   const toast = useToast()
   const terms = useSellTerms().data
+  const categories = useCategoryInfo()
   const free = terms?.plans?.find((x) => x.plan === 'free')
   const areaLimit = profile.plan === 'free' && free ? free.areas : null
   const [draft, setDraft] = useState<ProfileDraft>({
@@ -135,7 +118,7 @@ function ProfileForm({ profile }: { profile: SupplierOwnProfile }) {
     pickupPoints: profile.pickupPoints,
     autoAccept: profile.autoAccept,
   })
-  const problem = profileProblem(draft)
+  const problem = profileProblem(draft, categories.list)
   function submit(e: FormEvent) {
     e.preventDefault()
     if (problem) return

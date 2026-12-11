@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { useSession } from '../../api/account'
 import { useApproveCheckout, useCheckout, useDeclineCheckout } from '../../api/testProvider'
 import type { TestCheckout } from '../../api/types'
 import { Checkbox } from '../../components/forms'
@@ -15,26 +16,31 @@ export default function TestPayPage() {
   const checkout = useCheckout(id)
   return (
     <Page title="Test provider" narrow>
-      <Loaded query={checkout}>{(data) => <Checkout checkout={data} />}</Loaded>
+      <Loaded query={checkout}>{(data) => <Checkout checkout={data} reload={() => void checkout.refetch()} />}</Loaded>
     </Page>
   )
 }
 
-function Checkout({ checkout }: { checkout: TestCheckout }) {
+function Checkout({ checkout, reload }: { checkout: TestCheckout; reload: () => void }) {
   const client = useQueryClient()
   const navigate = useNavigate()
   const approve = useApproveCheckout()
   const decline = useDeclineCheckout()
   const [saveCard, setSaveCard] = useState(false)
-  // TECHNICAL 6 (v5): a payer's foreign card needs the "3-D Secure (test)" tick before it can be approved. The approve body has no field for it yet
-  // (a gap of 14.4, DECISIONS web v5), so the page holds the button until it is ticked.
-  const foreign = checkout.purpose === 'payerCard'
+  // TECHNICAL 6.2 (v5): a payer's foreign card needs the "3-D Secure (test)" tick before it can be approved; the server checks it too.
+  const foreign = checkout.foreign ?? false
   const [secure, setSecure] = useState(false)
+  // A payer paying for its household with a card already saved has nothing to save: PayerFlow.Paid keeps the saved one (8.9).
+  const payer = useSession().data?.payer
+  const canSave = checkout.canSaveCard && !(foreign && payer?.cardSaved)
   // Everything the person saw before may have changed: holds, a saved card, a plan.
   const back = ({ returnPath }: { returnPath: string }) => {
     void client.invalidateQueries()
     void navigate(returnPath)
   }
+  // Answered meanwhile in another window (5.1 findings round 3): the server says not found; ask again, so the page shows approved, declined or expired
+  // with "Back to Ertad" instead of the buttons under an error. A real error stays, as the checkout is still open.
+  const answered = { onSuccess: back, onError: reload }
   const busy = approve.isPending || decline.isPending
   return (
     <div className="overflow-hidden rounded-xl border-2 border-dashed border-warn bg-surface">
@@ -74,16 +80,20 @@ function Checkout({ checkout }: { checkout: TestCheckout }) {
                 </Checkbox>
               </div>
             )}
-            {checkout.canSaveCard && (
-              <Checkbox checked={saveCard} onChange={setSaveCard} hint="Then we can hold the price for you when you buy automatically.">
+            {canSave && (
+              <Checkbox
+                checked={saveCard}
+                onChange={setSaveCard}
+                hint={foreign ? 'Then what your family buys automatically is held on this card, within your limit.' : 'Then we can hold the price for you when you buy automatically.'}
+              >
                 Save this test card for automatic yes
               </Checkbox>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <Button kind="primary" className="min-h-12" busy={approve.isPending} disabled={busy || (foreign && !secure)} onClick={() => approve.mutate({ id: checkout.id, saveCard }, { onSuccess: back })}>
+              <Button kind="primary" className="min-h-12" busy={approve.isPending} disabled={busy || (foreign && !secure)} onClick={() => approve.mutate({ id: checkout.id, saveCard: canSave && saveCard, threeDs: secure }, answered)}>
                 Approve (test)
               </Button>
-              <Button className="min-h-12" busy={decline.isPending} disabled={busy} onClick={() => decline.mutate(checkout.id, { onSuccess: back })}>
+              <Button className="min-h-12" busy={decline.isPending} disabled={busy} onClick={() => decline.mutate(checkout.id, answered)}>
                 Decline (test)
               </Button>
             </div>

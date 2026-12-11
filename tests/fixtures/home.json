@@ -7,15 +7,22 @@
   },
   "collect": [
     {
-      "orderId": 243,
+      "orderId": 288,
       "text": "Apples: last day to collect, today at Kartli Fields shop (hours: Every day 9:00–20:00).",
-      "code": "051183"
+      "code": "882822",
+      "calendar": {
+        "title": "Ertad pickup: Apples",
+        "start": "2026-12-16T05:00:00Z",
+        "end": "2026-12-18T20:00:00Z",
+        "place": "Kartli Fields shop, 5 Market Street, Green Hill (made up)",
+        "note": "Apples. Ertad (made-up demo data)."
+      }
     }
   ],
   "decide": [],
   "deliveries": [
     {
-      "id": 238,
+      "id": 265,
       "supplierName": "Bright Screen House",
       "day": "2026-12-23",
       "delivery": {
@@ -32,7 +39,7 @@
       },
       "orders": [
         {
-          "id": 238,
+          "id": 283,
           "product": {
             "id": 38,
             "name": "Television, 55 inch",
@@ -50,7 +57,7 @@
         }
       ],
       "total": 1253.16,
-      "code": "745613",
+      "code": "504817",
       "codeFor": null,
       "text": "Bright Screen House, Wed 23 Dec, 17–20",
       "calendar": {
@@ -66,19 +73,24 @@
   "live": [],
   "groups": [
     {
-      "code": "sdfumbb4p8",
+      "code": "9w9cbqmkpr",
       "product": {
-        "id": 29,
-        "name": "Kitchen paper",
-        "category": "cleaning",
-        "unit": "pack",
+        "id": 45,
+        "name": "Firewood",
+        "category": "fuelWater",
+        "unit": "m3",
         "smallest": 1.000,
         "most": 10.000,
-        "accept": "Pack of 4 rolls",
+        "accept": "1 m³ of split oak or beech, dry, delivered to the yard",
         "kind": "goods",
         "groupsBy": "area",
-        "drawing": "cleaning",
-        "season": null
+        "drawing": "fuel",
+        "season": {
+          "id": 1,
+          "name": "Firewood and gas",
+          "open": true,
+          "opensOn": null
+        }
       },
       "areaName": "Green Hill",
       "day": "2026-12-30",
@@ -87,88 +99,8 @@
       "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
       "closesAt": "2026-12-24T16:00:00Z",
       "endsAt": null,
-      "households": 2,
-      "quantity": 5.000,
-      "record": null,
-      "price": {
-        "kind": "none",
-        "opensAt": "2026-12-22T16:00:00Z",
-        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
-        "lastRound": "Last price: 6.12 ₾ per pack (Thu 5 Nov)"
-      },
-      "shopPrice": {
-        "price": 7.20,
-        "source": "Demo price check",
-        "seenOn": "2026-12-08"
-      },
-      "comparison": null,
-      "mine": null,
-      "waitingFor": null
-    },
-    {
-      "code": "bp58ktigfj",
-      "product": {
-        "id": 7,
-        "name": "Buckwheat",
-        "category": "foodBasics",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 20.000,
-        "accept": "Roasted, 1 kg bags",
-        "kind": "goods",
-        "groupsBy": "area",
-        "drawing": "grains",
-        "season": null
-      },
-      "areaName": "Green Hill",
-      "day": "2026-12-30",
-      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
-      "state": "open",
-      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
-      "closesAt": "2026-12-24T16:00:00Z",
-      "endsAt": null,
-      "households": 1,
-      "quantity": 2.000,
-      "record": null,
-      "price": {
-        "kind": "none",
-        "opensAt": "2026-12-22T16:00:00Z",
-        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
-        "lastRound": "Last price: 3.57 ₾ per kg (Thu 12 Nov)"
-      },
-      "shopPrice": {
-        "price": 4.20,
-        "source": "Demo price check",
-        "seenOn": "2026-12-08"
-      },
-      "comparison": null,
-      "mine": null,
-      "waitingFor": null
-    },
-    {
-      "code": "cj55d756a2",
-      "product": {
-        "id": 24,
-        "name": "Honey",
-        "category": "dairyBreakfast",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 10.000,
-        "accept": "Flower or linden honey, this year's",
-        "kind": "goods",
-        "groupsBy": "area",
-        "drawing": "honey",
-        "season": null
-      },
-      "areaName": "Green Hill",
-      "day": "2026-12-30",
-      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
-      "state": "open",
-      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
-      "closesAt": "2026-12-24T16:00:00Z",
-      "endsAt": null,
-      "households": 1,
-      "quantity": 1.000,
+      "households": 7,
+      "quantity": 14.000,
       "record": null,
       "price": {
         "kind": "none",
@@ -176,12 +108,118 @@
         "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
         "lastRound": null
       },
-      "shopPrice": null,
+      "shopPrice": {
+        "price": 180.00,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
       "comparison": null,
       "mine": null,
-      "waitingFor": null
+      "waitingFor": null,
+      "place": null,
+      "windows": null,
+      "season": "Firewood and gas",
+      "weak": null,
+      "few": false
+    },
+    {
+      "code": "y9a4kyi8ze",
+      "product": {
+        "id": 48,
+        "name": "Churchkhela",
+        "category": "feastsSchool",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 10.000,
+        "accept": "Walnut churchkhela, this year's",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "feast",
+        "season": {
+          "id": 5,
+          "name": "New Year feast",
+          "open": true,
+          "opensOn": null
+        }
+      },
+      "areaName": "Green Hill",
+      "day": "2026-12-30",
+      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+      "state": "open",
+      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+      "closesAt": "2026-12-24T16:00:00Z",
+      "endsAt": null,
+      "households": 4,
+      "quantity": 6.000,
+      "record": null,
+      "price": {
+        "kind": "none",
+        "opensAt": "2026-12-22T16:00:00Z",
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+        "lastRound": null
+      },
+      "shopPrice": {
+        "price": 32.00,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "comparison": null,
+      "mine": null,
+      "waitingFor": null,
+      "place": null,
+      "windows": null,
+      "season": "New Year feast",
+      "weak": null,
+      "few": false
+    },
+    {
+      "code": "rz9z85mwuk",
+      "product": {
+        "id": 20,
+        "name": "Yoghurt",
+        "category": "dairyBreakfast",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 20.000,
+        "accept": "Plain, 2 to 4 % fat",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "day": "2026-12-30",
+      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+      "state": "open",
+      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+      "closesAt": "2026-12-24T16:00:00Z",
+      "endsAt": null,
+      "households": 4,
+      "quantity": 4.000,
+      "record": null,
+      "price": {
+        "kind": "none",
+        "opensAt": "2026-12-22T16:00:00Z",
+        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+        "lastRound": "Last price: 3.91 ₾ per kg (Thu 19 Nov)"
+      },
+      "shopPrice": {
+        "price": 4.60,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "comparison": null,
+      "mine": null,
+      "waitingFor": null,
+      "place": null,
+      "windows": null,
+      "season": null,
+      "weak": null,
+      "few": false
     }
   ],
-  "header": "Green Hill · 16 households this week",
-  "firstDelivery": null
+  "header": "Green Hill · 25 households this week",
+  "firstDelivery": null,
+  "captain": null,
+  "payer": null
 }

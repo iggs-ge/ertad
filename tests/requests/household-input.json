@@ -1,0 +1,10 @@
+{
+  "name": "The Test family (made up)",
+  "people": 3,
+  "hasBaby": false,
+  "hasPets": true,
+  "prefers": "door",
+  "address": { "street": "Vine Street", "number": "14", "flat": "3" },
+  "phone": "555 100 200",
+  "company": null
+}

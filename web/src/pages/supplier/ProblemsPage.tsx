@@ -6,7 +6,7 @@ import { NumberField } from '../../components/forms'
 import { useToast } from '../../components/toast'
 import { ActionError, Actions, Button, Card, ConfirmDialog, Dialog, EmptyState, Facts, Loaded, Notice, Page, Section } from '../../components/ui'
 import { ReasonDialog, StateTag } from '../../components/work'
-import { amount, money, time } from '../../lib/format'
+import { amount, day, money, time } from '../../lib/format'
 import { problemKind, problemState } from '../../lib/labels'
 
 /**
@@ -70,24 +70,66 @@ function ProblemCard({ problem: x }: { problem: SupplierProblem }) {
   const toast = useToast()
   const [open, setOpen] = useState<'accept' | 'part' | 'dispute' | null>(null)
   const unit = x.product.unit
+  const drop = x.captainDrop
   return (
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="text-lg font-semibold">
-          {x.product.name}: {problemKind[x.kind].toLowerCase()}
+          {drop ? `Captain drop of ${day(drop.day)}` : x.product.name}: “{problemKind[x.kind]}”
         </p>
         <StateTag state={x.byTime ? { label: 'Not answered in time: refunded', tone: 'warn' } : problemState[x.state]} />
       </div>
-      <p className="mt-1 text-[15px] break-words">“{x.text}”</p>
+      <p className="mt-1 text-[15px] wrap-anywhere">“{x.text}”</p>
+      {/* M-13.6: one row for the drop. The neighbours were refunded by Ertad already; an accepted refund moves from the payout to Ertad. */}
+      {drop && (
+        <ul className="mt-3 divide-y divide-line border-y border-line text-[15px]" aria-label="Flats of this drop">
+          {/* Each flat once, its orders under it (as on the handover screen); the server's order is kept (flat 5 before flat 12). */}
+          {byFlat(drop.flats).map(([flat, list]) => (
+            <li key={flat} className="py-2">
+              {/* The server sends the flat as entered ("7"); other lists say "flat 7". */}
+              <p className="font-medium first-letter:uppercase">{/^\d/.test(flat) ? `Flat ${flat}` : flat}</p>
+              {list.map((f) => (
+                <p key={f.orderId} className="flex flex-wrap justify-between gap-x-4">
+                  <span>
+                    {f.product}, {amount(f.amount, f.unit)}
+                  </span>
+                  <span className="text-muted tabular-nums whitespace-nowrap">{money(f.toErtad)} to Ertad</span>
+                </p>
+              ))}
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-3">
         <Facts
           items={[
             { label: 'Household', value: x.household },
-            { label: 'Amount', value: amount(x.quantity, unit) },
-            ...(x.canAnswer || x.state === 'open' ? [{ label: 'Refund', value: `${money(x.refundIfAccepted)} if you accept` }] : []),
-            ...(x.state === 'accepted' ? [{ label: 'Refunded', value: money(x.refundIfAccepted) }] : []),
+            ...(drop ? [] : [{ label: 'Amount', value: amount(x.quantity, unit) }]),
+            ...(x.canAnswer || x.state === 'open'
+              ? [
+                  {
+                    label: drop ? 'To Ertad' : 'Refund',
+                    value: `${money(x.refundIfAccepted)} if you accept`,
+                  },
+                ]
+              : []),
+            ...(x.state === 'accepted'
+              ? [
+                  {
+                    label: drop ? 'To Ertad' : 'Refunded',
+                    value: money(x.refundIfAccepted),
+                  },
+                ]
+              : []),
             ...(x.canAnswer ? [{ label: 'Answer by', value: time(x.answerUntil) }] : []),
-            ...(x.part ? [{ label: 'Part offered', value: `${amount(x.part.quantity, unit)}, refund ${money(x.part.refund)}; the household answers by ${time(x.part.until)}` }] : []),
+            ...(x.part
+              ? [
+                  {
+                    label: 'Part offered',
+                    value: `${amount(x.part.quantity, unit)}, refund ${money(x.part.refund)}; the household answers by ${time(x.part.until)}`,
+                  },
+                ]
+              : []),
             ...(x.reason ? [{ label: 'Your reason', value: x.reason }] : []),
             ...(x.decision ? [{ label: 'Decision', value: x.decision }] : []),
           ]}
@@ -106,7 +148,7 @@ function ProblemCard({ problem: x }: { problem: SupplierProblem }) {
       {open === 'accept' && (
         <ConfirmDialog
           title="Accept the problem?"
-          confirm={`Accept and refund ${money(x.refundIfAccepted)}`}
+          confirm={drop ? `Accept: ${money(x.refundIfAccepted)} to Ertad` : `Accept and refund ${money(x.refundIfAccepted)}`}
           busy={answer.isPending}
           error={answer.error}
           onClose={() => setOpen(null)}
@@ -114,14 +156,23 @@ function ProblemCard({ problem: x }: { problem: SupplierProblem }) {
             answer.mutate(
               { answer: 'accept', quantity: null, reason: null },
               {
-                onSuccess: () => (toast({ text: 'Accepted. The household gets the refund.' }), setOpen(null)),
+                onSuccess: () => (
+                  toast({
+                    text: drop ? 'Accepted. It goes to Ertad from your payout.' : 'Accepted. The household gets the refund.',
+                  }),
+                  setOpen(null)
+                ),
               },
             )
           }
         >
-          <p>
-            The household gets {money(x.refundIfAccepted)} back for {amount(x.quantity, unit)}. It comes off your payout of this order.
-          </p>
+          {drop ? (
+            <p>{drop.acceptText}</p>
+          ) : (
+            <p>
+              The household gets {money(x.refundIfAccepted)} back for {amount(x.quantity, unit)}. It comes off your payout of this order.
+            </p>
+          )}
         </ConfirmDialog>
       )}
       {open === 'part' && <PartDialog problem={x} answer={answer} onClose={() => setOpen(null)} />}
@@ -129,7 +180,7 @@ function ProblemCard({ problem: x }: { problem: SupplierProblem }) {
         <ReasonDialog
           title="Dispute the problem"
           label="Why you do not agree"
-          hint="The household reads it. The rule above decides."
+          hint={drop ? "The captain reads it. The rule above decides." : "The household reads it. The rule above decides."}
           confirm="Dispute"
           busy={answer.isPending}
           error={answer.error}
@@ -158,7 +209,12 @@ function PartDialog({ problem: x, answer, onClose }: { problem: SupplierProblem;
   function submit(e: FormEvent) {
     e.preventDefault()
     if (quantity === null) return
-    answer.mutate({ answer: 'part', quantity, reason: null }, { onSuccess: () => (toast({ text: `Part offered. The household answers ${within}.` }), onClose()) })
+    answer.mutate(
+      { answer: 'part', quantity, reason: null },
+      {
+        onSuccess: () => (toast({ text: `Part offered. The household answers ${within}.` }), onClose()),
+      },
+    )
   }
   return (
     <Dialog title="Offer a part" onClose={onClose}>
@@ -184,4 +240,13 @@ function PartDialog({ problem: x, answer, onClose }: { problem: SupplierProblem;
       </form>
     </Dialog>
   )
+}
+
+type DropFlat = NonNullable<SupplierProblem['captainDrop']>['flats'][number]
+
+/** The drop's orders by flat, in the order the server sends them. */
+function byFlat(flats: DropFlat[]) {
+  const groups = new Map<string, DropFlat[]>()
+  for (const f of flats) groups.set(f.flat, [...(groups.get(f.flat) ?? []), f])
+  return [...groups.entries()]
 }

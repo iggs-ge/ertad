@@ -29,7 +29,7 @@ public static class Auction
             return new Refusal(ErrorCode.AboveCeiling, $"Above the ceiling {Texts.Price(ceiling)}");
         var floor = Money.BidFloor(ceiling, floorPercent);
         if (Money.PriceAt(b.Price, b.Steps, q) < floor || b.Price < floor || b.Steps.Any(s => s.Price < floor))
-            return new Refusal(ErrorCode.BelowFloor, $"Every price, also of a step, must be at least {Texts.Plain(floor)} in this auction{(floorPercent == 50 ? " (half the ceiling)" : "")}.");
+            return new Refusal(ErrorCode.BelowFloor, $"Every price, also of a step, must be at least {Texts.Money(floor)} in this auction{(floorPercent == 50 ? " (half the ceiling)" : "")}.");
         if (leader is not null)
         {
             var lowest = leader.At(q);

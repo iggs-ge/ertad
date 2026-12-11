@@ -36,18 +36,7 @@ import type {
  * Version 5: categories are data (A-4) and `Session.categories` is the source of names, kinds and drawings; use `categoryNameIn`.
  * These are the seeded keys and names, kept only for places without a session (tests, the kit) and as the fallback for an unknown key.
  */
-export const CATEGORIES: Category[] = [
-  'foodBasics',
-  'freshProduce',
-  'dairyBreakfast',
-  'cleaning',
-  'baby',
-  'pets',
-  'homeElectronics',
-  'homeServices',
-  'fuelWater',
-  'feastsSchool',
-]
+export const CATEGORIES: Category[] = ['foodBasics', 'freshProduce', 'dairyBreakfast', 'cleaning', 'baby', 'pets', 'homeElectronics', 'homeServices', 'fuelWater', 'feastsSchool']
 
 export const categoryName: Record<Category, string> = {
   foodBasics: 'Food basics',
@@ -77,6 +66,12 @@ export const wayName: Record<Way, string> = {
   pickup: 'Pickup',
   captain: 'From my building’s captain',
   visit: 'A visit at home',
+}
+
+/** The supplier's words for a way: a captain drop is one stop at the captain's door (M-13), not "my" captain. */
+export const supplierWayName: Record<Way, string> = {
+  ...wayName,
+  captain: 'To the captain’s door',
 }
 
 export const planName: Record<Plan, string> = { free: 'Free', pro: 'Pro' }
@@ -112,6 +107,15 @@ export const orderState: Record<OrderState, StateLabel> = {
   refunded: { label: 'Refunded', tone: 'neutral' },
 }
 
+/** A visit (S-9) in the words of the server's visit texts: the worker arrived, the work is done, nobody at home twice ("Nobody at home twice.", 8.11). */
+const visitState: Partial<Record<OrderState, StateLabel>> = {
+  handedOver: { label: 'Arrived', tone: 'warn' },
+  confirmed: { label: 'Done', tone: 'good' },
+  // Not "Missed": on the supplier's row that read as a missed mark against it, while nobody at home is the household's side (R-7).
+  notCollected: { label: 'Nobody home twice', tone: 'warn' }, // as Nobody at home and the server's row status: not 'bad'
+}
+export const orderLabel = (state: OrderState, visit: boolean) => (visit && visitState[state]) || orderState[state]
+
 export const bidState: Record<BidState, StateLabel> = {
   active: { label: 'Active', tone: 'neutral' },
   won: { label: 'Won', tone: 'good' },
@@ -125,14 +129,14 @@ export const bidState: Record<BidState, StateLabel> = {
 export const supplierOrderState: Record<SupplierOrderState, StateLabel> = {
   waitingToAccept: { label: 'Waiting to accept', tone: 'warn' },
   accepted: { label: 'Accepted', tone: 'good' },
-  delivering: { label: 'Delivering', tone: 'good' },
+  delivering: { label: 'Delivering', tone: 'neutral' }, // still under way: the clock, never the check of a finished state
   done: { label: 'Done', tone: 'good' },
   cancelled: { label: 'Cancelled', tone: 'bad' },
 }
 
-/** An Accepted or Delivering order with nothing left to deliver (`waitingForPayout`), tagged so on the supplier pages. */
+/** An Accepted or Delivering order with nothing left to deliver (`waitingForPayout`), tagged so on its order page; the clock means waiting. */
 export const deliveredState: StateLabel = {
-  label: 'Delivered',
+  label: 'Waiting for payout',
   tone: 'neutral',
 }
 
@@ -180,7 +184,7 @@ export const refundReason: Record<RefundReason, string> = {
   notDelivered: 'Not delivered',
   noSupplier: 'No supplier took the order',
   cancelledAfterTakeover: 'You cancelled after the supplier changed',
-  wayNotKept: 'The new supplier delivers another way, and you did not keep it',
+  wayNotKept: 'The delivery way changed, and you did not keep it', // P-14: a new supplier's other way, or the captain's role ended (M-13.5)
   belowMinimum: 'Below the supplier’s minimum',
   tooLate: 'Too late to deliver',
   captainMiss: 'The captain was not at home twice',
@@ -258,7 +262,15 @@ export const decidedBy: Record<DecidedBy, string> = {
   captain: 'A captain claim',
 }
 
-export const weekdayName: Record<Weekday, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' }
+export const weekdayName: Record<Weekday, string> = {
+  mon: 'Mon',
+  tue: 'Tue',
+  wed: 'Wed',
+  thu: 'Thu',
+  fri: 'Fri',
+  sat: 'Sat',
+  sun: 'Sun',
+}
 
 /** What a test checkout is for (14.4), shown on the test provider's page. */
 export const checkoutPurpose: Record<CheckoutPurpose, string> = {

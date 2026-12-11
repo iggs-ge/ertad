@@ -16,8 +16,8 @@ public static class AdminEndpoints
 
         // ---- Cases ----
         admin.MapGet("/cases", (Call call) => call.Read(AdminViews.Cases));
-        admin.MapPost("/cases/problems/{id:int}/decide", (Call call, int id, DecideInput input) => OnCase(call, async work =>
-            await ProblemFlow.Decide(work, await ProblemFlow.Load(work, id), input.Quantity, input.Reason)));
+        admin.MapPost("/cases/problems/{id:int}/decide", (Call call, int id, DecideInput input) => OnCase(call, work =>
+            ProblemFlow.DecideCase(work, id, input.Quantity, input.Reason)));
         admin.MapPost("/cases/password-requests/{id:int}/done", (Call call, int id) => OnCase(call, work => HouseholdFlow.PasswordRequestDone(work, id)));
         admin.MapPost("/cases/mismatches/{id:int}/done", (Call call, int id) => OnCase(call, work => Reconcile.Done(work, id)));
         admin.MapPost("/cases/wishes/{id:int}/match", (Call call, int id, MatchInput input) => OnCase(call, async work =>
@@ -51,7 +51,18 @@ public static class AdminEndpoints
             await CatalogueFlow.SaveCategory(work, category, input.CommissionPercent, input.NewSupplierLimit, input.Name, input.Drawing, input.LongLead);
             return await AdminViews.Categories(await look());
         }));
-        admin.MapGet("/products", (Call call) => call.Read(v => AdminViews.Products(v)));
+        admin.MapGet("/seasons", (Call call) => call.Read(AdminViews.Seasons));
+        admin.MapPost("/seasons", (Call call, SeasonInput input) => call.Save(async (work, look) =>
+        {
+            await CatalogueFlow.SaveSeason(work, null, input);
+            return await AdminViews.Seasons(await look());
+        }));
+        admin.MapPut("/seasons/{id:int}", (Call call, int id, SeasonInput input) => call.Save(async (work, look) =>
+        {
+            await CatalogueFlow.SaveSeason(work, id, input);
+            return await AdminViews.Seasons(await look());
+        }));
+        admin.MapGet("/products",(Call call) => call.Read(v => AdminViews.Products(v)));
         admin.MapPost("/products", (Call call, ProductInput input) => call.Save(async (work, look) =>
         {
             var product = await CatalogueFlow.SaveProduct(work, null, input);
@@ -92,10 +103,10 @@ public static class AdminEndpoints
         }));
 
         // ---- Payments, settings, people ----
-        admin.MapGet("/payments", (Call call, Pick<PaymentState>? state, int limit = 200) => call.Read(v => AdminViews.PaymentsPage(v, new Ertad.Payments.TestProvider(v.Db), state?.Value, limit)));
+        admin.MapGet("/payments", (Call call, Pick<PaymentState>? state, DateOnly? day, int limit = 200) => call.Read(v => AdminViews.PaymentsPage(v, new Ertad.Payments.TestProvider(v.Db), state?.Value, limit, day)));
         admin.MapPost("/payments/orders/{orderId:int}/dispute", (Call call, int orderId, DisputeInput input) => call.Save(async (work, look) =>
         {
-            await DisputeFlow.Open(work, orderId, input.Amount);
+            await DisputeFlow.Open(work, orderId, input.Amount, input.Kind);
             var v = await look();
             return await AdminViews.PaymentsPage(v, new Ertad.Payments.TestProvider(v.Db), null, 200);
         }));
@@ -125,6 +136,7 @@ public static class AdminEndpoints
             var (path, expires) = await HouseholdFlow.PasswordLink(work, user);
             return new LinkAnswer(path, expires);
         }));
+        admin.MapGet("/households/{id:int}", (Call call, int id) => call.Read(v => AdminViews.Household(v, id)));
         admin.MapPost("/clock", DemoClock.MoveAsync);
     }
 

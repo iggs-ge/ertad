@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { usePayerInvitation, usePayerSignUp } from '../../api/account'
+import { usePayerAccept } from '../../api/payer'
 import { ApiError } from '../../api/client'
 import { AccountFields, emptyAccount } from '../../components/member/AccountFields'
 import { Icon } from '../../components/icons'
-import { Actions, Button, ButtonLink, EmptyState, linkClass, Loaded, Page, Section } from '../../components/ui'
+import { ActionError, Actions, Button, ButtonLink, EmptyState, linkClass, Loaded, Page, Section } from '../../components/ui'
 import { useMe } from '../../layouts/AppShell'
 import { time } from '../../lib/format'
 
@@ -52,11 +53,25 @@ export function SendHomeTokenPage() {
             <p className="text-lg">
               {x.invitedBy} asks you to pay for <strong className="font-semibold">{x.householdName}</strong> in {x.areaName}. The link works until {time(x.expiresAt)}.
             </p>
-            {user ? user.role === 'payer' ? <Navigate replace to="/payer" /> : <p>Sign out first: a payer has an account of its own.</p> : <SignUp token={token} />}
+            {user ? user.role === 'payer' ? <Accept token={token} householdName={x.householdName} /> : <p>Sign out first: a payer has an account of its own.</p> : <SignUp token={token} />}
           </div>
         )}
       </Loaded>
     </Page>
+  )
+}
+
+/** A payer that already has an account accepts the household's link (P /payer/accept). */
+function Accept({ token, householdName }: { token: string; householdName: string }) {
+  const accept = usePayerAccept()
+  const navigate = useNavigate()
+  return (
+    <div className="space-y-3">
+      <Button kind="primary" busy={accept.isPending} onClick={() => accept.mutate(token, { onSuccess: () => void navigate('/payer') })}>
+        Pay for {householdName}
+      </Button>
+      <ActionError error={accept.error} />
+    </div>
   )
 }
 
@@ -81,7 +96,7 @@ function SignUp({ token }: { token: string | null }) {
         </Actions>
         <p>
           You have an account?{' '}
-          <Link to="/sign-in?to=/payer" className={linkClass}>
+          <Link to={`/sign-in?to=${encodeURIComponent(token ? `/send-home/${token}` : '/payer')}`} className={linkClass}>
             Sign in
           </Link>
         </p>

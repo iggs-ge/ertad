@@ -9,6 +9,7 @@ public enum ErrorCode
     AlreadyWanted, InOtherGroup, InSubscription, NotPossibleNow, HouseholdHasOrders, AnswersOpen, OwnerOnly, InUse, AuctionEnded, BidTooHigh, AboveCeiling,
     MinimumTooHigh, BelowFloor, ConfirmNeeded, NotEligible, PlanLimit, NewSupplierLimit, NoPayoutAccount, Suspended, DebtOwed, PayoutAccountInUse, NoSavedCard,
     WrongCode, TooManyTries, TooManyRequests,
+    AddressNeeded, CaptainTaken, OverLimit, WindowFull,
 }
 
 /// <summary>An action that is refused. The text is a sentence that can be shown. Nothing is saved.</summary>

@@ -1,6 +1,6 @@
 {
-  "groupId": 122,
-  "code": "kthbe5b9um",
+  "groupId": 126,
+  "code": "4pc8ybk7aq",
   "product": {
     "id": 9,
     "name": "Potatoes",
@@ -44,7 +44,25 @@
   ],
   "trip": [
     {
-      "groupId": 131,
+      "groupId": 129,
+      "product": {
+        "id": 11,
+        "name": "Tomatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 40.000,
+        "accept": "Ripe and firm, any red kind",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "quantity": 4.000,
+      "state": "open"
+    },
+    {
+      "groupId": 136,
       "product": {
         "id": 10,
         "name": "Onions",
@@ -60,25 +78,10 @@
       },
       "quantity": 2.000,
       "state": "open"
-    },
-    {
-      "groupId": 124,
-      "product": {
-        "id": 11,
-        "name": "Tomatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 0.500,
-        "most": 40.000,
-        "accept": "Ripe and firm, any red kind",
-        "kind": "goods",
-        "groupsBy": "area",
-        "drawing": "rootVeg",
-        "season": null
-      },
-      "quantity": 2.000,
-      "state": "open"
     }
   ],
+  "sure": 78.000,
+  "maybe": 32.000,
+  "place": null,
   "myBid": null
 }

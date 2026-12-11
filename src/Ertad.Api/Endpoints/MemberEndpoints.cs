@@ -48,6 +48,13 @@ public static class MemberEndpoints
         member.MapPut("/wishes/{id:int}", (Call call, int id, WishChange input) => OnWish(call, id, (work, wish) => WishFlow.Change(work, wish, input)));
         member.MapPost("/wishes/{id:int}/leave", (Call call, int id) => OnWish(call, id, WishFlow.Leave));
         member.MapPost("/wishes/{id:int}/keep", (Call call, int id) => OnWish(call, id, WishFlow.Keep));
+        member.MapPost("/wishes/{id:int}/remove", (Call call, int id) => OnWish(call, id, (work, wish) => PayerFlow.Remove(work, wish, null)));
+        member.MapPost("/wishes/{id:int}/window", (Call call, int id, WindowIndexInput input) => OnWish(call, id, (work, wish) => ServiceFlow.ChangeWindow(work, wish, input.Index)));
+        member.MapPost("/wishes/{id:int}/next-season", (Call call, int id) => call.SaveOwn(async (work, home, look) => // 8.12: the new waiting wish
+        {
+            var wish = await WishFlow.NextSeason(work, await LoadWish(work, home, id));
+            return await WishViews.One(await look(), wish.Id);
+        }));
     }
 
     public const string NotByEmail = "We tell you in the app when something happens. Members get no email.";
@@ -76,6 +83,7 @@ public static class MemberEndpoints
         {
             Validation.Run(v => v.Check(input.Items.Count is > 0 and <= Validation.MaxRows && input.Items.DistinctBy(i => i.WishId).Count() == input.Items.Count, "items", "Choose what you pay for, each once."));
             var items = new List<CheckoutItem>();
+            var captain = await CaptainFlow.For(work.Db, home) is not null;
             foreach (var (i, line) in input.Items.Index())
             {
                 var wish = await LoadWish(work, home, line.WishId);
@@ -89,10 +97,13 @@ public static class MemberEndpoints
                 {
                     v.AmountOf(wish.Product!, line.Amount, path + "amount", wish.Product!.MostFor(home.Kind, work.Rules));
                     v.Check(line.Amount <= wish.Amount, path + "amount", "The amount can only be lowered, because the price was won for this quantity.");
-                    v.Check(WishFlow.Ways(group.WinningBid!).Contains(line.Way), path + "way", "The supplier does not offer this way.");
+                    v.Check(WishFlow.Ways(group.WinningBid!, captain).Contains(line.Way), path + "way", "The supplier does not offer this way.");
                     v.Check(line.Way != Way.Door || (home.Address is not null && home.Phone is not null), path + "way", "Add your address and phone for door delivery");
                 });
-                items.Add(new CheckoutItem(wish.Id, line.Price, line.Amount, line.Way));
+                // 8.11: the window is checked here and again at the approval, after the lock (windowFull)
+                var window = group.WinningBid!.Windows is null ? (int?)null : await ServiceFlow.Pick(work.Db, group.WinningBid, line.WindowIndex)
+                    ?? throw ServiceFlow.Full(await ServiceFlow.Room(work.Db, group.WinningBid));
+                items.Add(new CheckoutItem(wish.Id, line.Price, line.Amount, line.Way, WindowIndex: window));
             }
             var checkout = await CheckoutFlow.Start(work, CheckoutPurpose.Pay, "/pay", home.Id, items: items, amount: items.Sum(i => Money.Line(i.Price, i.Amount)));
             checkout.ReturnPath = $"/pay?checkout={checkout.Id}";
@@ -222,6 +233,19 @@ public static class MemberEndpoints
     private static void MapHousehold(RouteGroupBuilder member)
     {
         member.MapGet("/household", (Call call) => call.Read(HouseholdViews.Page));
+        // 14.5: the household's payer abroad.
+        member.MapGet("/household/payer", (Call call) => call.Read(v => PayerViews.Box(v, v.Home!.Id)));
+        member.MapPost("/household/payer/token", (Call call, PayerTokenInput input) => call.SaveOwn(async (work, home, look) =>
+        {
+            var (path, expires) = await PayerFlow.InviteFromHousehold(work, home, input.Limit);
+            return new LinkAnswer(path, expires);
+        }));
+        member.MapPost("/household/payer/accept", (Call call, PayerAcceptInput input) => OnHousehold(call, (work, home) => PayerFlow.AcceptOffer(work, home.Id, input.Id)));
+        member.MapPost("/household/payer/end", (Call call) => OnHousehold(call, async (work, home) =>
+        {
+            var link = await PayerViews.Shown(work.Db, home.Id, work.Now) ?? throw DomainException.NotNow("Nobody pays for you from abroad.");
+            await PayerFlow.End(work, await work.Db.PayerLinks.SingleAsync(l => l.Id == link.Id), LinkSide.Household);
+        }));
         member.MapPut("/household", (Call call, HouseholdInput input) => OnHousehold(call, (work, home) => HouseholdFlow.Change(work, home, input)));
         member.MapPut("/household/save-on", (Call call, SaveOnInput input) => OnHousehold(call, async (work, home) =>
         {
@@ -252,6 +276,34 @@ public static class MemberEndpoints
             return new CheckoutStart(work.Payments.Test.HostedPath(checkout));
         }));
         member.MapDelete("/card", (Call call) => OnHousehold(call, HouseholdFlow.RemoveCard));
+        // ---- 14.6 building captain (M-13) ----
+        member.MapGet("/captain", (Call call) => call.Read(CaptainViews.Answer));
+        member.MapPost("/captain/start", (Call call) => OnHousehold(call, async (work, home) => await CaptainFlow.Start(work, home)));
+        member.MapPost("/captain/stop", (Call call) => OnHousehold(call, CaptainFlow.Stop));
+        member.MapPost("/captain/hand-on", (Call call, HandOnInput input) => call.SaveOwn<object>(async (work, home, look) =>
+        {
+            switch (await CaptainFlow.HandOn(work, home, input.OrderId, input.Code ?? ""))
+            {
+                case HandoverResult.WrongCode:
+                    return new Refused(new DomainException(ErrorCode.WrongCode, "This is not the code of this order. Ask your neighbour for the code on its order page."));
+                case HandoverResult.TooManyTries:
+                    return new Refused(new DomainException(ErrorCode.TooManyTries, "Too many wrong codes for this order. It is handed on without code when the hand-on time ends."));
+            }
+            return await CaptainViews.Answer(await look());
+        }));
+        member.MapPost("/captain/was-home", (Call call, WasHomeInput input) => call.SaveOwn(async (work, home, look) =>
+        {
+            await CaptainFlow.WasHome(work, home, input.DropId, input.Text ?? "");
+            return await CaptainViews.Answer(await look());
+        }));
+        // ---- 14.7 receipts (M-17): only the typed lines as JSON; no endpoint takes a file (8.14) ----
+        member.MapPost("/receipts/check", (Call call, ReceiptInput input) => call.Read(v => ReceiptFlow.Check(v, input)));
+        member.MapPost("/receipts", (Call call, ReceiptInput input) => call.SaveOwn(async (work, home, look) =>
+        {
+            await ReceiptFlow.Save(work, home, input);
+            return await ReceiptFlow.Check(await look(), input, saved: true);
+        }));
+        member.MapPost("/orders/{id:int}/own-door",(Call call, int id, KeepInput input) => OnOrder(call, id, (work, order) => CaptainFlow.OwnDoor(work, order, input.Address, input.Phone)));
         member.MapGet("/plus", (Call call) => call.Read(HouseholdViews.Plus));
         member.MapPost("/plus/join", (Call call) => OnPlus(call, PeriodFlow.JoinPlus));
         member.MapPost("/plus/cancel", (Call call) => OnPlus(call, PeriodFlow.CancelPlus));

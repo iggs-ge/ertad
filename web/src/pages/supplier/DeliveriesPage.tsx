@@ -6,7 +6,7 @@ import { AddressFrom, PaidBy, RowActions, windowText } from '../../components/su
 import { Button, ButtonLink, EmptyState, Loaded, Page, Tag } from '../../components/ui'
 import { StateTag } from '../../components/work'
 import { amount, day, slot } from '../../lib/format'
-import { orderState, wayName } from '../../lib/labels'
+import { orderLabel, supplierWayName } from '../../lib/labels'
 
 /**
  * /supplier/deliveries?day=: PRODUCT.md S-4.2, the delivery list of one day by drop. A drop is one household, one way and one window or
@@ -53,13 +53,13 @@ function Content({ list, onDay }: { list: DropList; onDay: (day: string) => void
               <div>
                 {/* M-13: one stop at the captain's door; only the captain's name, address and phone. */}
                 {d.captain && <p className="text-[15px] font-medium text-accent">{d.captain.text}</p>}
-                <p className="text-[17px] font-semibold break-words">{d.household}</p>
+                <p className="text-[17px] font-semibold wrap-anywhere">{d.household}</p>
                 <p className="text-[15px]">
-                  {wayName[d.way]}
+                  {supplierWayName[d.way]}
                   {(d.way === 'door' || d.way === 'captain') && d.window && `, ${slot(d.window)}`}
                   {d.way === 'pickup' && d.point && `, ${d.point.name}, ${d.point.address} (${d.point.hours})`}
                 </p>
-                {d.address && <p className="text-[15px] break-words">{d.address}</p>}
+                {d.address && <p className="text-[15px] wrap-anywhere">{d.address}</p>}
                 {d.phone && (
                   <p className="text-[15px]">
                     <a href={`tel:${d.phone.replace(/\s/g, '')}`} className="text-accent underline underline-offset-4">
@@ -68,6 +68,8 @@ function Content({ list, onDay }: { list: DropList; onDay: (day: string) => void
                   </p>
                 )}
                 <AddressFrom at={d.addressFrom} hidden={(d.way === 'door' || d.way === 'captain') && d.address === null} />
+                {/* M-13: "Nobody at home" at the captain's door is one step for the whole drop (the server moves every flat); it stands once, not per flat. */}
+                {d.way === 'captain' && <CaptainNobodyHome drop={d} day={list.day} />}
                 {d.way === 'visit' && <p className="text-[15px] font-medium">Ask for the code before you start.</p>}
               </div>
               <ul className="divide-y divide-line border-t border-line">
@@ -78,7 +80,7 @@ function Content({ list, onDay }: { list: DropList; onDay: (day: string) => void
                         {o.flat && `${o.flat.charAt(0).toUpperCase()}${o.flat.slice(1)}: `}
                         {o.product.name}, {amount(o.amount, o.product.unit)}
                       </span>
-                      <StateTag state={orderState[o.state]} />
+                      <StateTag state={orderLabel(o.state, o.window != null)} />
                       {o.secondTry && <Tag tone="warn">Second try</Tag>}
                     </p>
                     {o.window && (
@@ -88,7 +90,16 @@ function Content({ list, onDay }: { list: DropList; onDay: (day: string) => void
                       </p>
                     )}
                     <PaidBy paidFromAbroad={o.paidFromAbroad} invoiceTo={o.invoiceTo} />
-                    <RowActions row={{ orderId: o.orderId, household: d.household, secondTryDay: o.secondTry ? list.day : null, can: o.can, way: d.way }} byDrop />
+                    <RowActions
+                      row={{
+                        orderId: o.orderId,
+                        household: o.flat ? `${d.household}, for ${o.flat}` : d.household,
+                        secondTryDay: o.secondTry ? list.day : null,
+                        can: d.way === 'captain' ? { ...o.can, nobodyHome: false } : o.can,
+                        way: d.way,
+                      }}
+                      byDrop
+                    />
                   </li>
                 ))}
               </ul>
@@ -97,5 +108,28 @@ function Content({ list, onDay }: { list: DropList; onDay: (day: string) => void
         </ul>
       )}
     </div>
+  )
+}
+
+/** The captain drop's one "Nobody at home" (M-13.6): sent for its first order that allows it, which moves the whole drop. */
+function CaptainNobodyHome({ drop, day: listDay }: { drop: DropList['drops'][number]; day: DropList['day'] }) {
+  const first = drop.orders.find((o) => o.can.nobodyHome)
+  if (!first) return null
+  return (
+    <RowActions
+      row={{
+        orderId: first.orderId,
+        household: `${drop.household}, all ${drop.orders.length} flats`,
+        secondTryDay: first.secondTry ? listDay : null,
+        can: {
+          handover: false,
+          withoutCode: false,
+          nobodyHome: true,
+          ready: false,
+        },
+        way: drop.way,
+      }}
+      byDrop
+    />
   )
 }

@@ -104,7 +104,7 @@ export function Bell({ unread }: { unread: number }) {
     <NavLink to="/notifications" aria-label={unread > 0 ? `Notifications, ${unread} new` : 'Notifications'} className={wallButtonClass}>
       <Icon name="bell" />
       {unread > 0 && (
-        <span className="absolute top-1 left-6 min-w-5 rounded-full bg-on-wall px-1 text-center text-xs leading-5 font-semibold text-wall-ink tabular-nums">{unread > 99 ? '99+' : unread}</span>
+        <span className="absolute top-0.5 left-5.5 min-w-6 rounded-full whitespace-nowrap bg-on-wall px-1.5 text-center text-sm leading-6 font-semibold text-wall-ink tabular-nums">{unread > 99 ? '99+' : unread}</span>
       )}
     </NavLink>
   )
@@ -134,7 +134,7 @@ export function ThemeChoice() {
     <div className="flex min-h-11 items-center gap-3 px-3">
       <Icon name="theme" className="size-5 text-muted" />
       <label htmlFor={id}>Colours</label>
-      <select id={id} value={theme} onChange={(e) => setTheme(e.target.value as Theme)} className="ml-auto min-h-9 rounded-lg border border-edge bg-surface px-2 text-ink">
+      <select id={id} value={theme} onChange={(e) => setTheme(e.target.value as Theme)} className="ml-auto min-h-11 rounded-lg border border-edge bg-surface px-2 text-ink">
         <option value="system">As this device</option>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
@@ -176,7 +176,7 @@ function DemoClock({ now }: { now: string }) {
           type="button"
           disabled={move.isPending}
           onClick={() => move.mutate(to, { onSuccess: (answer) => toast({ text: answer.text }), onError: (error) => toast({ text: errorText(error) }) })}
-          className="min-h-8 font-medium text-accent underline underline-offset-4 disabled:opacity-50"
+          className="min-h-11 font-medium text-accent underline underline-offset-4 disabled:opacity-50"
         >
           {text}
         </button>
@@ -210,7 +210,7 @@ export function PlacesFrame({
       <SkipLink />
       <header className="sticky top-0 z-30 bg-wall text-on-wall print:hidden">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-1 pr-2 pl-4 sm:pr-4 sm:pl-6 lg:h-16">
-          <Link to={home} aria-label="Ertad, home" className={`mr-auto rounded-lg py-1 ${places ? 'lg:mr-8' : ''}`}>
+          <Link to={home} aria-label="Ertad, home" className={`mr-auto inline-flex min-h-11 items-center rounded-lg ${places ? 'lg:mr-8' : ''}`}>
             <Logo />
           </Link>
           {places && (

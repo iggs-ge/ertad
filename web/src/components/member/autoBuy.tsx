@@ -4,8 +4,14 @@ import { addressInputOf, AddressFields, noAddress, type AddressDraft, Checkbox, 
 
 // M-3.9 and M-5.7: the offer to buy automatically on each row of "Check your list" and in the Join dialog, and the delivery way it needs.
 
-/** The one line under the rows: what a tick binds. Fixed help, written by the web (TECHNICAL.md 14.1). */
-export const BINDING = 'When the price is at or below your limit, we hold the money on your test card and tell you. You can say no until the pay deadline; nothing is taken before.'
+/** The one line under the rows: what a tick binds. Fixed help, written by the web (TECHNICAL.md 14.1); with an Active payer the hold is on its card (M-12.3).
+ * A business is not told it can say no: its amount that counted binds once held (P-10, M-14), and `GroupPage.joinText` says when. */
+export const binding = (hasPayer?: boolean, business = false) => {
+  const end = business ? 'Nothing is taken before the pay deadline.' : 'You can say no until the pay deadline; nothing is taken before.'
+  return hasPayer
+    ? `When the price is at or below your limit, we hold the money on your payer’s card while it is within their limit, and tell you; above it we ask you. ${end}`
+    : `When the price is at or below your limit, we hold the money on your test card and tell you. ${end}`
+}
 
 export interface Limits {
   maxPrice: Money | null

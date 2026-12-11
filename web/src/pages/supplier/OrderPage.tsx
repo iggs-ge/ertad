@@ -7,7 +7,7 @@ import { useToast } from '../../components/toast'
 import { ActionError, Button, ConfirmDialog, Due, Facts, Loaded, Notice, Page, Section, StatusText, Sum } from '../../components/ui'
 import { count, ReasonDialog, StateTag } from '../../components/work'
 import { useMe } from '../../layouts/AppShell'
-import { amount, day, money, slot, timeFrom } from '../../lib/format'
+import { amount, day, money, slot, timeFrom, unitName } from '../../lib/format'
 import { deliveredState, passedOnState, supplierOrderState } from '../../lib/labels'
 
 /** /supplier/orders/:id: PRODUCT.md S-4.1 to S-4.4. */
@@ -48,8 +48,8 @@ function Content({ order }: { order: SupplierOrderPage }) {
                 label: 'Quantity',
                 value: `${amount(order.quantity, unit)} for ${count(order.households, 'household')}`,
               },
-              { label: 'Price', value: `${money(order.price)} per ${unit}` },
-              { label: 'Delivery', value: day(order.deliveryDay) },
+              { label: 'Price', value: `${money(order.price)} per ${unitName(1, unit)}` },
+              { label: order.product.kind === 'service' ? 'First visit day' : 'Delivery', value: day(order.deliveryDay) },
               ...(order.window && order.ways.includes('door') ? [{ label: 'To the door', value: slot(order.window) }] : []),
               ...(order.point && order.ways.includes('pickup')
                 ? [
@@ -82,8 +82,12 @@ function Content({ order }: { order: SupplierOrderPage }) {
 
       {order.deliveries.length > 0 && (
         <Section
-          title="Delivery list"
-          hint="Ask each household for its 6-digit code at the handover. One code covers all its orders of one day and way."
+          title={order.product.kind === 'service' ? 'Visits' : 'Delivery list'}
+          hint={
+            order.product.kind === 'service'
+              ? 'The worker asks each household for its 6-digit code before starting the work.'
+              : 'Ask each household for its 6-digit code at the handover. One code covers all its orders of one day and way.'
+          }
           actions={
             <Button icon="print" className="print:hidden" onClick={() => window.print()}>
               Print

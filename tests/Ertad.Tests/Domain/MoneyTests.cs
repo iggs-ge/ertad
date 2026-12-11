@@ -12,11 +12,11 @@ public class MoneyTests
     [Fact]
     public void Bid_totals_name_the_money_at_the_automatic_and_the_whole_quantity()
     {
-        Assert.Equal("61 kg pay automatically now: 85.40, commission 4.27, you get 81.13. At 110 kg, if every interested household pays: 154.00, commission 7.70, you get 146.30.",
+        Assert.Equal("61 kg pay automatically now: 85.40 ₾, commission 4.27 ₾, you get 81.13 ₾. At 110 kg, if every interested household pays: 154.00 ₾, commission 7.70 ₾, you get 146.30 ₾.",
             Texts.BidTotals(1.40m, [], 5, 0.15m, [61], [110], Unit.Kg));
-        Assert.Equal("Nothing pays automatically yet. At 170 kg, if every interested household pays: 229.50, commission 11.48, you get 218.02.",
+        Assert.Equal("Nothing pays automatically yet. At 170 kg, if every interested household pays: 229.50 ₾, commission 11.48 ₾, you get 218.02 ₾.",
             Texts.BidTotals(1.45m, From160, 5, 0.15m, [], [170], Unit.Kg));
-        Assert.StartsWith("All 20 kg pay automatically now: 29.00,", Texts.BidTotals(1.45m, [], 5, 0.15m, [20], [20], Unit.Kg));
+        Assert.StartsWith("All 20 kg pay automatically now: 29.00 ₾,", Texts.BidTotals(1.45m, [], 5, 0.15m, [20], [20], Unit.Kg));
     }
 
     /// <summary>P-12: the minimum commission counts per household order, as the payout does, not once on the whole group.</summary>
@@ -25,7 +25,7 @@ public class MoneyTests
     {
         var twenty = Enumerable.Repeat(1m, 20).ToList(); // 20 orders of 2.00 at 5 %: 0.10 each, raised to 0.15
         Assert.Equal((40.00m, 3.00m), Money.OrdersAt(2m, twenty, 5, 0.15m));
-        Assert.Equal("All 20 kg pay automatically now: 40.00, commission 3.00, you get 37.00.", Texts.BidTotals(2m, [], 5, 0.15m, twenty, twenty, Unit.Kg));
+        Assert.Equal("All 20 kg pay automatically now: 40.00 ₾, commission 3.00 ₾, you get 37.00 ₾.", Texts.BidTotals(2m, [], 5, 0.15m, twenty, twenty, Unit.Kg));
     }
 
     /// <summary>/how states the present rules (M-10.4): an admin change of the claim numbers changes the sentence.</summary>

@@ -9,8 +9,13 @@ namespace Ertad.Views;
 /// <param name="Home">The household of the signed-in member, with its area.</param>
 /// <param name="Supplier">The supplier of the signed-in supplier user.</param>
 /// <param name="Categories">All categories by key (a small table, read once per answer).</param>
+/// <param name="PayerNames">The names of the payers that ever had a link with Home (8.9): "Dato pays".</param>
+/// <param name="AsPayer">A payer reads Home through its Active link (14.5): the payer nulls apply.</param>
+/// <param name="ActivePayerId">The payer of Home's Active link (a payer reading: itself). Its "Added by" tag and Remove show only while that link is Active.</param>
+/// <param name="OrdersOf">A payer whose link with Home ended (version 5.1): only the orders on its card are read.</param>
 public sealed record View(AppDb Db, DateTimeOffset Now, Settings Settings, bool EmailSetUp, User? User, Household? Home, Supplier? Supplier,
-    IReadOnlyDictionary<string, Category> Categories, IReadOnlyDictionary<int, Season> Seasons)
+    IReadOnlyDictionary<string, Category> Categories, IReadOnlyDictionary<int, Season> Seasons, IReadOnlyDictionary<int, string>? PayerNames = null, bool AsPayer = false,
+    int? ActivePayerId = null, int? OrdersOf = null)
 {
     public DateOnly Today => Calendar.Day(Now);
     public Rules Rules => Settings.Rules;
@@ -22,8 +27,18 @@ public sealed record View(AppDb Db, DateTimeOffset Now, Settings Settings, bool 
         var supplier = user?.Role == Role.Supplier ? await db.Suppliers.AsNoTracking().Include(s => s.PickupPoints).SingleOrDefaultAsync(s => s.UserId == user.Id) : null;
         var categories = await db.Categories.AsNoTracking().ToDictionaryAsync(c => c.Key);
         var seasons = await db.Seasons.AsNoTracking().ToDictionaryAsync(s => s.Id);
-        return new View(db, now, settings, emailSetUp && !settings.IsDemo, user, user?.Household, supplier, categories, seasons);
+        return new View(db, now, settings, emailSetUp && !settings.IsDemo, user, user?.Household, supplier, categories, seasons,
+            user?.HouseholdId is { } home ? await PayerNamesOf(db, home) : null, false, user?.HouseholdId is { } own ? await ActivePayerOf(db, own) : null);
     }
+
+    public static Task<int?> ActivePayerOf(AppDb db, int householdId) =>
+        db.PayerLinks.Where(l => l.HouseholdId == householdId && l.State == PayerLinkState.Active).Select(l => l.PayerId).SingleOrDefaultAsync();
+
+    public static Task<Dictionary<int, string>> PayerNamesOf(AppDb db, int householdId) =>
+        db.PayerLinks.Where(l => l.HouseholdId == householdId && l.PayerId != null).Select(l => new { Id = l.PayerId!.Value, l.Payer!.User.Name }).Distinct().ToDictionaryAsync(x => x.Id, x => x.Name);
+
+    /// <summary>The name of the payer whose card paid it; null: the household's own card.</summary>
+    public string? PayerName(int? payerId) => payerId is { } id ? PayerNames?.GetValueOrDefault(id) : null;
 }
 
 /// <summary>Rows that look the same everywhere.</summary>
@@ -41,14 +56,15 @@ public static class Map
 
     public static C.Area Area(Area a, DateOnly today) => new(a.Id, a.Name, Calendar.DeliveryDays(a.FirstDeliveryDay, today).First());
 
-    public static C.Household Household(View v) => new(v.Home!.Id, v.Home.Name, v.Home.AreaId, v.Home.Area.Name, v.Home.Prefers, AskDelivery(v.Home));
+    public static C.Household Household(View v, bool isCaptain, bool hasPayer) => new(v.Home!.Id, v.Home.Name, v.Home.AreaId, v.Home.Area.Name, v.Home.Prefers, AskDelivery(v.Home),
+        v.Home.Street is { } street ? Addresses.BuildingName(street, v.Home.HouseNumber!) : null, isCaptain, hasPayer, v.Home.Kind);
 
     /// <summary>Prefers door, and the address or phone is missing (M-3.9, M-5.7, M-6.6).</summary>
     public static bool AskDelivery(Household h) => h.Prefers == Way.Door && (h.Address is null || h.Phone is null);
 
     /// <summary>"Buy automatically up to …" (M-3.9): the newest recent shop price as one tick, else a number to type.</summary>
     public static C.AutoOffer AutoOffer(Product p, C.ShopPrice? shop, HowOften howOften) => new(shop?.Price,
-        shop is null ? "Buy automatically up to a price I set" : $"Buy automatically up to {Texts.Plain(shop.Price)} (shop price, {Texts.ShortDay(shop.SeenOn)})",
+        shop is null ? "Buy automatically up to a price I set" : $"Buy automatically up to {Texts.Money(shop.Price)} (shop price, {Texts.ShortDay(shop.SeenOn)})",
         howOften == HowOften.Once ? null : $"Without this, your {Texts.RhythmAdjective(howOften)} {p.Name.ToLowerInvariant()} needs a yes {Texts.Every(howOften)}.");
 
     public static C.ShopPrice? ShopPrice(decimal? price, string? source, DateOnly? seenOn) => price is { } p ? new(p, source!, seenOn!.Value) : null;
@@ -60,13 +76,8 @@ public static class Map
 
     public static C.PickupPoint? Point(PickupPoint? p) => p is null ? null : new(p.Id, p.Name, p.Address, p.Hours);
 
-    /// <summary>The newest shop price of each product, if it may be used for a comparison (P-16).</summary>
-    public static async Task<Dictionary<int, C.ShopPrice>> RecentShopPrices(View v, IReadOnlyCollection<int>? products = null)
-    {
-        var from = v.Today.AddDays(-v.Rules.ShopPriceDays);
-        var rows = await v.Db.ShopPrices.AsNoTracking().Where(s => s.SeenOn >= from && (products == null || products.Contains(s.ProductId))).OrderByDescending(s => s.SeenOn).ThenByDescending(s => s.Id).ToListAsync();
-        return rows.DistinctBy(s => s.ProductId).ToDictionary(s => s.ProductId, s => new C.ShopPrice(s.Price, s.Source, s.SeenOn));
-    }
+    /// <summary>The newest shop price of each product, if it may be used for a comparison (P-16: the admin's entry or the receipts median, 8.14).</summary>
+    public static Task<Dictionary<int, C.ShopPrice>> RecentShopPrices(View v, IReadOnlyCollection<int>? products = null) => ShopPrices.Recent(v.Db, v.Rules, v.Today, products);
 
     public static string Who(ActorKind kind, string? user) => kind switch
     {

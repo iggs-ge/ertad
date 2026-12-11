@@ -5,12 +5,11 @@ import type { MoneyOrder, SupplierMoney } from '../../api/types'
 import { Switch } from '../../components/forms'
 import { RangeChoice, useRange } from '../../components/supplier/RangeChoice'
 import { useToast } from '../../components/toast'
-import { ActionError, Button, cellClass, ConfirmDialog, Due, EmptyState, Facts, linkClass, Loaded, Notice, numberCellClass, Page, RowList, rowClass, Section, Table, Tag } from '../../components/ui'
+import { ActionError, Button, cellClass, ConfirmDialog, Due, EmptyState, linkClass, Loaded, Notice, numberCellClass, Page, RowList, rowClass, Section, Table, Tag } from '../../components/ui'
 import { count } from '../../components/work'
 import { useMe } from '../../layouts/AppShell'
 import { day, money, time } from '../../lib/format'
 import { chargeKind, paymentState, planName } from '../../lib/labels'
-import { v5Live } from '../../lib/v5'
 
 /**
  * /supplier/money: PRODUCT.md S-6. Opens with one number, the next payout; then early payout, what is coming, what is owed,
@@ -30,7 +29,7 @@ export default function MoneyPage() {
             {x.payoutFailed && <PayoutFailed text={x.payoutFailed} />}
             {x.proCharging && <Notice title="Charging Pro">The test provider is charging the Pro fee. This page updates by itself.</Notice>}
             {/* v5: early payout, left out while the server does not send or answer it yet. */}
-            {v5Live && x.early && <Early early={x.early} />}
+            {x.early && <Early early={x.early} />}
             <Coming money={x} />
             <Owed money={x} />
             <section aria-label="Chosen days" className="space-y-8">
@@ -106,7 +105,16 @@ function Early({ early: e }: { early: NonNullable<SupplierMoney['early']> }) {
             Not available yet: {e.why}.
           </p>
         )}
-        {e.on && <p className="text-[15px] text-muted">Only goods confirmed by a household’s or captain’s code. Each order below says when it is not paid early.</p>}
+        {e.on && (
+          <div className="max-w-[65ch] space-y-1 text-[15px] text-muted">
+            <p>Only goods confirmed by a household’s or captain’s code. Each order below says when it is not paid early.</p>
+            {/* P-22: how a refund after an early payout is covered, said while it is on, not only in the dialog. */}
+            <p>
+              A refund after an early payout reaches the household in full at once, from your held money. What the order no longer holds shows under “What you owe” and comes off
+              your next payouts.
+            </p>
+          </div>
+        )}
         {!asking && <ActionError error={save.error} />}
       </div>
       {asking && (
@@ -154,15 +162,16 @@ function Coming({ money: x }: { money: SupplierMoney }) {
 
 /** A payout day: its date, its amount, and its orders behind one tap. */
 function DayLine({ title, amount, orders }: { title: string; amount: number; orders: MoneyOrder[] }) {
+  const n = orders.length
   return (
     <details className="group">
       <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 [&::-webkit-details-marker]:hidden">
         <span>
           <span className="font-semibold">{title}</span>
-          <span className="block text-sm text-accent group-open:hidden">{count(orders.length, 'order')}: show</span>
-          <span className="hidden text-sm text-accent group-open:block">{count(orders.length, 'order')}: hide</span>
+          <span className="block text-sm text-accent group-open:hidden">{count(n, 'order')}: show</span>
+          <span className="hidden text-sm text-accent group-open:block">{count(n, 'order')}: hide</span>
         </span>
-        <span className="font-semibold tabular-nums">{money(amount)}</span>
+        <span className="font-semibold tabular-nums whitespace-nowrap">{money(amount)}</span>
       </summary>
       <ul className="mt-2 divide-y divide-line border-t border-line">
         {orders.map((o) => (
@@ -192,10 +201,19 @@ function OrderLine({ row: o }: { row: MoneyOrder }) {
               <Tag tone="bad">Failed</Tag>
             </>
           )}
+          {/* P-22: paid early and not settled yet; once settled the line reads "Paid" like the others. */}
+          {o.early && !o.early.settledAt && (
+            <>
+              {' '}
+              <Tag tone="good">Paid early</Tag>
+            </>
+          )}
         </p>
         {o.early && <p className="text-muted">{o.early.text}</p>}
         {/* 8.15: why this order is not paid early (the cover rule, a code missing). */}
         {o.earlyText && <p className="text-muted">{o.earlyText}</p>}
+        {/* M-13.6: why the payout is lower than the lines on the right (a captain's "I was at home" that ended with a refund). */}
+        {o.note && <p>{o.note}</p>}
       </div>
       <div className="tabular-nums sm:shrink-0 sm:text-right">
         {o.payout !== null && (
@@ -244,10 +262,13 @@ function PayoutFailed({ text }: { text: string }) {
   )
 }
 
-/** G-14: what was paid out in the chosen days, one line per payout day, its orders collapsed under it. */
+/**
+ * G-14: what was paid out in the chosen days, one line per payout as the bank shows it (`total` is what was sent that night,
+ * early lines included, after what it covered), its orders collapsed under it. An order paid early is under both of its nights.
+ */
 function PaidDays({ money: x, days }: { money: SupplierMoney; days: NonNullable<SupplierMoney['paidDays']> }) {
   return (
-    <Section title="Paid out" hint="One payout per day at 20:00. What you owed is covered from it first." actions={<strong className="font-semibold tabular-nums">{money(x.paidOutTotal)}</strong>}>
+    <Section title="Paid out" hint="One payout per day at 20:00, the amount your bank shows. What you owed is covered first. An order paid early is listed on both of its nights." actions={<strong className="font-semibold tabular-nums">{money(x.paidOutTotal)}</strong>}>
       {days.length > 0 ? (
         <RowList>
           {days.map((d) => {
@@ -255,7 +276,9 @@ function PaidDays({ money: x, days }: { money: SupplierMoney; days: NonNullable<
             return (
               <li key={d.day} className={rowClass}>
                 <DayLine title={day(d.day)} amount={d.total} orders={d.orders} />
-                {payout && payout.covered > 0 && <p className="text-[15px] text-muted">Of it {money(payout.covered)} covered what you owed.</p>}
+                {/* P-22: the early lines of that night, and what it covered before it was sent (the server's sums). */}
+                {d.early > 0 && <p className="text-[15px] text-muted">{d.early === d.total ? 'All of it paid early.' : `Of it ${money(d.early)} paid early.`}</p>}
+                {d.covered > 0 && <p className="text-[15px] text-muted">Before it was sent, {money(d.covered)} covered what you owed.</p>}
                 {payout && payout.state !== 'succeeded' && <Tag tone={paymentState[payout.state].tone}>{paymentState[payout.state].label}</Tag>}
               </li>
             )
@@ -297,16 +320,20 @@ function Owed({ money: x }: { money: SupplierMoney }) {
               <span className="font-medium">{o.text}</span>
               <span className="block text-sm text-muted">
                 {chargeKind[o.kind]}, {time(o.at)}
-                {o.covered > 0 && `. Covered so far: ${money(o.covered)}`}
+                {o.covered > 0 && `. ${money(o.amount)}, covered so far ${money(o.covered)}`}
               </span>
             </p>
-            <span className="font-medium tabular-nums">{money(o.amount)}</span>
+            {/* What is still owed stands on the right (DECISIONS "early payout, tester's findings, backend" #6: amount − covered, the one sum the page does). */}
+            <span className="font-medium tabular-nums">{o.covered >= o.amount && o.amount > 0 ? 'Covered' : o.covered > 0 ? `${money(stillOwed(o))} still owed` : money(o.amount)}</span>
           </li>
         ))}
       </RowList>
     </Section>
   )
 }
+
+/** What is still owed of a charge, to the cent. */
+const stillOwed = (o: SupplierMoney['owed'][number]) => Math.round((o.amount - o.covered) * 100) / 100
 
 /** 6.6: a card-dispute or early-settle debt older than 30 days stops new bids. "Pay now" opens the test provider. */
 function Debt({ debt }: { debt: NonNullable<SupplierMoney['debt']> }) {
@@ -330,22 +357,45 @@ function Debt({ debt }: { debt: NonNullable<SupplierMoney['debt']> }) {
   )
 }
 
-/** Not a sum of the rows: commission and payout are known only for orders paid out (TECHNICAL.md SupplierMoney). */
+/**
+ * One sum over the orders taken in these days, every number the server's: taken − refunds − card disputes − not paid out yet − paid early − to Ertad for
+ * captain misses − commission = paid out (TECHNICAL SupplierMoney `totals.notPaidOut`, `totals.paidEarly`, `totals.back`). The fees come off payouts, so they stand
+ * under the sum, not in it. The captain-miss row is rare, so it shows only above 0.
+ */
 function Together({ money: x }: { money: SupplierMoney }) {
+  const t = x.totals
+  const rows: [string, number][] = [
+    ['Refunds', t.refunds],
+    ['Card disputes before payout', t.disputes],
+    ['Not paid out yet', t.notPaidOut],
+    ...(t.paidEarly > 0 ? [['Paid early, settled at the report time', t.paidEarly] as [string, number]] : []),
+    ...(t.back > 0 ? [['To Ertad for captain misses', t.back] as [string, number]] : []),
+    ['Commission on orders paid out', t.commission],
+  ]
   return (
-    <Section title="Together">
-      <div className="max-w-xl [&_dd]:whitespace-nowrap">
-        <Facts
-          items={[
-            { label: 'Taken from households', value: money(x.totals.taken) },
-            { label: 'Refunds', value: money(x.totals.refunds) },
-            { label: 'Card disputes', value: money(x.totals.disputes) },
-            { label: 'Commission on orders paid out', value: money(x.totals.commission) },
-            { label: 'Extra-win fees', value: money(x.totals.fees) },
-            { label: 'Paid out for orders taken in these days', value: <strong className="font-semibold">{money(x.totals.payout)}</strong> },
-          ]}
-        />
+    <Section title="Together" hint="The orders taken in these days. “Paid out” above counts by payout night instead, so it also holds orders taken earlier.">
+      <dl className="max-w-xl text-[15px] tabular-nums">
+        <div className="flex justify-between gap-4 py-1.5">
+          <dt>Taken from households</dt>
+          <dd className="whitespace-nowrap">{money(t.taken)}</dd>
+        </div>
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-4 py-1.5">
+            <dt className="text-muted">{label}</dt>
+            <dd className="whitespace-nowrap">{value === 0 ? money(0) : `− ${money(value)}`}</dd>
+          </div>
+        ))}
+        <div className="mt-1 flex justify-between gap-4 border-t border-edge pt-2.5 font-semibold">
+          <dt>Paid out for these orders</dt>
+          <dd className="whitespace-nowrap">{money(t.payout)}</dd>
+        </div>
+        {t.fees > 0 && (
+          <div className="mt-3 flex justify-between gap-4 py-1.5 text-muted">
+            <dt>Extra-win and early-payout fees, taken from your payouts</dt>
+            <dd className="whitespace-nowrap">{money(t.fees)}</dd>
       </div>
+        )}
+      </dl>
     </Section>
   )
 }
@@ -405,6 +455,8 @@ function AllOrders({ money: x }: { money: SupplierMoney }) {
               <td className={`min-w-40 ${cellClass}`}>
                 <Tag tone={payoutState[o.state].tone}>{payoutState[o.state].label}</Tag>
                 <span className="mt-1 block text-muted">{waitText(o)}</span>
+                {o.early && <span className="mt-1 block text-muted">{o.early.text}</span>}
+                {o.earlyText && <span className="mt-1 block text-muted">{o.earlyText}</span>}
               </td>
             </tr>
           ))}

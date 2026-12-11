@@ -2,7 +2,7 @@
 
 How Ertad is built. Read [1-product.md](1-product.md) first for what it does, and [2-business.md](2-business.md) for why. The step-by-step flows are in [4-technical-flows.md](4-technical-flows.md), the rules against cheating in [5-trust-and-safety.md](5-trust-and-safety.md). [README.md](README.md) lists all documents and the words they use.
 
-This guide explains. The exact rules are in `docs/TECHNICAL.md` (the contract: tables, state changes, every endpoint) and `docs/PRODUCT.md` (the product rules, with numbers like P-3 or R-8). When this guide and those files disagree, those files win. This guide describes the code as it is on 8 Dec 2026, in the middle of version 5. `docs/TECHNICAL.md` already describes all of version 5; where a part is **designed** but not built, this guide says so.
+This guide explains. The exact rules are in `docs/TECHNICAL.md` (the contract: tables, state changes, every endpoint) and `docs/PRODUCT.md` (the product rules, with numbers like P-3 or R-8). When this guide and those files disagree, those files win. This guide describes the code as it is on 11 Dec 2026 (version 5.2): version 5 is built; only the fairer records and `ProviderQueue` are still **designed**, and this guide says so where they come up.
 
 ## 1. The big picture
 
@@ -62,18 +62,18 @@ All backend code is in one project, `src/Ertad.Api` (.NET 10, minimal API, EF Co
 | Folder | What is in it |
 |---|---|
 | `Program.cs`, `Start.cs`, `LocalOnly.cs`, `Validation.cs` | Start-up. Listens only on 127.0.0.1. Runs the database migrations before the port opens. The commands `reset-demo` and `create-admin`. Input checks shared by endpoints (category keys are checked against the table). |
-| `Config/` | `AppClock` (real time plus the demo offset), paths, JSON options, email options, `Tokens` (random tokens and recovery codes). |
-| `Data/` | `AppDb` (EF Core), `Entities.cs` (tables), `Enums.cs` (all states), `Rules.cs` (the settings with their defaults), `Migrations/` (last: `Version5`). |
+| `Config/` | `AppClock` (real time plus the demo offset), paths, JSON options, email options, `Tokens` (random link tokens and their hashes). |
+| `Data/` | `AppDb` (EF Core), `Entities.cs` (tables), `Enums.cs` (all states), `Rules.cs` (the settings with their defaults), `Migrations/` (last: `AddressFields`). |
 | `Domain/` | Pure code with no database: `Money` (all rounding, the ceiling with the median cap, the minimum commission, the receipts median), `Auction` (who leads, why a bid is refused), `Calendar` (deadlines, anti-sniping, payout time, Orthodox Easter and season dates), `ListParser` and `ProductSearch` (plain words, English and Georgian), `Texts` (every sentence with a number or a date). |
-| `Flow/` | The only code that changes state. `Writer` and `Work` (one unit of work: database, time, actor, rules, notifications, payments, history). The flows: `WishFlow`, `Placement`, `GroupFlow`, `BidFlow`, `PriceListFlow`, `SupplierOrderFlow`, `OrderFlow` (with delivery drops), `ProblemFlow`, `PayoutFlow`, `DisputeFlow`, `SupplierFlow`, `PeriodFlow`, `CheckoutFlow`, `SubscriptionFlow`, `HouseholdFlow`, `CatalogueFlow` (categories, settings and their checks), `AccountFlow` (recovery codes), and `Reconcile` (the nightly check against the provider). |
+| `Flow/` | The only code that changes state. `Writer` and `Work` (one unit of work: database, time, actor, rules, notifications, payments, history). The flows: `WishFlow`, `Placement`, `GroupFlow`, `BidFlow`, `PriceListFlow`, `SupplierOrderFlow`, `OrderFlow` (with delivery drops), `ProblemFlow`, `PayoutFlow`, `DisputeFlow`, `SupplierFlow`, `PeriodFlow`, `CheckoutFlow`, `SubscriptionFlow`, `HouseholdFlow`, `CatalogueFlow` (categories, settings and their checks), `AccountFlow` (recovery codes: made, hashed, checked), and `Reconcile` (the nightly check against the provider). New in v5: `PayerFlow` (links, the payer's card and limit), `CaptainFlow` (captain drops, hand-on, free Plus, the role ending), `ServiceFlow` (building and street groups, visit windows, the worker's name), `BusinessFlow` (counted, "maybe" and bound amounts, statements), `ReceiptFlow` (receipt lines and shop-price reports). |
 | `Payments/` | `IPaymentProvider` (the interface), `TestProvider` (the only implementation), `Payments.cs` (the only caller; writes the `payments` table). |
 | `Worker/` | `WorkerService` (the loop), `Ticker` (the steps), `MailService` (sends supplier emails). |
-| `Endpoints/` | The API: account and visitor (with `/prices` and `/share`), member, supplier, admin, test provider, demo clock. Helpers `Call` (keys, stored answers), `Access` (sign-in, roles), `Pick` (enum values in routes). |
+| `Endpoints/` | The API: account and visitor (with `/prices` and `/share`), member, payer (`PayerEndpoints`), supplier, admin, test provider, demo clock. Helpers `Call` (keys, stored answers), `Access` (sign-in, roles), `Pick` (enum values in routes). |
 | `Contract/` | The JSON records the API sends (`Shared.cs`, `Member.cs`, `Supplier.cs` for supplier and admin). |
-| `Views/` | Read queries that fill those records. New in v5: `PublicViews` (weekly prices, the start line, the privacy minimum helper), `ShareViews` (the share page and its SVG card). |
-| `Seed/` | The catalogue (always: categories, products, baskets, seasons) and the demo story (`Demo.cs`, `DemoPast.cs`, `DemoPresent.cs`, only with demo on). |
+| `Views/` | Read queries that fill those records. New in v5: `PublicViews` (weekly prices, the start line, the privacy minimum helper), `ShareViews` (the share page and its SVG card), `PayerViews`, `CaptainViews`, `Forecast` (demand ahead, worked out on each read), `ShopPrices` (the one reader of a shop price: the admin's or the receipts median). Also `Domain/Addresses` (building and street keys). |
+| `Seed/` | The catalogue (always: categories, products, baskets, seasons) and the demo story (`Demo.cs`, `DemoPast.cs`, `DemoPresent.cs`, and for v5 `DemoPayer`, `DemoCaptain`, `DemoBusiness`, `DemoService`, `DemoSeason`, `DemoForecast`, `DemoEarly`, `DemoReceipt`; only with demo on). |
 
-**Designed, not built yet** (named in `docs/TECHNICAL.md` chapter 2): `PayerFlow`, `CaptainFlow`, `ReceiptFlow`, `Records` (claim records by card and address, payer records), `PayerEndpoints`, `Views/Forecast`, `PayerViews`, `CaptainViews`, `ShopPrices`, `Domain/Addresses` (building and street keys), and `Payments/ProviderQueue.cs`. Their tables and columns already exist (migration `Version5`).
+**Designed, not built yet** (named in `docs/TECHNICAL.md`): `Records`, the fairer supplier records and claim records by card and address (decisions 15 and 16; the payer's own record is built in `PayerFlow`), and `Payments/ProviderQueue.cs`. Their columns already exist (migration `Version5`).
 
 A request that **changes** something goes: endpoint → `Writer` → a flow method → database. A request that **reads** goes: endpoint → a view → database, in one read-only snapshot (REPEATABLE READ).
 
@@ -95,9 +95,7 @@ The web app is in `web/`. It is TypeScript with React 19, React Router 7, TanSta
 | `src/layouts/` | The shells of each role: `MemberShell`, `PayerShell`, `SupplierShell`, `AdminShell`, `AppShell`, with their navigation. |
 | `src/pages/` | `member/` (with `CaptainPage`, `ReceiptPage`), `payer/`, `supplier/` (auctions, price list, orders, deliveries, handover, problems, money, profile, `ForecastPage`), `admin/` (with `SeasonsPage`), `public/` (start, sell, supplier sign-up and profile, the test payment page, `SharePage`, `PricesPage`, `SendHomePage`) and `dev/` (a kit page of the parts). |
 | `src/components/` | Shared parts (`ui.tsx`: buttons, chips, the pay bar, folds; `drawings/`: one drawing per product family; `share.tsx`; `charts.tsx`), and parts per role. |
-| `src/lib/` | `format.ts` (money and time), `labels.ts` (enum names), `theme.ts`, `calendar.ts` ("Add to my calendar": an .ics file made in the browser), `shareCard.ts` (draws the share SVG on a canvas and saves a PNG), `v5.ts` (see below). |
-
-**The version 5 switch.** `web/src/lib/v5.ts` holds one flag, `v5Live = import.meta.env.DEV`. In a build it is false, so the routes, menu links and page parts whose server part is missing are left out: payer pages, captain, receipt, forecast, admin seasons, the household's payer and captain boxes, and early payout on Money. In development (`npm run dev`, or the mock backends in `web/dev/member` and `web/dev/supplier`) they show against made-up test data. When the server answers all of them, the flag becomes `true` and the file is deleted.
+| `src/lib/` | `format.ts` (money and time), `labels.ts` (enum names), `theme.ts`, `calendar.ts` ("Add to my calendar": an .ics file made in the browser), `shareCard.ts` (draws the share SVG on a canvas and saves a PNG). |
 
 Two kinds of automatic refresh, both stop while the browser tab is hidden:
 
@@ -110,7 +108,7 @@ There are no server-sent events. Polling is simpler and is tested with the norma
 
 ## 4. Data model
 
-Names are snake case in the database. Every table has `id` and `created_at`. Money is `numeric(12,2)` in GEL, amounts `numeric(12,3)`. States are stored as text. Below are the main tables only; `docs/TECHNICAL.md` chapter 7 has every column. Tables marked **v5** came with migration `Version5`; the ones whose flows are not built yet are empty in today's app.
+Names are snake case in the database. Every table has `id` and `created_at`. Money is `numeric(12,2)` in GEL, amounts `numeric(12,3)`. States are stored as text. Below are the main tables only; `docs/TECHNICAL.md` chapter 7 has every column. Tables marked **v5** came with migration `Version5`; only the columns of the fairer records are not used yet.
 
 ```mermaid
 erDiagram
@@ -292,7 +290,7 @@ Who moves things: **M** member, **S** supplier, **A** admin, **T** time (the wor
 
 ### 5.1 Group
 
-A group is all wishes for one product, in one area (a service: one building or street, designed), for one delivery day D. C is its closing (normally D − 6 at 20:00), E the real end of its auction.
+A group is all wishes for one product, in one area (a service: one building or street), for one delivery day D. C is its closing (normally D − 6 at 20:00), E the real end of its auction.
 
 ```mermaid
 stateDiagram-v2
@@ -309,7 +307,7 @@ stateDiagram-v2
     Stopped --> [*]
 ```
 
-When a group stops, held money is released and taken money is refunded in full. One-time wishes look for the next group (never the same day). Subscription wishes end, and the subscription goes on. Designed for v5: a service group also needs 3 households; a seasonal group exists only for delivery days inside its event; the states stay the same.
+When a group stops, held money is released and taken money is refunded in full. One-time wishes look for the next group (never the same day). Subscription wishes end, and the subscription goes on. Version 5: a service group also needs 3 households; a seasonal group exists only for delivery days inside its event; the states stay the same.
 
 ### 5.2 Bid
 
@@ -383,8 +381,8 @@ stateDiagram-v2
 
 A partial refund does not change the state; the order shows it. A late mark, once set, is never cleared. An order's money that is "kept" is its total minus refunds minus what a card dispute took back before payout.
 
-**Designed for v5, no new states:**
-- **Captain drop.** The captain code makes the ticked orders Confirmed for the supplier's record (and early payout). For the neighbour the order reads "With your captain" until the captain types the neighbour's code ("Handed on by your code") or 48 h pass ("Handed on without code"). The neighbour's report time and the payout run from the hand-on. A captain not at home twice: the neighbours' orders are Refunded (from Ertad's commissions), never Not collected.
+**Version 5, no new states:**
+- **Captain drop.** The captain code makes the ticked orders Confirmed for the supplier's record (and early payout). For the neighbour the order reads "With your captain" until the captain types the neighbour's code ("Handed on by your code") or 48 h pass ("Handed on without code"). The neighbour's report time and the payout run from the hand-on. A captain not at home twice: the neighbours' orders become Not collected (`captain_miss`), refunded in full from Ertad's own balance (`ertad_refunded`, key `refund:{id}:CaptainMiss:0`); the supplier is paid as for Not collected, with no missed mark.
 - **Service visit.** "Arrived by your code" is Confirmed; "Arrived without code" is Handed over; "Nobody at home" only inside the window.
 - **Early payout.** Confirmed by code, early payout on: 80 % of the payout is paid at the 20:00 of that day; the order stays Confirmed and settles the rest when it is Paid out.
 
@@ -423,7 +421,8 @@ stateDiagram-v2
     Held --> InHeldAccount: Take at the pay deadline (split to the supplier's held account)
     InHeldAccount --> InHeldAccount: Move (takeover to another supplier), Refund (part)
     InHeldAccount --> Back: Refund in full
-    InHeldAccount --> EarlyPaid: early payout 80 % (designed)
+    InHeldAccount --> EarlyPaid: early payout 80 %
+    EarlyPaid --> EarlyPaid: Refund (from what the order holds, the rest fronted by Ertad, supplier owes it)
     EarlyPaid --> PaidOut: rest at the daily payout
     InHeldAccount --> PaidOut: daily payout split (supplier, Ertad, Plus return)
     PaidOut --> PaidOut: card dispute after payout (supplier owes, from Ertad's balance)
@@ -456,7 +455,7 @@ Each **unit** (one group, one order, one payment chain, one payout, one period .
 
 | Step | What it does |
 |---|---|
-| 0 | Demo only: planned bids, answers and accepts; **handovers by plan** for every drop but the presenter's (door drops with their code on the delivery day, pickup orders ready, seeded households collect); from S + 7 the seeded price lists switch on. |
+| 0 | Demo only: planned bids, answers and accepts; **handovers by plan** for every drop but the presenter's (door drops with their code on the delivery day, pickup orders ready, seeded households collect); from S + 7, the price-list rows still off of the suppliers that act by plan switch on. |
 | 1 | Open auctions that are due (then price-list rows bid); stop open groups at C. |
 | 2 | End auctions at E: winner, price, automatic holds, everyone else asked. |
 | 3 | End the answer time: take the money into the winner's held account, place the supplier order (automatic accept happens in the same run). |
@@ -472,7 +471,7 @@ Each **unit** (one group, one order, one payment chain, one payout, one period .
 | 14 | Once a night from 03:00: reconciliation with the provider (runs before 13). |
 | 13 | Expire old checkouts; delete old request log rows; store the time of this run. |
 
-Designed v5 worker work (TECHNICAL chapter 9, not built): captain hand-on deadlines, the role ending by rule and free Plus; service visits and the worker's name; seasons opening and closing wishes; early payouts in the 20:00 batch; new-payer limits.
+Version 5 work inside these steps (`Worker/Ticker.cs`): in 5, captain orders not handed on in 48 hours; in 7, early payout lines in the 20:00 batch of the code day and their settlement; in 8, captain periods and free Plus by rule; in 11, seasons opening for their waiting wishes and "Keep it for next year?" when an event ends; in 12, visit reminders the day before their own window; and a step 15 for payers: invitations past their time end, and on the 1st of a month each payer hears what it sent and saved. In the demo, step 0 also hands over captain drops and service visits by plan.
 
 **Days off.** The worker stores the time of its last run. A supplier deadline that passed while the app was off counts against nobody: the supplier gets a new deadline and is told again. Member deadlines and payment tries are not moved.
 
@@ -500,15 +499,15 @@ The seed builds the demo the same way: it runs the real flow methods and the wor
 | Topic | How |
 |---|---|
 | Network | Listens only on 127.0.0.1 (set in code). The Host must be `127.0.0.1` or `localhost`. Changing requests from another origin get 403. No CORS. Strict headers (CSP, no referrer, no caching of `/api`). |
-| Nothing leaves the PC | No outside service is called. Fonts are local files. The share card is an SVG made by the server, turned into a PNG by the browser; a receipt photo is shown through a browser object URL and never sent (designed page). Spoken wishes are not built for this reason. |
+| Nothing leaves the PC | No outside service is called. Fonts are local files. The share card is an SVG made by the server, turned into a PNG by the browser; a receipt photo is shown through a browser object URL and never sent (Check a receipt; no endpoint takes a file). Spoken wishes are not built for this reason. |
 | Sign-in | Cookie `ertad`: HttpOnly, SameSite=Strict, 30 days sliding. Role (Member, Payer, Supplier, Admin), household and supplier are read from the database on each request. |
 | Passwords | `PasswordHasher`, 10 to 200 characters, hashed before the write lock (it is slow on purpose). An unknown email takes the same time and gives the same text as a wrong password. 5 wrong tries in 15 minutes wait 15 minutes. |
-| Recovery codes | Every new member and supplier gets a one-time recovery code (12 characters), shown once. Only its SHA-256 hash is stored. It is checked in constant time and counts in the same 5-tries limit. Using it sets a new password and makes a new code. |
-| Links | Invitation and password tokens are 32 random bytes, stored only as a SHA-256 hash, shown once. Another member of the same household can make a password link for a member. Payer links (designed) work the same way. |
+| Recovery codes | Every new member, payer and supplier gets a one-time recovery code (12 characters). A member sees it after its first join or list, a supplier at sign-up, a payer on every payer page until "I saved it"; a payer can make a new one on Card. Only its SHA-256 hash is stored. It is checked in constant time and counts in the same 5-tries limit. Using it sets a new password and makes a new code. |
+| Links | Invitation and password tokens are 32 random bytes, stored only as a SHA-256 hash, shown once. Another member of the same household can make a password link for a member. Payer links work the same way. |
 | Same request twice | Every change carries an `Idempotency-Key`. The answer is stored one day (encrypted) and sent again for the same key. |
 | Rate limits | The account requests (sign-up, sign-in, forgot password, join, new password, reading a link) share a window of 120 requests a minute. Delivery codes: 5 wrong codes lock one drop; 20 wrong codes in an hour stop a supplier for a while. |
-| Roles | Every member query starts from the person's household, every supplier query from its supplier (designed: every payer query from its accepted links). Something a person may not see answers **404**, as if it did not exist. |
-| Privacy of households | A member never sees another household's name, address, phone or order. A supplier sees the household name only for its own accepted orders, and for door delivery the address and phone only **from 10:00 the day before delivery until the report time ends**. Nobody sees who else bid, anyone's highest price, a price-list limit, or a household's claim count. Designed: a payer never sees the household's address, phone, members or code; a captain sees only flat labels. |
+| Roles | Every member query starts from the person's household, every supplier query from its supplier, every payer query from its accepted links. Something a person may not see answers **404**, as if it did not exist. |
+| Privacy of households | A member never sees another household's name, address, phone or order. A supplier sees the household name only for its own accepted orders, and for door delivery the address and phone only **from 10:00 the day before delivery until the report time ends**. Nobody sees who else bid, anyone's highest price, a price-list limit, or a household's claim count. A payer never sees the household's address, phone, members or code; a captain sees only flat labels. |
 | Public pages | The share page, its card, the weekly prices and the start line show a count, quantity or price only with **3 or more households** behind it (`publicMinHouseholds`, helper `PublicViews.Few`); below that "a few neighbours". They never name a household or a supplier. |
 | Commission | Members and visitors never see the commission or a rate. Tests search the answers to prove it. |
 | Card and bank numbers | Never stored. Only `tpm_` and `tpo_` references of the test provider, and (v5 column) a card fingerprint. One payout account per supplier account. |
@@ -527,11 +526,11 @@ The owner's question "can we just block the amount?", the reasoning and the ques
 
 ```mermaid
 flowchart LR
-    Card["Household's card<br/>(or a payer's, designed)"] -- "1 Hold at yes<br/>(blocked, not taken)" --> Card
+    Card["Household's card<br/>(or a payer's)"] -- "1 Hold at yes<br/>(blocked, not taken)" --> Card
     Card -- "2 Take at the answer deadline" --> HA["Winning supplier's<br/>held account<br/>at the provider"]
     HA -- "Move (takeover)" --> HB["New supplier's<br/>held account"]
     HA -- "3 Refund" --> Card
-    HA -- "Early payout 80 %<br/>(designed)" --> S
+    HA -- "Early payout 80 %<br/>at 20:00 of the code day" --> S
     HA -- "4 Daily payout at 20:00<br/>(one split)" --> S["Supplier's bank<br/>(its share)"]
     HA -- "4 commission minus Plus returns" --> E["Ertad"]
     HA -- "4 Plus return" --> Card
@@ -539,7 +538,7 @@ flowchart LR
 
 ### The interface
 
-All money goes through one interface (`Payments/IPaymentProvider.cs`). It did not change in version 5:
+All money goes through one interface (`Payments/IPaymentProvider.cs`):
 
 ```csharp
 public interface IPaymentProvider
@@ -550,7 +549,7 @@ public interface IPaymentProvider
     Task<ProviderResult> Release(string key, string holdRef, decimal amount);
     Task<ProviderResult> Take(string key, string holdRef, decimal amount, string heldAccountRef);
     Task<ProviderResult> Move(string key, string takeRef, decimal amount, string toHeldAccountRef);
-    Task<ProviderResult> Refund(string key, string takeRef, decimal amount);
+    Task<ProviderResult> Refund(string key, string takeRef, decimal amount, bool fromErtad = false);
     Task<ProviderResult> Payout(string key, string heldAccountRef, PayoutSplit split);
     Task<ProviderResult> Charge(string key, string methodRef, decimal amount);
     Task<ProviderResult> Answer(string key, string disputeRef, string record);
@@ -559,7 +558,7 @@ public interface IPaymentProvider
 }
 ```
 
-`PayoutSplit` has three parts: the supplier's share, Ertad's part, and the Plus returns to the cards. `Find` asks the provider what happened to a key (used when an answer was lost). `Operations` lists what the provider did since a time (used by the nightly reconciliation).
+A refund comes out of the held account that holds the take; with `fromErtad = true` it comes out of Ertad's own balance instead (the captain-not-at-home-twice refund, and the part of a refund after an early payout that the order no longer holds, key ending `:ertad`). `PayoutSplit` has three parts: the supplier's share, Ertad's part, and the Plus returns to the cards. `Find` asks the provider what happened to a key (used when an answer was lost). `Operations` lists what the provider did since a time (used by the nightly reconciliation).
 
 ### The test provider
 
@@ -570,8 +569,8 @@ public interface IPaymentProvider
 - The same key again returns the stored result. So nothing is ever done twice.
 - It refuses only for clear reasons: a removed test card or payout account, or "More than is held."
 - It can **simulate a card dispute** and its decision (buttons on the admin's Payments page).
-- Its hosted page `/test-pay/:id` shows "Test payment: no real money" and two buttons, "Approve (test)" and "Decline (test)". There is no card field. Designed: a "Foreign test card" with a "3-D Secure (test)" step for payers.
-- Its **fees** are settings (`feeTakePercent` 2.0, `feeForeignPercent` 1.0, `feeOperation` 0.05), marked as guesses. Today they are used by the Settings check of the Plus floor; the Overview after fees is designed.
+- Its hosted page `/test-pay/:id` shows "Test payment: no real money" and two buttons, "Approve (test)" and "Decline (test)". There is no card field. For a payer it shows a "Foreign test card" with a "3-D Secure (test)" step.
+- Its **fees** are settings (`feeTakePercent` 2.0, `feeForeignPercent` 1.0, `feeOperation` 0.05), marked as guesses. They are used by the Settings check of the Plus floor and by the admin's Overview, which shows revenue after these fees in total, per order, per category and per source.
 - There is no HTTP client in `Payments/`. Nothing can reach a real provider.
 
 ### Payment keys
@@ -598,7 +597,7 @@ A real Georgian provider would be a second class that implements `IPaymentProvid
 | Needed | State today |
 |---|---|
 | A provider that supports split settlement into held supplier accounts, moving held money, a three-way payout, partial capture and chargebacks | Unknown. Only the owner may ask one ("Needs the owner" in `docs/DECISIONS.md`). |
-| For version 5: a real fee table, 3-D Secure with liability shift, a card fingerprint per payment, partial release before the hold period ends and refunds after it (early payout), delivery proof in disputes, payouts under a legal ID | Unknown; listed in `docs/DECISIONS.md` "Version 5, backend". |
+| For version 5: a real fee table, 3-D Secure with liability shift, a card fingerprint per payment, partial release before the hold period ends and refunds after it (early payout), refunds out of Ertad's own balance (`fromErtad`), delivery proof in disputes, payouts under a legal ID | Unknown; listed in `docs/DECISIONS.md` "Version 5, backend". |
 | A callback endpoint for its hosted page and its card disputes | Not built. Today the test page answers through `/api/test-provider/checkouts/{id}/approve` or `/decline`, and the admin simulates disputes. |
 | Provider calls **outside** the write lock: a `payments` row Pending first, a `ProviderQueue` makes the call and records the answer | **Not built (planned)**, `docs/TECHNICAL.md` 6.4. Today flows call the provider inside their writer run (`Payments.Run`). A call that throws rolls the run back with no row. Early payout is designed to stay in the 20:00 batch so it does not need the queue. |
 | The test provider in its own database context, committing at once like a real one | Not built (planned). |
@@ -607,15 +606,14 @@ A real Georgian provider would be a second class that implements `IPaymentProvid
 
 ## 9. Build, run and test
 
-You need the portable .NET 10 SDK, PostgreSQL 17 on port 5434 and Node. Commands are for Git Bash, from the project folder.
+You need a .NET 10 SDK on PATH, PostgreSQL 17 on port 5434 with the `ertad` database, `.secrets/appsettings.Local.json` and Node; [First set-up](../../README.md#first-set-up) makes the database and the secrets file. Commands are for Git Bash, from the project folder.
 
 | Task | Command |
 |---|---|
-| Load .NET | `source ~/ge-deal-tools/env.sh` |
 | Build and test the backend | `dotnet build Ertad.sln && dotnet test Ertad.sln` |
 | Check and test the web | `cd web && npm run lint && npm test` |
 | Build the web | `cd web && npm run build` (makes `web/dist`, which the server serves) |
-| Web in development | `cd web && npm run dev` (port 5183, sends `/api` to 5090; shows the v5 screens) |
+| Web in development | `cd web && npm run dev` (port 5183, sends `/api` to 5090) |
 | Member pages against made-up data | `cd web && npx vite --config dev/member/vite.config.ts` (port 5191; Nino, Keti, Dato, Eka) |
 | Supplier and admin pages against made-up data | `cd web && npx vite --config dev/supplier/vite.config.ts` (port 5192) |
 | Start the app | `powershell -ExecutionPolicy Bypass -File scripts/start.ps1`, then open http://127.0.0.1:5090 |
@@ -629,7 +627,7 @@ While the app on 5090 is in use, team members do not build into what it serves: 
 
 Settings: `src/Ertad.Api/appsettings.json` has `Demo:Enabled` (on) and `Limits:PerMinute` (120). `.secrets/appsettings.Local.json` has the connection string and the optional `Email` section. `--Port` and `--ConnectionStrings:Default` on the command line let a copy run on its own port and database.
 
-**Demo sign-in.** With demo on, the sign-in page has one-tap buttons for Nino and Keti (households), Kartli Fields (supplier) and Admin. Eka (captain) and Dato (payer) are designed and exist only in the web's mock backend today. All people, suppliers and prices are made up; every page says so.
+**Demo sign-in.** With demo on, the sign-in page has one-tap buttons for Nino, Keti, Eka (captain), Tamar, Corner Cafe and Hill Office (households), Dato (payer abroad), Kartli Fields, White Cow Dairy, Warm Home Service and Mountain Root (suppliers) and Admin. All people, suppliers and prices are made up; every page says so.
 
 **Tests.**
 
@@ -641,4 +639,4 @@ Settings: `src/Ertad.Api/appsettings.json` has `Demo:Enabled` (on) and `Limits:P
 | `tests/Ertad.Tests/Api` | Sign-in, access of every endpoint for every role, the demo story with clock jumps from S to S + 28, answers kept as fixtures. |
 | `web/tests` | Formatting, each page in its states, the pay page, the bid form, polling, `contract.test.ts` (checks the server's saved answers against `types.ts`) and `serverShapes.test.tsx` (draws pages with the server's own fixtures). |
 
-The .NET tests run against a real PostgreSQL, each in its own `ertad_test_*` database, with a clock the test can move and the worker off (tests call the `Ticker` themselves). At the last full check ([../HANDOFF.md](../HANDOFF.md), 8 Dec 2026) all 288 .NET tests and all 517 web tests passed.
+The .NET tests run against a real PostgreSQL, each in its own `ertad_test_*` database, with a clock the test can move and the worker off (tests call the `Ticker` themselves). The counts of the last full check: [README.md](README.md#where-version-5-stands).

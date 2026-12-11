@@ -1,0 +1,100 @@
+{
+  "groupId": 1,
+  "code": "aw27kqfks2",
+  "product": {
+    "id": 1,
+    "name": "Boiler service",
+    "category": "homeServices",
+    "unit": "visit",
+    "smallest": 1.000,
+    "most": 1.000,
+    "accept": "One visit",
+    "kind": "service",
+    "groupsBy": "building",
+    "drawing": "service",
+    "season": null
+  },
+  "areaName": "Green Hill",
+  "day": "2026-12-26",
+  "state": "auction",
+  "opensAt": "2026-12-18T16:00:00Z",
+  "endsAt": "2026-12-20T16:00:00Z",
+  "households": 3,
+  "quantity": 3.000,
+  "automaticAtLowest": 3.000,
+  "ceiling": 71.25,
+  "lowest": 71.25,
+  "bids": 1,
+  "myPrice": 71.25,
+  "leading": true,
+  "byPriceList": true,
+  "overLimit": null,
+  "record": null,
+  "stateText": "Lowest price 71.25 ₾ per visit. Ends Sun 20 Dec, 20:00, later if bids come in the last 5 minutes.",
+  "history": [
+    {
+      "price": 71.25,
+      "at": "2026-12-18T16:00:00Z",
+      "mine": true
+    }
+  ],
+  "ceilingText": "Never above 71.25, 5 % below the shop price",
+  "form": {
+    "maxPrice": 70.53,
+    "minPrice": 35.63,
+    "askAtOrBelow": 57,
+    "commissionPercent": 8.00,
+    "rateText": "Your commission here is 8 %. It is fixed at your first bid and stays when you lower it.",
+    "extraWinText": null,
+    "days": [
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26"
+    ],
+    "door": null,
+    "points": [],
+    "minimumMost": 3.000,
+    "service": true,
+    "feeGuess": null
+  },
+  "cannotBid": null,
+  "result": null,
+  "rules": [
+    "The lowest price at the end wins. Equal prices: the bid whose present version was placed first leads.",
+    "A bid in the last 5 minutes moves the end to 5 minutes after it, at most 60 minutes after the planned end.",
+    "A bid cannot be withdrawn. It binds until the auction ends; after that only the winner is bound.",
+    "The winning price holds for any paid quantity at or above your minimum, also below the quantity of your lower price."
+  ],
+  "trip": [],
+  "sure": 3.000,
+  "maybe": 0.000,
+  "place": "14 Vine Street",
+  "myBid": {
+    "id": 1,
+    "state": "active",
+    "price": 71.25,
+    "steps": [],
+    "minimum": null,
+    "deliveryDay": "2026-12-24",
+    "door": null,
+    "pickupPoint": null,
+    "commissionPercent": 8.00,
+    "placedAt": "2026-12-18T16:00:00Z",
+    "priceNow": 71.25,
+    "totals": "All 3 visits pay automatically now: 213.75, commission 17.10, you get 196.65.",
+    "windows": [
+      {
+        "day": "2026-12-24",
+        "from": "10:00",
+        "to": "14:00",
+        "visits": 2
+      },
+      {
+        "day": "2026-12-25",
+        "from": "10:00",
+        "to": "14:00",
+        "visits": 6
+      }
+    ]
+  }
+}

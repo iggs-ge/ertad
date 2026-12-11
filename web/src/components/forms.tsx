@@ -225,7 +225,7 @@ export function NumberField({
 
 /** A highest price, a goods price, a delivery cost. `unit` gives "₾ per kg". */
 export function MoneyField({ unit, min = 0.01, ...field }: Omit<Parameters<typeof NumberField>[0], 'unit' | 'decimals' | 'money'> & { unit?: Unit }) {
-  return <NumberField money min={min} max={100_000} unit={unit ? `₾ per ${unit}` : '₾'} {...field} />
+  return <NumberField money min={min} max={100_000} unit={unit ? `₾ per ${unitName(1, unit)}` : '₾'} {...field} />
 }
 
 /** "The normal shop price is 1.80 ₾. Use it": fills a field with one tap. */
@@ -495,9 +495,8 @@ export interface AddressDraft {
   flat: string
 }
 export const noAddress: AddressDraft = { street: '', number: '', flat: '' }
-export const addressDraftOf = (address: AddressInput | string | null): AddressDraft =>
-  // An older server sends the address as one line of text: then the fields start empty.
-  address && typeof address === 'object' ? { street: address.street, number: address.number, flat: address.flat ?? '' } : noAddress
+export const addressDraftOf = (address: AddressInput | null): AddressDraft =>
+  address ? { street: address.street, number: address.number, flat: address.flat ?? '' } : noAddress
 /** What is sent: null while street or number is missing. */
 export const addressInputOf = (draft: AddressDraft): AddressInput | null =>
   draft.street.trim() && draft.number.trim() ? { street: draft.street.trim(), number: draft.number.trim(), flat: draft.flat.trim() || null } : null
@@ -505,7 +504,7 @@ export const addressReady = (draft: AddressDraft, flatNeeded = false) => address
 
 /**
  * Street, number and flat in one group. `flatNeeded` for captains and buildings (a house may leave the flat out).
- * `error(field)` gives the server's sentence of `address.street`, `address.number` or `address.flat`.
+ * `error(field)` gives the server's sentence of `address.street`, `address.number`, `address.flat`, or `address` for the whole address (shown in place of the hint).
  */
 export function AddressFields({
   value,
@@ -522,8 +521,10 @@ export function AddressFields({
   error?: (field: string) => string | undefined
   hint?: string
 }) {
+  const note = useId()
+  const whole = error?.('address')
   return (
-    <fieldset className="space-y-3">
+    <fieldset className="space-y-3" aria-describedby={whole ? note : undefined}>
       <legend className="mb-1 text-[15px] font-medium">Address</legend>
       <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-3">
         <TextField label="Street" required={required} autoComplete="address-line1" maxLength={100} value={value.street} onChange={(street) => onChange({ ...value, street })} error={error?.('address.street')} />
@@ -540,7 +541,9 @@ export function AddressFields({
           error={error?.('address.flat')}
         />
       </div>
-      <p className="text-sm text-muted">{hint}</p>
+      <p id={note} className={`text-sm ${whole ? 'text-bad' : 'text-muted'}`}>
+        {whole || hint}
+      </p>
     </fieldset>
   )
 }

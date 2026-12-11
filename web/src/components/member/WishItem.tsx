@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useChangeWish, useKeepWish, useLeaveWish, useNextSeason, useRemoveWish } from '../../api/member'
+import { useChangeWindow, useChangeWish, useKeepWish, useLeaveWish, useNextSeason, useRemoveWish } from '../../api/member'
 import type { Wish } from '../../api/types'
-import { amount as inUnit, day, money } from '../../lib/format'
+import { amount as inUnit, day, money, opensDay, unitName } from '../../lib/format'
 import { useMe } from '../../layouts/AppShell'
 import { ProductTile } from '../drawings'
-import { AmountField, fieldError, TextField } from '../forms'
+import { AmountField, ChoiceCards, fieldError, TextField } from '../forms'
 import { useToast } from '../toast'
 import { ActionError, Actions, Button, ButtonLink, ConfirmDialog, Dialog, linkClass, SeasonChip, StatusText, WindowChip } from '../ui'
 import { LimitFields } from './parts'
@@ -26,7 +26,15 @@ export function WishItem({ wish, inSubscription = false, own, pay = true }: { wi
         {product && <ProductTile product={product} className="size-11" />}
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-lg leading-snug font-semibold">
-            <span className="min-w-0 break-words">{group ? <Link to={`/g/${group.code}`} className="hover:underline">{name}</Link> : name}</span>
+            <span className="min-w-0 wrap-anywhere">
+              {group ? (
+                <Link to={`/g/${group.code}`} className="hover:underline">
+                  {name}
+                </Link>
+              ) : (
+                name
+              )}
+            </span>
             <span className="whitespace-nowrap">{wishAmount(wish)}</span>
           </p>
           <WishDetails wish={wish} inSubscription={inSubscription} />
@@ -46,7 +54,7 @@ function WishDetails({ wish, inSubscription }: { wish: Wish; inSubscription: boo
   const parts: ReactNode[] = []
   if (wish.matchedFrom) parts.push(`You wrote “${wish.matchedFrom}”`)
   if (product && group && !ended && !decided && group.price.kind !== 'none' && group.price.price !== null) {
-    parts.push(`${group.price.kind === 'final' ? 'Final price' : 'Live price'} ${money(group.price.price)} per ${product.unit}`)
+    parts.push(`${group.price.kind === 'final' ? 'Final price' : 'Live price'} ${money(group.price.price)} per ${unitName(1, product.unit)}`)
   }
   if (highestPrice(wish) && !ended && !decided) parts.push(highestPrice(wish))
   if (wish.neededBy && !ended) parts.push(`Needed by ${day(wish.neededBy)}`)
@@ -54,11 +62,11 @@ function WishDetails({ wish, inSubscription }: { wish: Wish; inSubscription: boo
   if (wish.addedBy) parts.push(wish.addedBy)
   if (wish.paidBy && !ended) parts.push(wish.paidBy)
   if (wish.window) parts.push(<WindowChip>{wish.window.text}</WindowChip>)
-  if (wish.product?.season && !wish.product.season.open && wish.product.season.opensOn && !ended)
-    parts.push(<SeasonChip>{`${wish.product.season.name}: opens on ${day(wish.product.season.opensOn)}`}</SeasonChip>)
+  // The status says when it opens ("Opens on 1 Sep. You are not bound."); the mark only names the event, when it is not the product's own name.
+  if (wish.product?.season && wish.product.season.name !== wish.product.name && (!ended || wish.can.nextSeason)) parts.push(<SeasonChip>{wish.product.season.name}</SeasonChip>)
   if (wish.subscription && !inSubscription) {
     parts.push(
-      <Link to={`/subscriptions/${wish.subscription.id}`} className={linkClass}>
+      <Link to={`/subscriptions/${wish.subscription.id}`} className={`inline-flex min-h-11 items-center ${linkClass}`}>
         {wish.subscription.name}
       </Link>,
     )
@@ -79,6 +87,8 @@ export function WishActions({ wish, main = false, pay = true }: { wish: Wish; ma
   const keep = useKeepWish()
   const remove = useRemoveWish()
   const nextSeason = useNextSeason()
+  const toast = useToast()
+  const { today } = useMe()
   const { can, group } = wish
   const name = wishName(wish)
   // Each button names its thing for a screen reader, because a list has many of them.
@@ -92,11 +102,7 @@ export function WishActions({ wish, main = false, pay = true }: { wish: Wish; ma
           {of}
         </ButtonLink>
       )}
-      {wish.orderId !== null && (
-        <ButtonLink to={`/orders/${wish.orderId}`}>
-          See the order{of}
-        </ButtonLink>
-      )}
+      {wish.orderId !== null && <ButtonLink to={`/orders/${wish.orderId}`}>See the order{of}</ButtonLink>}
       {can.keep && (
         <Button kind={main ? 'primary' : 'secondary'} busy={keep.isPending} onClick={() => keep.mutate(wish.id)}>
           Keep for 60 more days{of}
@@ -114,21 +120,27 @@ export function WishActions({ wish, main = false, pay = true }: { wish: Wish; ma
           {of}
         </Button>
       )}
-      {can.wishAgain && (
-        <ButtonLink to={wantAgain(wish)}>
-          Wish again{of}
-        </ButtonLink>
-      )}
-      {can.changeWindow && (
-        <Button onClick={() => setOpen('window')}>
-          Change the time{of}
-        </Button>
-      )}
+      {/* The answer to "Keep your wish for next year?" comes before "Wish again". */}
       {can.nextSeason && (
-        <Button kind={main ? 'primary' : 'secondary'} busy={nextSeason.isPending} onClick={() => nextSeason.mutate(wish.id)}>
+        <Button
+          kind={main ? 'primary' : 'secondary'}
+          busy={nextSeason.isPending}
+          onClick={() =>
+            nextSeason.mutate(wish.id, {
+              onSuccess: (kept) => {
+                const on = kept.product?.season?.opensOn
+                toast({
+                  text: on ? `Kept for next year. ${name} opens on ${opensDay(on, today)}.` : 'Kept for next year.',
+                })
+              },
+            })
+          }
+        >
           Keep it for next year{of}
         </Button>
       )}
+      {can.wishAgain && <ButtonLink to={wantAgain(wish)}>Wish again{of}</ButtonLink>}
+      {can.changeWindow && <Button onClick={() => setOpen('window')}>Change the time{of}</Button>}
       {can.remove && (
         <Button busy={remove.isPending} onClick={() => remove.mutate(wish.id)}>
           Remove{of}
@@ -175,14 +187,19 @@ function LeaveDialog({ wish, onClose }: { wish: Wish; onClose: () => void }) {
       onConfirm={() =>
         leave.mutate(wish.id, {
           onSuccess: () => {
-            toast({ text: group ? `You left the group for ${name}.` : `Your wish for ${name} is cancelled.` })
+            toast({
+              text: group ? `You left the group for ${name}.` : `Your wish for ${name} is cancelled.`,
+            })
             onClose()
           },
         })
       }
       onClose={onClose}
     >
-      <p>You owe nothing.{group?.state === 'open' && ' You can join again while the group is open.'}</p>
+      <p>
+        You owe nothing.
+        {group?.state === 'open' && ' You can join again while the group is open.'}
+      </p>
       {wish.subscription && <p>Only this delivery. {wish.subscription.name} goes on.</p>}
     </ConfirmDialog>
   )
@@ -195,7 +212,11 @@ export function ChangeWishDialog({ wish, onClose }: { wish: Wish; onClose: () =>
   const { today } = useMe()
   const { product, can } = wish
   const [amount, setAmount] = useState(wish.amount)
-  const [limits, setLimits] = useState({ maxPrice: wish.maxPrice, autoBuy: wish.autoBuy, limitFrom: wish.limitFrom })
+  const [limits, setLimits] = useState({
+    maxPrice: wish.maxPrice,
+    autoBuy: wish.autoBuy,
+    limitFrom: wish.limitFrom,
+  })
   const [neededBy, setNeededBy] = useState(wish.neededBy ?? '')
   if (!product || wish.amount === null) return null
   const answered = wish.state === 'asked' || wish.state === 'yes' || wish.state === 'no'
@@ -240,13 +261,7 @@ export function ChangeWishDialog({ wish, onClose }: { wish: Wish; onClose: () =>
           />
         )}
         {can.limits && (
-          <LimitFields
-            unit={product.unit}
-            shopPrice={null}
-            {...limits}
-            onChange={setLimits}
-            error={fieldError(change.error, 'maxPrice')}
-          >
+          <LimitFields unit={product.unit} shopPrice={null} {...limits} onChange={setLimits} error={fieldError(change.error, 'maxPrice')}>
             {answered && <p className="text-[15px]">This does not change your answer to this price.</p>}
           </LimitFields>
         )}
@@ -273,23 +288,57 @@ export function ChangeWishDialog({ wish, onClose }: { wish: Wish; onClose: () =>
 }
 
 /**
- * A service Yes moves to another window of the winner (8.11). Wish holds only its own window, not the others with room (a gap of the
- * contract, DECISIONS web v5), so this leads to the pay page, which lists them while the visit can still change.
+ * A service Yes moves to another window of the winner (8.11), chosen here: `wish.windows` lists all the winner's times (a full one with left 0).
+ * A full time is shown but cannot be chosen; `windowFull` (someone took the last visit meanwhile) is said at the button and the list asks again.
  */
 function WindowDialog({ wish, onClose }: { wish: Wish; onClose: () => void }) {
-  const current = wish.window
+  const move = useChangeWindow()
+  const toast = useToast()
+  const current = wish.window ?? null
+  const [chosen, setChosen] = useState<number | null>(current?.index ?? null)
+  const windows = wish.windows ?? []
+  const picked = windows.find((x) => x.index === chosen)
   return (
     <Dialog title="Change the time of the visit" onClose={onClose}>
-      <div className="space-y-4">
-        {current && <p>Now: {current.text}</p>}
-        <p className="text-[15px]">The other times of this visit are on the pay page while you can still change it.</p>
-        <Actions>
-          <ButtonLink kind="primary" to="/pay">
-            See the times
-          </ButtonLink>
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!picked || picked.index === current?.index) return onClose()
+          move.mutate(
+            { id: wish.id, index: picked.index },
+            {
+              onSuccess: () => {
+                toast({ text: `Your visit is now ${picked.text}.` })
+                onClose()
+              },
+            },
+          )
+        }}
+      >
+        {windows.length > 0 ? (
+          <ChoiceCards<string>
+            label="When the worker comes"
+            required
+            value={chosen === null ? null : String(chosen)}
+            onChange={(x) => setChosen(Number(x))}
+            options={windows.map((x) => ({
+              value: String(x.index),
+              label: x.text,
+              text: x.index === current?.index ? 'Booked now' : x.left > 0 ? `${x.left} of ${x.visits} visits free` : 'Full',
+              disabled: x.left === 0 && x.index !== current?.index,
+            }))}
+          />
+        ) : (
+          current && <p>Booked now: {current.text}. No other time has room.</p>
+        )}
+        <Actions error={move.error}>
+          <Button type="submit" kind="primary" busy={move.isPending}>
+            Move the visit
+          </Button>
           <Button onClick={onClose}>Back</Button>
         </Actions>
-      </div>
+      </form>
     </Dialog>
   )
 }

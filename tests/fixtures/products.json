@@ -16,7 +16,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Baby soap",
@@ -35,7 +36,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Nappies",
@@ -54,7 +56,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Wet wipes",
@@ -73,7 +76,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Bin bags",
@@ -92,7 +96,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Dish soap",
@@ -111,7 +116,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Floor cleaner",
@@ -130,7 +136,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Kitchen paper",
@@ -149,7 +156,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Toilet paper",
@@ -168,7 +176,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Washing powder",
@@ -187,7 +196,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Butter",
@@ -206,7 +216,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Cheese",
@@ -225,7 +236,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Eggs",
@@ -244,7 +256,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Honey",
@@ -259,7 +272,8 @@
     "unitFixed": true,
     "shopPrice": null,
     "shopPriceIsOld": true,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Milk",
@@ -278,7 +292,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 2,
+    "seasonId": null
   },
   {
     "name": "Oats",
@@ -297,7 +312,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Yoghurt",
@@ -316,7 +332,60 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 1,
+    "seasonId": null
+  },
+  {
+    "name": "Churchkhela",
+    "searchWords": "churchkhela, ჩურჩხელა",
+    "category": "feastsSchool",
+    "unit": "kg",
+    "smallest": 0.500,
+    "most": 10.000,
+    "accept": "Walnut churchkhela, this year's",
+    "active": true,
+    "id": 48,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 32.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1,
+    "seasonId": 5
+  },
+  {
+    "name": "Paska bread",
+    "searchWords": "paska, easter bread, პასკა",
+    "category": "feastsSchool",
+    "unit": "piece",
+    "smallest": 1.000,
+    "most": 6.000,
+    "accept": "Easter bread, 500 g",
+    "active": true,
+    "id": 49,
+    "unitFixed": false,
+    "shopPrice": null,
+    "shopPriceIsOld": true,
+    "openGroups": 0,
+    "seasonId": 4
+  },
+  {
+    "name": "School supplies set",
+    "searchWords": "school, სკოლა, რვეული",
+    "category": "feastsSchool",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 4.000,
+    "accept": "Notebooks, pens and pencils for one pupil",
+    "active": true,
+    "id": 50,
+    "unitFixed": false,
+    "shopPrice": null,
+    "shopPriceIsOld": true,
+    "openGroups": 0,
+    "seasonId": 3
   },
   {
     "name": "Bread flour",
@@ -335,7 +404,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 2,
+    "seasonId": null
   },
   {
     "name": "Buckwheat",
@@ -354,7 +424,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Pasta",
@@ -373,7 +444,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Red beans",
@@ -392,7 +464,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Rice",
@@ -411,7 +484,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 2
+    "openGroups": 2,
+    "seasonId": null
   },
   {
     "name": "Salt",
@@ -430,7 +504,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Sugar",
@@ -449,7 +524,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Sunflower oil",
@@ -468,7 +544,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Apples",
@@ -487,7 +564,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Bananas",
@@ -506,7 +584,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Cabbage",
@@ -525,7 +604,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Carrots",
@@ -544,7 +624,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Cucumbers",
@@ -563,7 +644,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Lemons",
@@ -582,7 +664,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Onions",
@@ -601,7 +684,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Potatoes",
@@ -620,7 +704,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Tomatoes",
@@ -639,7 +724,76 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
+  },
+  {
+    "name": "Wine grapes",
+    "searchWords": "grapes, kurdzeni, ყურძენი",
+    "category": "freshProduce",
+    "unit": "kg",
+    "smallest": 10.000,
+    "most": 300.000,
+    "accept": "Rkatsiteli or Saperavi, picked this week",
+    "active": true,
+    "id": 51,
+    "unitFixed": false,
+    "shopPrice": null,
+    "shopPriceIsOld": true,
+    "openGroups": 0,
+    "seasonId": 6
+  },
+  {
+    "name": "Bottled water",
+    "searchWords": "water, tskali, წყალი",
+    "category": "fuelWater",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 20.000,
+    "accept": "Pack of 6 × 1.5 l, still mineral water",
+    "active": true,
+    "id": 47,
+    "unitFixed": false,
+    "shopPrice": null,
+    "shopPriceIsOld": true,
+    "openGroups": 0,
+    "seasonId": 2
+  },
+  {
+    "name": "Firewood",
+    "searchWords": "wood, shesha, შეშა",
+    "category": "fuelWater",
+    "unit": "pack",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "1 m³ of split oak or beech, dry, delivered to the yard",
+    "active": true,
+    "id": 45,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 180.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1,
+    "seasonId": 1
+  },
+  {
+    "name": "Gas cylinder",
+    "searchWords": "gas, propane, gazi, გაზის ბალონი",
+    "category": "fuelWater",
+    "unit": "piece",
+    "smallest": 1.000,
+    "most": 4.000,
+    "accept": "27 l propane cylinder, refill in exchange for an empty one",
+    "active": true,
+    "id": 46,
+    "unitFixed": false,
+    "shopPrice": null,
+    "shopPriceIsOld": true,
+    "openGroups": 0,
+    "seasonId": 1
   },
   {
     "name": "Kettle",
@@ -658,7 +812,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Microwave",
@@ -677,7 +832,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Television, 55 inch",
@@ -696,7 +852,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Vacuum cleaner",
@@ -715,7 +872,60 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
+  },
+  {
+    "name": "Boiler service",
+    "searchWords": "boiler, gas boiler, ქვაბი, გაზის ქვაბი",
+    "category": "homeServices",
+    "unit": "visit",
+    "smallest": 1.000,
+    "most": 1.000,
+    "accept": "Yearly check and cleaning of a gas boiler, with a written check list",
+    "active": true,
+    "id": 42,
+    "unitFixed": true,
+    "shopPrice": {
+      "price": 75.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "shopPriceIsOld": false,
+    "openGroups": 1,
+    "seasonId": null
+  },
+  {
+    "name": "Pest control",
+    "searchWords": "insects, cockroach, დეზინსექცია",
+    "category": "homeServices",
+    "unit": "visit",
+    "smallest": 1.000,
+    "most": 1.000,
+    "accept": "Cockroaches and ants, one flat, with a second visit if needed",
+    "active": true,
+    "id": 44,
+    "unitFixed": false,
+    "shopPrice": null,
+    "shopPriceIsOld": true,
+    "openGroups": 0,
+    "seasonId": null
+  },
+  {
+    "name": "Window cleaning",
+    "searchWords": "windows, ფანჯრის წმენდა",
+    "category": "homeServices",
+    "unit": "visit",
+    "smallest": 1.000,
+    "most": 1.000,
+    "accept": "All windows of one flat, inside and outside, up to 8 windows",
+    "active": true,
+    "id": 43,
+    "unitFixed": false,
+    "shopPrice": null,
+    "shopPriceIsOld": true,
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Cat food",
@@ -734,7 +944,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 1
+    "openGroups": 1,
+    "seasonId": null
   },
   {
     "name": "Cat litter",
@@ -753,7 +964,8 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   },
   {
     "name": "Dog food",
@@ -772,6 +984,7 @@
       "seenOn": "2026-12-08"
     },
     "shopPriceIsOld": false,
-    "openGroups": 0
+    "openGroups": 0,
+    "seasonId": null
   }
 ]

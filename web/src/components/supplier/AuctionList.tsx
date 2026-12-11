@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import type { AuctionRow, TripMate } from '../../api/types'
-import { amount, day, money, time } from '../../lib/format'
+import { amount, day, money, time, unitName } from '../../lib/format'
 import { bidState } from '../../lib/labels'
 import { count } from '../work'
 import { Icon } from '../icons'
@@ -11,7 +11,8 @@ const listClass = 'grid gap-3 md:grid-cols-2 xl:grid-cols-3'
 /** The auctions of one kind as cards: what, how much, where and until when, then the prices (S-2.1).
  *  Cards of one trip (7.2) stand together under one line, so a supplier sees that a small group can come along with a big one.
  *  The line is a heading over the cards, not a box around them: a card never lies in a card. */
-export function AuctionList({ rows }: { rows: AuctionRow[] }) {
+/** `openingSaid`: the section above says once that the ceiling is fixed when bidding opens, so the cards do not repeat it (DESIGN 8). */
+export function AuctionList({ rows, openingSaid = false }: { rows: AuctionRow[]; openingSaid?: boolean }) {
   const single = trips(rows).filter((x) => x.length === 1)
   const together = trips(rows).filter((x) => x.length > 1)
   return (
@@ -27,7 +28,7 @@ export function AuctionList({ rows }: { rows: AuctionRow[] }) {
           <ul className={listClass}>
             {trip.map((x) => (
               <li key={x.groupId}>
-                <AuctionCard row={x} />
+                <AuctionCard row={x} openingSaid={openingSaid} />
               </li>
             ))}
           </ul>
@@ -37,7 +38,7 @@ export function AuctionList({ rows }: { rows: AuctionRow[] }) {
         <ul className={listClass}>
           {single.map(([x]) => (
             <li key={x.groupId}>
-              <AuctionCard row={x} />
+              <AuctionCard row={x} openingSaid={openingSaid} />
             </li>
           ))}
         </ul>
@@ -62,13 +63,29 @@ export function tripText(trip: TripMate[]) {
 }
 
 /** What buys automatically, at the price the server counted it at: the lowest bid, else the ceiling, which before the start is not fixed yet (S-2.1). One sentence for the card and the auction page. */
-export function automaticText(row: Pick<AuctionRow, 'automaticAtLowest' | 'ceiling' | 'lowest' | 'product'>) {
+/** `openingSaid`: the auction page or the Coming section says once, above, that the ceiling is fixed at the opening (DESIGN 8), so the row does not repeat it. */
+export function automaticText(row: Pick<AuctionRow, 'automaticAtLowest' | 'ceiling' | 'lowest' | 'product'>, openingSaid = false) {
   const what = amount(row.automaticAtLowest, row.product.unit)
-  if (row.ceiling === null) return `${what} would buy automatically at the ceiling, which is fixed when the auction opens`
+  if (row.ceiling === null) return `${what} would buy automatically at the ceiling${openingSaid ? '' : ', which is fixed when the auction opens'}`
   return `${what} buy automatically at ${row.lowest === null ? 'the ceiling' : 'the lowest price'}`
 }
 
-function AuctionCard({ row }: { row: AuctionRow }) {
+/**
+ * M-14, P-10: the business amount that does not count for the price, as an addition to the quantity ("+ 15 l maybe from businesses, not
+ * counted for the price"). `sure` and `maybe` split every interested amount, and `quantity` leaves the uncounted business amounts out, so
+ * they are sure + maybe − quantity (TECHNICAL 5). Only while the group takes wishes; null when there are none.
+ */
+export function notCounted(row: Pick<AuctionRow, 'state' | 'quantity' | 'sure' | 'maybe'>) {
+  if (row.state !== 'open' && row.state !== 'auction') return 0
+  return Math.max(0, Math.round((row.sure + row.maybe - row.quantity) * 1000) / 1000)
+}
+
+export function notCountedText(row: Pick<AuctionRow, 'state' | 'quantity' | 'sure' | 'maybe' | 'product'>) {
+  const rest = notCounted(row)
+  return rest > 0 ? `+ ${amount(rest, row.product.unit)} maybe from businesses, not counted for the price` : null
+}
+
+function AuctionCard({ row, openingSaid }: { row: AuctionRow; openingSaid: boolean }) {
   const unit = row.product.unit
   const live = row.state === 'auction'
   return (
@@ -78,7 +95,7 @@ function AuctionCard({ row }: { row: AuctionRow }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-lg leading-snug font-semibold break-words">{row.product.name}</p>
+          <p className="text-lg leading-snug font-semibold wrap-anywhere">{row.product.name}</p>
           <p className="text-sm text-muted">
             {row.place ?? row.areaName}, {row.product.kind === 'service' ? 'visits by' : 'delivery by'} {day(row.day)}
           </p>
@@ -88,13 +105,9 @@ function AuctionCard({ row }: { row: AuctionRow }) {
 
       <p className="text-[15px]">
         {amount(row.quantity, unit)} for {count(row.households, 'household')}
-        {/* M-14: a business amount counts for the price only when it is sure. */}
-        {row.maybe !== undefined && row.sure !== undefined && row.maybe > 0 && (
-          <span className="block text-muted">
-            {amount(row.sure, unit)} sure, {amount(row.maybe, unit)} maybe
-          </span>
-        )}
-        {row.automaticAtLowest > 0 && <span className="block text-muted">{automaticText(row)}</span>}
+        {/* M-14: a business amount counts for the price only when it is sure; the rest is said as an addition, never beside the total. */}
+        {notCountedText(row) && <span className="block text-muted">{notCountedText(row)}</span>}
+        {row.automaticAtLowest > 0 && <span className="block text-muted">{automaticText(row, openingSaid)}</span>}
       </p>
       {row.due && <p className="text-sm text-muted">{row.due}</p>}
       {row.trip.length > 0 && <p className="text-sm text-muted">Same trip: {tripText(row.trip)}</p>}
@@ -120,7 +133,7 @@ function AuctionCard({ row }: { row: AuctionRow }) {
               <div className="col-span-2 flex flex-wrap gap-x-1">
                 <dt>Your price</dt>
                 <dd>
-                  {money(row.myPrice)} per {unit}
+                  {money(row.myPrice)} per {unitName(1, unit)}
                 </dd>
               </div>
             )}

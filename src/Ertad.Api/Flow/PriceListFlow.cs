@@ -14,12 +14,26 @@ public static class PriceListFlow
     {
         var product = await work.Db.Products.SingleOrDefaultAsync(p => p.Id == input.ProductId);
         var others = await work.Db.PriceRows.Where(r => r.SupplierId == supplier.Id && r.On && r.ProductId == input.ProductId && (row == null || r.Id != row.Id)).ToListAsync();
+        var service = product is not null && await ServiceFlow.IsService(work, product);
+        if (service)
+        {
+            // 8.8, 8.11: a service row has 1 to 3 windows with day offsets in place of door, point and day offset; checked as a bid's on an example day
+            var example = new DateOnly(2000, 1, 3);
+            Validation.Run(v =>
+            {
+                ServiceFlow.CheckWindows(v, input.Windows?.Select(w => new BidWindow(example.AddDays(-w.DayOffset), w.From, w.To, w.Visits)).ToList(),
+                    [example, example.AddDays(-1), example.AddDays(-2)], input.Minimum, dayError: "Choose the day of the group, or one or two days before it.");
+                v.Check(!input.Door && input.PickupPointId is null, "door", "A service has visit windows, not door delivery or a pickup point.");
+            });
+            input = input with { DayOffset = input.Windows!.Max(w => w.DayOffset) };
+        }
         Validation.Run(v =>
         {
             v.Check(product is not null && supplier.Categories.Contains(product.Category), "productId", "Choose a product of your categories.");
             v.Check(input.AreaIds.Count > 0 && input.AreaIds.All(supplier.AreaIds.Contains), "areaIds", "Choose one or more of your areas.");
             v.Price(input.Limit, "limit");
-            v.Check(input.Door || input.PickupPointId is not null, "door", "Offer door delivery, a pickup point, or both.");
+            v.Check(service || input.Windows is null, "windows", "Visit windows are for services.");
+            v.Check(service || input.Door || input.PickupPointId is not null, "door", "Offer door delivery, a pickup point, or both.");
             if (input.Door)
                 v.Check(supplier.DoorFrom is not null && input.AreaIds.All(supplier.DoorAreaIds.Contains), "door", "You deliver to the door only in some of these areas. Choose a pickup point or other areas.");
             if (input.PickupPointId is { } point)
@@ -36,6 +50,7 @@ public static class PriceListFlow
         }
         (row.ProductId, row.AreaIds, row.LimitPrice, row.Door, row.PickupPointId, row.DayOffset, row.Minimum, row.On, row.SavedAt, row.Note, row.NoteAt) =
             (input.ProductId, [.. input.AreaIds.Distinct()], input.Limit, input.Door, input.PickupPointId, (short)input.DayOffset, input.Minimum, input.On, work.Now, null, null);
+        row.Windows = service ? [.. input.Windows!.Select(w => new RowWindow((short)w.DayOffset, w.From, w.To, w.Visits))] : null;
         work.History($"price list row saved: {product!.Name}", supplier: supplier.Id);
         await work.Save();
         if (row.On)
@@ -87,7 +102,7 @@ public static class PriceListFlow
         var rules = work.RulesOf(group);
         var ceiling = group.Ceiling!.Value;
         var active = await BidFlow.Active(work, group);
-        var limits = await BidFlow.Limits(work.Db, group, active);
+        var limits = await BidFlow.Limits(work.Db, group, active, work.Now);
         var days = Calendar.BidDays(group.Day, group.ClosesAt, rules);
         var bids = await work.Db.Bids.Where(b => b.GroupId == group.Id).ToListAsync();
         var candidates = new List<(PriceRow Row, Supplier Supplier, Bid? Bid)>();
@@ -97,8 +112,11 @@ public static class PriceListFlow
             if (bid is not null && (bid.PriceRowId != row.Id || bid.State != BidState.Active))
                 continue; // a hand bid took the bid from its row for good
             var supplier = await work.SupplierRow(row.SupplierId);
+            // A service row (8.8): its windows on D − dayOffset; a window whose day is not in BidDays is left out
+            var visits = row.Windows?.Select(w => ServiceFlow.FromRow(w, group.Day)).Where(w => days.Contains(w.Day)).ToList();
             var why = (await BidFlow.MayNotBid(work.Db, group, supplier, work.Rules, work.Now, bid is null))?.Text
-                ?? (!days.Contains(group.Day.AddDays(-row.DayOffset)) ? $"{group.Product.Name}, {group.Area.Name}: the delivery day you chose is not possible in this auction."
+                ?? (visits is { Count: 0 } ? $"{group.Product.Name}, {group.Area.Name}: none of your visit days is possible in this auction."
+                : visits is null && !days.Contains(group.Day.AddDays(-row.DayOffset)) ? $"{group.Product.Name}, {group.Area.Name}: the delivery day you chose is not possible in this auction."
                 : row.Minimum > limits.MinimumMost ? $"{group.Product.Name}, {group.Area.Name}: your minimum is above what this group buys for sure." : null);
             if (why is not null)
             {
@@ -131,8 +149,9 @@ public static class PriceListFlow
             await work.Save();
             return;
         }
-        var input = new BidInput(target, [], l.Row.Minimum, group.Day.AddDays(-l.Row.DayOffset),
-            l.Row.Door && l.Supplier.DoorFrom is { } from && l.Supplier.DoorTo is { } to ? new Window(from, to) : null, l.Row.PickupPointId, Confirmed: true);
+        var visitWindows = l.Row.Windows?.Select(w => ServiceFlow.FromRow(w, group.Day)).Where(w => days.Contains(w.Day)).Select(w => new ServiceWindow(w.Day, w.From, w.To, w.Visits)).ToList();
+        var input = new BidInput(target, [], l.Row.Minimum, visitWindows?.Min(w => w.Day) ?? group.Day.AddDays(-l.Row.DayOffset),
+            l.Row.Door && l.Supplier.DoorFrom is { } from && l.Supplier.DoorTo is { } to ? new Window(from, to) : null, l.Row.PickupPointId, Confirmed: true, visitWindows);
         try
         {
             await BidFlow.Place(work, group, l.Supplier, input, l.Row);
@@ -146,7 +165,7 @@ public static class PriceListFlow
         (l.Row.Note, l.Row.NoteAt) = (null, null);
         var lowestNow = Auction.Leader((await BidFlow.Active(work, group)).Select(b => b.Terms), limits.Quantity)?.At(limits.Quantity);
         await work.Supplier(l.Supplier.Id, NotificationKind.PriceListBid, work.Today, "Price list bids", n => "Price list bids",
-            $"Price list: {group.Product.Name}, {group.Area.Name}, bid {Texts.Plain(target)}; lowest now {Texts.Plain(lowestNow ?? target)}{(target == l.Row.LimitPrice ? ", your limit is reached" : "")}.",
+            $"Price list: {group.Product.Name}, {group.Area.Name}, bid {Texts.Money(target)}; lowest now {Texts.Money(lowestNow ?? target)}{(target == l.Row.LimitPrice ? ", your limit is reached" : "")}.",
             "/supplier/price-list", sameDay: true);
         await work.Save();
     }

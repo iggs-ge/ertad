@@ -26,7 +26,7 @@ export default function AreasPage() {
               {areas.map((x) => (
                 <tr key={x.id}>
                   <th scope="row" className={`min-w-40 font-normal ${cellClass}`}>
-                    <button type="button" className={`text-left text-[15px] font-medium ${linkClass}`} onClick={() => setOpen(x)}>
+                    <button type="button" className={`inline-flex min-h-11 items-center text-left text-[15px] font-medium ${linkClass}`} onClick={() => setOpen(x)}>
                       {x.name}
                     </button>
                   </th>

@@ -7,7 +7,6 @@ import { DeleteAccount } from '../../components/member/household/DeleteAccount'
 import { HomeForm } from '../../components/member/household/HomeForm'
 import { People } from '../../components/member/household/People'
 import { CaptainSection, PayerSection } from '../../components/member/household/PayerCaptain'
-import { v5Live } from '../../lib/v5'
 import { SaveCardButton } from '../../components/member/parts'
 import { RecoveryCodeNotice } from '../../components/RecoveryCode'
 import { Icon } from '../../components/icons'
@@ -26,8 +25,8 @@ export default function HouseholdPage() {
             <HomeForm key={data.areaId} household={data} />
             <People household={data} />
             {/* v5: left out while the server does not send them (an older server) or does not answer their actions yet. */}
-            {v5Live && data.payer && <PayerSection payer={data.payer} />}
-            {v5Live && data.captain && <CaptainSection household={data} captain={data.captain} />}
+            {data.payer && <PayerSection payer={data.payer} />}
+            {data.captain && <CaptainSection household={data} captain={data.captain} />}
             <RecoverySection household={data} />
             <AreaSection household={data} />
             <Card household={data} />
@@ -45,6 +44,8 @@ function Card({ household }: { household: Household }) {
   const remove = useRemoveCard()
   const { plusOn } = useMe()
   const [asking, setAsking] = useState(false)
+  // M-12.3 and 8.9: with an Active payer the server says where automatic yeses are held (its card, or asked); never on this one.
+  const payerLine = household.payer?.holds ?? null
   return (
     <Section title="Payment" hint="Test payment: no real money.">
       {household.card ? (
@@ -55,11 +56,11 @@ function Card({ household }: { household: Household }) {
               Remove
             </Button>
           </p>
-          <p className="text-[15px] text-muted">With it, we can hold the price for you when you buy automatically.</p>
+          <p className="text-[15px] text-muted">{payerLine ?? 'With it, we can hold the price for you when you buy automatically.'}</p>
         </div>
       ) : (
         <div className="space-y-3">
-          <p>No saved test card. Without one, every price is asked, also when you chose to buy automatically.</p>
+          <p>{payerLine ? `No saved test card of your own. ${payerLine}` : 'No saved test card. Without one, every price is asked, also when you chose to buy automatically.'}</p>
           <SaveCardButton returnPath="/household" kind="primary" />
         </div>
       )}
@@ -73,7 +74,7 @@ function Card({ household }: { household: Household }) {
           onConfirm={() => remove.mutate(undefined, { onSuccess: () => setAsking(false) })}
           onClose={() => setAsking(false)}
         >
-          <p>Until you save a new one, we ask you for every price, also where you chose to buy automatically.</p>
+          <p>{payerLine ?? 'Until you save a new one, we ask you for every price, also where you chose to buy automatically.'}</p>
           {plusOn && <p>If you have Plus, it ends at the end of the paid period.</p>}
         </ConfirmDialog>
       )}
@@ -94,7 +95,7 @@ function RecoverySection({ household }: { household: Household }) {
           {household.recoveryDue && <p className="font-medium text-warn">You have not saved your recovery code yet. Make one and keep it somewhere safe.</p>}
           <p>{household.recoveryCodeAt ? `Your code was made on ${dayWithYear(dayOf(household.recoveryCodeAt))}.` : 'You have no recovery code yet.'}</p>
           <Button onClick={() => (household.recoveryCodeAt ? setAsking(true) : make.mutate())} busy={make.isPending}>
-            Make a new recovery code
+            {household.recoveryCodeAt ? 'Make a new recovery code' : 'Make a recovery code'}
           </Button>
           <ActionError error={make.error} />
         </div>
@@ -131,7 +132,7 @@ function History({ history }: { history: Household['history'] }) {
       <ul className="mt-4 space-y-3">
         {shown.map((x, i) => (
           <li key={i}>
-            <p className="break-words">
+            <p className="wrap-anywhere">
               <strong className="font-semibold">{x.who}:</strong> {x.text}
             </p>
             <p className="text-sm text-muted">{time(x.at)}</p>

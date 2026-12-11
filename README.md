@@ -6,7 +6,7 @@ People say what their home needs. Ertad adds the wishes of many households toget
 - **Suppliers** sign up themselves and can bid at once, also in auctions that are already live. Won orders are accepted by themselves (they can switch that off). They deliver to the door or at their own pickup point and are paid per order after delivery, minus the commission. Households never see the commission.
 - **The admin** keeps the settings, the catalogue and the areas, and decides the few cases the rules cannot decide (disputed problems, password requests, free text wishes, payments that failed after three automatic tries). Nothing daily.
 
-This is version 5, half built: share cards, weekly prices, the new look and the demo fix run; eight more features are designed and hidden in a build (see [docs/guide/README.md](docs/guide/README.md#where-version-5-stands-8-dec-2026)). It runs on this PC only, at http://127.0.0.1:5090. Other devices cannot open it. **All people, suppliers and prices in it are made up**, and the app says so on each page. There is only a built-in **test payment provider**: no real money moves, and no card or bank number is asked or stored. Nothing is sent to anybody.
+This is version 5.2: 11 of the 12 new features of version 5 run, each with demo people who show it; spoken wishes are not built, by decision (see [docs/guide/README.md](docs/guide/README.md#where-version-5-stands)). It runs on this PC only, at http://127.0.0.1:5090. Other devices cannot open it. **All people, suppliers and prices in it are made up**, and the app says so on each page. There is only a built-in **test payment provider**: no real money moves, and no card or bank number is asked or stored. Nothing is sent to anybody.
 
 **New to Ertad?** Start with the guide: [docs/guide/README.md](docs/guide/README.md). It says which document to read in which order (product, business, system design, technical flows) and explains the words.
 
@@ -25,7 +25,7 @@ powershell -ExecutionPolicy Bypass -File scripts\reset-demo.ps1          # put t
 
 **Moving from an older version.** Stop the app, then run `start.ps1`: it builds the new version, and its first start moves the database (the data stays; new rules are written into Settings). For fresh demo data run `reset-demo.ps1` afterwards. Version 1 data is never carried over; a copy of version 1 is in `%USERPROFILE%\ertad-tools\backups\ertad-v1-source-2026-12-05.tgz`.
 
-It needs Node.js 22, the portable tools in `%USERPROFILE%\ge-deal-tools` (.NET 10 SDK, PostgreSQL 17), a database in `%USERPROFILE%\ertad-tools\pgdata` and the file `.secrets/appsettings.Local.json`. If one is missing, it says which. On this PC all of them exist. On another one, see [First set-up](#first-set-up).
+It needs Node.js 22, a .NET 10 SDK, PostgreSQL 17, a database in `%USERPROFILE%\ertad-tools\pgdata` and the file `.secrets/appsettings.Local.json`. If one is missing, it says which. Install the .NET 10 SDK, PostgreSQL 17 and Node.js 22 any way you like and put their `bin` folders on PATH. The scripts are written for the team PC and look for .NET and PostgreSQL in a fixed tools folder (the paths at the top of `scripts/start.ps1`). On another PC, do the [First set-up](#first-set-up) and use the Git Bash commands under [Develop](#develop), or change those paths.
 
 ## Look around in the demo
 
@@ -35,14 +35,21 @@ Open http://127.0.0.1:5090/sign-in. One tap signs you in, without a password:
 |---|---|
 | Nino, a member | Four months of orders, Plus, a saved test card, subscriptions, prices to pay, an order to collect |
 | Keti, a new neighbour | Has just signed up: no test card, no address yet, in no group |
+| Eka, a building captain | Captain of 14 Vine Street: her neighbours collect from her, free Plus, her own boiler visit |
+| Dato, paying from abroad | Pays for Tamar from a foreign test card, within his limit |
+| Tamar, paid for from abroad | The household Dato pays for |
+| Corner Cafe, Hill Office | Small businesses in River Side: sure and "maybe" amounts |
 | Kartli Fields, a supplier | Fresh fruit and vegetables in Green Hill, Free plan, door delivery and a pickup point |
+| White Cow Dairy, a supplier | Pro plan, early payout on, milk for Dato and the businesses |
+| Warm Home Service | A service supplier: boiler visits in time windows |
+| Mountain Root | Pro supplier: demand ahead |
 | Admin | Overview, cases, suppliers, catalogue, areas, payments, settings |
 
-Eka (captain), Dato (payer abroad) and the other version 5 people are designed but not seeded yet. "Sign up as a new supplier" on the same page makes a new supplier with made-up data. Each new account gets a recovery code, shown once (a household sees it after its first join or first saved list); with it and the email, "Forgot your password?" sets a new one. A member can also make a one-time password link for another member of the household. To be two people at once, use a second browser or a private window.
+"Sign up as a new supplier" on the same page makes a new supplier with made-up data. Each new account gets a recovery code, shown once (a household sees it after its first join or first saved list); with it and the email, "Forgot your password?" sets a new one. A member can also make a one-time password link for another member of the household. To be two people at once, use a second browser or a private window.
 
 **The demo has its own clock.** The admin moves it at the top of each page: "One hour on", "One day on", "To the next event". Auctions then open and end, payments are taken, orders are placed and paid out, as they would in real time. The other made-up households and suppliers act by plan, every handover included. Nino, Keti and Kartli Fields only do what you do, with one exception: if you have not handed over Nino's potatoes and onions with Kartli Fields by 20:00 of their delivery day, the plan does it, so no order is refunded as not delivered and Kartli Fields gets no missed mark.
 
-The story to click through, with its numbers, is [docs/PRODUCT.md](docs/PRODUCT.md) section 13 (S is the day of the reset). Its steps marked "new" need the version 5 people, not seeded yet; where today's numbers differ is listed in [docs/guide/1-product.md](docs/guide/1-product.md#the-demo).
+The story to click through, with its numbers, is [docs/PRODUCT.md](docs/PRODUCT.md) section 13 (S is the day of the reset). Who shows what is listed in [docs/guide/1-product.md](docs/guide/1-product.md#the-demo).
 
 ## Settings
 
@@ -64,10 +71,9 @@ A change in Settings counts for auctions that open and periods that start later.
 
 **Payments.** There is one payment provider: the built-in test provider. Its page shows "Approve (test)" and "Decline (test)" and stores only references. A refund, payout or Plus return that fails is tried again by itself after 15 minutes, 2 hours and 24 hours; only then is it a case for the admin. A real Georgian provider is a later step.
 
-**Real data instead of the demo.** Demo data never turns into real data. Set `Demo:Enabled` to `false` and give the app an empty database; with the demo database it does not start. Then make the first admin, in Git Bash:
+**Real data instead of the demo.** Demo data never turns into real data. Set `Demo:Enabled` to `false` and give the app an empty database; with the demo database it does not start. Then make the first admin, in Git Bash with .NET 10 on PATH:
 
 ```bash
-source ~/ge-deal-tools/env.sh
 cd src/Ertad.Api/bin/Release/net10.0
 dotnet Ertad.Api.dll create-admin --name "..." --email "..."   # prints a link to choose the password
 ```
@@ -76,10 +82,9 @@ Start the app, open the link, and fill in Settings, Areas and the shop prices of
 
 ## Develop
 
-In Git Bash:
+In Git Bash, with a .NET 10 SDK and the PostgreSQL 17 `bin` folder on PATH (on the team PC a local env script, not in the project, does this):
 
 ```bash
-source ~/ge-deal-tools/env.sh                     # portable .NET 10 SDK
 dotnet build Ertad.sln && dotnet test Ertad.sln   # needs PostgreSQL on port 5434, makes its own test databases, about 10 to 13 minutes
 cd web && npm run lint && npm test && npm run build
 npm run dev                                       # http://127.0.0.1:5183 with the API of the running app
@@ -102,19 +107,18 @@ Read before you change something: [docs/PRODUCT.md](docs/PRODUCT.md) (what it do
 
 ## First set-up
 
-Only on a PC without the database. In Git Bash, with your own passwords:
+Only on a PC without the database. Install a .NET 10 SDK, PostgreSQL 17 and Node.js 22 any way you like (the database is made below, not by the installer) and put their `bin` folders on PATH. In Git Bash, with your own passwords:
 
 ```bash
-PG=~/ge-deal-tools/postgres/pgsql/bin
 DATA="$(cygpath -m ~)/ertad-tools/pgdata"
 mkdir -p ~/ertad-tools
-$PG/initdb.exe -D "$DATA" -U postgres -A scram-sha-256 -W -E UTF8 --locale=C
+initdb -D "$DATA" -U postgres -A scram-sha-256 -W -E UTF8 --locale=C
 printf "port = 5434\nlisten_addresses = '127.0.0.1'\n" >> "$DATA/postgresql.conf"
-$PG/pg_ctl.exe -D "$DATA" -l "$DATA/../postgres.log" start
-$PG/psql.exe -h 127.0.0.1 -p 5434 -U postgres -c "CREATE ROLE ertad LOGIN CREATEDB PASSWORD '...'" -c "CREATE DATABASE ertad OWNER ertad"
+pg_ctl -D "$DATA" -l "$DATA/../postgres.log" start
+psql -h 127.0.0.1 -p 5434 -U postgres -c "CREATE ROLE ertad LOGIN CREATEDB PASSWORD '...'" -c "CREATE DATABASE ertad OWNER ertad"
 ```
 
-Then make `.secrets/appsettings.Local.json` and run `start.ps1`:
+Then make the file `.secrets/appsettings.Local.json` with the password of the `ertad` role, and start the app: `start.ps1`, or in Git Bash `(cd web && npm install && npm run build)` and then `dotnet run --project src/Ertad.Api`. The first start fills the database with the demo. The file:
 
 ```json
 { "ConnectionStrings": { "Default": "Host=127.0.0.1;Port=5434;Database=ertad;Username=ertad;Password=..." } }

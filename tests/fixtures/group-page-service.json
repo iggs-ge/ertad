@@ -1,0 +1,191 @@
+{
+  "viewer": "ownArea",
+  "otherAreaText": null,
+  "canJoin": false,
+  "suggestedAmount": 1.000,
+  "myWishes": [
+    {
+      "id": 1,
+      "state": "ordered",
+      "status": {
+        "tone": "good",
+        "text": "Ordered. 58.00 ₾ paid. Warm Home Service comes Fri 25 Dec, 10:00–14:00 at your home. The worker's first name follows the day before."
+      },
+      "product": {
+        "id": 1,
+        "name": "Boiler service",
+        "category": "homeServices",
+        "unit": "visit",
+        "smallest": 1.000,
+        "most": 1.000,
+        "accept": "One visit",
+        "kind": "service",
+        "groupsBy": "building",
+        "drawing": "service",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 1.000,
+      "maxPrice": 75.00,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2027-02-11T06:00:00Z",
+      "subscription": null,
+      "group": {
+        "code": "kh2az9ykk2",
+        "state": "ordered",
+        "day": "2026-12-26",
+        "closesAt": "2026-12-20T16:00:00Z",
+        "endsAt": "2026-12-20T16:00:00Z",
+        "price": {
+          "kind": "final",
+          "price": 58.00
+        }
+      },
+      "orderId": 1,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": {
+        "day": "2026-12-25",
+        "from": "10:00",
+        "to": "14:00",
+        "visits": 2,
+        "index": 0,
+        "left": 1,
+        "text": "Fri 25 Dec, 10:00–14:00"
+      },
+      "place": "14 Vine Street",
+      "windows": null
+    }
+  ],
+  "stopReason": null,
+  "auto": null,
+  "winner": {
+    "supplier": {
+      "id": 1,
+      "name": "Warm Home Service",
+      "rating": null,
+      "ratings": 0,
+      "isNew": true
+    },
+    "deliveryDay": "2026-12-25",
+    "ways": [
+      "visit"
+    ],
+    "window": null,
+    "point": null
+  },
+  "timeline": [
+    {
+      "key": "auctionOpens",
+      "label": "Auction opened",
+      "at": "2026-12-18T16:00:00Z",
+      "day": null,
+      "done": true
+    },
+    {
+      "key": "joiningEnds",
+      "label": "Joining ended",
+      "at": "2026-12-20T16:00:00Z",
+      "day": null,
+      "done": true
+    },
+    {
+      "key": "payUntil",
+      "label": "Pay until",
+      "at": "2026-12-21T16:00:00Z",
+      "day": null,
+      "done": true
+    },
+    {
+      "key": "ordered",
+      "label": "Ordered",
+      "at": "2026-12-21T17:00:00Z",
+      "day": null,
+      "done": true
+    },
+    {
+      "key": "delivery",
+      "label": "Visit",
+      "at": null,
+      "day": "2026-12-25",
+      "done": false
+    }
+  ],
+  "sharePath": "/g/kh2az9ykk2",
+  "joinText": null,
+  "ways": [
+    {
+      "way": "visit",
+      "text": "A visit at home"
+    }
+  ],
+  "code": "kh2az9ykk2",
+  "product": {
+    "id": 1,
+    "name": "Boiler service",
+    "category": "homeServices",
+    "unit": "visit",
+    "smallest": 1.000,
+    "most": 1.000,
+    "accept": "One visit",
+    "kind": "service",
+    "groupsBy": "building",
+    "drawing": "service",
+    "season": null
+  },
+  "areaName": "Green Hill",
+  "day": "2026-12-26",
+  "deliveryText": "Warm Home Service. Visit on Fri 25 Dec, 10:00–14:00 or Sat 26 Dec, 10:00–14:00",
+  "state": "ordered",
+  "stateText": "Ordered. Warm Home Service. Visit on Fri 25 Dec, 10:00–14:00 or Sat 26 Dec, 10:00–14:00",
+  "closesAt": "2026-12-20T16:00:00Z",
+  "endsAt": "2026-12-20T16:00:00Z",
+  "households": 3,
+  "quantity": 3.000,
+  "record": null,
+  "price": {
+    "kind": "final",
+    "price": 58.00
+  },
+  "shopPrice": {
+    "price": 75.00,
+    "source": "Demo price check",
+    "seenOn": "2026-12-10"
+  },
+  "comparison": {
+    "price": 75.00,
+    "source": "Demo price check",
+    "seenOn": "2026-12-10",
+    "percentBelow": 22,
+    "difference": 17.00,
+    "forAmount": 17.00
+  },
+  "mine": 1.000,
+  "waitingFor": null,
+  "place": "14 Vine Street",
+  "windows": "Visit on Fri 25 Dec, 10:00–14:00 or Sat 26 Dec, 10:00–14:00",
+  "season": null,
+  "weak": null,
+  "few": false
+}

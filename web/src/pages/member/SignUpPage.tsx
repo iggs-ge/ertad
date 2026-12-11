@@ -95,6 +95,9 @@ function NewHome({ signedIn, to, signUp }: { signedIn: boolean; to: string | nul
   )
 }
 
+/** The fields of step 1 that show their own error. */
+const homeFields = ['household.areaId', 'areaId', 'household.people', 'people', 'household.company.name', 'company.name', 'household.company.code', 'company.code', 'household.company.usualOrder', 'company.usualOrder']
+
 interface HomeInput extends Omit<NewHousehold, 'areaId' | 'people'> {
   /** '' = "My area is not here". */
   area: string | null
@@ -121,8 +124,12 @@ function HomeStep({
   onSave: (home: NewHousehold) => void
 }) {
   const areas = useAreas()
+  // A company ID in use is said at its field, as a wrong one is; the line above the button only says what no field of this step shows.
+  const codeInUse = error instanceof ApiError && error.code === 'companyCodeInUse' ? (error.problem?.detail ?? undefined) : undefined
+  const fields = error instanceof ApiError ? Object.keys(error.problem?.errors ?? {}) : []
+  const atField = codeInUse !== undefined || (fields.length > 0 && fields.every((x) => homeFields.includes(x)))
   return (
-    <Page title="Your home" lead={alone ? 'So we know where you collect.' : `Step 1 of 3. ${first ? 'So we know where you collect, and how much you may need.' : 'You are not in a household now. Tell us about your new one.'}`} narrow>
+    <Page title={kind === 'business' ? 'Your business' : 'Your home'} lead={alone ? 'So we know which groups and delivery day are yours.' : `Step 1 of 3. ${first ? 'So we know which groups and delivery day are yours.' : 'You are not in a household now. Tell us about your new one.'}`} narrow>
       <Loaded query={areas}>
         {(list) => (
           <form
@@ -165,7 +172,7 @@ function HomeStep({
               </Notice>
             ) : kind === 'business' && company ? (
               <div className="max-w-md space-y-4">
-                <TextField label="Company name" required maxLength={80} value={company.name} onChange={(x) => onChange({ company: { ...company, name: x } })} error={fieldError(error, 'household.company.name')} />
+                <TextField label="Company name" required maxLength={80} value={company.name} onChange={(x) => onChange({ company: { ...company, name: x } })} error={fieldError(error, 'household.company.name') ?? fieldError(error, 'company.name')} />
                 <TextField
                   label="Company ID"
                   required
@@ -173,7 +180,7 @@ function HomeStep({
                   maxLength={9}
                   value={company.code}
                   onChange={(x) => onChange({ company: { ...company, code: x } })}
-                  error={fieldError(error, 'household.company.code')}
+                  error={codeInUse ?? fieldError(error, 'household.company.code') ?? fieldError(error, 'company.code')}
                   hint="9 digits. Suppliers write it on your invoice; Ertad makes no tax documents."
                 />
                 <TextField
@@ -181,7 +188,7 @@ function HomeStep({
                   maxLength={200}
                   value={company.usualOrder}
                   onChange={(x) => onChange({ company: { ...company, usualOrder: x } })}
-                  error={fieldError(error, 'household.company.usualOrder')}
+                  error={fieldError(error, 'household.company.usualOrder') ?? fieldError(error, 'company.usualOrder')}
                   hint="For example: about 20 l milk and 25 kg flour a week."
                 />
               </div>
@@ -211,7 +218,7 @@ function HomeStep({
                 </fieldset>
               </>
             )}
-            <Actions error={area === '' ? null : error}>
+            <Actions error={area === '' || atField ? null : error}>
               {area !== '' && (
                 <Button type="submit" kind="primary" busy={busy}>
                   {first ? 'Make my account' : 'Save'}

@@ -8,6 +8,7 @@ import { Windows } from '../../components/group'
 import { CopyField } from '../../components/share'
 import { ActionError, Button, ButtonLink, EmptyState, linkClass, Loaded, Page } from '../../components/ui'
 import { useMe } from '../../layouts/AppShell'
+import { amount } from '../../lib/format'
 import { downloadCard } from '../../lib/shareCard'
 
 /**
@@ -55,7 +56,8 @@ function Content({ share }: { share: Share }) {
         <div className="flex items-start gap-4 p-4 sm:p-5">
           <ProductTile product={share.product} className="size-16" />
           <div className="min-w-0 space-y-1">
-            <p className="text-lg font-semibold">{share.few ? 'A few neighbours are buying' : `${share.households} households are buying`}</p>
+            {/* The households stand once, in the strip of windows below (5.1 final check: the count was said twice). */}
+            <p className="text-lg font-semibold">{share.quantity === null ? 'Neighbours are buying together' : `${amount(share.quantity, share.product.unit)} wanted together`}</p>
             <p>{share.endsText}</p>
             {share.lastText && <p className="text-[15px] text-muted">{share.lastText}</p>}
           </div>
@@ -71,10 +73,11 @@ function Content({ share }: { share: Share }) {
         </h2>
         <CopyField label="Link" value={share.link} />
         <div className="flex flex-wrap gap-2">
+          {/* The server's one line already ends with the link (TECHNICAL SharePage.text). */}
           <Button
             icon="copy"
             onClick={() =>
-              void navigator.clipboard.writeText(`${share.text} ${share.link}`).then(
+              void navigator.clipboard.writeText(share.text).then(
                 () => setCopied(true),
                 (x: unknown) => setError(x),
               )

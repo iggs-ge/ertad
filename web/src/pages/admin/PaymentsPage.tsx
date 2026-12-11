@@ -38,7 +38,7 @@ export default function PaymentsPage() {
       <Loaded query={query}>
         {(x) => (
           <div className="space-y-6">
-            {/* The day picker only when the server answers by day (v5 sends `day`); today's server ignores `day` and sends the newest operations. */}
+            {/* A-6: the server answers by day (`day`) when asked for one; without a day it sends the newest operations of every day. */}
             {x.day !== undefined && shown ? (
               <DayPicker day={shown} today={today ?? shown} onChange={(d) => filter.set('day', d === today ? '' : d)} />
             ) : (
@@ -58,18 +58,19 @@ const shift = (d: Day, by: number) => iso(new Date(new Date(`${d}T12:00:00Z`).ge
 /** G-16: the day of the page, one step back or forward, never after today. */
 function DayPicker({ day: d, today, onChange }: { day: Day; today: Day; onChange: (day: Day) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Day">
+    <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap" role="group" aria-label="Day">
       <Button icon="back" onClick={() => onChange(shift(d, -1))}>
         Day before
       </Button>
-      <p className="min-w-36 text-center text-lg font-semibold" aria-live="polite">
+      {/* At 390 px the day stands above its two buttons, so neither button wraps onto a line of its own. */}
+      <p className="order-first col-span-2 text-lg font-semibold sm:order-none sm:min-w-36 sm:text-center" aria-live="polite">
         {d === today ? `Today, ${day(d)}` : day(d)}
       </p>
       <Button icon="next" disabled={d >= today} onClick={() => onChange(shift(d, 1))}>
         Day after
       </Button>
       {d !== today && (
-        <Button kind="plain" onClick={() => onChange(today)}>
+        <Button kind="plain" className="col-span-2 justify-self-start" onClick={() => onChange(today)}>
           Today
         </Button>
       )}
@@ -152,20 +153,32 @@ function Content({ page, filtered, byDay }: { page: Payments; filtered: boolean;
                   )}
                   {x.disputeId !== null && (
                     <>
-                      <Tag tone="warn">Card dispute open</Tag>
-                      <Button
-                        kind="plain"
-                        className="-ml-2"
-                        busy={decide.isPending && decide.variables?.id === x.disputeId && decide.variables.forSupplier}
-                        onClick={() => decide.mutate({ id: x.disputeId!, forSupplier: true }, { onSuccess: () => toast({ text: 'Decided for the supplier (test)' }) })}
-                      >
-                        Decide for the supplier (test)
-                      </Button>
+                      {/* R-10: a captain-drop dispute was decided for the supplier at once; the bank may still decide for the neighbour, paid by Ertad. */}
+                      {x.disputeCaptain ? (
+                        <span className="mt-1 block text-muted">Card dispute on a captain drop: decided for the supplier. If the bank decides for the household, Ertad pays it.</span>
+                      ) : (
+                        <>
+                          <Tag tone="warn">Card dispute open</Tag>
+                          <Button
+                            kind="plain"
+                            className="-ml-2"
+                            busy={decide.isPending && decide.variables?.id === x.disputeId && decide.variables.forSupplier}
+                            onClick={() => decide.mutate({ id: x.disputeId!, forSupplier: true }, { onSuccess: () => toast({ text: 'Decided for the supplier (test)' }) })}
+                          >
+                            Decide for the supplier (test)
+                          </Button>
+                        </>
+                      )}
                       <Button
                         kind="plain"
                         className="-ml-2"
                         busy={decide.isPending && decide.variables?.id === x.disputeId && !decide.variables.forSupplier}
-                        onClick={() => decide.mutate({ id: x.disputeId!, forSupplier: false }, { onSuccess: () => toast({ text: 'Decided for the household (test)' }) })}
+                        onClick={() =>
+                          decide.mutate(
+                            { id: x.disputeId!, forSupplier: false },
+                            { onSuccess: () => toast({ text: x.disputeCaptain ? 'Decided for the household (test). Ertad pays it.' : 'Decided for the household (test)' }) },
+                          )
+                        }
                       >
                         Decide for the household (test)
                       </Button>
@@ -173,7 +186,7 @@ function Content({ page, filtered, byDay }: { page: Payments; filtered: boolean;
                   )}
                 </div>
               </td>
-              <td className={`font-mono text-xs break-all ${cellClass}`}>{x.reference ?? '–'}</td>
+              <td className={`font-mono text-sm break-all ${cellClass}`}>{x.reference ?? '–'}</td>
               <td className={`whitespace-nowrap ${cellClass}`}>{time(x.at)}</td>
             </tr>
           ))}
@@ -235,7 +248,7 @@ function DisputeDialog({ row, onClose }: { row: PaymentRow; onClose: () => void 
           value={kind}
           onChange={setKind}
           options={[
-            { value: 'fraud', label: 'Fraud', text: 'The card holder says they did not pay. Counts against a payer (M-12).' },
+            { value: 'fraud', label: 'Fraud', text: 'The card holder says they did not pay. Counts against a payer.' },
             { value: 'notReceived', label: 'Not received', text: 'The household says the goods or the visit never came.' },
           ]}
         />

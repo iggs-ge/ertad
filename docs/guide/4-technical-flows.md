@@ -4,7 +4,7 @@ What happens inside Ertad, step by step, for the main journeys. Each flow has a 
 
 Numbers come from the worked example of `docs/PRODUCT.md` chapter 6: potatoes in Green Hill, delivery Saturday 26 Dec, closing C = Sunday 20 Dec 20:00. All names and prices are made up. The demo tells the same story, dated from the day the demo was seeded.
 
-Sections 1 to 10 are **running**: they describe the code as it is on 8 Dec 2026, version 5 included where it touched them (the median cap of the ceiling, the minimum commission, the new categories' limits). Section 11 shows the flows of the version 5 features that are **designed** but not built yet, from `docs/TECHNICAL.md` chapter 8.
+All sections are **running**: they describe the code as it is on 11 Dec 2026 (version 5.2). Sections 1 to 10 are the core journeys, version 5 included where it touched them (the median cap of the ceiling, the minimum commission, the new categories' limits). Section 11 shows the flows of the new version 5 features, from `docs/TECHNICAL.md` chapter 8 (sections 8.9 to 8.15).
 
 Three things are true for every flow below:
 
@@ -39,7 +39,7 @@ sequenceDiagram
     Wr->>DB: commit
     API-->>Web: cookie "ertad", session and the recovery code
     Web-->>P: Home (the code stays in memory)
-    Note over Web,P: after the first join or saved list:<br/>"Keep your account safe" shows the code once
+    Note over Web,P: after the first join or saved list:<br/>"Your recovery code" shows the code once
 ```
 
 Others join a household by an invitation link (`POST /account/join`); they get their own recovery code too. A forgotten password: `page /recover` with email, recovery code and a new password (`POST /account/recover`), or a password link made by another member of the same household.
@@ -133,7 +133,7 @@ Suppliers bid a price per unit, with optional quantity steps and a minimum to de
 
 Before a bid is sent, the bid form asks the server for a **preview** (`POST /supplier/auctions/{groupId}/preview`) and shows the totals. The preview counts the commission per household order, as the payout will (`Money.OrdersAt`), so the 0.15 minimum is in it. A bid binds and cannot be taken back.
 
-**Price lists.** A supplier can keep standing bids: product, areas and its own lowest price ("my limit", never shown to anyone). After the auction opens and after every bid, join or change, `PriceListFlow.Settle` lets each row bid or lower to one step under the lowest price, never under its limit. It runs in the same writer run, so a row's answer is ordered like a hand bid.
+**Price lists.** A supplier can keep standing bids: product, areas and its own lowest price ("my limit", never shown to anyone). After the auction opens and after every bid, join or change, `PriceListFlow.Settle` lets each row bid or lower to one step under the lowest price, never under its limit. With no bid yet, a row opens at the ceiling, or at the last winning price of the product in the area within 90 days if that is lower; so a lone row wins at that price, not at its limit. It runs in the same writer run, so a row's answer is ordered like a hand bid.
 
 **Anti-sniping:** a bid in the last 5 minutes moves the end to the bid's minute + 5 minutes, but never past C + 60 minutes. Joining closes at the same moment. The web asks the server again every 3 seconds while the auction is live.
 
@@ -418,7 +418,7 @@ A subscription wish that is not bought ends, and the subscription goes on: "Milk
 
 ## 10. Suspension
 
-After each missed or late supplier order and after each rating, the record is checked over the last 90 days (`SupplierFlow.CheckRecord`; the fairer v5 counting by share and by household is designed, [5-trust-and-safety.md](5-trust-and-safety.md#fair-records-for-suppliers)). One step before a limit the supplier gets a warning. At the limit it is suspended for 30 days. The admin can also suspend with a reason, and lift early.
+After each missed or late supplier order and after each rating, the record is checked over the last 90 days (`SupplierFlow.CheckRecord`; the fairer v5 counting by share and by household is designed and not built, [5-trust-and-safety.md](5-trust-and-safety.md#fair-records-for-suppliers)). One step before a limit the supplier gets a warning. At the limit it is suspended for 30 days. The admin can also suspend with a reason, and lift early.
 
 ```mermaid
 sequenceDiagram
@@ -449,9 +449,9 @@ sequenceDiagram
 
 A supplier order counts as **missed** when it was passed on (not by suspension), an order was not delivered, a "did not get it", "was at home" or "goods were not there" problem was refunded (with exceptions for orders confirmed by code, `docs/PRODUCT.md` 7.8), or a card dispute decided for the household counts by R-9. It counts as **late** when an order was delivered after its delivery day and it is not missed.
 
-## 11. Designed flows of version 5
+## 11. Flows of version 5
 
-These flows are written in `docs/TECHNICAL.md` chapter 8 (sections 8.9 to 8.15) and their tables already exist, but the flow classes (`PayerFlow`, `CaptainFlow`, `ReceiptFlow`) and their worker steps are **not built yet**. They follow the same three rules as everything above: one writer at a time, one key per request, one key per payment. What each one guards against is in [5-trust-and-safety.md](5-trust-and-safety.md).
+These flows are written in `docs/TECHNICAL.md` chapter 8 (sections 8.9 to 8.15) and built in `PayerFlow`, `CaptainFlow`, `ServiceFlow`, `BusinessFlow`, `ReceiptFlow` and `PayoutFlow`, with their worker steps in `Worker/Ticker.cs`. They follow the same three rules as everything above: one writer at a time, one key per request, one key per payment. What each one guards against is in [5-trust-and-safety.md](5-trust-and-safety.md).
 
 ### Payer abroad: a hold on the payer's card
 
@@ -480,7 +480,7 @@ sequenceDiagram
     Note over Ta: At delivery Tamar gives her own code. Dato reads "Confirmed by code at 18:10"
 ```
 
-Ending the link releases the holds of orders not yet placed and makes those rows Asked for the household; placed orders go on and their refunds go to the payer's card. A payer order gets no Plus return.
+Ending the link releases the holds of orders not yet placed and makes those rows Asked for the household; placed orders go on and their refunds go to the payer's card. A payer order gets no Plus return, so `HouseholdViews.Plus` counts only own-card orders and refuses a join (`notPossibleNow`) when the payer paid every order of the last 30 days. A payer cannot pay a row the household answered No (`PayerFlow.CheckPayable`), and a second checkout of a row already held holds nothing and says so (`checkout.held` false).
 
 ### Captain drop and hand-on
 
@@ -506,11 +506,13 @@ sequenceDiagram
     Note over CF: A later "I did not get it" is a captain claim: no refund from the supplier, counts on the captain. 2 claims from different neighbours in 90 days end the role
 ```
 
-If the captain is not at home twice, `CaptainMiss` refunds each neighbour in full **from Ertad's commissions** (`refund:{orderId}:captainMiss:0`), the supplier is paid as for Not collected with no missed mark, and it counts as one captain claim. The captain may answer "I was at home" within 48 hours; if that is refunded, the supplier's payout of those orders goes to Ertad and it gets a missed mark.
+**Stopping and starting again.** `CaptainViews.Page` reads every captain row of the household, so a captain who stops keeps her page while any drop of hers is still on its way; with no drop left it answers `CaptainAnswer` with `page` null and a sentence, not a 404. After a new start, `CaptainFlow.CountsOn` puts each event of an older drop (claim, drop without codes, missed drop, hand-on) on the row active at its time, so it counts on exactly one role. A captain order takes one card dispute only (`DisputeFlow.Open`).
+
+If the captain is not at home twice, `CaptainMiss` makes each neighbour's order Not collected (`captain_miss`) and refunds it in full **from Ertad's own balance** (`ertad_refunded`, `refund:{orderId}:CaptainMiss:0`), the supplier is paid as for Not collected with no missed mark, and it counts as one captain claim. The captain may answer "I was at home" within 48 hours; if that is refunded, the supplier's payout of those orders goes to Ertad and it gets a missed mark.
 
 ### Service visit
 
-A service group is per building or street. At the auction end each automatic yes books the first window of the winning bid with room, in the order the households joined; when all windows are full, the wish becomes No and waits for the next group.
+A service group is per building or street. At the auction end each automatic yes books the first window of the winning bid with room, in the order the households joined; when all windows are full, the wish becomes No and waits for the next group. `ServiceFlow.CloseFull` runs after the auction end and after every paid visit: once no window has room, every row still Asked becomes No with its wish kept ("This supplier can visit 5 homes. Your wish waits for the next group."), and `PayItem.canPay` is false, so nobody is asked to pay for a visit that cannot be booked.
 
 ```mermaid
 sequenceDiagram
@@ -550,11 +552,12 @@ sequenceDiagram
     PF->>TP: payout:{supplierId}:2026-12-28 rest 2.30 to Kartli, commission 0.66 + fee 0.19 (less any Plus return) to Ertad
 ```
 
-A refund larger than what the order still holds comes in full from the supplier's other held money, and the rest the supplier owes becomes an `EarlySettle` charge off its next payouts.
+A refund larger than what the order still holds is paid in full at once: the part the held account no longer has comes from Ertad's own balance (`OrderFlow.FrontedByErtad`, payment key ending in `:ertad`). At the settlement the supplier owes it as an `EarlySettle` charge off its next payouts; a day's payout may then have an Ertad line below zero.
 
-### Receipts and seasons, in short
+### Receipts, seasons and businesses, in short
 
-- **Receipts.** "Check a receipt" sends only the typed lines as JSON: `POST /member/receipts/check` (read only: what the area paid last, and the saving), then `POST /member/receipts` (stores shop-price reports). No endpoint takes a file. `ShopPrices.Newest` uses the receipts median when 3 or more trusted households reported and it stays within 25 % of the admin's latest price.
+- **Receipts.** "Check a receipt" sends only the typed lines as JSON: `POST /member/receipts/check` (read only: what the area paid last, and the saving), then `POST /member/receipts` (stores shop-price reports). No endpoint takes a file. `ShopPrices.Recent`, the one reader of a shop price, uses the receipts median when 3 or more trusted households reported and it stays within 25 % of the admin's latest price.
 - **Seasons.** `Placement` of a wish for a seasonal product looks only at delivery days inside its event; before the event the wish waits ("Opens on 1 Sep. You are not bound."). When the event ends, worker step 11 ends waiting wishes with "The season is over. Keep your wish for next year?".
+- **Businesses.** `BusinessFlow` decides per row whether a business amount counts in the quantity suppliers bid on (automatic yes, a saved card or a payer with room, a highest price at or above the ceiling or none, and no "maybe" time running). At the auction end a counted row that becomes Yes is **bound** (`bound`): it can no longer be lowered or turned to No. A counted row Asked at the end by its own cause (hold failed, payer limit, missing address or phone) is not bound, and the business's amounts count as "maybe" for 90 days.
 
 Back to the start: [README.md](README.md). Next: [5-trust-and-safety.md](5-trust-and-safety.md).

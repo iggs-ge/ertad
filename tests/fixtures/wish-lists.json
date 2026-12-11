@@ -1,7 +1,7 @@
 {
   "needAnswer": [
     {
-      "id": 273,
+      "id": 323,
       "state": "asked",
       "status": {
         "tone": "warn",
@@ -34,7 +34,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "dqdrf59n7m",
+        "code": "pbfpvc53e4",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
@@ -56,11 +56,20 @@
         "keep": false,
         "pay": true,
         "sayNo": true,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 277,
+      "id": 327,
       "state": "asked",
       "status": {
         "tone": "warn",
@@ -93,7 +102,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "sh7uka5vef",
+        "code": "fndmftmkq4",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
@@ -115,13 +124,22 @@
         "keep": false,
         "pay": true,
         "sayNo": true,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     }
   ],
   "active": [
     {
-      "id": 268,
+      "id": 313,
       "state": "ordered",
       "status": {
         "tone": "warn",
@@ -151,7 +169,7 @@
       "lastsUntil": "2027-02-02T05:00:00Z",
       "subscription": null,
       "group": {
-        "code": "8cu57ktm5f",
+        "code": "ir8s7wpre9",
         "state": "ordered",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -161,7 +179,7 @@
           "price": 2.17
         }
       },
-      "orderId": 243,
+      "orderId": 288,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -173,11 +191,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 274,
+      "id": 324,
       "state": "yes",
       "status": {
         "tone": "good",
@@ -210,7 +237,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "ukv57imsyi",
+        "code": "2fechp33vp",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
@@ -220,7 +247,7 @@
           "price": 1.33
         }
       },
-      "orderId": 251,
+      "orderId": 305,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -232,11 +259,20 @@
         "keep": false,
         "pay": false,
         "sayNo": true,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 275,
+      "id": 325,
       "state": "yes",
       "status": {
         "tone": "good",
@@ -269,7 +305,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "9xdfja4haj",
+        "code": "8frud4erpf",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
@@ -279,7 +315,7 @@
           "price": 2.67
         }
       },
-      "orderId": 252,
+      "orderId": 306,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -291,11 +327,20 @@
         "keep": false,
         "pay": false,
         "sayNo": true,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 278,
+      "id": 328,
       "state": "yes",
       "status": {
         "tone": "good",
@@ -328,7 +373,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "a8xunk96bi",
+        "code": "7mt5p5vmve",
         "state": "answering",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
@@ -338,7 +383,7 @@
           "price": 1.91
         }
       },
-      "orderId": 255,
+      "orderId": 309,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -350,11 +395,20 @@
         "keep": false,
         "pay": false,
         "sayNo": true,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 226,
+      "id": 267,
       "state": "ordered",
       "status": {
         "tone": "good",
@@ -384,7 +438,7 @@
       "lastsUntil": "2027-01-24T06:00:00Z",
       "subscription": null,
       "group": {
-        "code": "b2qt9hefib",
+        "code": "weh8cdqpkx",
         "state": "ordered",
         "day": "2026-12-23",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -394,7 +448,7 @@
           "price": 1253.16
         }
       },
-      "orderId": 238,
+      "orderId": 283,
       "endReason": null,
       "endText": null,
       "endedAt": null,
@@ -406,11 +460,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 316,
+      "id": 379,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -443,7 +506,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "7h3pxs3mcg",
+        "code": "5cch7d9a3u",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -467,11 +530,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 322,
+      "id": 385,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -504,7 +576,7 @@
         "name": "Cleaning"
       },
       "group": {
-        "code": "79n8y36k6h",
+        "code": "jdy964tjcw",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -528,11 +600,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 319,
+      "id": 382,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -565,7 +646,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "df4k2uhqrx",
+        "code": "wmercwpgwz",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -589,11 +670,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 323,
+      "id": 386,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -626,7 +716,7 @@
         "name": "Cleaning"
       },
       "group": {
-        "code": "4ucgrycrd3",
+        "code": "njjqpeg65f",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -650,11 +740,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 315,
+      "id": 378,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -687,7 +786,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "tbk8szni4h",
+        "code": "gkmbj6kafy",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -711,11 +810,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 314,
+      "id": 377,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -748,7 +856,7 @@
         "name": "My 2-week list"
       },
       "group": {
-        "code": "5p9avat27u",
+        "code": "syym9gkuft",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -772,11 +880,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 313,
+      "id": 376,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -809,7 +926,7 @@
         "name": "My 2-week list"
       },
       "group": {
-        "code": "kthbe5b9um",
+        "code": "aaayhiiink",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -833,11 +950,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 317,
+      "id": 380,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -870,7 +996,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "hqvfkyucjh",
+        "code": "mcc8auv6p8",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -894,11 +1020,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 320,
+      "id": 383,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -931,7 +1066,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "rceymavn6a",
+        "code": "k5knwm5tak",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -955,11 +1090,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 318,
+      "id": 381,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -992,7 +1136,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "amwx6rie5j",
+        "code": "is957vheem",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -1016,11 +1160,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 324,
+      "id": 387,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -1053,7 +1206,7 @@
         "name": "Cleaning"
       },
       "group": {
-        "code": "zcqdxmzjsd",
+        "code": "ue5skvjpyf",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -1077,11 +1230,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 321,
+      "id": 384,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -1114,7 +1276,7 @@
         "name": "Cleaning"
       },
       "group": {
-        "code": "w787q7qnzg",
+        "code": "3cyyk26vwk",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -1138,13 +1300,22 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     }
   ],
   "ended": [
     {
-      "id": 276,
+      "id": 326,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -1177,7 +1348,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "5drrec43i3",
+        "code": "rujrs4kyzd",
         "state": "stopped",
         "day": "2026-12-23",
         "closesAt": "2026-12-17T16:00:00Z",
@@ -1201,11 +1372,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": true
-      }
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 263,
+      "id": 308,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1238,7 +1418,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "k45b5m52ds",
+        "code": "mpg27zutj3",
         "state": "ordered",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1248,7 +1428,7 @@
           "price": 4.09
         }
       },
-      "orderId": 248,
+      "orderId": 294,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-16T14:00:00Z",
@@ -1260,11 +1440,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 259,
+      "id": 304,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1297,7 +1486,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "52netsbz8q",
+        "code": "ecqyh8vcnf",
         "state": "ordered",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1307,7 +1496,7 @@
           "price": 2.84
         }
       },
-      "orderId": 249,
+      "orderId": 293,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-16T14:00:00Z",
@@ -1319,11 +1508,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 258,
+      "id": 303,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1356,7 +1554,7 @@
         "name": "My 2-week list"
       },
       "group": {
-        "code": "tggizuwr3v",
+        "code": "n34cm5f2a6",
         "state": "ordered",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1366,7 +1564,7 @@
           "price": 1.24
         }
       },
-      "orderId": 239,
+      "orderId": 284,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-16T14:00:00Z",
@@ -1378,11 +1576,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 264,
+      "id": 309,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -1415,7 +1622,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "pft5qi8p54",
+        "code": "gdnm3ijvkm",
         "state": "stopped",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1439,11 +1646,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": true
-      }
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 262,
+      "id": 307,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -1476,7 +1692,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "9f66pwqff7",
+        "code": "46282nk27m",
         "state": "stopped",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1500,11 +1716,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": true
-      }
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 261,
+      "id": 306,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -1537,7 +1762,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "9n5c5ys6xn",
+        "code": "uwvgvi6kf6",
         "state": "stopped",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1561,11 +1786,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": true
-      }
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 260,
+      "id": 305,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -1598,7 +1832,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "5pksc8hsyf",
+        "code": "w2rzrsue59",
         "state": "stopped",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1622,11 +1856,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": true
-      }
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 257,
+      "id": 302,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -1659,7 +1902,7 @@
         "name": "My 2-week list"
       },
       "group": {
-        "code": "ddr2j5q7dk",
+        "code": "sqzqzmndz8",
         "state": "stopped",
         "day": "2026-12-16",
         "closesAt": "2026-12-10T16:00:00Z",
@@ -1683,11 +1926,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": true
-      }
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 255,
+      "id": 300,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1720,7 +1972,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "nfqjptdtrs",
+        "code": "4utba7u5xn",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -1730,7 +1982,7 @@
           "price": 4.09
         }
       },
-      "orderId": 226,
+      "orderId": 271,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1742,11 +1994,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 252,
+      "id": 297,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1779,7 +2040,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "2csza6f2cs",
+        "code": "qpn48iu6is",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -1789,7 +2050,7 @@
           "price": 1.36
         }
       },
-      "orderId": 223,
+      "orderId": 268,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1801,11 +2062,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 251,
+      "id": 296,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1838,7 +2108,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "fj7n6wbu5z",
+        "code": "zknshcsrry",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -1848,7 +2118,7 @@
           "price": 2.89
         }
       },
-      "orderId": 227,
+      "orderId": 272,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1860,11 +2130,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 242,
+      "id": 283,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1894,7 +2173,7 @@
       "lastsUntil": "2027-01-25T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "2csza6f2cs",
+        "code": "qpn48iu6is",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -1904,7 +2183,7 @@
           "price": 1.36
         }
       },
-      "orderId": 221,
+      "orderId": 266,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1916,11 +2195,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 231,
+      "id": 272,
       "state": "received",
       "status": {
         "tone": "good",
@@ -1950,7 +2238,7 @@
       "lastsUntil": "2027-01-25T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "6z4dusnweh",
+        "code": "nw3gtvdnhw",
         "state": "done",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -1960,7 +2248,7 @@
           "price": 3.57
         }
       },
-      "orderId": 216,
+      "orderId": 257,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-09T14:00:00Z",
@@ -1972,11 +2260,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 256,
+      "id": 301,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -2009,7 +2306,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "vfmmpfv73h",
+        "code": "ky8iicic9k",
         "state": "stopped",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -2033,11 +2330,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": true
-      }
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 254,
+      "id": 299,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -2070,7 +2376,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "vbgqwqd6cw",
+        "code": "tutszre4ve",
         "state": "stopped",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -2094,11 +2400,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": true
-      }
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 253,
+      "id": 298,
       "state": "ended",
       "status": {
         "tone": "neutral",
@@ -2131,7 +2446,7 @@
         "name": "Family basics"
       },
       "group": {
-        "code": "yjkb7fwa4q",
+        "code": "z96q7puhs3",
         "state": "stopped",
         "day": "2026-12-09",
         "closesAt": "2026-12-03T16:00:00Z",
@@ -2155,11 +2470,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": true
-      }
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 220,
+      "id": 252,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2189,7 +2513,7 @@
       "lastsUntil": "2027-01-18T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "yhk3iy9cb4",
+        "code": "dj4f4qvjd8",
         "state": "done",
         "day": "2026-12-02",
         "closesAt": "2026-11-26T16:00:00Z",
@@ -2199,7 +2523,7 @@
           "price": 8.07
         }
       },
-      "orderId": 202,
+      "orderId": 239,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-02T14:00:00Z",
@@ -2211,11 +2535,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 211,
+      "id": 243,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2245,7 +2578,7 @@
       "lastsUntil": "2027-01-18T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "bb6dza4upj",
+        "code": "z2fd4sskqk",
         "state": "done",
         "day": "2026-12-02",
         "closesAt": "2026-11-26T16:00:00Z",
@@ -2255,7 +2588,7 @@
           "price": 4.16
         }
       },
-      "orderId": 195,
+      "orderId": 227,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-02T14:00:00Z",
@@ -2267,11 +2600,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 200,
+      "id": 232,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2301,7 +2643,7 @@
       "lastsUntil": "2027-01-18T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "h2rdbmexah",
+        "code": "ni4tuawks6",
         "state": "done",
         "day": "2026-12-02",
         "closesAt": "2026-11-26T16:00:00Z",
@@ -2311,7 +2653,7 @@
           "price": 1.27
         }
       },
-      "orderId": 188,
+      "orderId": 220,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-12-02T14:00:00Z",
@@ -2323,11 +2665,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 190,
+      "id": 218,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2357,7 +2708,7 @@
       "lastsUntil": "2027-01-11T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "j5ahdwqvbz",
+        "code": "xxxjcg2cej",
         "state": "done",
         "day": "2026-11-25",
         "closesAt": "2026-11-19T16:00:00Z",
@@ -2367,7 +2718,7 @@
           "price": 6.37
         }
       },
-      "orderId": 170,
+      "orderId": 202,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-25T14:00:00Z",
@@ -2379,11 +2730,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 181,
+      "id": 209,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2413,7 +2773,7 @@
       "lastsUntil": "2027-01-11T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "qzegc5ubep",
+        "code": "zdjyh4p7ki",
         "state": "done",
         "day": "2026-11-25",
         "closesAt": "2026-11-19T16:00:00Z",
@@ -2423,7 +2783,7 @@
           "price": 3.91
         }
       },
-      "orderId": 166,
+      "orderId": 194,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-25T14:00:00Z",
@@ -2435,11 +2795,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 170,
+      "id": 198,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2469,7 +2838,7 @@
       "lastsUntil": "2027-01-11T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "ph6jb59zqi",
+        "code": "2ugzcuyurc",
         "state": "done",
         "day": "2026-11-25",
         "closesAt": "2026-11-19T16:00:00Z",
@@ -2479,7 +2848,7 @@
           "price": 1.44
         }
       },
-      "orderId": 159,
+      "orderId": 187,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-25T14:00:00Z",
@@ -2491,11 +2860,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 160,
+      "id": 184,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2525,7 +2903,7 @@
       "lastsUntil": "2027-01-04T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "cx5j5h9uqn",
+        "code": "u3ffes8cjq",
         "state": "done",
         "day": "2026-11-18",
         "closesAt": "2026-11-12T16:00:00Z",
@@ -2535,7 +2913,7 @@
           "price": 8.33
         }
       },
-      "orderId": 141,
+      "orderId": 169,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-18T14:00:00Z",
@@ -2547,11 +2925,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 151,
+      "id": 175,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2581,7 +2968,7 @@
       "lastsUntil": "2027-01-04T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "c5e9k6ryxr",
+        "code": "jeskap22tk",
         "state": "done",
         "day": "2026-11-18",
         "closesAt": "2026-11-12T16:00:00Z",
@@ -2591,7 +2978,7 @@
           "price": 14.02
         }
       },
-      "orderId": 137,
+      "orderId": 161,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-18T14:00:00Z",
@@ -2603,11 +2990,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 140,
+      "id": 164,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2637,7 +3033,7 @@
       "lastsUntil": "2027-01-04T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "8bextbpxwi",
+        "code": "wsc5xset7s",
         "state": "done",
         "day": "2026-11-18",
         "closesAt": "2026-11-12T16:00:00Z",
@@ -2647,7 +3043,7 @@
           "price": 1.02
         }
       },
-      "orderId": 130,
+      "orderId": 154,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-18T14:00:00Z",
@@ -2659,11 +3055,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 130,
+      "id": 149,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2693,7 +3098,7 @@
       "lastsUntil": "2026-12-28T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "2cnx8u64tr",
+        "code": "tmwpx7nsja",
         "state": "done",
         "day": "2026-11-11",
         "closesAt": "2026-11-05T16:00:00Z",
@@ -2703,7 +3108,7 @@
           "price": 4.93
         }
       },
-      "orderId": 117,
+      "orderId": 141,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-11T14:00:00Z",
@@ -2715,11 +3120,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 121,
+      "id": 140,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2749,7 +3163,7 @@
       "lastsUntil": "2026-12-28T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "fijim2hgjj",
+        "code": "xj598pyce2",
         "state": "done",
         "day": "2026-11-11",
         "closesAt": "2026-11-05T16:00:00Z",
@@ -2759,7 +3173,7 @@
           "price": 4.08
         }
       },
-      "orderId": 113,
+      "orderId": 132,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-11T14:00:00Z",
@@ -2771,11 +3185,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 110,
+      "id": 118,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2805,7 +3228,7 @@
       "lastsUntil": "2026-12-21T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "ji2v2xqp29",
+        "code": "wk82u22dhp",
         "state": "done",
         "day": "2026-11-11",
         "closesAt": "2026-10-29T16:00:00Z",
@@ -2815,7 +3238,7 @@
           "price": 245.65
         }
       },
-      "orderId": 93,
+      "orderId": 106,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-11T14:00:00Z",
@@ -2827,11 +3250,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 100,
+      "id": 108,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2861,7 +3293,7 @@
       "lastsUntil": "2026-12-21T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "ngwwgfzyia",
+        "code": "jp5h6iaddy",
         "state": "done",
         "day": "2026-11-04",
         "closesAt": "2026-10-29T16:00:00Z",
@@ -2871,7 +3303,7 @@
           "price": 0.76
         }
       },
-      "orderId": 88,
+      "orderId": 101,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-05T06:00:00Z",
@@ -2883,11 +3315,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 91,
+      "id": 99,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2917,7 +3358,7 @@
       "lastsUntil": "2026-12-21T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "k2aepubv6u",
+        "code": "ge7ikhm3gz",
         "state": "done",
         "day": "2026-11-04",
         "closesAt": "2026-10-29T16:00:00Z",
@@ -2927,7 +3368,7 @@
           "price": 1.44
         }
       },
-      "orderId": 84,
+      "orderId": 92,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-11-04T14:00:00Z",
@@ -2939,11 +3380,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 80,
+      "id": 88,
       "state": "received",
       "status": {
         "tone": "good",
@@ -2973,7 +3423,7 @@
       "lastsUntil": "2026-12-14T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "s856ks9r8e",
+        "code": "7xazdkmmna",
         "state": "done",
         "day": "2026-10-28",
         "closesAt": "2026-10-22T16:00:00Z",
@@ -2983,7 +3433,7 @@
           "price": 40.80
         }
       },
-      "orderId": 66,
+      "orderId": 74,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-10-28T14:00:00Z",
@@ -2995,11 +3445,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 70,
+      "id": 78,
       "state": "received",
       "status": {
         "tone": "good",
@@ -3029,7 +3488,7 @@
       "lastsUntil": "2026-12-14T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "47x3keihbr",
+        "code": "ixg8d3pntw",
         "state": "done",
         "day": "2026-10-28",
         "closesAt": "2026-10-22T16:00:00Z",
@@ -3039,7 +3498,7 @@
           "price": 2.72
         }
       },
-      "orderId": 61,
+      "orderId": 69,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-10-28T14:00:00Z",
@@ -3051,11 +3510,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 61,
+      "id": 69,
       "state": "received",
       "status": {
         "tone": "good",
@@ -3085,7 +3553,7 @@
       "lastsUntil": "2026-12-14T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "yuqkt5ish6",
+        "code": "j4c85wk26x",
         "state": "done",
         "day": "2026-10-28",
         "closesAt": "2026-10-22T16:00:00Z",
@@ -3095,7 +3563,7 @@
           "price": 1.02
         }
       },
-      "orderId": 57,
+      "orderId": 65,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-10-28T14:00:00Z",
@@ -3107,11 +3575,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 50,
+      "id": 54,
       "state": "received",
       "status": {
         "tone": "good",
@@ -3141,7 +3618,7 @@
       "lastsUntil": "2026-12-07T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "hrfmjqvvga",
+        "code": "m4avc2siie",
         "state": "done",
         "day": "2026-10-21",
         "closesAt": "2026-10-15T16:00:00Z",
@@ -3151,7 +3628,7 @@
           "price": 3.57
         }
       },
-      "orderId": 40,
+      "orderId": 48,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-10-21T14:00:00Z",
@@ -3163,11 +3640,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 40,
+      "id": 44,
       "state": "received",
       "status": {
         "tone": "good",
@@ -3197,7 +3683,7 @@
       "lastsUntil": "2026-12-07T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "wtrz2ckryj",
+        "code": "iu28gpjzn2",
         "state": "done",
         "day": "2026-10-21",
         "closesAt": "2026-10-15T16:00:00Z",
@@ -3207,7 +3693,7 @@
           "price": 4.16
         }
       },
-      "orderId": 35,
+      "orderId": 39,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-10-21T14:00:00Z",
@@ -3219,11 +3705,20 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
-      "id": 31,
+      "id": 35,
       "state": "received",
       "status": {
         "tone": "good",
@@ -3253,7 +3748,7 @@
       "lastsUntil": "2026-12-07T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "66affvriqz",
+        "code": "m5fd94ixjx",
         "state": "done",
         "day": "2026-10-21",
         "closesAt": "2026-10-15T16:00:00Z",
@@ -3263,7 +3758,7 @@
           "price": 3.74
         }
       },
-      "orderId": 29,
+      "orderId": 33,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-10-21T14:00:00Z",
@@ -3275,8 +3770,17 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
       "id": 20,
@@ -3309,7 +3813,7 @@
       "lastsUntil": "2026-11-30T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "uy9nmhhmcp",
+        "code": "msxep6ye62",
         "state": "done",
         "day": "2026-10-14",
         "closesAt": "2026-10-08T16:00:00Z",
@@ -3319,7 +3823,7 @@
           "price": 2.63
         }
       },
-      "orderId": 18,
+      "orderId": 22,
       "endReason": null,
       "endText": null,
       "endedAt": "2026-10-14T14:00:00Z",
@@ -3331,8 +3835,17 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
       "id": 10,
@@ -3365,7 +3878,7 @@
       "lastsUntil": "2026-11-30T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "nm2mv6ww24",
+        "code": "enqd38w29a",
         "state": "done",
         "day": "2026-10-14",
         "closesAt": "2026-10-08T16:00:00Z",
@@ -3387,8 +3900,17 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     },
     {
       "id": 1,
@@ -3421,7 +3943,7 @@
       "lastsUntil": "2026-11-09T16:00:00Z",
       "subscription": null,
       "group": {
-        "code": "6ievwpyhyr",
+        "code": "zygyyzqfyk",
         "state": "done",
         "day": "2026-09-30",
         "closesAt": "2026-09-17T16:00:00Z",
@@ -3443,8 +3965,17 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     }
   ]
 }

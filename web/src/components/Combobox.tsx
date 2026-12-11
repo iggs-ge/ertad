@@ -1,7 +1,7 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { useProductSearch } from '../api/account'
+import { useProductSearch, useSession } from '../api/account'
 import type { ProductHit } from '../api/types'
-import { money } from '../lib/format'
+import { money, opensDay, unitName } from '../lib/format'
 import { ProductTile } from './drawings'
 import { FieldShell, inputClass, type FieldProps } from './forms'
 
@@ -124,7 +124,7 @@ export function Combobox({
                   onClick={() => pick(option)}
                   className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-lg px-2.5 py-1.5 ${i === at ? 'bg-accent-soft' : 'hover:bg-well'}`}
                 >
-                  <span className="min-w-0 break-words">{option.text}</span>
+                  <span className="min-w-0 wrap-anywhere">{option.text}</span>
                   {option.note && <span className="shrink-0 text-right text-sm text-muted tabular-nums">{option.note}</span>}
                 </div>
               ))}
@@ -140,6 +140,7 @@ export function Combobox({
 export function ProductPicker({ onPick, placeholder = 'Potatoes, milk, nappiesâ€¦', ...field }: FieldProps & { onPick: (hit: ProductHit) => void; placeholder?: string }) {
   const [text, setText] = useState('')
   const hits = useProductSearch({ q: text, limit: 8 })
+  const today = useSession().data?.today
   return (
     <Combobox
       {...field}
@@ -153,17 +154,22 @@ export function ProductPicker({ onPick, placeholder = 'Potatoes, milk, nappiesâ€
           <span className="flex items-center gap-3">
             <ProductTile product={hit.product} className="size-9" />
             {/* M-3, v5: a guess must be chosen by the person; nothing is bought on a guess. */}
-            {hit.guess ? `Did you mean ${hit.product.name}?` : hit.product.name}
+            <span>
+              {hit.guess ? `Did you mean ${hit.product.name}?` : hit.product.name}
+              {hit.product.season && !hit.product.season.open && hit.product.season.opensOn && (
+                <span className="block text-sm text-season">Opens on {opensDay(hit.product.season.opensOn, today)}</span>
+              )}
+            </span>
           </span>
         ),
         note: hit.shopPrice ? (
           <>
             Shop {money(hit.shopPrice.price)}
             <br />
-            per {hit.product.unit}
+            per {unitName(1, hit.product.unit)}
           </>
         ) : (
-          `per ${hit.product.unit}`
+          `per ${unitName(1, hit.product.unit)}`
         ),
         onPick: () => {
           setText('')

@@ -29,7 +29,7 @@ export function People({ household }: { household: HouseholdPage }) {
           {household.persons.map((x) => (
             <li key={x.id} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 ${rowClass}`}>
               <div className="min-w-0">
-                <p className="font-semibold break-words">
+                <p className="font-semibold wrap-anywhere">
                   {x.name}
                   {x.isMe && ' (you)'}
                 </p>

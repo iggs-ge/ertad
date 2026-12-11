@@ -11,7 +11,7 @@ import { ComparisonText } from '../../components/group'
 import { DeliveryAsk, deliveryChoice, deliveryReady, noDelivery, useMissing, type DeliveryDraft } from '../../components/member/autoBuy'
 import { CalendarButton, SaveCardButton, SupplierLink, TestPaymentMark, wayText } from '../../components/member/parts'
 import { ActionError, Actions, Button, ButtonLink, Card, Dialog, EmptyState, Loaded, Notice, Page, PayBar, StatusText, WindowChip } from '../../components/ui'
-import { amount, day, money, timeFrom } from '../../lib/format'
+import { amount, day, money, timeFrom, unitName } from '../../lib/format'
 import { useMe } from '../../layouts/AppShell'
 import { wayName } from '../../lib/labels'
 
@@ -42,7 +42,7 @@ export function PayContent({ page, payer }: { page: Pay; payer?: { householdId: 
   const [picks, setPicks] = useState<Picks>({})
   const { today } = useMe()
   // Only what still waits for an answer: an item said No keeps its own Pay to change the answer (G-5), but the bar does not push it again.
-  const toPay = page.items.filter((x) => x.canPay && x.answer === 'asked')
+  const toPay = page.items.filter((x) => payable(x) && x.answer === 'asked')
   const wayOf = (x: PayItem) => picks[x.wishId]?.way ?? x.way ?? (x.ways.length === 1 ? x.ways[0] : null)
   const windowOf = (x: PayItem) => (payer ? null : (picks[x.wishId]?.window ?? x.chosenWindow?.index ?? null))
   // M-6.6: the way picked here counts too, so the address is asked for before Pay and not after a refusal.
@@ -76,15 +76,13 @@ export function PayContent({ page, payer }: { page: Pay; payer?: { householdId: 
     else memberStart.mutate({ items: chosen }, { onSuccess })
   }
 
+  // DESIGN 6: with no price asked there is nothing to do here now; the page says so first and leads on, answered rows stay below.
+  const onward = payer ? <ButtonLink to={`/payer/h/${payer.householdId}`}>Back to {payer.name}</ButtonLink> : <ButtonLink to="/groups">See the groups</ButtonLink>
+  const nextPrice = `When an auction of ${payer ? `one of ${payer.name}’s groups` : 'one of your groups'} ends, its final price comes here. You then pay or say no.`
   if (page.items.length === 0) {
     return (
-      <EmptyState
-        title="Nothing to pay"
-        action={
-          payer ? <ButtonLink to={`/payer/h/${payer.householdId}`}>Back to {payer.name}</ButtonLink> : <ButtonLink to="/groups">See the groups</ButtonLink>
-        }
-      >
-        When an auction of {payer ? `one of ${payer.name}’s groups` : 'one of your groups'} ends, its final price comes here. You then pay or say no.
+      <EmptyState title="Nothing to pay" action={onward}>
+        {nextPrice}
       </EmptyState>
     )
   }
@@ -92,10 +90,12 @@ export function PayContent({ page, payer }: { page: Pay; payer?: { householdId: 
   // v5: the deadline and the total stand once, on the bar; an item names its own deadline only when it differs.
   const ownUntil = (x: PayItem) => (x.payUntil !== until ? x.payUntil : null)
   const asked = page.items.filter((x) => x.answer === 'asked')
+  const waiting = asked.length > 0
   // An item already answered is one short row (product, answer, total, "Change"), automatic or not; its card opens under it.
-  // Only one that still lacks something (the address, after a Pay) stays a whole card, so what is missing is seen.
+  // Only one that still lacks something (the address, after a Pay) stays a whole card, so what is missing is seen,
+  // and one that offers "Next time buy automatically" (M-6.7, PRODUCT 13 step 2), so the offer is not folded away.
   const answered = page.items.filter((x) => x.answer !== 'asked')
-  const opened = (x: PayItem) => needsAddress(x) || nudged === x.wishId
+  const opened = (x: PayItem) => needsAddress(x) || nudged === x.wishId || (!payer && x.nextTime !== null)
   const card = (x: PayItem) => (
     <ItemCard
       key={x.wishId}
@@ -123,12 +123,18 @@ export function PayContent({ page, payer }: { page: Pay; payer?: { householdId: 
     <div className="space-y-4">
       {page.checkout && (
         <div role="status">
-          <Notice tone={page.checkout.state === 'approved' ? 'good' : 'warn'}>{page.checkout.text}</Notice>
+          <Notice tone={page.checkout.held ? 'good' : 'warn'}>{page.checkout.text}</Notice>
         </div>
       )}
+      {!waiting && (
+        <EmptyState title="Nothing to pay now" action={onward}>
+          {nextPrice}
+        </EmptyState>
+      )}
       {!payer && page.items.some((x) => x.answer !== 'no' && needsAddress(x)) && household && <AddressHere prefers={household.prefers} />}
-      {/* M-6.5: where the money goes and what binds stands before the first price, also on a phone; the rest of the terms follow the items. */}
-      {page.terms.length > 0 && <HoldTerm text={page.terms[0]} />}
+      {/* M-6.5: where the money goes and what binds stands before the first price, also on a phone; the rest of the terms follow the items.
+          With no price asked there is nothing to pay before, so the terms are left out. */}
+      {waiting && page.terms.length > 0 && <HoldTerm text={page.terms[0]} />}
       {/* M-6, PRODUCT 13 step 2: the prices to answer first, as short cards; then what is answered, one row each. */}
       {asked.map(card)}
       {answered.filter(opened).map(card)}
@@ -140,32 +146,44 @@ export function PayContent({ page, payer }: { page: Pay; payer?: { householdId: 
           <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
             {answered
               .filter((x) => !opened(x))
-              .map((x) => (
+              .map((x) =>
+                // A payer never changes an answer (14.5: it only pays Asked rows); the row only says it. So does a No that nothing can change
+                // (S-9.1: every visit time was full), with the server's reason under it instead of a "Details" fold that would say it again.
+                payer || (x.answer === 'no' && !changeable(x)) ? (
+                  <li key={x.wishId} className="flex min-h-12 items-center gap-3 px-4 py-2 sm:px-5">
+                    <span className="min-w-0 flex-1">
+                      <span className="font-medium wrap-anywhere">{x.product.name}</span> <span className="text-muted">· {x.answer === 'yes' ? 'Yes' : 'No'}</span>
+                      {x.answer === 'no' && !changeable(x) && <span className="block text-[15px] text-muted">{x.status.text}</span>}
+                    </span>
+                    {x.answer === 'yes' && <span className="font-medium tabular-nums whitespace-nowrap">{money(x.total)}</span>}
+                  </li>
+                ) : (
                 <li key={x.wishId}>
                   <details className="group">
                     <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-2 sm:px-5 [&::-webkit-details-marker]:hidden">
                       <span className="min-w-0 flex-1">
-                        <span className="font-medium break-words">{x.product.name}</span>{' '}
-                        <span className="text-muted">· {x.answer === 'yes' ? 'Yes' : 'No'}</span>
+                        <span className="font-medium wrap-anywhere">{x.product.name}</span>{' '}
+                        <span className="text-muted">· {x.answer === 'yes' ? (x.bound ? 'Yes, bound' : 'Yes') : 'No'}</span>
                       </span>
-                      {x.answer === 'yes' && <span className="font-medium tabular-nums">{money(x.total)}</span>}
+                      {x.answer === 'yes' && <span className="font-medium tabular-nums whitespace-nowrap">{money(x.total)}</span>}
                       <span className="text-[15px] text-accent">
-                        <span className="group-open:hidden">Change</span>
+                        <span className="group-open:hidden">{changeable(x) ? 'Change' : 'Details'}</span>
                         <span className="hidden group-open:inline">Close</span>
                       </span>
                     </summary>
                     <div className="px-2 pb-2 sm:px-3">{card(x)}</div>
                   </details>
                 </li>
-              ))}
+                ),
+              )}
           </ul>
         </section>
       )}
-      {page.terms.length > 1 && <Terms terms={page.terms.slice(1)} />}
+      {waiting && page.terms.length > 1 && <Terms terms={page.terms.slice(1)} />}
       {page.held > 0 && (
         <p className="flex justify-between gap-4 border-t border-line pt-3 font-semibold tabular-nums">
-          <span>{payer ? 'Held on your card now, not taken' : 'Held on your test card now, not taken'}</span>
-          <span>{money(page.held)}</span>
+          <span>{page.heldText ?? (payer ? 'Already held, not taken' : 'Held on your test card now, not taken')}</span>
+          <span className="shrink-0 whitespace-nowrap">{money(page.held)}</span>
         </p>
       )}
       {toPay.length > 0 && (
@@ -193,8 +211,33 @@ export function PayContent({ page, payer }: { page: Pay; payer?: { householdId: 
   )
 }
 
+/** What an answered row still lets change: its answer, amount, way or visit; the card shows those controls only when it can be paid, said no to or lowered. */
+// P-10: a bound row is never "Change" (DECISIONS "business households, tester's findings"): it reads "Yes, bound" and its fold shows the Bound sentence.
+const changeable = (x: PayItem) => !x.bound && (payable(x) || x.canNo || x.canLower)
+
 /** A service item has visit windows to choose from. A goods item has `windows` null, or (an older server) leaves it out: `!= null`, never `!== null`. */
 export const isService = (x: Pick<PayItem, 'windows'>) => x.windows != null && x.windows.length > 0
+
+/**
+ * S-9.1, TECHNICAL 8.11: every window of the winner is full and none is booked for this household, so nothing can be paid: the server ends
+ * the row as No ("This supplier can visit 7 homes. Your wish waits for the next group."). Until it has, the web offers no Pay that could only fail.
+ */
+const noRoom = (x: PayItem) => isService(x) && !x.chosenWindow && x.windows!.every((w) => w.left === 0)
+
+/** Pay is offered: the server allows it and, for a service, a window has room. */
+const payable = (x: PayItem) => x.canPay && !noRoom(x)
+
+/**
+ * The visit beside the supplier: the time picked here or booked, never the winner's first day (that window may be full).
+ * Nothing chosen yet: the choice below says the times, so the line only says one is to choose; where nothing can be chosen, the times with room.
+ */
+function visitLine(item: PayItem, window: number | null, choosing: boolean) {
+  const chosen = item.windows?.find((x) => x.index === window) ?? item.chosenWindow
+  if (chosen) return `Visit ${chosen.text}`
+  if (choosing) return 'Visit at a time you choose below'
+  const free = (item.windows ?? []).filter((x) => x.left > 0).map((x) => x.text)
+  return free.length > 0 ? `Visit ${free.join(' or ')}` : 'Visit'
+}
 
 /**
  * M-6.5: the first sentence of the hold term stands before the prices; the rest (when the money is taken, where it waits) opens under
@@ -270,7 +313,8 @@ function ItemCard({
   const no = useSayNo()
   const choose = useChooseWay()
   const { today } = useMe()
-  const open = item.canPay || item.canNo
+  const canPay = payable(item)
+  const open = canPay || item.canNo
   // A yes changes its way at once; before paying the choice goes with the payment.
   const changeWay = (x: Way) => (item.answer === 'yes' ? choose.mutate({ wishId: item.wishId, way: x }) : onWay(x))
   // A yes moves its visit at once (8.11 ChangeWindow; `windowFull` says which have room); before paying the window goes with the payment.
@@ -284,11 +328,11 @@ function ItemCard({
       <ProductTile product={product} className={short ? 'size-11' : 'size-12'} />
       <div className="min-w-0 flex-1">
         <h2 id={`pay-${item.wishId}`} className="flex flex-wrap items-baseline justify-between gap-x-3 text-lg leading-snug font-semibold">
-          <span className="min-w-0 break-words">{product.name}</span>
-          <span className="tabular-nums">{money(item.total)}</span>
+          <span className="min-w-0 wrap-anywhere">{product.name}</span>
+          <span className="tabular-nums whitespace-nowrap">{money(item.total)}</span>
         </h2>
         <p className="text-[15px]">
-          {amount(item.amount, product.unit)} at {money(item.price)} per {product.unit}
+          {amount(item.amount, product.unit)} at {money(item.price)} per {unitName(1, product.unit)}
           {short ? '' : ', everything included'}
         </p>
         <p className="text-[15px]">
@@ -310,7 +354,8 @@ function ItemCard({
         <SupplierLink supplier={item.supplier} />
         <span className="text-muted">
           {' · '}
-          {isService(item) ? 'Visit' : 'Delivery'} {day(item.deliveryDay)}
+          {/* A service names its booked window (it moves with "When the worker comes"); deliveryDay is the winner's first visit day. */}
+          {isService(item) ? visitLine(item, window, open && !payer) : `Delivery ${day(item.deliveryDay)}`}
         </span>
         {!short && open && until && <span className="font-medium"> · Pay by {timeFrom(until, today)}</span>}
       </p>
@@ -325,7 +370,8 @@ function ItemCard({
             options={item.windows.map((x) => ({
               value: String(x.index),
               label: x.text,
-              text: x.left > 0 ? `${x.left} of ${x.visits} visits free` : 'Full',
+              // The booked one counts the household's own visit, so it is never "Full" to it (DECISIONS web #1: a full one is shown, not choosable).
+              text: x.index === item.chosenWindow?.index ? 'Booked now' : x.left > 0 ? `${x.left} of ${x.visits} visits free` : 'Full',
               disabled: x.left === 0 && item.chosenWindow?.index !== x.index,
             }))}
           />
@@ -386,12 +432,12 @@ function ItemCard({
         {/* 6.4: while the hold is Pending the status says "Holding …"; the page asks again every second (TECHNICAL.md 17).
             A price still to answer says its price and deadline above and on the bar already, so its status is not repeated. */}
         <div aria-live="polite" aria-busy={item.pending || undefined}>
-          {(item.answer !== 'asked' || item.pending) && <StatusText status={item.status} />}
+          {(item.answer !== 'asked' || item.pending || noRoom(item)) && <StatusText status={item.status} />}
         </div>
         {open && (
           <div className="space-y-3">
-            <div className={item.canPay && !single ? 'grid grid-cols-2 gap-2' : 'flex'}>
-              {item.canPay && !single && (
+            <div className={canPay && !single ? 'grid grid-cols-2 gap-2' : 'flex'}>
+              {canPay && !single && (
                 <Button busy={paying} onClick={onPay} className="min-h-12">
                   Pay {money(item.total)}
                 </Button>
@@ -411,7 +457,7 @@ function ItemCard({
                 </Button>
               )}
             </div>
-            {item.canPay && missing && missing !== 'address' && (
+            {canPay && missing && missing !== 'address' && (
               <p role={nudged ? 'alert' : undefined} className={nudged ? 'text-[15px] font-medium text-warn' : 'text-[15px] text-muted'}>
                 {missing}
               </p>

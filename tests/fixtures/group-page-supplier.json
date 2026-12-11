@@ -44,8 +44,10 @@
       "done": false
     }
   ],
-  "sharePath": "/g/kthbe5b9um",
-  "code": "kthbe5b9um",
+  "sharePath": "/g/fhh3ap372u",
+  "joinText": null,
+  "ways": [],
+  "code": "fhh3ap372u",
   "product": {
     "id": 9,
     "name": "Potatoes",
@@ -82,5 +84,10 @@
   },
   "comparison": null,
   "mine": null,
-  "waitingFor": null
+  "waitingFor": null,
+  "place": null,
+  "windows": null,
+  "season": null,
+  "weak": null,
+  "few": false
 }

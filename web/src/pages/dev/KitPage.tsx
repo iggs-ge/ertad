@@ -45,7 +45,7 @@ export default function KitPage() {
           key={x}
           to={`/dev/kit/${x}`}
           aria-current={x === view ? 'page' : undefined}
-          className="inline-flex min-h-8 items-center underline underline-offset-4 aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+          className="inline-flex min-h-11 items-center underline underline-offset-4 aria-[current=page]:font-semibold aria-[current=page]:text-ink"
         >
           {x}
         </Link>

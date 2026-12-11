@@ -34,7 +34,7 @@ export default function GroupsPage() {
   }
 
   return (
-    <Page title="Groups" lead={`Open and in their live auction in ${household.areaName}. Joining does not bind you.`}>
+    <Page title="Groups" lead={`Open and in their live auction in ${household.areaName}.${household.kind === 'business' ? '' : ' Joining does not bind you.'}`}>
       <div className="space-y-5">
         <div className="grid grid-cols-2 items-end gap-3 sm:gap-x-4 lg:grid-cols-3">
           <div className="col-span-2 lg:col-span-1">

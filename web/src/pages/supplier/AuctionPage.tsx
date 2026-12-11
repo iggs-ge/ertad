@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAuction } from '../../api/supplier'
 import type { AuctionPage as Auction, GroupState } from '../../api/types'
-import { automaticText } from '../../components/supplier/AuctionList'
+import { automaticText, notCounted } from '../../components/supplier/AuctionList'
 import { BidForm, RefusalLink } from '../../components/supplier/BidForm'
 import { PayoutDue } from '../../components/supplier/PayoutDue'
 import { ButtonLink, Facts, linkClass, Loaded, Notice, Page, Section, Tag } from '../../components/ui'
 import { count, rate } from '../../components/work'
 import { useMe } from '../../layouts/AppShell'
-import { amount, day, money, slot, time } from '../../lib/format'
+import { amount, day, money, slot, time, unitName } from '../../lib/format'
 import { bidState } from '../../lib/labels'
 
 /** /supplier/auctions/:groupId: PRODUCT.md S-3. Asks again every 3 s while live, so the lowest price and the end follow without reload. */
@@ -89,21 +89,28 @@ function Content({ auction }: { auction: Auction }) {
                 label: quantityLabel[auction.state],
                 value: `${amount(auction.quantity, unit)}, ${count(auction.households, 'household')}`,
               },
-              // M-14: a business amount counts for the price only while it is sure.
-              ...(auction.maybe !== undefined && auction.sure !== undefined && auction.maybe > 0 ? [{ label: 'Sure and maybe', value: `${amount(auction.sure, unit)} sure, ${amount(auction.maybe, unit)} maybe` }] : []),
+              // M-14: a business amount counts for the price only while it is sure; the rest is an addition, not part of the quantity above.
+              ...(notCounted(auction) > 0
+                ? [{ label: 'Maybe from businesses', value: `+ ${amount(notCounted(auction), unit)}, not counted for the price` }]
+                : []),
               // After the end nothing more buys automatically (the server sends 0).
               ...(ended
                 ? []
                 : [
                     {
                       label: 'Automatic',
-                      value: automaticText(auction),
+                      value: automaticText(auction, auction.state === 'open'),
                     },
                   ]),
-              {
-                label: 'Ceiling',
-                value: auction.ceilingText ?? (auction.ceiling === null ? 'Fixed when the auction opens' : `${money(auction.ceiling)} per ${unit}`),
-              },
+              // Before the opening there is no ceiling yet; the box above says when it is fixed, once (DESIGN 8).
+              ...(auction.ceiling === null && auction.ceilingText === null
+                ? []
+                : [
+                    {
+                      label: 'Ceiling',
+                      value: auction.ceilingText ?? `${money(auction.ceiling!)} per ${unitName(1, unit)}`,
+                    },
+                  ]),
             ]}
           />
           {!ended && <p className="mt-3 text-sm text-muted">Interested households are not yet bound. You are paid for what households pay for.</p>}
@@ -135,6 +142,10 @@ function Live({ auction }: { auction: Auction }) {
       <section aria-label="When bidding opens" className="rounded-xl border border-line bg-surface p-4 sm:p-5">
         <p className="text-2xl leading-snug font-semibold sm:text-[2rem]">{auction.stateText}</p>
         <p className="mt-2 text-[15px] text-muted">The ceiling is fixed then. A price list bids for you at that moment.</p>
+        {/* S-8: the one thing to do before the opening. */}
+        <ButtonLink to="/supplier/price-list" className="mt-4 max-sm:w-full">
+          Bid by price list
+        </ButtonLink>
       </section>
     )
   return (
@@ -145,7 +156,7 @@ function Live({ auction }: { auction: Auction }) {
             {auction.state === 'auction' ? 'Lowest price' : 'Final lowest price'} {auction.bids > 0 && `of ${count(auction.bids, 'bid')}${auction.state === 'auction' ? '' : ' placed'}`}
           </p>
           <p className="text-[2.5rem] leading-none font-semibold tabular-nums">{auction.lowest === null ? <span className="text-2xl">No bid yet</span> : money(auction.lowest)}</p>
-          {auction.lowest !== null && <p className="mt-1 text-[15px] text-muted">{`per ${unit}, at ${amount(auction.quantity, unit)}`}</p>}
+          {auction.lowest !== null && <p className="mt-1 text-[15px] text-muted">{`per ${unitName(1, unit)}, at ${amount(auction.quantity, unit)}`}</p>}
         </div>
         {auction.myBid?.state === 'active' && (
           <div className="text-[15px]" aria-live="polite">
@@ -175,7 +186,7 @@ function OwnBid({ auction }: { auction: Auction }) {
     <Section title="Your bid" hint={auction.byPriceList ? 'Placed by your price list. A bid of your own here replaces it, and the row bids no more in this auction.' : undefined} actions={<Tag tone={state.tone}>{state.label}</Tag>}>
       <Facts
         items={[
-          { label: 'Price', value: `${money(bid.price)} per ${unit}` },
+          { label: 'Price', value: `${money(bid.price)} per ${unitName(1, unit)}` },
           ...(bid.steps.length > 0
             ? [
                 {
@@ -186,9 +197,16 @@ function OwnBid({ auction }: { auction: Auction }) {
             : []),
           ...(bid.minimum !== null ? [{ label: 'Minimum', value: amount(bid.minimum, unit) }] : []),
           { label: auction.product.kind === 'service' ? 'First visit day' : 'Delivery', value: day(bid.deliveryDay) },
-          // A service bid has visit windows, not ways; BidView does not carry the windows yet (a contract change asked for).
+          // A service bid has visit windows, not ways.
           ...(auction.product.kind === 'service'
-            ? []
+            ? bid.windows && bid.windows.length > 0
+              ? [
+                  {
+                    label: bid.windows.length > 1 ? 'Visit windows' : 'Visit window',
+                    value: bid.windows.map((x) => `${day(x.day)}, ${slot(x)}, up to ${count(x.visits, 'visit')}`).join('; '),
+                  },
+                ]
+              : []
             : [
                 {
                   label: 'Ways',
@@ -225,7 +243,7 @@ function Trip({ auction }: { auction: Auction }) {
       <ul className="space-y-1.5 text-[15px]">
         {auction.trip.map((x) => (
           <li key={x.groupId}>
-            <Link to={`/supplier/auctions/${x.groupId}`} className={linkClass}>
+            <Link to={`/supplier/auctions/${x.groupId}`} className={`inline-flex min-h-11 items-center ${linkClass}`}>
               {x.product.name}, {amount(x.quantity, x.product.unit)}
             </Link>
             <span className="text-muted"> · {x.state === 'auction' ? 'live' : 'bidding not open yet'}</span>

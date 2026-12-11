@@ -40,17 +40,40 @@ public record Nothing;
 // ---- 13.1 Account ----
 public record SessionUser(int Id, string Name, Role Role);
 /// <param name="AskDelivery">Prefers door and the address or phone is missing: the list, the Join dialog and the pay page ask in place (M-3.9, M-5.7, M-6.6).</param>
-public record Household(int Id, string Name, int AreaId, string AreaName, Way Prefers, bool AskDelivery);
+/// <param name="BuildingName">"14 Vine Street" when street and number are set (8.10).</param>
+/// <param name="IsCaptain">An active captain: the menu link "Captain" (M-13).</param>
+/// <param name="HasPayer">An Active payer link: the menu link "Payer" (G-8, M-12).</param>
+/// <param name="Kind">Home or Business (M-14), fixed at sign-up.</param>
+public record Household(int Id, string Name, int AreaId, string AreaName, Way Prefers, bool AskDelivery, string? BuildingName, bool IsCaptain, bool HasPayer = false,
+    HouseholdKind Kind = HouseholdKind.Home);
 public record SupplierSelf(int Id, string Name, SupplierState State, Plan Plan, bool PayoutConnected);
 public record Contact(string Phone, string Email);
-public enum DemoPerson { Nino, Keti, Kartli, Admin }
+/// <summary>D-1 one-tap sign-ins; version 5.1 adds Tamar (the household Dato pays for) and White Cow Dairy (which delivers his orders: "Paid from abroad"),
+/// and Corner Cafe (a business household, M-14); Warm Home Service shows the supplier side of a service (S-9).</summary>
+public enum DemoPerson { Nino, Keti, Eka, Dato, Tamar, Kartli, WhiteCow, Admin, Cafe, Office, WarmHome, MountainRoot }
 public record DemoInfo(DemoPerson[] People);
 public record Session(DateTimeOffset Now, DateOnly Today, SessionUser? User, Household? Household, SupplierSelf? Supplier, int Unread, Contact Help, bool PlusOn, bool PlansOn,
-    DemoInfo? Demo, List<CategoryInfo> Categories, Terms Terms);
+    DemoInfo? Demo, List<CategoryInfo> Categories, Terms Terms, PayerSelf? Payer = null);
+/// <summary>A payer abroad (M-12): the households of its Active links.</summary>
+public record PayerSelf(int Id, List<PayerHouseholdBrief> Households, bool CardSaved);
+public record PayerHouseholdBrief(int Id, string Name, string AreaName);
+/// <param name="Token">The household's invitation (/send-home/:token): accepted in the same run.</param>
+public record PayerSignUp(string Name, string Email, string Password, string? Token = null);
+/// <summary>G /payer-invitations/{token}: never the address or members.</summary>
+public record PayerInvitationView(string HouseholdName, string AreaName, string InvitedBy, DateTimeOffset ExpiresAt);
 /// <summary>The present admin-editable rules /how states (M-10.4), so the help page never promises old numbers.</summary>
 public record Terms(int AnswerHours, int ReportHours, int SupplierAnswerHours, int PartAnswerHours, int ConfirmWithoutCodeHours, int CancelAfterTakeoverHours,
     int HandOnHours, int CollectDays, int DecideDays, string ClaimRule);
-public record NewHousehold(int AreaId, int People, bool HasBaby, bool HasPets);
+/// <param name="People">A business: 1.</param>
+/// <param name="Company">A business only (M-14).</param>
+public record NewHousehold(int AreaId, int People, bool HasBaby, bool HasPets, HouseholdKind Kind = HouseholdKind.Home, Company? Company = null);
+/// <param name="Code">9 digits, format checked, unique among households.</param>
+/// <param name="UsualOrder">"about 20 l milk and 25 kg flour a week", in place of people.</param>
+public record Company(string Name, string Code, string UsualOrder);
+/// <summary>M-14: the printable statement of a business's order. Ertad makes no tax document; the supplier issues its own invoice.</summary>
+/// <param name="Day">The delivery day.</param>
+/// <param name="Total">What was kept: the total less refunds.</param>
+public record Statement(DateOnly Day, string Product, decimal Amount, Unit Unit, decimal UnitPrice, decimal Total, string Supplier, string Company, string CompanyCode);
 public record SignUp(string Name, string Email, string Password, NewHousehold Household);
 public record DoorInput(List<int> AreaIds, Window Window);
 /// <param name="OpenDays">1+ (S-1.1).</param>
@@ -99,24 +122,30 @@ public record FinalPrice(decimal Price) : GroupPrice;
 
 /// <param name="Record">8.2: "Last 3 rounds: 1 ordered, 2 had no bid"; null without a round in 90 days.</param>
 public record GroupCard(string Code, Product Product, string AreaName, DateOnly Day, string DeliveryText, GroupState State, string StateText, DateTimeOffset ClosesAt,
-    DateTimeOffset? EndsAt, int Households, decimal Quantity, string? Record, GroupPrice Price, ShopPrice? ShopPrice, Comparison? Comparison, decimal? Mine, WaitingFor? WaitingFor);
+    DateTimeOffset? EndsAt, int? Households, decimal? Quantity, string? Record, GroupPrice Price, ShopPrice? ShopPrice, Comparison? Comparison, decimal? Mine, WaitingFor? WaitingFor,
+    string? Place = null, string? Windows = null, string? Season = null /* 8.12: the event's mark, "New Year feast" */,
+    string? Weak = null /* 8.2, M-5.6: members and visitors only */, bool Few = false /* G-18: Households and Quantity null below publicMinHouseholds, but for suppliers and admin */);
 public enum Viewer { Visitor, OwnArea, OtherArea, Supplier, Admin }
 public record Winner(SupplierBrief Supplier, DateOnly DeliveryDay, List<Way> Ways, Window? Window, PickupPoint? Point);
 public enum TimelineKey { AuctionOpens, JoiningEnds, PayUntil, Ordered, Delivery }
 public record TimelineStep(TimelineKey Key, string Label, DateTimeOffset? At, DateOnly? Day, bool Done);
 public record GroupPage(string Code, Product Product, string AreaName, DateOnly Day, string DeliveryText, GroupState State, string StateText, DateTimeOffset ClosesAt,
-    DateTimeOffset? EndsAt, int Households, decimal Quantity, string? Record, GroupPrice Price, ShopPrice? ShopPrice, Comparison? Comparison, decimal? Mine,
+    DateTimeOffset? EndsAt, int? Households, decimal? Quantity, string? Record, GroupPrice Price, ShopPrice? ShopPrice, Comparison? Comparison, decimal? Mine,
     Viewer Viewer, string? OtherAreaText, bool CanJoin, decimal SuggestedAmount, List<Wish> MyWishes, WaitingFor? WaitingFor, StopReason? StopReason, AutoOffer? Auto,
-    Winner? Winner, List<TimelineStep> Timeline, string SharePath)
-    : GroupCard(Code, Product, AreaName, Day, DeliveryText, State, StateText, ClosesAt, EndsAt, Households, Quantity, Record, Price, ShopPrice, Comparison, Mine, WaitingFor);
+    Winner? Winner, List<TimelineStep> Timeline, string SharePath, string? JoinText, List<WayChoice> Ways, string? Place = null, string? Windows = null, string? Season = null,
+    string? Weak = null, bool Few = false)
+    : GroupCard(Code, Product, AreaName, Day, DeliveryText, State, StateText, ClosesAt, EndsAt, Households, Quantity, Record, Price, ShopPrice, Comparison, Mine, WaitingFor, Place, Windows, Season, Weak, Few);
 public record ProfileText(int Stars, string Text, DateOnly Day);
 public record SupplierProfile(int Id, string Name, List<string> Categories, List<string> Areas, List<Way> Ways, int Delivered, int? OnTimePercent, decimal? Rating, int Ratings,
     bool IsNew, List<ProfileText> Texts);
 public record PlanTerm(Plan Plan, decimal Fee, int? WinsPerMonth, int? Areas, decimal Reduction, string Text);
 /// <summary>Public (S-1.3): no commission rate in it (G-12).</summary>
-/// <param name="PayoutText">S-1.3 in full, with "not with Ertad".</param>
+/// <param name="PayoutText">S-1.3 in full, with "not with Ertad" and the captain hand-on.</param>
+/// <param name="EarlyText">P-22: when early payout can be switched on, how much, the fee, and what a refund larger than the order holds means.</param>
+/// <param name="NoDirectDeals">"No direct deals with households met through Ertad."</param>
 /// <param name="NewSupplierText">P-4a.</param>
-public record SupplierTerms(bool CommissionOn, List<PlanTerm>? Plans, string PayoutText, string NewSupplierText, List<string> RefundRules, List<string> Thresholds);
+public record SupplierTerms(bool CommissionOn, List<PlanTerm>? Plans, string PayoutText, string NewSupplierText, List<string> RefundRules, List<string> Thresholds,
+    string EarlyText, string NoDirectDeals);
 /// <summary>Public demand on /sell (S-1.1): per area and category the open groups, their households, and the groups that stopped in the last 30 days because no supplier bid. No prices (G-12).</summary>
 public record DemandRow(string Area, string Category, int Groups, int Households, int NoBid);
 public record SellDemand(List<DemandRow> Rows, int NoBidDays);
@@ -130,3 +159,5 @@ public record PricesPage(List<Area> Areas, int AreaId, Week Week, List<WeekPrice
 /// <summary>G /share/{code} (M-15): a public page of one group for Viber and Facebook groups; numbers only from publicMinHouseholds on (G-18), never a name.</summary>
 public record SharePage(string Code, Product Product, string Place, int? Households, decimal? Quantity, bool Few, string EndsText, string? LastText, string Text, string Link,
     string CardPath, string PreviewNote);
+/// <summary>A way a join may prefer here (GroupPage.ways); captain: "Collect from your building's captain (flat 3)" (M-13.2).</summary>
+public record WayChoice(Way Way, string Text);

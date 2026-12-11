@@ -66,11 +66,11 @@ public class Version5Round3Tests(TestDatabase database) : FlowTest(database)
         var sale = await Sold(Way.Door, amounts: [10, 6, 4]);
         var code = sale.Group.Code;
         var page = await Look(null, v => Views.ShareViews.Page(v, code, "http://127.0.0.1:5090"));
-        Assert.Equal((3, 20m, false, "shop 1.80"), (page.Households, page.Quantity, page.Few, page.LastText));
+        Assert.Equal((3, 20m, false, "shop 1.80 ₾"), (page.Households, page.Quantity, page.Few, page.LastText));
         Assert.Equal($"http://127.0.0.1:5090/s/{code}", page.Link);
         Assert.Equal($"/api/share/{code}/card.svg", page.CardPath);
         Assert.StartsWith($"{sale.Product.Name}, {GreenHill.Name} · 20 kg · 3 households · ", page.Text);
-        Assert.EndsWith($" · shop 1.80 · {page.Link}", page.Text);
+        Assert.EndsWith($" · shop 1.80 ₾ · {page.Link}", page.Text);
         var svg = await Look(null, v => Views.ShareViews.Card(v, code));
         Assert.StartsWith("<svg", svg);
         Assert.Contains("20 kg · 3 households", svg);

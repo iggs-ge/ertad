@@ -5,14 +5,14 @@
     {
       "key": "householdsWithOrder",
       "label": "Households with an order",
-      "value": 19,
+      "value": 31,
       "unit": "number",
       "how": "Households whose money was taken in this time."
     },
     {
       "key": "groupsOrdered",
       "label": "Groups ordered",
-      "value": 22,
+      "value": 24,
       "unit": "number",
       "how": "Groups whose orders were placed in this time."
     },
@@ -40,7 +40,7 @@
     {
       "key": "suppliersActive",
       "label": "Suppliers active",
-      "value": 8,
+      "value": 10,
       "unit": "number",
       "how": "Now."
     },
@@ -54,28 +54,28 @@
     {
       "key": "taken",
       "label": "Taken",
-      "value": 2335.33,
+      "value": 2837.73,
       "unit": "money",
       "how": "Money taken from households at the pay deadlines, into the winners' held accounts."
     },
     {
       "key": "stillHeld",
       "label": "Still held",
-      "value": 1304.32,
+      "value": 1379.46,
       "unit": "money",
       "how": "Now: money in suppliers' held accounts at the provider that is not paid out yet. Not on Ertad's account with the test provider; a real provider must support split settlement (Needs the owner 1)."
     },
     {
       "key": "refunded",
       "label": "Refunded",
-      "value": 7.81,
+      "value": 10.70,
       "unit": "money",
       "how": "Refunds to households, without Plus returns."
     },
     {
       "key": "paidOut",
       "label": "Paid out",
-      "value": 1326.30,
+      "value": 1791.72,
       "unit": "money",
       "how": "Daily payouts from the held accounts: supplier, commission and Plus returns."
     },
@@ -91,21 +91,56 @@
       "label": "Debts owed",
       "value": 0.0,
       "unit": "money",
-      "how": "Now: card-dispute shares suppliers still owe."
+      "how": "Now: card-dispute shares and early-payout settlements suppliers still owe."
     },
     {
       "key": "operationsPerOrder",
       "label": "Provider operations per order",
-      "value": 2.4,
+      "value": 2.5,
       "unit": "number",
       "how": "Holds, releases, takes, moves, refunds and payouts called in this time, per order taken. With a fee per operation this is its cost driver."
     },
     {
       "key": "saved",
       "label": "Saved by households",
-      "value": 234.70,
+      "value": 329.67,
       "unit": "money",
       "how": "Shop price minus price, times the amount kept, of orders paid out in this time."
+    },
+    {
+      "key": "payers",
+      "label": "Payers with orders",
+      "value": 1,
+      "unit": "number",
+      "how": "Payers abroad whose card paid an order taken in this time (M-12)."
+    },
+    {
+      "key": "captains",
+      "label": "Captains with orders",
+      "value": 1,
+      "unit": "number",
+      "how": "Building captains whose neighbours' orders through them were taken in this time."
+    },
+    {
+      "key": "businesses",
+      "label": "Businesses with orders",
+      "value": 1,
+      "unit": "number",
+      "how": "Business households (cafes, small restaurants, offices) whose money was taken in this time (M-14)."
+    },
+    {
+      "key": "receiptsCounted",
+      "label": "Receipt lines saved",
+      "value": 4,
+      "unit": "number",
+      "how": "Shop prices households typed from their receipts in this time (M-17). A product's receipts median counts from 3 households (P-16)."
+    },
+    {
+      "key": "earlyPayouts",
+      "label": "Orders paid early",
+      "value": 25,
+      "unit": "number",
+      "how": "Orders whose supplier got 80 % of the payout at 20:00 of the code day, in this time (P-22)."
     }
   ],
   "stops": [
@@ -175,13 +210,73 @@
     }
   ],
   "revenue": {
-    "commission": 60.49,
+    "commission": 87.78,
     "extraWinFees": 0.0,
+    "earlyFees": 4.60,
     "plans": 147.00,
-    "plusFees": 2.00,
-    "plusReturns": -1.77,
+    "plusFees": 12.00,
+    "plusReturns": -2.63,
     "disputesReversed": 0,
-    "total": 207.72,
-    "how": "Commission of orders paid out and extra-win fees, plus plan and Plus fees charged, minus Plus returns and commission reversed by card disputes. All through the test provider."
+    "captainRefunds": 0.0,
+    "captainPlus": 0.00,
+    "total": 248.75,
+    "how": "Commission of orders paid out, extra-win fees and early-payout fees, plus plan and Plus fees (with the Plus fees waived for captains, taken off again as free captain Plus), minus Plus returns, commission reversed by card disputes, and what Ertad paid for captain misses and captain-drop card disputes decided for the household (less what a captain's \"I was at home\" moved from a supplier's payout to Ertad). All through the test provider."
+  },
+  "ertadOwes": 0,
+  "providerFees": {
+    "guess": 53.10,
+    "afterFees": 195.65,
+    "perOrder": 0.26,
+    "byCategory": [
+      {
+        "category": "dairyBreakfast",
+        "name": "Dairy and breakfast",
+        "orders": 41,
+        "commission": 29.89,
+        "guess": 19.47,
+        "afterFees": 8.95
+      },
+      {
+        "category": "cleaning",
+        "name": "Cleaning",
+        "orders": 20,
+        "commission": 28.35,
+        "guess": 11.71,
+        "afterFees": 16.08
+      },
+      {
+        "category": "homeElectronics",
+        "name": "Home and electronics",
+        "orders": 4,
+        "commission": 9.40,
+        "guess": 5.76,
+        "afterFees": 3.64
+      },
+      {
+        "category": "pets",
+        "name": "Pets",
+        "orders": 10,
+        "commission": 8.59,
+        "guess": 3.90,
+        "afterFees": 4.33
+      },
+      {
+        "category": "freshProduce",
+        "name": "Fresh fruit and vegetables",
+        "orders": 40,
+        "commission": 7.80,
+        "guess": 7.38,
+        "afterFees": 0.24
+      },
+      {
+        "category": "foodBasics",
+        "name": "Food basics",
+        "orders": 14,
+        "commission": 3.75,
+        "guess": 3.28,
+        "afterFees": 0.41
+      }
+    ],
+    "how": "A guess at 2 % of each take (3 % on a foreign card) and 0.05 ₾ per operation (hold, take, refund, Plus return, payout, charge), not a provider's price; the test provider charges nothing."
   }
 }

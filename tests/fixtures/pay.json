@@ -1,8 +1,8 @@
 {
   "items": [
     {
-      "wishId": 277,
-      "groupCode": "sh7uka5vef",
+      "wishId": 327,
+      "groupCode": "uxkquw55rc",
       "product": {
         "id": 19,
         "name": "Eggs",
@@ -33,7 +33,7 @@
         "id": 4,
         "name": "White Cow Dairy",
         "rating": 4.7,
-        "ratings": 46,
+        "ratings": 82,
         "isNew": false
       },
       "deliveryDay": "2026-12-23",
@@ -67,11 +67,15 @@
         "end": "2026-12-18T16:00:00Z",
         "place": null,
         "note": "Eggs, 8.18 ₾. Pay by Fri 18 Dec, 20:00. Ertad (made-up demo data)."
-      }
+      },
+      "paidBy": null,
+      "bound": false,
+      "windows": null,
+      "chosenWindow": null
     },
     {
-      "wishId": 273,
-      "groupCode": "dqdrf59n7m",
+      "wishId": 323,
+      "groupCode": "mf6kyz2wyn",
       "product": {
         "id": 18,
         "name": "Milk",
@@ -102,7 +106,7 @@
         "id": 4,
         "name": "White Cow Dairy",
         "rating": 4.7,
-        "ratings": 46,
+        "ratings": 82,
         "isNew": false
       },
       "deliveryDay": "2026-12-23",
@@ -136,11 +140,15 @@
         "end": "2026-12-18T16:00:00Z",
         "place": null,
         "note": "Milk, 11.36 ₾. Pay by Fri 18 Dec, 20:00. Ertad (made-up demo data)."
-      }
+      },
+      "paidBy": null,
+      "bound": false,
+      "windows": null,
+      "chosenWindow": null
     },
     {
-      "wishId": 274,
-      "groupCode": "ukv57imsyi",
+      "wishId": 324,
+      "groupCode": "bzyv6neav3",
       "product": {
         "id": 1,
         "name": "Bread flour",
@@ -199,11 +207,15 @@
       "result": null,
       "pending": false,
       "nextTime": null,
-      "calendar": null
+      "calendar": null,
+      "paidBy": null,
+      "bound": false,
+      "windows": null,
+      "chosenWindow": null
     },
     {
-      "wishId": 275,
-      "groupCode": "9xdfja4haj",
+      "wishId": 325,
+      "groupCode": "6gu2p2bc9y",
       "product": {
         "id": 2,
         "name": "Rice",
@@ -262,11 +274,15 @@
       "result": null,
       "pending": false,
       "nextTime": null,
-      "calendar": null
+      "calendar": null,
+      "paidBy": null,
+      "bound": false,
+      "windows": null,
+      "chosenWindow": null
     },
     {
-      "wishId": 278,
-      "groupCode": "a8xunk96bi",
+      "wishId": 328,
+      "groupCode": "3dxn8ahp3f",
       "product": {
         "id": 4,
         "name": "Sugar",
@@ -325,7 +341,11 @@
       "result": null,
       "pending": false,
       "nextTime": null,
-      "calendar": null
+      "calendar": null,
+      "paidBy": null,
+      "bound": false,
+      "windows": null,
+      "chosenWindow": null
     }
   ],
   "toPayTotal": 19.54,
@@ -336,5 +356,6 @@
     "If the goods do not come, are missing or bad, you get the money back by the rules in How it works."
   ],
   "checkout": null,
-  "needsAddress": false
+  "needsAddress": false,
+  "heldText": "Held on your test card now, not taken"
 }

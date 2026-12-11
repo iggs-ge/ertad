@@ -1,0 +1,137 @@
+{
+  "people": 1,
+  "hasBaby": false,
+  "hasPets": false,
+  "saveOn": [],
+  "address": {
+    "street": "Mill Square",
+    "number": "2",
+    "flat": null
+  },
+  "addressText": "2 Mill Square",
+  "phone": "555 100 300",
+  "area": {
+    "id": 2,
+    "name": "River Side",
+    "nextDeliveryDay": "2026-12-18"
+  },
+  "card": {
+    "savedAt": "2026-08-20T04:00:00Z"
+  },
+  "persons": [
+    {
+      "id": 35,
+      "name": "Manana Gelovani",
+      "isOwner": true,
+      "isMe": true,
+      "since": "2026-08-20",
+      "canRemove": false,
+      "canMakeLink": false
+    }
+  ],
+  "recoveryCodeAt": null,
+  "history": [
+    {
+      "at": "2026-12-15T06:00:00Z",
+      "who": "Manana Gelovani",
+      "text": "joined with 25 kg of Bread flour, delivery Fri 25 Dec"
+    },
+    {
+      "at": "2026-12-15T06:00:00Z",
+      "who": "Manana Gelovani",
+      "text": "joined with 20 l of Milk, delivery Fri 25 Dec"
+    },
+    {
+      "at": "2026-12-15T06:00:00Z",
+      "who": "Manana Gelovani",
+      "text": "started \"My weekly list\", every week"
+    },
+    {
+      "at": "2026-12-12T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Milk at 2.89 ₾"
+    },
+    {
+      "at": "2026-12-12T16:00:00Z",
+      "who": "By time",
+      "text": "57.80 ₾ held for Milk"
+    },
+    {
+      "at": "2026-12-06T16:00:00Z",
+      "who": "By time",
+      "text": "paid out 55.49 ₾"
+    },
+    {
+      "at": "2026-12-05T16:20:00Z",
+      "who": "Manana Gelovani",
+      "text": "joined with 20 l of Milk, delivery Fri 18 Dec"
+    },
+    {
+      "at": "2026-12-04T14:00:00Z",
+      "who": "Supplier",
+      "text": "handed over 20 l with the code"
+    },
+    {
+      "at": "2026-11-28T16:00:00Z",
+      "who": "By time",
+      "text": "automatic yes for Milk at 2.89 ₾"
+    },
+    {
+      "at": "2026-11-28T16:00:00Z",
+      "who": "By time",
+      "text": "57.80 ₾ held for Milk"
+    },
+    {
+      "at": "2026-11-21T16:20:00Z",
+      "who": "Manana Gelovani",
+      "text": "joined with 20 l of Milk, delivery Fri 4 Dec"
+    },
+    {
+      "at": "2026-11-18T05:15:00Z",
+      "who": "Manana Gelovani",
+      "text": "joined Plus, 10.00 ₾ charged"
+    },
+    {
+      "at": "2026-08-20T04:00:00Z",
+      "who": "Manana Gelovani",
+      "text": "saved a test card"
+    },
+    {
+      "at": "2026-08-20T04:00:00Z",
+      "who": "Manana Gelovani",
+      "text": "changed the household"
+    },
+    {
+      "at": "2026-08-20T04:00:00Z",
+      "who": "Manana Gelovani",
+      "text": "made the household"
+    }
+  ],
+  "captain": {
+    "isCaptain": false,
+    "captainOfBuilding": null,
+    "canStart": false,
+    "why": "A business cannot be a building captain."
+  },
+  "payer": {
+    "link": null,
+    "canInvite": true,
+    "ended": null,
+    "holds": null
+  },
+  "company": {
+    "name": "Corner Cafe",
+    "code": "400000001",
+    "usualOrder": "about 20 l milk and 25 kg flour a week"
+  },
+  "id": 32,
+  "name": "Corner Cafe",
+  "areaId": 2,
+  "areaName": "River Side",
+  "prefers": "door",
+  "askDelivery": false,
+  "buildingName": "2 Mill Square",
+  "isCaptain": false,
+  "hasPayer": false,
+  "kind": "business"
+}

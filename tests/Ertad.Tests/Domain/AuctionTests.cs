@@ -100,7 +100,7 @@ public class AuctionTests
     public void A_price_or_step_below_the_floor_is_refused()
     {
         Assert.Equal(ErrorCode.BelowFloor, Why(Bid(0.79m), null, null)!.Code);
-        Assert.Equal("Every price, also of a step, must be at least 0.80 in this auction (half the ceiling).", Why(Bid(1.00m, null, new PriceStep(100, 0.70m)), null, null)!.Text);
+        Assert.Equal("Every price, also of a step, must be at least 0.80 ₾ in this auction (half the ceiling).", Why(Bid(1.00m, null, new PriceStep(100, 0.70m)), null, null)!.Text);
         Assert.Null(Why(Bid(0.80m), null, null));
     }
 }

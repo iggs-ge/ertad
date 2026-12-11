@@ -2,11 +2,11 @@
 
 Second of five guide documents. Start with [README.md](README.md) for the map, the state of version 5 and the words, and read [1-product.md](1-product.md) first if you do not know what Ertad does. How the software is built is in [3-system-design.md](3-system-design.md) and [4-technical-flows.md](4-technical-flows.md); how cheating is stopped is in [5-trust-and-safety.md](5-trust-and-safety.md).
 
-All numbers here are the default settings of version 5. The admin can change each of them in Settings. All companies and prices are made up. Money is in lari (GEL, ₾). The exact rules are in [../PRODUCT.md](../PRODUCT.md) section 5; where this guide and PRODUCT.md differ, PRODUCT.md is right. Like the other guide documents, this one marks what is **running** and what is only **designed** (rules written, server part not built).
+All numbers here are the default settings of version 5. The admin can change each of them in Settings. All companies and prices are made up. Money is in lari (GEL, ₾). The exact rules are in [../PRODUCT.md](../PRODUCT.md) section 5; where this guide and PRODUCT.md differ, PRODUCT.md is right. Everything described here runs in the app with the built-in test provider.
 
 ## The business model in one paragraph
 
-Ertad is a marketplace in the middle. Households bring demand: many small wishes added up into one large order. Suppliers bring supply: they compete for that order in a live reverse auction. Ertad owns no goods, no shop, no store room and no vans. It earns a **commission** on each order, taken out of the supplier's payout. It also earns two optional monthly fees, the supplier plan **Pro** and the household membership **Plus**, a small **extra-win fee** from busy suppliers on the free plan, and (designed) a fee for **early payout**. Households always see one all-inclusive price and never see what Ertad earns. Version 5 widens who buys (families abroad, small businesses, whole buildings) and what is bought (services, seasonal goods), and for the first time counts what a payment provider would charge Ertad.
+Ertad is a marketplace in the middle. Households bring demand: many small wishes added up into one large order. Suppliers bring supply: they compete for that order in a live reverse auction. Ertad owns no goods, no shop, no store room and no vans. It earns a **commission** on each order, taken out of the supplier's payout. It also earns two optional monthly fees, the supplier plan **Pro** and the household membership **Plus**, a small **extra-win fee** from busy suppliers on the free plan, and a fee for **early payout**. Households always see one all-inclusive price and never see what Ertad earns. Version 5 widens who buys (families abroad, small businesses, whole buildings) and what is bought (services, seasonal goods), and for the first time counts what a payment provider would charge Ertad.
 
 ## Where the money comes from
 
@@ -16,8 +16,8 @@ Ertad is a marketplace in the middle. Households bring demand: many small wishes
 | **Extra-win fee** | A supplier on the Free plan | 3.00 for each counted win after the 5th in a month | Off the payout of that win's orders | Running |
 | **Pro plan** | A supplier that chooses Pro | 49.00 per 30 days | At the start of each period | Running |
 | **Plus membership** | A household that chooses Plus | 2.00 per 30 days | At the start of each period | Running |
-| **Business Plus** | A business household that chooses Plus | 10.00 per 30 days | At the start of each period | Designed |
-| **Early-payout fee** | A supplier that switches early payout on | 1.5 % of the order payout (Pro 1.0 %) | Out of the rest paid after the report time | Designed |
+| **Business Plus** | A business household that chooses Plus | 10.00 per 30 days | At the start of each period | Running |
+| **Early-payout fee** | A supplier that switches early payout on | 1.5 % of the order payout (Pro 1.0 %) | Out of the rest paid after the report time | Running |
 
 Commission, plans and Plus can each be switched off in Settings. With plans off, every supplier gets Pro's limits at the Free price.
 
@@ -30,7 +30,7 @@ So Ertad's revenue after fees is:
 
 **commission + extra-win fees + early-payout fees + Pro fees + Plus fees − Plus returns − provider fees − commission given back after card disputes**
 
-The admin's Overview shows the first part today. Showing it after provider fees, in total, per order, per category and per source, is designed and not built yet.
+The admin's Overview shows this revenue, also after the guessed provider fees: in total, per order, per category and per source, marked "guessed fees".
 
 ### Commission rates
 
@@ -61,14 +61,14 @@ Order money does not sit on Ertad's own account: true with the test provider; wi
 
 | Moment | What happens to the money | Where it is |
 |---|---|---|
-| The household says yes (or buys automatically) | **Hold**: the amount is blocked on the card. Nothing moves yet | On the household's card (or a payer's card, designed), blocked |
+| The household says yes (or buys automatically) | **Hold**: the amount is blocked on the card. Nothing moves yet | On the household's card (or a payer's card), blocked |
 | The household says no before the pay deadline, or the group stops | **Release**: the block is let go | Back free on the card |
 | Pay deadline, 24 h after the auction ends | **Take**: the amount is taken into the winning supplier's **held account** at the provider | Supplier's held account, which the supplier cannot spend yet |
 | A problem is refunded before payout | **Refund** from the held account | Back on the card that paid |
-| Designed: 20:00 of the handover day, early payout on | **Early payout**: 80 % of the order's payout to the supplier | The rest and the commission stay held |
+| 20:00 of the handover day, early payout on | **Early payout**: 80 % of the order's payout to the supplier | The rest and the commission stay held |
 | First 20:00 after the 48-hour report time | **Payout**: one transfer per supplier per day. The provider splits it: the supplier's share to the supplier, the commission (minus any Plus return) to Ertad, the Plus return to the household's card | Supplier, Ertad, household |
 
-So of the order money Ertad receives only its commission. The exceptions are card disputes after payout, and (designed) refunds Ertad pays when a captain is not at home twice or a bank decides a captain-drop dispute for the neighbour, both from Ertad's own balance. Ertad's own fees (Plus, Pro, supplier debts) are normal card charges to Ertad's account, so Ertad still needs its own merchant account at the provider.
+So of the order money Ertad receives only its commission. The exceptions are card disputes after payout, refunds Ertad pays when a captain is not at home twice or a bank decides a captain-drop dispute for the neighbour, and the part of a refund after an early payout that the order no longer holds (Ertad fronts it and the supplier owes it back). All of these come from Ertad's own balance. Ertad's own fees (Plus, Pro, supplier debts) are normal card charges to Ertad's account, so Ertad still needs its own merchant account at the provider.
 
 ## A worked example in numbers
 
@@ -91,7 +91,7 @@ This is the potatoes example of [../PRODUCT.md](../PRODUCT.md) section 6. Kartli
 
 Check: 2.62 + 9.96 + 0.37 + 0.15 = 13.10. Every tetri of Nino's payment has a place.
 
-**After the guessed provider fees** (not shown in the app yet):
+**After the guessed provider fees** (the admin sees both on Overview):
 
 | | Nino's order | The whole group (12 orders) |
 |---|---|---|
@@ -141,39 +141,41 @@ A household can also ask its own bank to take a payment back (a **card dispute**
 | When | Who carries it |
 |---|---|
 | Before payout | The amount comes out of the order's held money, like a refund |
-| After payout (or after an early payout, designed) | The provider takes it from Ertad's balance. The supplier owes its share and repays it from its next payouts. Ertad gives back its commission on that amount. A Plus return already paid stays with the household (Ertad bears it) |
+| After payout (or after an early payout) | The provider takes it from Ertad's balance. The supplier owes its share and repays it from its next payouts. Ertad gives back its commission on that amount. A Plus return already paid stays with the household (Ertad bears it) |
 
 Example: the bank takes back Nino's 13.10 after payout. The disputed amount is what she kept, 10.48. Kartli Fields owes 9.96, Ertad gives back 0.52, Nino keeps her 0.15. A supplier debt not repaid within 30 days stops its new bids until it pays. With the minimum commission, the supplier's share is counted so that it never owes more than it was paid: a fully disputed 2.24 order splits into 0.15 for Ertad and 2.09 for the supplier.
 
 ## The money of the new features
 
-### Payer abroad (designed)
+### Payer abroad
 
 | | |
 |---|---|
 | What Ertad earns | The normal commission. No new fee |
-| What it costs | A foreign card costs about 1 % more to take (guess). So a payer's order gets **no Plus return**: with one, a Pro supplier's order would leave Ertad below zero |
+| What it costs | A foreign card costs about 1 % more to take (guess). So a payer's order gets **no Plus return**: with one, a Pro supplier's order would leave Ertad below zero. Since version 5.2 the household's Plus page counts only its own-card orders, and Plus is not offered when the payer paid every order of the last 30 days: the household would pay 2.00 for returns it can never get |
 | Numbers | A foreign order on Free: 5 % commission − 3 % fees (take 2 + foreign 1) = **2 %** left. On Pro: 4 % − 3 % = **1 %**. With a Plus return of 1.5 % it would be −0.5 % |
+| Demo | Tamar's 5 kg of potatoes at 1.31 = 6.55, held and taken on Dato's card. Commission 5 % = 0.33, no Plus return. Guessed fees: take 3 % ≈ 0.20, hold and take 0.10. About 0.03 is left for Ertad before its share of the payout operation |
 | Risk carried | Stolen foreign cards are the classic fraud. The payer's card goes through 3-D Secure (test), which moves fraud losses to the card's bank; a new payer may have at most 150.00 taken per 30 days. See [5-trust-and-safety.md](5-trust-and-safety.md#payer-abroad) |
 
-### Services (designed)
+### Services
 
 | | |
 |---|---|
 | What Ertad earns | 8 % on Home services: visits cost more per order and have no packing to cover, so a higher rate still leaves suppliers a fair share |
-| Example | In the planned v5 demo (not seeded yet), the boiler service of 14 Vine Street: reference price 75.00, ceiling 71.25 (5 % below it), Warm Home Service's price list bids 58.00. Each visit: commission 8 % × 58.00 = 4.64 |
+| Example | In the demo, the boiler service of 14 Vine Street: reference price 75.00, ceiling 71.25 (5 % below it), Warm Home Service's price list bids 58.00. Each visit: commission 8 % × 58.00 = 4.64 |
+| Money a bid can earn | Only the visits its windows have room for. With 8 households and windows for 7 visits, the bid form counts 7 × 58.00 = 406.00, not 464.00. A household that finds every window full is not asked to pay; its wish waits for the next group |
 | Limit | New service suppliers may have up to 1,500.00 open per category, so a boiler group of 20 flats (about 1,200.00) can be a first win. At 300.00 no service company could ever start |
 | No early payout | Work cannot be taken back like goods, so the reserve must stay until the report time ends |
 
-### Seasonal staples (designed)
+### Seasonal staples
 
 | | |
 |---|---|
 | What Ertad earns | The normal commission: Fuel and water 4.5 %, Feasts and school 5 % |
-| Example | In the planned v5 demo (not seeded yet), the firewood group: 7 households, 14 m³, shop price 180.00, ceiling 171.00; Forest Edge Wood's price list bids 171.00, so 2,394.00. That needs a new-supplier limit of 3,000.00, hence the category's limit |
+| Example | In the demo, the firewood group: 7 households, 14 m³, shop price 180.00, ceiling 171.00; Forest Edge Wood's price list bids 171.00, so 2,394.00. That needs a new-supplier limit of 3,000.00, hence the category's limit |
 | Why closing stays D − 6 | Closing earlier would hold households' money for weeks, past what a card hold can last |
 
-### Small businesses (designed)
+### Small businesses
 
 | | |
 |---|---|
@@ -182,7 +184,7 @@ Example: the bank takes back Nino's 13.10 after payout. The disputed amount is w
 | Numbers | Cafe with 2,000.00 a month: returns 1.5 % = 30.00, fee 10.00, so it gains 20.00. Ertad: 10.00 + commission about 100.00 − fees about 40.00 − returns 30.00 = **40.00**, against 60.00 without Plus, and 0 if the cafe buys elsewhere. Business Plus pays off for the business from about 667.00 of orders a month |
 | Risk carried | A large amount that is never paid would make suppliers bid a large-quantity price for a small delivery. So a business amount counts only when it is "sure", and binds once it counted |
 
-### Building captains (designed)
+### Building captains
 
 | | |
 |---|---|
@@ -190,19 +192,19 @@ Example: the bank takes back Nino's 13.10 after payout. The disputed amount is w
 | What Ertad gets | 300.00 or more of neighbours' orders through the captain (the rule's minimum) at about 2 % after fees: about **6.00** |
 | What suppliers get | One stop instead of five. Over time that lowers bids (the group still has one price) |
 | What suppliers give up | A later payout: it runs from each neighbour's hand-on, up to 48 h after the captain code, so up to about 2 days later than a door drop (early payout still counts from the captain code) |
-| What Ertad carries | When a captain is not at home twice, the neighbours are refunded in full **from Ertad's commissions**. When a captain keeps goods, the in-app claim is not refunded and counts on the captain's record; Ertad pays only if a neighbour's bank decides a card dispute for the neighbour. The supplier never pays. Hence the strict rules for free Plus and the role ending by itself |
+| What Ertad carries | When a captain is not at home twice, the neighbours are refunded in full **from Ertad's commissions** and the supplier, who came twice, is still paid. If the captain then shows within 48 hours that it was at home, that part of the supplier's payout goes to Ertad instead. When a captain keeps goods, the in-app claim is not refunded and counts on the captain's record; Ertad pays only if a neighbour's bank decides a card dispute for the neighbour. The supplier never pays. Hence the strict rules for free Plus and the role ending by itself |
 
 ### Share cards, weekly prices and receipts
 
-No money of their own. Share cards bring households at no cost. Weekly prices show the saving with Ertad's own numbers. Receipts (designed) remove a daily job of the owner: about 50 products (48 goods) need a fresh shop price every 45 days; households' confirmed receipt lines can now set them.
+No money of their own. Share cards bring households at no cost. Weekly prices show the saving with Ertad's own numbers. Receipts remove a daily job of the owner: about 50 products (48 goods) need a fresh shop price every 45 days; households' confirmed receipt lines can now set them.
 
-### Demand forecast (designed)
+### Demand forecast
 
-A reason to pay for Pro: Pro sees 4 weeks ahead as a range, Free only next week's high number.
+No money of its own; it is a reason to pay for Pro. Pro sees 4 weeks ahead as a range, Free only next week's high number ("up to 9 kg for deliveries from Mon 14 Dec") with "Pro shows 4 weeks with a range".
 
 ### Early payout
 
-Designed. The fee is for paying before the report time ends.
+The fee is for paying before the report time ends. Say Kartli Fields had early payout on for Nino's potatoes (13.10, commission 5 %):
 
 | Nino's order, early payout on, no problem | Amount |
 |---|---|
@@ -211,9 +213,20 @@ Designed. The fee is for paying before the report time ends.
 | Fee 1.5 % × 12.44 | 0.19 |
 | Rest at the payout after the report time, Mon 28 Dec | **2.30** |
 
-On Pro (commission 4 %, payout 12.58) the fee is 0.13. **Why 80 % and not all:** the rest (2.30) and the commission (0.66) stay held, so a refund in the next 48 hours still has money to come from; together they cover a refund of about 2 kg at 1.31. A larger refund still reaches the household in full at once, out of the supplier's other held money, and becomes a supplier debt. Because of that, an order is paid early only while the supplier's other held money covers all its early-paid amounts still in their report time.
+On Pro (commission 4 %, payout 12.58) the fee is 0.13.
 
-**What a real provider must support** (from [../DECISIONS.md](../DECISIONS.md) "Version 5, backend"): (1) a **partial release** of a held split to the supplier before the hold period ends, and a second release of the rest later; (2) a **refund after a partial release**, taken from the supplier's other held money in the same account (or Ertad pays and recovers it from later payouts); (3) a fee per release, or none, as the 20:00 batch is one payout per supplier; (4) **delivery proof** it accepts in a "not received" dispute (code confirmation, captain code and hand-on); (5) payout to the supplier's account under its **legal ID**. Without (1) early payout stays off for real money; without (2) Ertad carries the gap.
+**Why 80 % and not all:** the rest and the commission (13.10 − 9.95 = 3.15) stay held, so a refund in the next 48 hours still has money to come from. Two cases from [../PRODUCT.md](../PRODUCT.md) section 6 (P-22 decides who fronts a refund):
+
+| After the early payout | What happens |
+|---|---|
+| Nino gets 2 kg refunded (2.62) | 2.62 comes out of the 3.15 still held. At the report time the payout is 9.96, less the fee 1.5 % × 9.96 = 0.15, so 9.81 is due. 9.95 was paid, so **0.14** comes off Kartli's next payout ("Early payout settled, Potatoes: −0.14") |
+| All 10 kg are refunded (13.10) | Nino gets 13.10 back at once: 3.15 from her order and 9.95 **fronted from Ertad's own balance**. Kartli then owes 9.95 off its next payouts. A debt not covered in 30 days stops its new bids |
+
+So that the supplier can always pay it back, an order is paid early only while the supplier's other held money (delivered orders not paid early and not paid out yet) is at least all its early-paid amounts still in their report time. Money says why when an order waits.
+
+In the demo, White Cow Dairy (Pro, fee 1.0 %) has early payout on, and one of its milk orders shows an "Early payout settled" line after a 1 l refund.
+
+**What a real provider must support** (from [../DECISIONS.md](../DECISIONS.md) "Version 5, backend" and "Version 5.1, early payout, backend"): (1) a **partial release** of a held split to the supplier before the hold period ends, and a second release of the rest later; (2) a **refund after a partial release**, with the part the held account no longer has paid from Ertad's balance, and a day's payout whose Ertad line is below zero; (3) a fee per release, or none, as the 20:00 batch is one payout per supplier; (4) **delivery proof** it accepts in a "not received" dispute (code confirmation, captain code and hand-on); (5) payout to the supplier's account under its **legal ID**. Without (1) early payout stays off for real money.
 
 ## The owner's question: can we only block the money?
 
@@ -242,7 +255,7 @@ flowchart TB
 | For the option | Against the option |
 |---|---|
 | When another supplier takes over an order, no money has to move between held accounts | It changes the owner's own line "taken only when the order is placed" |
-| A short handover becomes a smaller take instead of a take plus a refund: fewer operations and fees | A card block lasts only some days, often about 7 (unverified for Georgia). The block would run from the auction end E (D − 6, 20:00, up to +60 min) to the latest mark at D + 1, 12:00: about 6 days 17 hours for weekly goods. Home and electronics need about 14 days and do not fit. Card schemes also know marked pre-authorisations of up to about 30 days, often only for some kinds of business (unverified) |
+| A short handover becomes a smaller take instead of a take plus a refund: fewer operations and fees | A card block lasts only some days, often about 7 (unverified for Georgia). The block would run from the auction end E (D − 6, 20:00, up to +60 min) to the latest mark at D + 1, 12:00: about 6 days 16 hours (15 hours if anti-sniping moved the end) for weekly goods. Home and electronics need about 14 days and do not fit. Card schemes also know marked pre-authorisations of up to about 30 days, often only for some kinds of business (unverified) |
 | | A take can fail after the goods were handed over: goods delivered, not paid. That needs a new path |
 | | The supplier's minimum and quantity are planned on blocks, which can still fall away |
 | | At each handover the supplier waits for the provider to confirm the take before giving the goods: two steps at the door or pickup point |
@@ -270,7 +283,7 @@ Inputs: 36 groups a month, each with 12 households and 130.00 kept (the potatoes
 | Operations | (432 holds + 432 takes + 36 payouts + 100 Plus returns + 21 charges) × 0.05 | − 51.05 |
 | **Net after provider fees** | | **about 176.37** |
 
-That is about 0.41 per order, or 3.8 % of the money kept. The provider's take fee is by far the largest cost, which is why the real fee table is the first [open question](#open-questions).
+That is about 0.41 per order, or 3.8 % of the money kept. But at about 60.00 a month these Plus households are below Plus's pay-off line (about 134, [below](#plus-for-households)): each gets 0.90 back for 2.00 and is told so every period. Without them the area makes about 161.17: **about 0.37 per order, or 3.4 %**. The provider's take fee is by far the largest cost, which is why the real fee table is the first [open question](#open-questions).
 
 ## What it takes to be worth running
 
@@ -285,7 +298,7 @@ That is about 0.41 per order, or 3.8 % of the money kept. The provider's take fe
 | Owner's time, if paid | 2,000.00 |
 | **With pay for the owner** | **2,750.00** |
 
-At about 0.41 per order (the area above), 750.00 needs about 1,830 orders a month, about **5 areas** like Green Hill; 2,750.00 needs about 6,700 orders, about **16 areas**. Every real input (fee table, rates, group sizes) moves these numbers.
+At about 0.37 per order (the area above, without the Plus fees it tells households to stop), 750.00 needs about 2,030 orders a month, about **5 areas** like Green Hill; 2,750.00 needs about 7,400 orders, about **17 areas**. Every real input (fee table, rates, group sizes) moves these numbers.
 
 **Starting a new area** (a plan, not tested): (1) one supplier per main category with a price list for the area's staples, so every group gets a bid from the first day; (2) the first households through a few building captains and share cards posted in the area's own Viber and Facebook groups; (3) open the area's first delivery day only when the staples' groups can reach the minimum group value.
 
@@ -298,8 +311,8 @@ At about 0.41 per order (the area above), 750.00 needs about 1,830 orders a mont
 | What counts as a win | A won auction that became its order, was not passed on, and was worth at least 50.00 (price × quantity at the end). Small groups stay free | |
 | Areas | At most 2 a month | No limit |
 | Commission | The category rate | 1 point lower |
-| Forecast (designed) | Next week's high number | 4 weeks as a range |
-| Early-payout fee (designed) | 1.5 % | 1.0 % |
+| Forecast ("Demand ahead") | Next week's high number | 4 weeks as a range |
+| Early-payout fee | 1.5 % | 1.0 % |
 
 Free never refuses a bid for the number of wins. It only charges for volume. When a win could become the 6th counted one, the bid form says so before the supplier bids. Members see nothing of this.
 
@@ -307,13 +320,13 @@ Free never refuses a bid for the number of wins. It only charges for volume. Whe
 
 ## Plus for households
 
-| | Home | Business (designed) |
+| | Home | Business |
 |---|---|---|
 | Fee | 2.00 per 30 days | 10.00 per 30 days |
 | What it gives | 1.5 % of what the household kept on each order back to its card, at payout | The same |
 | Cap | Returns of one period are at most 5 fees: 10.00 | 50.00 |
 | Pays off from | 2.00 ÷ 1.5 % = 133.33, shown as "about 134 ₾ of orders per 30 days" | about 667 ₾ |
-| Not for | Orders paid by a payer abroad (designed) | |
+| Not for | Orders paid by a payer abroad. Not offered when the payer paid every order of the last 30 days | |
 | Join and stop | One tap each. Stopping runs to the end of the paid period | |
 
 Members read it as "1.5 % of what you pay for orders back to your card, up to 10.00 per 30 days", never as a share of the commission.
@@ -335,19 +348,19 @@ Members read it as "1.5 % of what you pay for orders back to your card, up to 10
 | **Money back by rules** | Most problems are refunded by themselves. A disputed one is decided by a written rule within 3 days, not by a person who may never answer |
 | **Honest numbers** | Every saving compares with a stored shop price with its source and date. No shop price, no claim |
 | **No pressure** | No countdowns, no invented demand. Joining binds nobody. Leaving is as easy as joining |
-| **Reasons to stay** | Subscriptions, the Savings page, Plus returns, "Add to my calendar" for deadlines that cost money; seasonal goods and services (designed) |
+| **Reasons to stay** | Subscriptions, the Savings page, Plus returns, "Add to my calendar" for deadlines that cost money; seasonal goods and services |
 | **Reasons to invite** | A share page with a picture to post in Viber or Facebook groups. A small group says "about 16 kg more. Share it?" |
-| **Family abroad** (designed) | A payer abroad pays from its own card and sees what was delivered and saved |
+| **Family abroad** | A payer abroad pays from its own card and sees what was delivered and saved |
 
 ## Why suppliers come and stay
 
 | Reason | How the product delivers it |
 |---|---|
-| **Visible demand** | The public Sell page shows open groups per area and category, and groups that stopped because nobody bid. Pro sees 4 weeks ahead (designed) |
+| **Visible demand** | The public Sell page shows open groups per area and category, and groups that stopped because nobody bid. Pro sees 4 weeks ahead |
 | **Fast start** | Sign-up in minutes, bidding at once, also in auctions that are already live |
-| **Large, sure orders** | Many households in one order, and groups of one area and day as **one trip**. Orders are paid before delivery. A minimum to deliver protects the supplier. A building captain is one stop for a whole building (designed) |
+| **Large, sure orders** | Many households in one order, and groups of one area and day as **one trip**. Orders are paid before delivery. A minimum to deliver protects the supplier. A building captain is one stop for a whole building |
 | **Little work** | A **price list** bids by itself down to the supplier's own secret limit. Won orders are accepted by themselves. One code per household per delivery. A printable delivery list. One Due on Auctions |
-| **No chasing money** | One payout a day at 20:00 for every order whose report time has ended ([when exactly](1-product.md#6-payout)). Early payout for a fee (designed) |
+| **No chasing money** | One payout a day at 20:00 for every order whose report time has ended ([when exactly](1-product.md#6-payout)). Early payout for a fee |
 | **A fair contest** | The lowest bid wins. Nobody sees who bid. Rules and the commission rate are shown before bidding |
 | **Fair disputes** | A household that claims often gets less; a supplier that loses disputes to many households loses its next ones. Neither side can game it alone |
 | **A record that sells** | Public profile with on-time %, orders and ratings, built only from real orders |
@@ -362,8 +375,8 @@ This has not been researched with market data. In plain terms, a household in Ge
 | Open markets | Less effort, a fixed price, no carrying. The market may still be cheaper on a good day |
 | Online grocery delivery | Cheaper by grouping, but slower and less choice |
 | Neighbours buying together in a chat | Ertad does the adding up, the asking, the payment and the refunds; the share card brings the chat to Ertad |
-| Money sent home by transfer | A payer pays for the groceries directly and sees what arrived (designed) |
-| Calling a boiler or cleaning company alone | One visit date for the whole building, a lower price by grouping, money back by rules (designed) |
+| Money sent home by transfer | A payer pays for the groceries directly and sees what arrived |
+| Calling a boiler or cleaning company alone | One visit date for the whole building, a lower price by grouping, money back by rules |
 
 For suppliers, the alternative is their own sales and their usual buyers. Ertad must bring volume they would not get otherwise.
 
@@ -373,18 +386,19 @@ For suppliers, the alternative is their own sales and their usual buyers. Ertad 
 |---|---|---|
 | **No provider can split** | The whole "not on Ertad's account" promise rests on a split at the provider. Unverified for Georgia | The test provider shows that the bookkeeping adds up; it proves nothing about a real provider. Texts say "at the payment provider, not with Ertad" and claim no more |
 | **Licensing** | Holding other people's money may need a payment licence | A held split is meant to avoid it. Unverified; needs a legal check |
-| **Payment fees eat the commission** | On guessed fees, the potatoes group keeps 1.8 % and the month example about 3.8 % | Minimum commission, rates of at least 4.5 %, no Plus return on foreign cards, one payout per supplier per day. The real fee table decides |
+| **Payment fees eat the commission** | On guessed fees, the potatoes group keeps 1.8 % and the month example about 3.4 % (3.8 % with Plus fees households are told to stop) | Minimum commission, rates of at least 4.5 %, no Plus return on foreign cards, one payout per supplier per day. The real fee table decides |
 | **Too few households or suppliers** | Groups stop when nobody bids or too few join | Minimum group value counted with the trip, price lists, buy automatically, the demand board on Sell, share cards. How a new area starts: [What it takes to be worth running](#what-it-takes-to-be-worth-running) |
 | **Throwaway supplier accounts** | A fake account could win at a silly price and not deliver | Bid floor, confirmation far below the lowest price, a value limit for new suppliers per category, suspension after 2 misses. [5-trust-and-safety.md](5-trust-and-safety.md) |
-| **Stolen foreign cards** (designed feature) | Payers abroad are the classic fraud pattern | 3-D Secure (test), a limit for new payers, the payer's own claim record |
-| **Captains who keep goods** (designed feature) | No in-app refund; Ertad pays only a card dispute a bank decides for the neighbour, and a captain not at home twice, from its commissions | Strict free-Plus rule, the role ends by itself after 2 claims |
+| **Stolen foreign cards** | Payers abroad are the classic fraud pattern | 3-D Secure (test), a limit for new payers, the payer's own claim record |
+| **Captains who keep goods** | No in-app refund; Ertad pays only a card dispute a bank decides for the neighbour, and a captain not at home twice, from its commissions | Strict free-Plus rule, the role ends by itself after 2 claims |
 | **Suppliers agree on prices** | Few suppliers per area and category | The ceiling below the shop price caps the harm. Detection is left for later |
 | **Bad delivery or quality** | The lowest bid wins; quality is not weighed | Refund rules, public ratings, automatic suspension |
 | **Suppliers sell outside Ertad** | Once a supplier knows a household's address, it could sell directly | Address and phone only from the day before until the report time ends. A "No direct deals" term (wording needs a lawyer) |
 | **Households do not answer in time** | Members get no email or SMS; silence means no | Buy automatically on every row, one Due on Home, a reminder 4 hours before, "Add to my calendar" |
-| **Work for the owner creeps back** | Every case the rules cannot decide lands on the admin | Automatic refunds, retries, claim-record decisions, suspensions, recovery codes, seasons that open by themselves, receipts as a source of shop prices (designed) |
-| **Shop prices go stale** | A shop price counts for 45 days; the admin types them in | A recent winning price plus 5 % stands in for the ceiling, but then no saving is claimed. Receipts (designed) |
-| **Half-built version** | 8 of 12 features exist only as rules, tables and screens | Their screens are hidden in a build, so nothing half works. [../HANDOFF.md](../HANDOFF.md) has the plan |
+| **Work for the owner creeps back** | Every case the rules cannot decide lands on the admin | Automatic refunds, retries, claim-record decisions, suspensions, recovery codes, seasons that open by themselves, receipts as a source of shop prices |
+| **Shop prices go stale** | A shop price counts for 45 days; the admin types them in | A recent winning price plus 5 % stands in for the ceiling, but then no saving is claimed. Households' receipts |
+| **Proven only in a demo** | Every version 5 feature runs, is tested and was walked in the demo ([README.md](README.md#where-version-5-stands)). But nothing has met a real household, supplier or provider | A test runs the story from the first day to four weeks later. The real tests are a provider's answers and a first area ([Open questions](#open-questions)) |
+| **Fair records not built** | Large suppliers are still suspended at 2 missed orders, one household's ratings count like many, and a household with a bad claim record could start again with a new account | Designed (see [5-trust-and-safety.md](5-trust-and-safety.md#fair-records-for-suppliers)); until built, the admin can lift a suspension early and decides cases |
 
 ## The owner's decisions
 
@@ -413,6 +427,18 @@ Team decisions inside these lines, which the owner may take back: the money is t
 | **v5:** a captain's failure is never charged to the supplier; free Plus only by a strict rule | One door must lower costs without putting a neighbour's loss on an honest supplier |
 | **v5:** receipts typed beside the photo, not read by the app; spoken wishes not built | No data or audio may leave the PC, and no local reader or speech model with checked Georgian exists |
 | **v5:** the demo hands over by plan for every drop but the presenter's | 11 of 12 potato orders were refunded as not delivered and the story's supplier was suspended |
+| **v5.1:** a refund after an early payout is paid at once, the part the order no longer holds from Ertad's own balance; the supplier owes it back | The household must never wait for the supplier's other money |
+| **v5.1:** a business amount that was not bought by its own fault counts as "maybe" for 90 days; suppliers see it apart | Suppliers must bid on amounts that will really be paid |
+| **v5.1:** a captain not at home twice: neighbours refunded in full from Ertad's commissions, the supplier paid; a false "Nobody at home" costs the supplier | An honest supplier who came twice must not pay for the captain; a dishonest one must not gain |
+| **v5.1:** the forecast is worked out when it is read, from subscriptions and the last 4 rounds; below 3 households no number | It never goes stale and never shows one household's habits |
+| **v5.1:** receipts are typed, never uploaded; their median counts only within 25 % of the admin's price | No photo leaves the PC, and a few households cannot move a ceiling |
+| **v5.1:** the demo story's numbers are the ones the seed gives by the rules, checked by a test | The written story and the screens disagreed in places |
+| **v5.2:** a captain who stops keeps her page while drops are on their way; after a new start, the old drops count on the new role; one card dispute per captain order | She could not read the captain code the supplier asked for; stopping and starting could wipe a record; Ertad once paid one order twice |
+| **v5.2:** Plus counts only the household's own card and is not offered when a payer paid everything | A household was invited to pay for returns it could never get |
+| **v5.2:** a payer can see and make a recovery code | A payer abroad gets no email; without the code a forgotten password locked it out |
+| **v5.2:** a service row whose windows are all full ends as No at once; a bid's money counts only the visits it can book | A Pay button could only fail, and a bid promised money it could not earn |
+| **v5.2:** one savings total on Home and Savings, after Plus fees; the public on-time % counts missed orders too | Two different "in total" numbers broke trust; a supplier with visits not done showed 100 % on time |
+| **v5.2:** the demo makes its ids in a fixed order | Two resets of the same demo gave different early payouts |
 | Money is taken into the supplier's held account; one payout per supplier per day; card disputes have a path | The owner does not want households' money on Ertad's account. Fewer provider operations |
 | Members never see the commission or its rate. Plus became 1.5 % back for 2.00 | Members could work out the rate. The old Plus always lost money for one side |
 | The ceiling is at least 5 % below the shop price | With one bidder, the bid was the shop price and nobody saved anything |
@@ -428,7 +454,7 @@ Team decisions inside these lines, which the owner may take back: the money is t
 ## Open questions
 
 **Waiting for the owner** (from [../DECISIONS.md](../DECISIONS.md) "Needs the owner" and [../HANDOFF.md](../HANDOFF.md)):
-1. **A real payment provider.** Split at the take and held until payout; partial takes; moving held money between suppliers; three-way payouts; card disputes. Its **real fee table** (percent and per operation, domestic and foreign cards, who pays them with a split); **3-D Secure** with liability shift; a **card fingerprint** per payment; **early and partial release** and refunds after release; whether a bank accepts a **captain code and hand-on** as proof of delivery; the **legal ID** of a payout account. Only the owner may ask a provider.
+1. **A real payment provider.** Split at the take and held until payout; partial takes; moving held money between suppliers; three-way payouts; card disputes. Its **real fee table** (percent and per operation, domestic and foreign cards, who pays them with a split); **3-D Secure** with liability shift; a **card fingerprint** per payment; **early and partial release**, refunds after release and a payout whose Ertad line is below zero; whether a bank accepts a **captain code and hand-on** as proof of delivery; the **legal ID** of a payout account. Only the owner may ask a provider.
 2. **Block until the supplier's first delivery mark?** See [the owner's question](#the-owners-question-can-we-only-block-the-money).
 3. **Legal checks:** payment-service licensing; VAT or waybill rules for suppliers selling to businesses; identity or sanctions checks for payers abroad; the wording of "No direct deals".
 4. **Hosting** for share previews (a public address), and any outside service for speech or receipt reading: both would send data off the PC.

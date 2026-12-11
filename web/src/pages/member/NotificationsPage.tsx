@@ -153,12 +153,12 @@ const Row = ({ notification: x, onOpen }: { notification: Notification; onOpen: 
   <Link to={x.link} onClick={onOpen} className={`flex gap-3 rounded-xl transition-colors duration-150 hover:bg-well/60 ${rowClass}`}>
     <Icon name={icons[x.kind] ?? 'info'} className={`mt-0.5 ${x.read ? 'text-muted' : 'text-accent'}`} />
     <span className="min-w-0 flex-1">
-      <span className={`block break-words ${x.read ? '' : 'font-semibold'}`}>{x.title}</span>
+      <span className={`block wrap-anywhere ${x.read ? '' : 'font-semibold'}`}>{x.title}</span>
       {x.lines.map((line, i) => {
         // M-2.1: a code is never the last word of a sentence. The server's message ends with it; it is drawn as the chip of Home.
         const code = codeAtEnd.exec(line)
         return (
-          <span key={i} className="block text-[15px] break-words">
+          <span key={i} className="block text-[15px] wrap-anywhere">
             {code ? line.slice(0, code.index) : line}
             {code && (
               <span className="mt-1.5 block">

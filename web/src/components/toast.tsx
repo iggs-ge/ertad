@@ -33,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {toast.action && (
               <button
                 type="button"
-                className="min-h-8 shrink-0 font-semibold underline underline-offset-4 focus-visible:outline-canvas"
+                className="min-h-11 shrink-0 font-semibold underline underline-offset-4 focus-visible:outline-canvas"
                 onClick={() => {
                   toast.action?.run()
                   setToast(null)

@@ -138,9 +138,19 @@ test('a price that changed: the sentence of the server stays, and the same key i
 
 test('back from the test provider the page says what happened', async () => {
   renderApp('/pay?checkout=t1', sessions.member, {
-    'GET /member/pay?checkout=t1': { ...page(), checkout: { state: 'declined', text: 'The test payment was declined. Nothing is held.' } },
+    'GET /member/pay?checkout=t1': { ...page(), checkout: { state: 'declined', text: 'The test payment was declined. Nothing is held.', held: false } },
   })
   expect((await screen.findByText('The test payment was declined. Nothing is held.')).closest('[role=status]')).not.toBeNull()
+})
+
+test('an approved second payment that held nothing is a warning, not a green approval', async () => {
+  const text = 'Nothing was held for this payment. Eggs: already paid by an earlier payment. Nothing more is held for it.'
+  renderApp('/pay?checkout=t2', sessions.member, {
+    'GET /member/pay?checkout=t2': { ...page(), checkout: { state: 'approved', text, held: false } },
+  })
+  const box = (await screen.findByText(text)).closest('.rounded-xl')
+  expect(box?.className).toContain('bg-warn-soft')
+  expect(box?.className).not.toContain('bg-good-soft')
 })
 
 test('nothing to pay', async () => {
@@ -162,7 +172,7 @@ test('the test provider page asks for no card number, and goes back where the se
   await user.click(screen.getByLabelText(/Save this test card/))
   await user.click(screen.getByRole('button', { name: 'Approve (test)' }))
   await waitFor(() => expect(address()).toBe('/pay?checkout=t1'))
-  expect(calls.find((x) => x.path.endsWith('/approve'))!.body).toEqual({ saveCard: true })
+  expect(calls.find((x) => x.path.endsWith('/approve'))!.body).toEqual({ saveCard: true, threeDs: false })
 })
 
 test('a payment that does not exist', async () => {
@@ -195,4 +205,16 @@ test('PRODUCT 13 step 2: the prices to answer are short cards first; every answe
     expect(within(card(name)).getByText('Details').closest('details')!.open).toBe(false)
   }
   screen.getByText('How the hold works')
+})
+
+test('P-10: a bound business row says it is bound and offers no "Change", even when its way may still be chosen', async () => {
+  const base = page()
+  const yes = base.items.find((x) => x.answer === 'yes' && x.automatic)!
+  const bound = { ...yes, bound: true, canPay: true, canNo: false, canLower: false, canKeepWish: false }
+  renderApp('/pay', sessions.member, { 'GET /member/pay': { ...base, items: base.items.map((x) => (x === yes ? bound : x)) } })
+  const answered = await screen.findByRole('region', { name: 'Already answered' })
+  const row = within(answered).getAllByText(yes.product.name)[0].closest('details')!
+  within(row).getByText('· Yes, bound')
+  within(row).getByText('Details')
+  expect(within(row).queryByText('Change')).toBeNull()
 })

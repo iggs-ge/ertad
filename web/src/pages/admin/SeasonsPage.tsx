@@ -5,7 +5,7 @@ import { Checkbox, fieldError, Segmented, TextField } from '../../components/for
 import { useToast } from '../../components/toast'
 import { Actions, Button, Dialog, EmptyState, linkClass, Loaded, Page, RowList, rowClass, Tag } from '../../components/ui'
 import { count } from '../../components/work'
-import { day } from '../../lib/format'
+import { day, month } from '../../lib/format'
 
 /**
  * /admin/seasons: PRODUCT.md A-9, TECHNICAL 16. A seasonal event has a name, its products and a yearly rule: fixed dates ("09-01" to
@@ -13,6 +13,7 @@ import { day } from '../../lib/format'
  */
 export default function SeasonsPage() {
   const query = useSeasons()
+  const names = new Map((useProducts().data ?? []).map((p) => [p.id, p.name]))
   const [open, setOpen] = useState<SeasonRow | 'new' | null>(null)
   return (
     <Page
@@ -32,17 +33,21 @@ export default function SeasonsPage() {
                 <li key={x.id} className={`flex flex-wrap items-start justify-between gap-x-4 gap-y-2 ${rowClass}`}>
                   <div className="min-w-0 space-y-1">
                     <p className="flex flex-wrap items-center gap-2">
-                      <button type="button" className={`text-left text-[17px] font-semibold ${linkClass}`} onClick={() => setOpen(x)}>
+                      <button type="button" className={`inline-flex min-h-11 items-center text-left text-[17px] font-semibold ${linkClass}`} onClick={() => setOpen(x)}>
                         {x.name}
                       </button>
                       <Tag tone={x.open ? 'good' : 'neutral'}>{x.open ? 'Open now' : 'Closed'}</Tag>
                     </p>
                     <p className="text-[15px] tabular-nums">
-                      This year {day(x.thisYear.from)} to {day(x.thisYear.to)}
+                      {datesText(x)}
                       <span className="block text-muted">{ruleText(x)}</span>
                     </p>
                     <p className="text-sm text-muted">
-                      {count(x.productIds.length, 'product')}
+                      {x.productIds.length === 0
+                        ? 'No products yet'
+                        : names.size > 0
+                          ? x.productIds.map((id) => names.get(id)).filter(Boolean).join(', ')
+                          : count(x.productIds.length, 'product')}
                       {x.waitingWishes > 0 && ` · ${count(x.waitingWishes, 'wish', 'wishes')} waiting for it to open`}
                     </p>
                   </div>
@@ -63,7 +68,17 @@ const offsetText = (x: string) => {
   const n = Number(x)
   return n === 0 ? 'Easter' : `${count(Math.abs(n), 'day')} ${n < 0 ? 'before' : 'after'} Easter`
 }
-const ruleText = (x: SeasonInput) => (x.rule === 'easter' ? `${offsetText(x.from)} to ${offsetText(x.to)}, every year` : `${x.from} to ${x.to} (month-day), every year`)
+/** "09-01" → "1 Sep" */
+const monthDay = (x: string) => `${Number(x.slice(3, 5))} ${month(`2000-${x.slice(0, 2)}`)}`
+const ruleText = (x: SeasonInput) => (x.rule === 'easter' ? `${offsetText(x.from)} to ${offsetText(x.to)}, every year` : `${monthDay(x.from)} to ${monthDay(x.to)}, every year`)
+
+/** Open: the dates running now. Closed: the next dates it opens, with the year when it is not this one ("Next: Sun 11 Apr to Sat 1 May 2027"). */
+const datesText = (x: SeasonRow) => {
+  const at = x.next ?? x.thisYear
+  const thisYear = x.thisYear.from.slice(0, 4) // the server's year (the demo clock), not the browser's
+  const end = at.to.slice(0, 4) === thisYear ? day(at.to) : `${day(at.to)} ${at.to.slice(0, 4)}`
+  return `${x.open ? 'Now' : 'Next:'} ${day(at.from)} to ${end}`
+}
 
 const blank: SeasonInput = { name: '', rule: 'fixed', from: '09-01', to: '11-30', productIds: [] }
 const fixedOk = (x: string) => /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x)
@@ -72,8 +87,10 @@ const offsetOk = (x: string) => /^[+-]?\d{1,3}$/.test(x.trim())
 function SeasonDialog({ row, onClose }: { row: SeasonRow | null; onClose: () => void }) {
   const save = useSaveSeason()
   const toast = useToast()
-  const products = useProducts().data ?? []
   const [form, setForm] = useState<SeasonInput>(row ?? blank)
+  // The season's own products first, so they are seen without scrolling; the order stays while boxes are ticked.
+  const [first] = useState(() => new Set(form.productIds))
+  const products = (useProducts().data ?? []).toSorted((a, b) => Number(first.has(b.id)) - Number(first.has(a.id)))
   const set = (part: Partial<SeasonInput>) => setForm({ ...form, ...part })
   const check = form.rule === 'fixed' ? (x: string) => (fixedOk(x) ? '' : 'As MM-DD, for example 09-01.') : (x: string) => (offsetOk(x) ? '' : 'Days from Easter, for example -14 or 0.')
   const orderProblem = form.rule === 'easter' && offsetOk(form.from) && offsetOk(form.to) && Number(form.from) > Number(form.to) ? 'The end must not be before the start.' : undefined

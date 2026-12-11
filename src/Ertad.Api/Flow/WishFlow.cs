@@ -25,12 +25,58 @@ public static class WishFlow
         return new WishCan(
             Change: change,
             Limits: change,
-            Lower: wish.State is WishState.Asked or WishState.Yes && answering && wish.Amount > wish.Product?.Smallest,
+            Lower: wish.State is WishState.Asked or WishState.Yes && answering && wish.Amount > wish.Product?.Smallest && !wish.Bound,
             Leave: wish.State == WishState.Waiting || (wish.State == WishState.InGroup && joinable),
             Keep: wish.State is WishState.Waiting or WishState.InGroup && wish.LastsUntil is { } until && now >= until.AddDays(-TellEndingDays),
             Pay: wish.State is WishState.Asked or WishState.No && answering,
-            SayNo: wish.State is WishState.Asked or WishState.Yes && answering,
-            WishAgain: wish.State == WishState.Ended);
+            SayNo: wish.State is WishState.Asked or WishState.Yes && answering && !wish.Bound, // P-10: a bound business row stays
+            WishAgain: wish.State == WishState.Ended,
+            ChangeWindow: wish.State == WishState.Yes && answering && group!.WinningBid?.Windows is { Count: > 1 }, // 8.11: another window of the winner
+            NextSeason: wish is { State: WishState.Ended, EndReason: WishEnd.SeasonOver, SubscriptionId: null } && now < wish.EndedAt!.Value.AddDays(NextSeasonDays)); // 8.12
+    }
+
+    // ---- Seasons (8.12) ----
+
+    /// <summary>How long "Keep your wish for next year?" can be answered after the season ended a wish.</summary>
+    public const int NextSeasonDays = 60;
+
+    /// <summary>A wish without "needed by" lasts wishDays; a seasonal product outside its event: wishDays from the event's next start.</summary>
+    public static async Task<DateTimeOffset> LastsUntil(Work work, Product product) =>
+        await Placement.SeasonOf(work.Db, product) is { } season && !Calendar.InSeason(season, work.Today)
+            ? Calendar.StartOf(Calendar.NextSeasonStart(season, work.Today)).AddDays(work.Rules.WishDays)
+            : work.Now.AddDays(work.Rules.WishDays);
+
+    /// <summary>Worker step 11: a waiting wish of a seasonal product whose event ended (the occurrence it waits for) ends; the household is asked "Keep your wish for next year?".</summary>
+    public static async Task SeasonOver(Work work, Wish wish)
+    {
+        if (wish.State != WishState.Waiting || wish.SubscriptionId is not null || wish.Product is not { } product || await Placement.SeasonOf(work.Db, product) is not { } season
+            || work.Today <= Calendar.SeasonEndFor(season, Calendar.Day(wish.CreatedAt)))
+            return;
+        await End(work, wish, WishEnd.SeasonOver, Texts.SeasonOverText);
+        work.History($"{product.Name}: the season {season.Name} is over", household: wish.HouseholdId);
+        await work.Member(wish.HouseholdId, NotificationKind.SeasonOver, null, $"{product.Name}: the season is over", n => $"{n} seasons are over",
+            $"{season.Name} is over and no group took your {Texts.Amount(wish.Amount!.Value, product.Unit)} of {product.Name}. {Texts.SeasonOverText}", "/list");
+    }
+
+    /// <summary>"Yes" to "Keep your wish for next year?": a new waiting wish with the same product, amount and limits, from the event's next start.</summary>
+    public static async Task<Wish> NextSeason(Work work, Wish ended)
+    {
+        if (!Can(ended, null, work.Now).NextSeason)
+            throw DomainException.NotNow("This wish cannot be kept for next year any more. You can wish for it again.");
+        var product = ended.Product!;
+        if (!product.Active)
+            throw DomainException.NotNow($"We do not offer {product.Name} any more.");
+        if (await FindOneTime(work, ended.HouseholdId, product.Id) is { } existing)
+            throw AlreadyWanted(ErrorCode.AlreadyWanted, existing, product);
+        var household = ended.Household ?? await work.Household(ended.HouseholdId);
+        var wish = New(work, household, product, Math.Min(ended.Amount!.Value, await work.MostFor(product, household.Id)), ended.MaxPrice, ended.AutoBuy);
+        wish.LimitFrom = ended.LimitFrom;
+        wish.LastsUntil = await LastsUntil(work, product);
+        work.Db.Add(wish);
+        work.History($"keeps {product.Name} for next season", household: household.Id);
+        await work.Save();
+        await Placement.Place(work, wish);
+        return wish;
     }
 
     // ---- Making ----
@@ -42,11 +88,12 @@ public static class WishFlow
             throw DomainException.Invalid("productId", $"We do not offer {product.Name} any more.");
         if (await FindOneTime(work, household.Id, product.Id) is { } existing)
             throw AlreadyWanted(ErrorCode.AlreadyWanted, existing, product);
+        ServiceFlow.NeedPlace(product, household); // 8.11: a service needs the building or street first
         var from = await CheckLimitFrom(work, product.Id, LimitFrom.Typed, null, maxPrice, limitFrom, autoBuy, path);
         var wish = New(work, household, product, amount, maxPrice, autoBuy);
         wish.LimitFrom = from;
         wish.NeededBy = neededBy;
-        wish.LastsUntil = neededBy is null ? work.Now.AddDays(work.Rules.WishDays) : null;
+        wish.LastsUntil = neededBy is null ? await LastsUntil(work, product) : null;
         work.Db.Add(wish);
         work.History($"wished for {Texts.Amount(amount, product.Unit)} of {product.Name}", household: household.Id);
         await work.Save();
@@ -59,7 +106,7 @@ public static class WishFlow
         var wish = new Wish
         {
             Household = household, MadeBy = work.Actor.UserId, FreeText = text, FreeAmount = amount, MaxPrice = maxPrice, NeededBy = neededBy,
-            LastsUntil = neededBy is null ? work.Now.AddDays(work.Rules.WishDays) : null, State = WishState.Waiting,
+            LastsUntil = neededBy is null ? work.Now.AddDays(work.Rules.WishDays) : null, State = WishState.Waiting, AddedByPayerId = work.ActingPayer,
         };
         work.Db.Add(wish);
         work.History($"wished for \"{text}\"", household: household.Id);
@@ -76,7 +123,7 @@ public static class WishFlow
         if (shop?.Price != maxPrice)
             throw DomainException.Invalid(path + "maxPrice", shop is null
                 ? "There is no recent shop price now. Type your highest price."
-                : $"The shop price is now {Texts.Plain(shop.Price)}. Tick the offer again.");
+                : $"The shop price is now {Texts.Money(shop.Price)}. Tick the offer again.");
     }
 
     /// <summary>8.1: a change that sends the stored number with the stored origin keeps it without a check. shopPrice is checked when new or its number changes;
@@ -97,7 +144,7 @@ public static class WishFlow
     public static Wish New(Work work, Household household, Product product, decimal amount, decimal? maxPrice, bool autoBuy) => new()
     {
         Household = household, HouseholdId = household.Id, MadeBy = work.Actor.UserId, Product = product, ProductId = product.Id, Amount = amount, MaxPrice = maxPrice,
-        AutoBuy = autoBuy, State = WishState.Waiting,
+        AutoBuy = autoBuy, State = WishState.Waiting, AddedByPayerId = work.ActingPayer,
     };
 
     /// <summary>The admin says which product a free text wish means (A-2).</summary>
@@ -153,6 +200,9 @@ public static class WishFlow
             throw new DomainException(ErrorCode.OtherArea, $"This group is in {group.Area.Name}, you are in {household.Area.Name}.");
         if (group.State is not (GroupState.Open or GroupState.Auction) || work.Now >= group.JoinUntil)
             throw new DomainException(ErrorCode.GroupClosed, "Joining has ended for this group. You can wish for the next one.");
+        ServiceFlow.NeedPlace(group.Product, household);
+        if (group.PlaceKey is not null && ServiceFlow.PlaceKey(group.Product, household) != group.PlaceKey) // 8.11: a service group is one building's or street's
+            throw new DomainException(ErrorCode.OtherArea, $"This group is for the households of {await ServiceFlow.PlaceName(work.Db, group) ?? "another building"}. Wish for it and we find the group of your own building or street.");
         Validation.Run(v =>
         {
             v.AmountOf(group.Product, amount, "amount", group.Product.MostFor(household.Kind, work.Rules));
@@ -220,7 +270,7 @@ public static class WishFlow
         if (input.NeededBy != wish.NeededBy)
         {
             wish.NeededBy = input.NeededBy;
-            wish.LastsUntil = input.NeededBy is null ? work.Now.AddDays(work.Rules.WishDays) : null;
+            wish.LastsUntil = input.NeededBy is null ? await LastsUntil(work, product) : null;
             if (wish.State == WishState.InGroup && wish.NeededBy < group!.Day)
                 ToWaiting(wish);
         }
@@ -253,27 +303,43 @@ public static class WishFlow
     {
         var household = wish.Household;
         var price = group.Price!.Value;
-        var ways = Ways(bid);
+        var service = bid.Windows is not null; // 8.11: a visit in one of the bid's windows, at the household's own address
+        var ways = await WaysFor(work.Db, bid, household);
+        var source = wish.AutoBuy ? await PayerFlow.Source(work, household) : null; // an Active payer link: its card and room (8.9)
         // A household that never gave an address has not chosen the door yet (askDelivery): it chooses when it pays (DESIGN.md 1).
         wish.Way = ways.Count == 1 ? ways[0] : Views.Map.AskDelivery(household) ? null : household.Prefers;
         var reason = !wish.AutoBuy ? null
             : price > wish.MaxPrice ? $"{Texts.Price(price - wish.MaxPrice.Value)} above your highest price"
-            : wish.NeededBy < bid.DeliveryDay ? $"The supplier delivers on {Texts.Day(bid.DeliveryDay)}, after your date"
-            : !ways.Contains(household.Prefers) ? $"Only {(ways[0] == Way.Pickup ? "pickup" : "door delivery")}: please choose"
-            : wish.Way is null ? "Add your address and phone for door delivery, or choose pickup"
-            : wish.Way == Way.Door && (household.Address is null || household.Phone is null) ? "Add your address and phone for door delivery"
-            : household.CardRef is null ? "No saved test card"
+            : wish.NeededBy < bid.DeliveryDay ? $"The supplier {(service ? "visits from" : "delivers on")} {Texts.Day(bid.DeliveryDay)}, after your date"
+            : !service && !ways.Contains(household.Prefers) ? $"Only {(ways[0] == Way.Pickup ? "pickup" : "door delivery")}: please choose"
+            : wish.Way is null ? $"{Texts.AddressReason}, or choose pickup"
+            : wish.Way == Way.Door && (household.Address is null || household.Phone is null) ? Texts.AddressReason
+            : source is null ? (household.CardRef is null ? "No saved test card" : null)
+            : source.Card is null || source.Stopped ? $"{source.Name} pays by hand for now"
+            : source.Room < Money.Line(price, wish.Amount!.Value) ? $"Over {source.Name}'s monthly limit: pay yourself or ask {source.Name}"
             : null;
+        // 8.13: the first three reasons are the winner's (its price, day or way); any other reason of a counted business row is its own.
+        var winnersCause = price > wish.MaxPrice || wish.NeededBy < bid.DeliveryDay || !service && !ways.Contains(household.Prefers);
+        // 8.11: the first window of the winner with room, in the order the wishes joined; none → No, kept for the next group (S-9.1),
+        // also for a row that would be asked: it could not book a visit (version 5.2)
+        var window = service ? await ServiceFlow.Pick(work.Db, bid, null) : null;
+        if (service && window is null)
+        {
+            await Full(work, wish, group, bid);
+            return;
+        }
         if (wish.AutoBuy && reason is null)
         {
-            var held = await OrderFlow.Hold(work, wish, group, bid, household.CardRef!, wish.Amount!.Value, wish.Way!.Value); // not null: a missing way is a reason above
+            var held = await OrderFlow.Hold(work, wish, group, bid, source?.Card ?? household.CardRef!, wish.Amount!.Value, wish.Way!.Value, source?.Payer.Id, window); // not null: a missing way is a reason above
             if (held)
             {
                 wish.State = WishState.Yes;
+                wish.WindowIndex = window;
+                wish.Bound = wish.CountedAtEnd == true; // P-10: its amount counted for the price
                 work.History($"automatic yes for {group.Product.Name} at {Texts.Price(price)}", group: group.Id, household: wish.HouseholdId);
                 var total = Money.Line(price, wish.Amount!.Value);
                 await work.Member(wish.HouseholdId, NotificationKind.YesForYou, group.Day, $"{group.Product.Name}: {Texts.Money(total)} held",
-                    n => $"{n} automatic yeses", Texts.YesForYou(group, wish, total, bid, supplier, work.RulesOf(group)), "/pay");
+                    n => $"{n} automatic yeses", Texts.OnPayerCard(service ? Texts.VisitBooked(group, wish, total, bid.Windows![window!.Value]) : Texts.YesForYou(group, wish, total, bid, supplier, work.RulesOf(group)), source?.Name), "/pay");
                 await work.Save();
                 return;
             }
@@ -281,35 +347,75 @@ public static class WishFlow
         }
         wish.State = WishState.Asked;
         wish.AskedReason = reason;
+        if (wish.AutoBuy && !winnersCause)
+            BusinessFlow.NotBought(work, wish, household);
         await work.Member(wish.HouseholdId, NotificationKind.PayNeeded, group.Day, $"{group.Product.Name}: please pay or say no", n => $"{n} prices to pay",
-            Texts.PayNeeded(group, wish.Amount!.Value), "/pay");
+            Texts.PayNeeded(group, wish.Amount!.Value) + (reason is null ? "" : $" {reason}."), "/pay"); // the reason too, as on the row (version 5.1)
         await work.Save();
     }
 
-    public static List<Way> Ways(Bid bid) => [.. new[] { bid.HasDoor ? Way.Door : (Way?)null, bid.PickupPointId is null ? null : Way.Pickup }.OfType<Way>()];
+    /// <summary>InGroup or Asked → No, kept for the next group: no window of the winner has room (S-9.1, 8.11). The row reads <see cref="ServiceFlow.FullText"/>.</summary>
+    public static async Task Full(Work work, Wish wish, Group group, Bid bid)
+    {
+        (wish.State, wish.KeepWish, wish.AskedReason) = (WishState.No, wish.SubscriptionId is null, ServiceFlow.FullText(bid));
+        work.History($"no visit time left for {group.Product.Name}", group: group.Id, household: wish.HouseholdId);
+        await work.Member(wish.HouseholdId, NotificationKind.NotOrdered, group.Day, $"{group.Product.Name}: no visit time left", n => $"{n} products not ordered for you",
+            $"{group.Product.Name}: {(wish.SubscriptionId is null ? ServiceFlow.FullText(bid) : $"this supplier can visit {bid.Windows!.Sum(w => w.Visits)} homes. It is not bought this time; your subscription goes on.")} Nothing is held.", "/list");
+        await work.Save();
+    }
+
+    /// <summary>The ways of a bid: door and pickup; a service bid has only its visit windows (8.11).</summary>
+    public static List<Way> Ways(Bid bid) => bid.Windows is not null ? [Way.Visit]
+        : [.. new[] { bid.HasDoor ? Way.Door : (Way?)null, bid.PickupPointId is null ? null : Way.Pickup }.OfType<Way>()];
+
+    /// <summary>The ways of a bid for a household; with a captain of its building, also "Collect from your building's captain" when the bid delivers to the door (M-13.2).</summary>
+    public static List<Way> Ways(Bid bid, bool captain) => captain && bid.HasDoor ? [.. Ways(bid), Way.Captain] : Ways(bid);
+
+    public static async Task<List<Way>> WaysFor(AppDb db, Bid bid, Household household) => Ways(bid, await CaptainFlow.For(db, household) is not null);
+
+    /// <summary>Why a second checkout of a row held nothing (double tap, two tabs): an earlier one holds it already (5.2 tester).</summary>
+    public const string AlreadyPaid = "already paid by an earlier payment. Nothing more is held for it.";
 
     /// <summary>Asked or No → Yes, from the approval of the hosted page (M-6.3). Holds the order again for a wish that said no before.</summary>
     /// <returns>Null, or the sentence why this item was not held.</returns>
-    public static async Task<string?> Pay(Work work, Wish wish, CheckoutItem item, string methodRef)
+    public static async Task<string?> Pay(Work work, Wish wish, CheckoutItem item, string methodRef, int? payerId = null)
     {
         var group = wish.Group!;
         var name = wish.Product!.Name;
+        if (wish.State == WishState.Yes)
+            return $"{name}: {AlreadyPaid}";
         if (!Can(wish, group, work.Now).Pay)
-            return $"{name}: this cannot be paid any more.";
+            return $"{name}: this cannot be paid any more. Nothing is held for it.";
         if (item.Price != group.Price)
             return $"{name}: the price is {Texts.PricePer(group.Price!.Value, group.Product.Unit)} now. Nothing is held for it.";
         if (item.Amount > wish.Amount || item.Amount <= 0 || item.Amount % wish.Product.Smallest != 0)
             return $"{name}: the amount can only be lowered. Nothing is held for it.";
         var bid = group.WinningBid!;
-        if (!Ways(bid).Contains(item.Way))
+        if (!(await WaysFor(work.Db, bid, wish.Household)).Contains(item.Way))
             return $"{name}: this delivery way is not offered. Nothing is held for it.";
         if (item.Way == Way.Door && (wish.Household.Address is null || wish.Household.Phone is null))
             return $"{name}: add your address and phone for door delivery. Nothing is held for it.";
-        if (!await OrderFlow.Hold(work, wish, group, bid, methodRef, item.Amount, item.Way))
+        int? window = null;
+        if (bid.Windows is not null) // 8.11: the window chosen, checked after the lock; none chosen (a payer): the first with room
+        {
+            try
+            {
+                window = await ServiceFlow.Pick(work.Db, bid, item.WindowIndex);
+            }
+            catch (DomainException e)
+            {
+                return $"{name}: {e.Message} Nothing is held for it.";
+            }
+            if (window is null)
+                return $"{name}: no visit time has room any more. Nothing is held for it.";
+        }
+        if (!await OrderFlow.Hold(work, wish, group, bid, methodRef, item.Amount, item.Way, payerId, window))
             return $"{name}: the hold on your card failed. Nothing is held for it.";
-        (wish.State, wish.Amount, wish.Way) = (WishState.Yes, item.Amount, item.Way); // asked_reason stays: it tells a paid yes from an automatic one
+        (wish.State, wish.Amount, wish.Way, wish.WindowIndex) = (WishState.Yes, item.Amount, item.Way, window); // asked_reason stays: it tells a paid yes from an automatic one
         work.History($"paid for {Texts.Amount(item.Amount, wish.Product.Unit)} of {name}", group: group.Id, household: wish.HouseholdId);
         await work.Save();
+        if (window is not null)
+            await ServiceFlow.CloseFull(work, group, bid); // S-9.1: this visit took the last room
         return null;
     }
 
@@ -322,6 +428,7 @@ public static class WishFlow
             await work.Save();
             return;
         }
+        await RefuseBound(work, wish);
         if (!Can(wish, wish.Group, work.Now).SayNo)
             throw TooLateToAnswer(work, wish);
         if (wish.State == WishState.Yes && await OrderOf(work, wish) is { State: OrderState.Held } order)
@@ -335,6 +442,7 @@ public static class WishFlow
     /// <summary>Asked or Yes: the amount only lower (P-10). A Yes lowers its hold at once.</summary>
     public static async Task Lower(Work work, Wish wish, decimal amount)
     {
+        await RefuseBound(work, wish);
         if (!Can(wish, wish.Group, work.Now).Lower)
             throw TooLateToAnswer(work, wish);
         var most = await work.MostFor(wish.Product!, wish.HouseholdId);
@@ -356,7 +464,7 @@ public static class WishFlow
         var group = wish.Group!;
         if (!(Can(wish, group, work.Now) is { } can && (can.Pay || can.SayNo)))
             throw TooLateToAnswer(work, wish);
-        if (!Ways(group.WinningBid!).Contains(way))
+        if (!(await WaysFor(work.Db, group.WinningBid!, wish.Household)).Contains(way))
             throw DomainException.Invalid("way", "The supplier does not offer this way.");
         if (way == Way.Door && (wish.Household.Address is null || wish.Household.Phone is null))
             throw DomainException.Invalid("way", "Add your address and phone for door delivery");
@@ -364,6 +472,13 @@ public static class WishFlow
         if (await OrderOf(work, wish) is { State: OrderState.Held } order)
             OrderFlow.SetWay(order, group.WinningBid!, way);
         await work.Save();
+    }
+
+    /// <summary>P-10: a bound business row cannot say no or lower its amount.</summary>
+    private static async Task RefuseBound(Work work, Wish wish)
+    {
+        if (wish.Bound && wish.State == WishState.Yes && Answering(wish.Group, work.Now))
+            throw DomainException.NotNow(BusinessFlow.BoundText(wish, wish.Group!, (await OrderOf(work, wish))?.Total ?? Money.Line(wish.Group!.Price!.Value, wish.Amount!.Value)));
     }
 
     /// <summary>After the deadline the answer is final; before it, only this change is not possible (G-5).</summary>
@@ -383,12 +498,19 @@ public static class WishFlow
         foreach (var wish in await work.Wishes(group, WishState.Asked, WishState.No))
         {
             var answered = wish.State == WishState.No;
+            var full = answered && group.WinningBid?.Windows is not null && wish.AskedReason == ServiceFlow.FullText(group.WinningBid); // told at E already (S-9.1)
             wish.State = WishState.No;
             if (wish.SubscriptionId is null && wish.KeepWish)
             {
                 await ToNextGroup(work, wish, group);
-                await work.Member(wish.HouseholdId, NotificationKind.NotOrdered, group.Day, $"{group.Product.Name}: not ordered for you", n => $"{n} products not ordered for you",
-                    $"{group.Product.Name}: {(answered ? "you said no" : "there was no payment")}. Nothing was taken. Your wish waits for the next group.", "/list");
+                if (!full)
+                    await work.Member(wish.HouseholdId, NotificationKind.NotOrdered, group.Day, $"{group.Product.Name}: not ordered for you", n => $"{n} products not ordered for you",
+                        $"{group.Product.Name}: {(answered ? "you said no" : "there was no payment")}. Nothing was taken. Your wish waits for the next group.", "/list");
+                continue;
+            }
+            if (full)
+            {
+                await End(work, wish, WishEnd.SaidNo, wish.SubscriptionId is null ? ServiceFlow.FullText(group.WinningBid!) : "No visit time was left this time. Your subscription goes on.");
                 continue;
             }
             await End(work, wish, answered ? WishEnd.SaidNo : WishEnd.NoAnswer);
@@ -400,6 +522,8 @@ public static class WishFlow
     /// <summary>A one-time wish whose order could not be taken: as a no at the deadline.</summary>
     public static async Task TakeFailed(Work work, Wish wish, Group group)
     {
+        if (wish.Bound)
+            BusinessFlow.NotBought(work, wish, wish.Household); // P-10: a bound amount that could not be taken counts as its own cause
         if (wish.SubscriptionId is null && wish.KeepWish)
             await ToNextGroup(work, wish, group);
         else
@@ -442,7 +566,7 @@ public static class WishFlow
         var order = await OrderOf(work, wish);
         if (order is { State: OrderState.Held })
             await OrderFlow.Release(work, order);
-        var money = order is { State: OrderState.Refunded } ? "Your payment comes back to your card in full." : "Nothing was taken."; // below the minimum: taken, then refunded
+        var money = order is { State: OrderState.Refunded } ? await PayerFlow.OnCard(work, order, "Your payment comes back to your card in full.") : "Nothing was taken."; // below the minimum: taken, then refunded
         var oneTime = wish.SubscriptionId is null;
         var tellOnce = reason is StopReason.NoSupplier or StopReason.NoPriceLimit or StopReason.TooSmall;
         var told = tellOnce && (wish.StopToldFor == reason

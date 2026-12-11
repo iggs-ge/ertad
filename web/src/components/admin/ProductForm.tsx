@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { useSaveProduct, useSeasons } from '../../api/admin'
 import type { Category, Drawing, ProductInput, ProductRow, Unit } from '../../api/types'
+import { unitName } from '../../lib/format'
 import { useCategoryInfo } from '../supplier/categories'
 import { DRAWINGS } from './drawings'
 import { Checkbox, fieldError, NumberField, SelectField, TextField } from '../forms'
 import { Actions, Button, Dialog } from '../ui'
-import { v5Live } from '../../lib/v5'
 
 const UNITS: { value: Unit; label: string }[] = [
   { value: 'kg', label: 'kg' },
@@ -13,13 +13,14 @@ const UNITS: { value: Unit; label: string }[] = [
   { value: 'pack', label: 'pack' },
   { value: 'piece', label: 'piece' },
   { value: 'visit', label: 'visit (service)' },
+  { value: 'm3', label: 'm³' },
 ]
 
 /** New product, or change one (O-11.1). `name` fills in what a household wrote. */
 export function ProductDialog({ product, name = '', onSaved, onClose }: { product: ProductRow | null; name?: string; onSaved: (product: ProductRow) => void; onClose: () => void }) {
   const save = useSaveProduct()
   const categories = useCategoryInfo()
-  const seasons = useSeasons(v5Live).data ?? []
+  const seasons = useSeasons().data ?? []
   const [form, setForm] = useState<Omit<ProductInput, 'smallest' | 'most'>>(
     product
       ? {
@@ -96,7 +97,7 @@ export function ProductDialog({ product, name = '', onSaved, onClose }: { produc
           <NumberField
             label="Smallest amount"
             hint="Amounts go up in this step."
-            unit={form.unit}
+            unit={unitName(1, form.unit)}
             decimals={3}
             min={0.001}
             max={100_000}
@@ -105,7 +106,7 @@ export function ProductDialog({ product, name = '', onSaved, onClose }: { produc
             onChange={setSmallest}
             error={fieldError(save.error, 'smallest')}
           />
-          <NumberField label="Most per household" unit={form.unit} decimals={3} min={smallest ?? 0.001} max={100_000} required value={most} onChange={setMost} error={fieldError(save.error, 'most')} />
+          <NumberField label="Most per household" unit={unitName(1, form.unit)} decimals={3} min={smallest ?? 0.001} max={100_000} required value={most} onChange={setMost} error={fieldError(save.error, 'most')} />
         </div>
         <TextField
           label="What we accept"
@@ -122,19 +123,17 @@ export function ProductDialog({ product, name = '', onSaved, onClose }: { produc
             value={form.drawing ?? ''}
             onChange={(x) => set({ drawing: x === '' ? null : x })}
             options={[{ value: '', label: "The category's" }, ...DRAWINGS]}
-            hint="One of the drawings of DESIGN.md (G-17)."
+            hint="One of the drawings that come with Ertad."
             error={fieldError(save.error, 'drawing')}
           />
-          {v5Live && (
-            <SelectField<string>
-              label="Season"
-              value={form.seasonId === null ? '' : String(form.seasonId)}
-              onChange={(x) => set({ seasonId: x === '' ? null : Number(x) })}
-              options={[{ value: '', label: 'All year' }, ...seasons.map((s) => ({ value: String(s.id), label: s.name }))]}
-              hint="Outside its season the product cannot be wished for."
-              error={fieldError(save.error, 'seasonId')}
-            />
-          )}
+          <SelectField<string>
+            label="Season"
+            value={form.seasonId === null ? '' : String(form.seasonId)}
+            onChange={(x) => set({ seasonId: x === '' ? null : Number(x) })}
+            options={[{ value: '', label: 'All year' }, ...seasons.map((s) => ({ value: String(s.id), label: s.name }))]}
+            hint="Outside its season the product cannot be wished for."
+            error={fieldError(save.error, 'seasonId')}
+          />
         </div>
         <Checkbox checked={form.active} onChange={(x) => set({ active: x })} hint="Not active means no new wishes. Its groups go on.">
           Active

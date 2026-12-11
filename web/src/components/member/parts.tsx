@@ -54,7 +54,8 @@ export function SaveCardButton({ returnPath, kind = 'secondary', children = 'Sav
 /** M-7.4: buying automatically needs a saved test card. Without one, the price is asked. */
 function CardNeeded({ returnPath }: { returnPath: CardReturn }) {
   const household = useHousehold().data
-  if (!household || household.card) return null
+  // M-12.3: with a payer abroad the automatic yes is held on the payer's card, so the household needs none of its own.
+  if (!household || household.card || household.hasPayer) return null
   return (
     <div className="space-y-2 rounded-lg bg-well p-3 text-[15px]">
       <p>This needs a saved test card. Without one we ask you when the price is known.</p>
@@ -87,7 +88,7 @@ export function LimitFields({
   cardReturn?: CardReturn
   children?: ReactNode
 }) {
-  const { terms } = useMe()
+  const { terms, household } = useMe()
   return (
     <div className="space-y-2">
       <MoneyField
@@ -104,7 +105,9 @@ export function LimitFields({
         onChange={(on) => onChange({ maxPrice, autoBuy: on, limitFrom })}
         hint={
           autoBuy
-            ? `When the auction ends at this price or less, we hold the amount on your saved test card. You then have ${hours(terms.answerHours)} to change it.`
+            ? household?.hasPayer
+              ? `When the auction ends at this price or less, we hold the amount on your payer’s card while it is within their limit; above it we ask you. You then have ${hours(terms.answerHours)} to change it.`
+              : `When the auction ends at this price or less, we hold the amount on your saved test card. You then have ${hours(terms.answerHours)} to change it.`
             : 'Off: we ask you when the final price is known. No answer means no.'
         }
       >
@@ -149,11 +152,14 @@ export function SupplierLink({ supplier }: { supplier: SupplierBrief }) {
 /** "To the door, 17–20" and "Pickup at Kartli Fields shop, 5 Market Street (Mon to Sat 9–19)". */
 export function wayText(way: Way, window: Window | null, point: PickupPoint | null) {
   if (way === 'door') return `To your door${window ? `, ${slot(window)}` : ''}`
+  if (way === 'captain') return `From your building’s captain${window ? `, ${slot(window)}` : ''}`
+  // S-9: a service has no delivery; its worker visits in one of the winner's windows.
+  if (way === 'visit') return `A visit at your home${window ? `, ${slot(window)}` : ''}`
   return point ? `Pickup at ${point.name}, ${point.address} (${point.hours})` : 'Pickup'
 }
 
 /** M-11: an .ics file of the deadline, the door window or the collect days, made in the browser (lib/calendar.ts). */
-export function CalendarButton({ event, kind = 'secondary' }: { event: CalendarEvent; kind?: 'secondary' | 'plain' }) {
+export function CalendarButton({ event, kind = 'secondary' }: { event: CalendarEvent; kind?: 'primary' | 'secondary' | 'plain' }) {
   return (
     <Button kind={kind} icon="calendar" onClick={() => saveIcs(event)}>
       Add to my calendar

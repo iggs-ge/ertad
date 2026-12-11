@@ -1,0 +1,83 @@
+{
+  "people": 2,
+  "hasBaby": false,
+  "hasPets": false,
+  "saveOn": [],
+  "address": {
+    "street": "Vine Street",
+    "number": "14",
+    "flat": "3"
+  },
+  "addressText": "14 Vine Street, flat 3",
+  "phone": "555 100 200",
+  "area": {
+    "id": 1,
+    "name": "Green Hill",
+    "nextDeliveryDay": "2026-12-23"
+  },
+  "card": {
+    "savedAt": "2026-08-20T04:00:00Z"
+  },
+  "persons": [
+    {
+      "id": 28,
+      "name": "Eka Beridze",
+      "isOwner": true,
+      "isMe": true,
+      "since": "2026-08-20",
+      "canRemove": false,
+      "canMakeLink": false
+    }
+  ],
+  "recoveryCodeAt": null,
+  "history": [
+    {
+      "at": "2026-11-26T05:00:00Z",
+      "who": "By time",
+      "text": "earned a free Plus period as captain: 4 neighbours, 339.28 ₾"
+    },
+    {
+      "at": "2026-10-27T05:00:00Z",
+      "who": "Eka Beridze",
+      "text": "became the captain of 14 Vine Street"
+    },
+    {
+      "at": "2026-08-20T04:00:00Z",
+      "who": "Eka Beridze",
+      "text": "saved a test card"
+    },
+    {
+      "at": "2026-08-20T04:00:00Z",
+      "who": "Eka Beridze",
+      "text": "changed the household"
+    },
+    {
+      "at": "2026-08-20T04:00:00Z",
+      "who": "Eka Beridze",
+      "text": "made the household"
+    }
+  ],
+  "captain": {
+    "isCaptain": true,
+    "captainOfBuilding": "Eka, flat 3",
+    "canStart": false,
+    "why": null
+  },
+  "payer": {
+    "link": null,
+    "canInvite": true,
+    "ended": null,
+    "holds": null
+  },
+  "company": null,
+  "id": 26,
+  "name": "Eka's home",
+  "areaId": 1,
+  "areaName": "Green Hill",
+  "prefers": "door",
+  "askDelivery": false,
+  "buildingName": "14 Vine Street",
+  "isCaptain": true,
+  "hasPayer": false,
+  "kind": "home"
+}

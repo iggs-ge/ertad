@@ -1,5 +1,5 @@
 import { useAreas } from '../../api/account'
-import type { Category, SupplierProfileInput, Weekday, Window } from '../../api/types'
+import type { Category, CategoryInfo, SupplierProfileInput, Weekday, Window } from '../../api/types'
 import { weekdayName } from '../../lib/labels'
 import { useCategoryInfo } from './categories'
 import { Checkbox, ClockField, fieldError, TextField } from '../forms'
@@ -25,10 +25,14 @@ const toggle = <T,>(list: T[], value: T, on: boolean) => (on ? [...list, value] 
 export const WEEKDAYS = Object.keys(weekdayName) as Weekday[]
 
 /** What is missing before the form can be sent, in words. Empty = ready. */
-export function profileProblem(x: ProfileDraft) {
+/** A supplier whose categories are all services visits homes in its bid windows (8.11), so it needs neither door nor pickup. */
+export const visitsOnly = (x: Pick<ProfileDraft, 'categories'>, list: CategoryInfo[]) =>
+  x.categories.length > 0 && x.categories.every((c) => list.find((y) => y.key === c)?.kind === 'service')
+
+export function profileProblem(x: ProfileDraft, list: CategoryInfo[] = []) {
   if (x.categories.length === 0) return 'Choose at least one category.'
   if (x.areaIds.length === 0) return 'Choose at least one area.'
-  if (!x.door && x.pickupPoints.length === 0) return 'Deliver to the door, or add a pickup point.'
+  if (!x.door && x.pickupPoints.length === 0 && !visitsOnly(x, list)) return 'Deliver to the door, or add a pickup point.'
   if (x.door && x.door.areaIds.length === 0) return 'Choose the areas where you deliver to the door.'
   if (x.door && x.door.window.from >= x.door.window.to) return 'The door window must end after it starts.'
   if (x.pickupPoints.some((p) => p.openDays.length === 0)) return 'Tick the days each pickup point is open.'
@@ -139,7 +143,11 @@ export function ProfileFields({
 
       <fieldset className="space-y-3">
         <legend className="mb-1 text-xl font-semibold">How you deliver</legend>
-        <p className="text-sm text-muted">At least one way. The costs of delivery are inside your bid; households pay the same for both.</p>
+        <p className="text-sm text-muted">
+          {visitsOnly(value, categories.list)
+            ? 'You visit homes in the time windows of your bids, so you need neither of these. Add them only if you also bring goods.'
+            : 'At least one way. The costs of delivery are inside your bid; households pay the same for both.'}
+        </p>
         <Checkbox
           checked={door !== null}
           onChange={(on) =>

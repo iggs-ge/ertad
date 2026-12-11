@@ -250,7 +250,7 @@ export const form: BidForm = {
   minPrice: 0.8,
   askAtOrBelow: 1.16,
   commissionPercent: 5,
-  rateText: '5 %, at least 0.15 ₾ per household order. It holds for this auction, also when you lower your bid.',
+  rateText: 'Your commission here is 5 %, at least 0.15 ₾ per household order. It is fixed at your first bid and stays when you lower it.',
   extraWinText: null,
   days: ['2026-12-24', '2026-12-25', '2026-12-26'],
   door: { from: '17:00', to: '20:00' },
@@ -696,6 +696,9 @@ export const money: SupplierMoney = {
     fees: 3,
     disputes: 0,
     waiting: 5.84,
+    notPaidOut: 0,
+    back: 0,
+    paidEarly: 0,
   },
   orders: [
     {
@@ -795,7 +798,9 @@ export const money: SupplierMoney = {
   paidDays: [
     {
       day: '2026-12-14',
-      total: 4.18,
+      total: 1.18,
+      early: 0,
+      covered: 3,
       orders: [
     {
       orderId: 90,
@@ -936,8 +941,6 @@ export const ownProfile: SupplierOwnProfile = {
     ],
     warning: null,
     suspended: null,
-    missedText: '0 missed of 12 supplier orders; 2 missed suspend',
-    countedRatings: 9,
   },
 }
 

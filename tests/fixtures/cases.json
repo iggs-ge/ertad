@@ -1,11 +1,11 @@
 [
   {
     "kind": "freeText",
-    "id": 303,
+    "id": 373,
     "at": "2026-12-16T11:00:00Z",
     "title": "Wish: \"gluten free flour\"",
-    "text": "Match it to a product, or say that we cannot get it.",
-    "refundsBy": null,
+    "text": "Match it to a product, or say that we cannot get it. Otherwise on Wed 23 Dec, 15:00 it is answered by itself: \"It is not in our catalogue yet. Please wish for it again later, or choose something from the list.\"",
+    "refundsBy": "2026-12-23T11:00:00Z",
     "link": "/admin/catalogue",
     "problem": null,
     "wish": {
@@ -18,11 +18,11 @@
   },
   {
     "kind": "freeText",
-    "id": 304,
+    "id": 374,
     "at": "2026-12-16T11:00:00Z",
     "title": "Wish: \"Christmas tree, about 2 m\"",
-    "text": "Match it to a product, or say that we cannot get it.",
-    "refundsBy": null,
+    "text": "Match it to a product, or say that we cannot get it. Otherwise on Wed 23 Dec, 15:00 it is answered by itself: \"It is not in our catalogue yet. Please wish for it again later, or choose something from the list.\"",
+    "refundsBy": "2026-12-23T11:00:00Z",
     "link": "/admin/catalogue",
     "problem": null,
     "wish": {
@@ -35,11 +35,11 @@
   },
   {
     "kind": "freeText",
-    "id": 305,
+    "id": 375,
     "at": "2026-12-16T11:00:00Z",
     "title": "Wish: \"dish soap without smell\"",
-    "text": "Match it to a product, or say that we cannot get it.",
-    "refundsBy": null,
+    "text": "Match it to a product, or say that we cannot get it. Otherwise on Wed 23 Dec, 15:00 it is answered by itself: \"It is not in our catalogue yet. Please wish for it again later, or choose something from the list.\"",
+    "refundsBy": "2026-12-23T11:00:00Z",
     "link": "/admin/catalogue",
     "problem": null,
     "wish": {
@@ -64,14 +64,14 @@
   },
   {
     "kind": "disputedProblem",
-    "id": 2,
+    "id": 3,
     "at": "2026-12-17T09:00:00Z",
     "title": "Disputed problem: Onions",
     "text": "Giorgi's home reports 1 kg; Kartli Fields disputes it.",
     "refundsBy": "2026-12-20T09:00:00Z",
     "link": "/admin/cases",
     "problem": {
-      "orderId": 241,
+      "orderId": 286,
       "product": "Onions",
       "household": "Giorgi's home",
       "supplierName": "Kartli Fields",
@@ -80,7 +80,9 @@
       "householdText": "One bag of onions was missing.",
       "supplierReason": "We packed and handed over 2 kg; the household checked the bag at the door.",
       "part": null,
-      "byRule": "On Sun 20 Dec, 13:00 the claim record refunds: 1.24"
+      "byRule": "On Sun 20 Dec, 13:00 the claim record refunds: 1.24 ₾",
+      "captainDrop": false,
+      "unit": "kg"
     },
     "wish": null,
     "email": null

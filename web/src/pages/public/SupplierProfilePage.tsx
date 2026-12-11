@@ -32,7 +32,7 @@ export default function SupplierProfilePage() {
                     <li key={i}>
                       <Card>
                         <p className="font-semibold">{t.stars} of 5</p>
-                        <p className="mt-1 break-words">“{t.text}”</p>
+                        <p className="mt-1 wrap-anywhere">“{t.text}”</p>
                         <p className="mt-1 text-sm text-muted">{day(t.day)}</p>
                       </Card>
                     </li>

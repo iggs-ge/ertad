@@ -22,7 +22,7 @@ public static class SupplierEndpoints
         {
             var group = await VisibleGroup(work, groupId);
             var active = await BidFlow.Active(work, group);
-            var limits = await BidFlow.Limits(work.Db, group, active);
+            var limits = await BidFlow.Limits(work.Db, group, active, work.Now);
             var own = active.SingleOrDefault(b => b.SupplierId == s.Id);
             var removed = own is null ? [] : input.Steps.Except(Auction.KeptSteps(input.Price, input.Steps)).ToList();
             string? refusal = null, confirm = null;
@@ -41,12 +41,13 @@ public static class SupplierEndpoints
             var steps = own is null ? input.Steps : [.. Auction.KeptSteps(input.Price, input.Steps)];
             var priceNow = Money.PriceAt(input.Price, steps, limits.Quantity);
             var percent = own?.CommissionPercent ?? await BidFlow.RateFor(work.Db, group, s.Id, work.Now);
-            var (automatic, all) = await BidFlow.AmountsAt(work.Db, group, input.Price);
+            var (automatic, all) = await BidFlow.AmountsAt(work.Db, group, input.Price, work.Now);
+            var visits = input.Windows?.Sum(w => w.Visits); // 8.11: a service bid is paid for at most the visits of its windows
             // per household order, as PayoutFlow counts it: the minimum commission applies to each order, not to the whole group
-            var (total, commission) = Money.OrdersAt(priceNow, all, percent, work.RulesOf(group).MinCommission);
+            var (total, commission) = Money.OrdersAt(priceNow, Texts.Capped(all, visits), percent, work.RulesOf(group).MinCommission);
             var extra = await BidFlow.ExtraWinText(work.Db, group, s.Id, work.Now, true);
             var fee = extra is null ? (decimal?)null : Money.ExtraWinFee(work.RulesOf(group).FreeExtraWinFee, Money.Payout(total, commission));
-            var totals = Texts.BidTotals(input.Price, steps, percent, work.RulesOf(group).MinCommission, automatic, all, group.Product.Unit);
+            var totals = Texts.BidTotals(input.Price, steps, percent, work.RulesOf(group).MinCommission, automatic, all, group.Product.Unit, visits);
             return new BidPreview(priceNow, total, commission, Money.Payout(total, commission), fee, removed, refusal, confirm, extra, totals);
         }));
         supplier.MapPost("/auctions/{groupId:int}/bid", (Call call, int groupId, BidInput input) => call.SaveSupplier(async (work, s, look) =>
@@ -90,12 +91,16 @@ public static class SupplierEndpoints
                     return new Refused(new DomainException(ErrorCode.TooManyTries, "Too many wrong codes for this delivery. Use \"Handed over without code\"."));
             }
             var v = await look();
-            return new HandoverDone($"You confirmed {string.Join(", ", done.Select(o => $"{o.Group.Product.Name.ToLowerInvariant()} {Texts.Amount(o.Delivered!.Value, o.Group.Product.Unit)}"))}.",
+            // A captain drop: each flat with what it got (5.1 tester's findings, web 10).
+            var ids = done.Select(o => o.Id).ToList();
+            Dictionary<int, string?> flats = drop.CaptainId is null ? [] : await work.Db.Orders.Where(o => ids.Contains(o.Id)).ToDictionaryAsync(o => o.Id, o => o.Household.Flat);
+            return new HandoverDone(Texts.Confirmed(done.Select(o => (flats.GetValueOrDefault(o.Id), o.Group.Product.Name, o.Delivered!.Value, o.Group.Product.Unit))),
                 left is null ? null : await SupplierViews.Hit(v, left.Id));
         }));
         supplier.MapPost("/deliveries/{orderId:int}/without-code", (Call call, int orderId) => OnDelivery(call, orderId, OrderFlow.WithoutCode));
         supplier.MapPost("/deliveries/{orderId:int}/nobody-home", (Call call, int orderId) => OnDelivery(call, orderId, OrderFlow.NobodyHome));
         supplier.MapPost("/deliveries/{orderId:int}/ready", (Call call, int orderId) => OnDelivery(call, orderId, OrderFlow.Ready));
+        supplier.MapPost("/deliveries/{orderId:int}/worker", (Call call, int orderId, WorkerInput input) => OnDelivery(call, orderId, (work, order) => ServiceFlow.NameWorker(work, order, input.FirstName)));
 
         // ---- Problems (S-5) ----
         supplier.MapGet("/problems", (Call call) => call.Read(SupplierViews.Problems));
@@ -104,15 +109,19 @@ public static class SupplierEndpoints
             var problem = await ProblemFlow.Load(work, id);
             if (problem.Order.SupplierOrder?.SupplierId != s.Id)
                 throw DomainException.NotFound();
-            await (input.Answer switch
-            {
-                ProblemAnswerKind.Accept => ProblemFlow.Accept(work, problem),
-                ProblemAnswerKind.Part => ProblemFlow.OfferPart(work, problem, input.Quantity ?? 0),
-                _ => ProblemFlow.Dispute(work, problem, input.Reason),
-            });
+            foreach (var report in await CaptainFlow.DropReports(work, problem)) // a captain drop's report is answered once for every flat (M-13.6)
+                await (input.Answer switch
+                {
+                    ProblemAnswerKind.Accept => ProblemFlow.Accept(work, report),
+                    ProblemAnswerKind.Part => ProblemFlow.OfferPart(work, report, input.Quantity ?? 0),
+                    _ => ProblemFlow.Dispute(work, report, input.Reason),
+                });
             var v = await look();
-            return SupplierViews.Problem(v, await v.Db.Problems.AsNoTracking().Include(p => p.Order.Group.Product).Include(p => p.Order.Household).SingleAsync(p => p.Id == id));
+            return await SupplierViews.ProblemRow(v, id);
         }));
+
+        // ---- Demand forecast (S-10, 15.2) ----
+        supplier.MapGet("/forecast", (Call call) => call.Read(ForecastViews.Page));
 
         // ---- Money, plan, profile (S-6, S-7) ----
         supplier.MapGet("/money", (Call call, DateOnly? from, DateOnly? to) => call.Read(v => SupplierViews.Money(v, from, to)));
@@ -134,6 +143,11 @@ public static class SupplierEndpoints
         supplier.MapDelete("/card", (Call call) => call.SaveSupplier(async (work, s, look) =>
         {
             await SupplierFlow.RemoveCard(work, s);
+            return await SupplierViews.Money(await look(), null, null);
+        }));
+        supplier.MapPost("/early-payout", (Call call, EarlyInput input) => call.SaveSupplier(async (work, s, look) =>
+        {
+            await SupplierFlow.SetEarly(work, s, input.On);
             return await SupplierViews.Money(await look(), null, null);
         }));
         supplier.MapGet("/profile", (Call call) => call.Read(SupplierViews.OwnProfile));

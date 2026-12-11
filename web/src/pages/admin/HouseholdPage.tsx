@@ -18,7 +18,8 @@ export default function HouseholdPage() {
               { label: 'Kind', value: x.kind === 'business' ? 'Business' : 'Home' },
               { label: 'Area', value: x.areaName },
               { label: 'Paid by', value: x.payer ?? 'Itself' },
-              { label: 'Building captain', value: x.captain ? 'Yes' : 'No' },
+              // Version 5.2: the server's sentence names the role, its end and the captain claims that hold a new start back; null when never captain.
+              { label: 'Building captain', value: x.captainText ?? (x.captain ? 'Yes' : 'No') },
               { label: 'Refunded claims, 90 days', value: String(x.claims) },
             ]}
           />

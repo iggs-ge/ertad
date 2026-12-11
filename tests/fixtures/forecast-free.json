@@ -1,0 +1,250 @@
+{
+  "rows": [
+    {
+      "product": {
+        "id": 15,
+        "name": "Apples",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Red or green, sweet, 6 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": null,
+          "high": 11.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "up to 11 kg for deliveries from Mon 21 Dec"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 17,
+        "name": "Bananas",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 20.000,
+        "accept": "Yellow or nearly, no black spots",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": null,
+          "high": 7.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "up to 7 kg for deliveries from Mon 21 Dec"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 14,
+        "name": "Cabbage",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "White, 1 to 3 kg heads",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": null,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "up to 9 kg for deliveries from Mon 21 Dec"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 13,
+        "name": "Carrots",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Washed, without leaves",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": null,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "up to 9 kg for deliveries from Mon 21 Dec"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 12,
+        "name": "Cucumbers",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 30.000,
+        "accept": "Firm, short or long",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": null,
+          "high": 12.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "up to 12 kg for deliveries from Mon 21 Dec"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 16,
+        "name": "Lemons",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 10.000,
+        "accept": "Yellow and firm",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": null,
+          "high": 9.500,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "up to 9.5 kg for deliveries from Mon 21 Dec"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 10,
+        "name": "Onions",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Yellow, dry, 5 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": null,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "up to 9 kg for deliveries from Mon 21 Dec"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": null,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "up to 9 kg for deliveries from Mon 21 Dec"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 11,
+        "name": "Tomatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 40.000,
+        "accept": "Ripe and firm, any red kind",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": null,
+          "high": 11.500,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "up to 11.5 kg for deliveries from Mon 21 Dec"
+        }
+      ]
+    }
+  ],
+  "pro": false,
+  "upsell": "Pro shows 4 weeks with a range",
+  "note": "From subscriptions and the last 4 rounds. Households can still change them."
+}

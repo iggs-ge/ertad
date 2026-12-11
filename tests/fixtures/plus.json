@@ -11,18 +11,20 @@
   "paysOffText": "Pays off from about 134 ₾ of orders per 30 days. Your last 30 days: 1,359.48 ₾",
   "paid": 6.00,
   "gotBack": 7.13,
-  "netText": "Paid 6.00, got back 7.13: 1.13 more returned than paid",
+  "netText": "Paid 6.00 ₾, got back 7.13 ₾: 1.13 ₾ more returned than paid",
   "period": {
     "from": "2026-12-18",
     "to": "2027-01-17",
     "returned": 0,
     "coming": 0,
-    "text": "0.00 returned, 0.00 coming after delivery"
+    "text": "0.00 ₾ returned, 0.00 ₾ coming after delivery"
   },
   "review": null,
   "canJoin": false,
   "needsCard": false,
   "charging": false,
-  "text": "1.5 % of what you pay for orders back to your card, up to 10.00 per 30 days, for 2.00 per 30 days.",
-  "endedText": null
+  "text": "1.5 % of what you pay for orders back to your card, up to 10.00 ₾ per 30 days, for 2.00 ₾ per 30 days.",
+  "endedText": null,
+  "freeText": null,
+  "payerText": null
 }

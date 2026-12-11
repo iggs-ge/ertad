@@ -9,6 +9,9 @@ public static class PeriodFlow
 {
     public const int Days = 30;
 
+    /// <summary>P-11: the Plus fee of a household of this kind; a business pays businessPlusFee (its cap is then fee × plusCapFees).</summary>
+    public static decimal PlusFee(HouseholdKind kind, Rules rules) => kind == HouseholdKind.Business ? rules.BusinessPlusFee : rules.PlusFee;
+
     public static Task<bool> HasPlus(AppDb db, int householdId, DateTimeOffset now) =>
         db.Periods.AnyAsync(p => p.Kind == PeriodKind.Plus && p.HouseholdId == householdId && p.State == PeriodState.Active && p.StartsAt <= now && p.EndsAt > now);
 
@@ -18,9 +21,19 @@ public static class PeriodFlow
     /// <summary>A new period, charged at once. Failed: the period is Failed.</summary>
     private static async Task<Period> Start(Work work, PeriodKind kind, int? supplierId, int? householdId, string methodRef, DateTimeOffset from)
     {
-        var fee = kind == PeriodKind.Pro ? work.Rules.ProFee : work.Rules.PlusFee;
+        var fee = kind == PeriodKind.Pro ? work.Rules.ProFee
+            : PlusFee(await work.Db.Households.Where(h => h.Id == householdId).Select(h => h.Kind).SingleAsync(), work.Rules);
         var period = new Period { Kind = kind, SupplierId = supplierId, HouseholdId = householdId, StartsAt = from, EndsAt = from.AddDays(Days), Fee = fee, Renew = true, State = PeriodState.Active };
         work.Db.Add(period);
+        // M-13.4: a captain's earned free period waives this Plus fee; nothing is charged.
+        if (kind == PeriodKind.Plus && await work.Db.Captains.Where(c => c.HouseholdId == householdId && c.FreePeriods > 0).OrderBy(c => c.Id).FirstOrDefaultAsync() is { } captain)
+        {
+            captain.FreePeriods--;
+            (period.Fee, period.Waived) = (0, true);
+            work.History("a free Plus period as captain", household: householdId);
+            await work.Save();
+            return period;
+        }
         await work.Save();
         var key = $"charge:{period.Id}";
         var payment = await work.Payments.Run(PaymentKind.Charge, key, fee, p => p.Charge(key, methodRef, fee),
@@ -71,6 +84,8 @@ public static class PeriodFlow
             throw DomainException.NotFound();
         if (household.CardRef is null)
             throw new DomainException(ErrorCode.NoSavedCard, "Plus needs a saved test card. Save one first.");
+        if ((await PayerOrders(work.Db, household.Id, work.Now)).All)
+            throw DomainException.NotNow("Every order of your last " + Days + " days was paid by your payer. Orders your payer pays get no Plus return.");
         if (await ActiveOf(work.Db, PeriodKind.Plus, null, household.Id) is { } active)
         {
             if (active.Renew)
@@ -83,8 +98,20 @@ public static class PeriodFlow
         if (period.State == PeriodState.Failed)
             throw DomainException.NotNow("The test card was refused. Nothing was charged.");
         work.History($"joined Plus, {Texts.Money(period.Fee)} charged", household: household.Id);
-        await work.Member(household.Id, NotificationKind.PlusCharged, null, "Plus started", $"{Texts.Money(period.Fee)} charged to your test card. Plus until {Texts.Time(period.EndsAt)}.", "/plus");
+        await work.Member(household.Id, NotificationKind.PlusCharged, null, "Plus started", period.Waived ? $"Free for this period: you earned it as your building's captain. Plus until {Texts.Time(period.EndsAt)}." : $"{Texts.Money(period.Fee)} charged to your test card. Plus until {Texts.Time(period.EndsAt)}.", "/plus");
         await work.Save();
+    }
+
+    /// <summary>M-10.3 (version 5.2): the name of the household's Active payer, and whether every order taken in the last 30 days was paid by a payer
+    /// (then Plus is not offered: what a payer pays gets no return, P-18).</summary>
+    public static async Task<(string? Payer, bool All)> PayerOrders(AppDb db, int householdId, DateTimeOffset now)
+    {
+        var payer = await db.PayerLinks.Where(l => l.HouseholdId == householdId && l.State == PayerLinkState.Active).Select(l => l.Payer!.User.Name).FirstOrDefaultAsync();
+        if (payer is null)
+            return (null, false);
+        var from = now.AddDays(-Days);
+        var taken = db.Orders.Where(o => o.HouseholdId == householdId && o.TakenAt >= from);
+        return (payer, await taken.AnyAsync() && !await taken.AnyAsync(o => o.PayerId == null));
     }
 
     public static async Task CancelPlus(Work work, Household household)
@@ -116,7 +143,7 @@ public static class PeriodFlow
                 ok ? $"{Texts.Money(next.Fee)} charged. Pro until {Texts.Time(next.EndsAt)}." : "The charge failed, so you are on Free now.", "/supplier/money");
         else
             await work.Member(period.HouseholdId!.Value, ok ? NotificationKind.PlusCharged : NotificationKind.PlusFailed, null, ok ? "Plus renewed" : "Plus ended",
-                ok ? $"{Texts.Money(next.Fee)} charged. Plus until {Texts.Time(next.EndsAt)}." : "The charge failed, so Plus ended. Nothing is owed.", "/plus");
+                ok && next.Waived ? $"Free for this period: you earned it as your building's captain. Plus until {Texts.Time(next.EndsAt)}." : ok ? $"{Texts.Money(next.Fee)} charged. Plus until {Texts.Time(next.EndsAt)}." : "The charge failed, so Plus ended. Nothing is owed.", "/plus");
         await work.Save();
     }
 
@@ -134,7 +161,7 @@ public static class PeriodFlow
     }
 
     /// <summary>The most a Plus period returns (P-18): its fee times the rule, so one large order cannot return many fees.</summary>
-    public static decimal Cap(Period period, Rules rules) => period.Fee * rules.PlusCapFees;
+    public static decimal Cap(Period period, Rules rules) => (period.Waived ? rules.PlusFee : period.Fee) * rules.PlusCapFees;
 
     /// <summary>The return of a Plus order at its payout (P-18): its % of the kept amount, never above what is left of the cap of the period its money was taken in.</summary>
     public static async Task<decimal> PlusReturnOf(AppDb db, Order order, Rules rules)
@@ -152,7 +179,7 @@ public static class PeriodFlow
     public static string PeriodName(Period p) => $"{Texts.ShortDay(Calendar.Day(p.StartsAt))} to {Texts.ShortDay(Calendar.Day(p.EndsAt.AddMinutes(-1)))}";
 
     public static string ReviewText(Period p, decimal returned) =>
-        $"Your Plus period {PeriodName(p)} returned {Texts.Plain(returned)} for a fee of {Texts.Plain(p.Fee)}. Stop Plus?";
+        $"Your Plus period {PeriodName(p)} returned {Texts.Money(returned)} for a fee of {Texts.Money(p.Fee)}. Stop Plus?";
 
     /// <summary>T (M-10.3): a Plus period that ended and whose orders are all paid out or refunded is reviewed once; below its fee, while Plus renews, one notice.</summary>
     public static async Task ReviewPlus(Work work, Period period)
@@ -163,7 +190,7 @@ public static class PeriodFlow
         if (!done)
             return;
         period.ReviewedAt = work.Now;
-        if (returned < period.Fee && await ActiveOf(work.Db, PeriodKind.Plus, null, period.HouseholdId) is { Renew: true })
+        if (!period.Waived && returned < period.Fee && await ActiveOf(work.Db, PeriodKind.Plus, null, period.HouseholdId) is { Renew: true })
             await work.Member(period.HouseholdId.Value, NotificationKind.PlusReview, null, "Your Plus period", ReviewText(period, returned), "/plus");
         await work.Save();
     }

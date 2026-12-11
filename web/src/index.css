@@ -67,6 +67,8 @@
   --color-accent-press: light-dark(#551d4e, #f3d3ed);
   --color-on-accent: light-dark(#ffffff, #2b1729);
   --color-accent-soft: light-dark(#f5e8f2, #3c2838);
+  /* v5.2: the second step of the accent in a chart (the "rest" of a stacked bar). A solid colour, 3:1 against the canvas and a surface in both themes (canvas 3.4 / 3.6, surface 3.8 / 3.3). */
+  --color-accent-mid: light-dark(#ad6ea1, #9b5590);
 
   /* A lit window: one household. Nothing else is this yellow. */
   --color-lamp: #f7c548;
@@ -153,6 +155,9 @@
   }
   body {
     @apply bg-canvas text-ink text-base leading-normal antialiased lg:text-[15px];
+    /* Names are typed freely (a supplier, a household, a company): one long word breaks rather than push the page sideways.
+       "anywhere" also lowers the min-content width, so a flex or grid item can shrink; it changes nothing where text fits. */
+    overflow-wrap: anywhere;
   }
   h1,
   h2,

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { answersItself, useCannotGet, useCases, useDecideProblem, useMatchWish, useMismatchDone, usePasswordRequestDone } from '../../api/admin'
-import type { Case, Product } from '../../api/types'
+import type { Case, Product, Unit } from '../../api/types'
 import { PasswordLinkDialog } from '../../components/admin/PasswordLink'
 import { ProductPicker } from '../../components/Combobox'
 import { AmountField, ChoiceCards, TextArea, NumberField } from '../../components/forms'
@@ -58,7 +58,7 @@ function CaseCard({ item }: { item: Case }) {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <p className="text-lg leading-snug font-semibold break-words">{item.title}</p>
+          <p className="text-lg leading-snug font-semibold wrap-anywhere">{item.title}</p>
           <p className="text-sm text-muted">Since {time(item.at)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -68,7 +68,7 @@ function CaseCard({ item }: { item: Case }) {
           {item.refundsBy && <Tag>By itself on {time(item.refundsBy)}</Tag>}
         </div>
       </div>
-      <p className="mt-2 max-w-[70ch] text-[15px] break-words">{item.text}</p>
+      <p className="mt-2 max-w-[70ch] text-[15px] wrap-anywhere">{item.text}</p>
       {/* R-6: without the admin, the claim record decides by itself at refundsBy. The sentence is the server's. */}
       {item.problem && <p className="mt-1 text-[15px] font-medium">{item.problem.byRule}</p>}
       {/* Version 5 (M-17, P-16): what the admin does about a price case. The numbers are in the server's text above. */}
@@ -83,18 +83,28 @@ function CaseCard({ item }: { item: Case }) {
         <div className="mt-3">
           <Facts
             items={[
+              // M-13.6 (version 5.2): a captain drop is one case for all its flats; its products have different units, so no quantity is shown.
+              ...(item.problem.captainDrop
+                ? [
+                    { label: 'Products', value: item.problem.product },
+                    { label: 'Reported by', value: item.problem.household },
+                    { label: 'Supplier', value: item.problem.supplierName },
+                    { label: 'For the captain', value: `${money(item.problem.refundIfAll)} of the supplier's payout goes to Ertad` },
+                  ]
+                : [
+                    {
+                      label: 'Order',
+                      value: `${item.problem.product}, order ${item.problem.orderId}`,
+                    },
+                    { label: 'Household', value: item.problem.household },
+                    { label: 'Supplier', value: item.problem.supplierName },
+                    {
+                      label: 'Claimed',
+                      value: `${claimed(item.problem.quantity, item.problem.unit)}; refund ${money(item.problem.refundIfAll)} if all of it is refunded`,
+                    },
+                  ]),
               {
-                label: 'Order',
-                value: `${item.problem.product}, order ${item.problem.orderId}`,
-              },
-              { label: 'Household', value: item.problem.household },
-              { label: 'Supplier', value: item.problem.supplierName },
-              {
-                label: 'Claimed',
-                value: `Quantity ${number3(item.problem.quantity)}; refund ${money(item.problem.refundIfAll)} if all of it is refunded`,
-              },
-              {
-                label: 'Household says',
+                label: item.problem.captainDrop ? 'Captain says' : 'Household says',
                 value: `“${item.problem.householdText}”`,
               },
               {
@@ -105,7 +115,7 @@ function CaseCard({ item }: { item: Case }) {
                 ? [
                     {
                       label: 'Part offered',
-                      value: `${number3(item.problem.part)}, declined. A decision is never below it.`,
+                      value: `${claimed(item.problem.part, item.problem.unit)}, declined. A decision is never below it.`,
                     },
                   ]
                 : []),
@@ -190,10 +200,13 @@ function CaseCard({ item }: { item: Case }) {
 }
 
 const number3 = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 3 })
+/** A claimed quantity with its unit ("1 kg"); a captain drop has none. */
+const claimed = (value: number, unit: Unit | null) => (unit ? amount(value, unit) : number3(value))
 
 /** R-6: refund a quantity up to what was claimed, or refuse. Both sides read the reason. */
 function DecideDialog({ item, onClose }: { item: Case; onClose: () => void }) {
   const problem = item.problem!
+  const drop = problem.captainDrop
   const decide = useDecideProblem()
   const toast = useToast()
   const [choice, setChoice] = useState<'refund' | 'refuse' | null>(null)
@@ -210,8 +223,10 @@ function DecideDialog({ item, onClose }: { item: Case; onClose: () => void }) {
       },
       {
         onSuccess: () => {
-          toast({ text: 'Decided. Household and supplier are told.' })
+          toast({ text: drop ? 'Decided. Captain and supplier are told.' : 'Decided. Household and supplier are told.' })
           onClose()
+          // The decided case leaves the list with its Decide button: focus goes to the page, not to its top.
+          document.getElementById('main')?.focus()
         },
       },
     )
@@ -224,20 +239,36 @@ function DecideDialog({ item, onClose }: { item: Case; onClose: () => void }) {
           required
           value={choice}
           onChange={setChoice}
-          options={[
-            {
-              value: 'refund',
-              label: 'Refund',
-              text: `At most the ${number3(problem.quantity)} claimed. It comes out of the supplier's payout.`,
-            },
-            {
-              value: 'refuse',
-              label: 'Refuse',
-              text: 'Nothing is refunded. The supplier is paid.',
-            },
-          ]}
+          options={
+            drop
+              ? [
+                  {
+                    value: 'refund',
+                    label: 'For the captain',
+                    text: `Every flat in full: ${money(problem.refundIfAll)} of the supplier's payout goes to Ertad, which refunded the neighbours already. It counts as missed for the supplier.`,
+                  },
+                  {
+                    value: 'refuse',
+                    label: 'For the supplier',
+                    text: 'The supplier is paid. The drop stays on the captain’s record.',
+                  },
+                ]
+              : [
+                  {
+                    value: 'refund',
+                    label: 'Refund',
+                    text: `At most the ${claimed(problem.quantity, problem.unit)} claimed. It comes out of the supplier's payout.`,
+                  },
+                  {
+                    value: 'refuse',
+                    label: 'Refuse',
+                    text: 'Nothing is refunded. The supplier is paid.',
+                  },
+                ]
+          }
         />
-        {choice === 'refund' && (
+        {/* A captain drop is decided whole: any quantity decides every flat for the captain (TECHNICAL 16), so no field. */}
+        {choice === 'refund' && !drop && (
           <NumberField
             label="Quantity to refund"
             decimals={3}
@@ -246,14 +277,14 @@ function DecideDialog({ item, onClose }: { item: Case; onClose: () => void }) {
             required
             value={quantity}
             onChange={setQuantity}
-            hint={`Claimed: ${number3(problem.quantity)}.${problem.part !== null ? ` The supplier offered ${number3(problem.part)}; not less.` : ''}`}
+            hint={`Claimed: ${claimed(problem.quantity, problem.unit)}.${problem.part !== null ? ` The supplier offered ${claimed(problem.part, problem.unit)}; not less.` : ''}`}
           />
         )}
         <p className="text-sm text-muted">{problem.byRule}</p>
-        <TextArea label="Reason" hint="The household and the supplier read it." rows={3} maxLength={1000} required value={reason} onChange={setReason} />
+        <TextArea label="Reason" hint={drop ? 'The captain and the supplier read it.' : 'The household and the supplier read it.'} rows={3} maxLength={1000} required value={reason} onChange={setReason} />
         <Actions error={decide.error}>
           <Button type="submit" kind="primary" busy={decide.isPending} disabled={choice === null}>
-            {choice === 'refuse' ? 'Refuse the refund' : 'Refund'}
+            {drop ? (choice === 'refuse' ? 'Decide for the supplier' : 'Decide for the captain') : choice === 'refuse' ? 'Refuse the refund' : 'Refund'}
           </Button>
           <Button onClick={onClose}>Back</Button>
         </Actions>

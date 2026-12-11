@@ -850,7 +850,7 @@ export function orderPages(): OrderPage[] {
       groupCode: 'tv',
       status: {
         tone: 'good',
-        text: 'Ordered. 1,249.00 paid. Bright Screen House brings it on Thu 24 Dec, 17:00–20:00.',
+        text: 'Ordered. 1,249.00 paid.',
       },
       delivery: {
         way: 'door',
@@ -873,7 +873,7 @@ export function orderPages(): OrderPage[] {
       groupCode: 'rice',
       status: {
         tone: 'neutral',
-        text: 'Ordered. 7.40 paid. Sunny Pantry brings it on Thu 24 Dec, 17:00–20:00.',
+        text: 'Ordered. 7.40 paid.',
       },
       delivery: {
         way: 'door',
@@ -1227,6 +1227,7 @@ export function home(cards: GroupCard[], orders: OrderPage[], isNew = false): Ho
             orderId: 23,
             text: 'Apples: last day to collect, today at Kartli Fields shop (hours: Mon to Sat 9:00–19:00).',
             code: '482913',
+            calendar: { title: 'Ertad pickup: Apples', start: '2026-12-13T05:00:00Z', end: '2026-12-15T15:00:00Z', place: 'Kartli Fields shop, 5 Market Street', note: 'Apples. Ertad (made-up demo data).' },
           },
         ]
       : [],
@@ -1388,7 +1389,7 @@ export const household = (): HouseholdPage => ({
   recoveryDue: false,
   company: null,
   payer: {
-    link: { state: 'active', payerName: 'Dato', limit: 200, text: 'Dato pays for your orders, up to 200.00 ₾ in any 30 days.', canAccept: false, canEnd: true },
+    link: { id: 1, state: 'active', payerName: 'Dato', limit: 200, text: 'Dato pays for your orders, up to 200.00 ₾ in any 30 days.', canAccept: false, canEnd: true },
     canInvite: false,
   },
   captain: { isCaptain: false, captainOfBuilding: null, canStart: true, why: null },

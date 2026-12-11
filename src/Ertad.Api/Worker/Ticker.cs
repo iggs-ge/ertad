@@ -15,7 +15,9 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
     private const int ReminderHours = 4, DemoAnswerHours = 1;
     /// <summary>A supplier deadline that passed more than this before the run passed while the app was off.</summary>
     private static readonly TimeSpan OffMargin = TimeSpan.FromMinutes(2);
-    private static readonly TimeOnly DayBeforeAt = new(10, 0), DemoHandoverAt = new(18, 0), DemoCollectAt = new(12, 0), LastDayAt = new(10, 0),
+    /// <summary>D-3: a demo worker arrives by the code this long after its window starts (8.11).</summary>
+    private static readonly TimeSpan DemoVisitAfter = TimeSpan.FromHours(1);
+    private static readonly TimeOnly DayBeforeAt = new(10, 0), DemoHandoverAt = new(18, 5), DemoCollectAt = new(12, 0), LastDayAt = new(10, 0),
         DemoByHandUntil = new(20, 0);
     private static readonly WishState[] OneTimeActive = [WishState.Waiting, WishState.InGroup];
     private static readonly OrderState[] Coming = [OrderState.Ordered, OrderState.ReadyForPickup, OrderState.NobodyHome];
@@ -66,7 +68,7 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
                         await SupplierOrderFlow.Accept(work, so, await work.SupplierRow(plan.SupplierId));
                 });
             // Handovers by plan from S on (D-3, 18) for every supplier, Kartli Fields included, so the demo goes on after S and nothing planned ends Not delivered:
-            // orders at 18:00 of the delivery day, pickup orders still to collect at 12:00 of a later day (Nino's apples at S). Not the drop of a household
+            // orders at 18:05 of the delivery day, pickup orders still to collect at 12:00 of a later day (Nino's apples at S). Not the drop of a household
             // that hands over by hand on that day (Nino, S + 12: story step 6).
             if (seededOn is { } from)
                 foreach (var plan in await ReadAsync((db, now) => ByPlan(db, now, from).Select(o => new { o.Id, o.SupplierOrder!.Supplier.UserId, o.SupplierOrder.SupplierId }).ToListAsync()))
@@ -75,6 +77,16 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
                         var order = await OrderFlow.Load(work, plan.Id);
                         if (order.State is OrderState.Ordered or OrderState.ReadyForPickup && order.NewWay is null)
                             await OrderFlow.Handover(work, order, await OrderFlow.CodeOf(work, order), order.Amount);
+                    });
+            // A seeded captain hands on with each neighbour's code at 19:00 of the day of the captain code (D-3), or an hour after a later code; on the story's
+            // hand day (story step 6) a day later, so the presenter hands on first and a skipped step still ends with codes (version 5.2).
+            if (seededOn is { } on)
+                foreach (var plan in await ReadAsync((db, now) => DemoHandOns(db, now, now, on)))
+                    await Try("demoHandOn", plan.Id, new Actor(ActorKind.Member, plan.UserId), async work =>
+                    {
+                        var order = await OrderFlow.Load(work, plan.Id);
+                        if (order.State == OrderState.Confirmed && order.ConfirmedBy == ConfirmedBy.Captain && order.HandedOnAt is null && order.HandOnCode is { } code)
+                            await CaptainFlow.HandOn(work, await work.Household(plan.Captain), order.Id, code);
                     });
         }
 
@@ -100,12 +112,12 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
         await Each("group", (db, now) => db.Groups.Where(g => g.State == GroupState.Answering && g.AnswerUntil <= now).OrderBy(g => g.AnswerUntil).ThenBy(g => g.Id).Select(g => g.Id).ToListAsync(),
             async (w, id) => await GroupFlow.EndAnswers(w, await w.Group(id)));
         // 4 accept and offer deadlines, start delivering
-        await Each("supplierOrder", (db, now) => db.SupplierOrders.Where(s => s.State == SupplierOrderState.WaitingToAccept && s.AcceptUntil <= now).Select(s => s.Id).ToListAsync(),
+        await Each("supplierOrder", (db, now) => db.SupplierOrders.Where(s => s.State == SupplierOrderState.WaitingToAccept && s.AcceptUntil <= now).OrderBy(s => s.Id).Select(s => s.Id).ToListAsync(),
             (w, id) => AcceptDeadline(w, id, PassedWhileOff));
-        await Each("bid", (db, now) => db.Bids.Where(b => b.State == BidState.Offered && b.OfferUntil <= now).Select(b => b.Id).ToListAsync(), (w, id) => OfferDeadline(w, id, PassedWhileOff));
+        await Each("bid", (db, now) => db.Bids.Where(b => b.State == BidState.Offered && b.OfferUntil <= now).OrderBy(b => b.Id).Select(b => b.Id).ToListAsync(), (w, id) => OfferDeadline(w, id, PassedWhileOff));
         await Each("supplierOrder", async (db, now) =>
         {
-            var rows = await db.SupplierOrders.Where(s => s.State == SupplierOrderState.Accepted).Select(s => new { s.Id, s.Bid.DeliveryDay }).ToListAsync();
+            var rows = await db.SupplierOrders.Where(s => s.State == SupplierOrderState.Accepted).OrderBy(s => s.Id).Select(s => new { s.Id, s.Bid.DeliveryDay }).ToListAsync();
             return [.. rows.Where(r => Calendar.StartOf(r.DeliveryDay) <= now).Select(r => r.Id)];
         }, async (w, id) => await SupplierOrderFlow.StartDelivering(w, await SupplierOrderFlow.Load(w, id)));
         // 5 a new way not kept, not delivered, not collected, confirmed by time
@@ -115,19 +127,30 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
         {
             var today = Calendar.Day(now);
             var rows = await db.Orders.Where(o => (o.State == OrderState.Ordered || o.State == OrderState.NobodyHome) && Delivers.Contains(o.SupplierOrder!.State) && o.DeliveryDay < today)
-                .Select(o => new { o.Id, o.DeliveryDay, o.SecondTryDay }).ToListAsync();
-            return [.. rows.Where(o => OrderFlow.HandoverLimit(new Order { DeliveryDay = o.DeliveryDay, SecondTryDay = o.SecondTryDay }) <= now).Select(o => o.Id)];
+                .OrderBy(o => o.Id).Select(o => new { o.Id, o.DeliveryDay, o.SecondTryDay, o.Way }).ToListAsync();
+            return [.. rows.Where(o => OrderFlow.HandoverLimit(new Order { DeliveryDay = o.DeliveryDay, SecondTryDay = o.SecondTryDay, Way = o.Way }) <= now).Select(o => o.Id)];
         }, async (w, id) =>
         {
             var order = await OrderFlow.Load(w, id);
             await OrderFlow.NotDelivered(w, order, PassedWhileOff(OrderFlow.HandoverLimit(order), w.Now));
         });
-        await Each("order", (db, now) => db.Orders.Where(o => o.State == OrderState.ReadyForPickup).Select(o => o.Id).ToListAsync(),
+        await Each("order", (db, now) => db.Orders.Where(o => o.State == OrderState.ReadyForPickup).OrderBy(o => o.Id).Select(o => o.Id).ToListAsync(),
             async (w, id) => await OrderFlow.NotCollected(w, await OrderFlow.Load(w, id)));
-        await Each("order", (db, now) => db.Orders.Where(o => o.State == OrderState.HandedOver).Select(o => o.Id).ToListAsync(),
+        await Each("order", (db, now) => db.Orders.Where(o => o.State == OrderState.HandedOver).OrderBy(o => o.Id).Select(o => o.Id).ToListAsync(),
             async (w, id) => await OrderFlow.AutoConfirm(w, await OrderFlow.Load(w, id)));
+        // 5 captain orders not handed on in time (8.10)
+        await Each("handOn", (db, now) => db.Orders.Where(o => o.State == OrderState.Confirmed && o.ConfirmedBy == ConfirmedBy.Captain && o.HandedOnAt == null && o.HandOnUntil <= now)
+            .OrderBy(o => o.Id).Select(o => o.Id).ToListAsync(), async (w, id) =>
+        {
+            var order = await OrderFlow.Load(w, id);
+            // A window that ended while Ertad was off gets back the time it was off (9): the captain still hands on by code, no NoCode.
+            if (order.HandOnUntil is { } until && PassedWhileOff(until, w.Now))
+                await CaptainFlow.HandOnAgain(w, order, w.Now - (lastTick!.Value > order.ConfirmedAt!.Value ? lastTick.Value : order.ConfirmedAt.Value));
+            else
+                await CaptainFlow.HandOnByTime(w, order);
+        });
         // 6 problems by time
-        await Each("problem", (db, now) => db.Problems.Where(p => p.State == ProblemState.Open && p.AnswerUntil <= now).Select(p => p.Id).ToListAsync(), async (w, id) =>
+        await Each("problem", (db, now) => db.Problems.Where(p => p.State == ProblemState.Open && p.AnswerUntil <= now).OrderBy(p => p.Id).Select(p => p.Id).ToListAsync(), async (w, id) =>
         {
             var problem = await ProblemFlow.Load(w, id);
             if (problem.State != ProblemState.Open || w.Now < problem.AnswerUntil)
@@ -141,13 +164,13 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
             }
             await ProblemFlow.Accept(w, problem, byTime: true);
         });
-        await Each("problem", (db, now) => db.Problems.Where(p => p.State == ProblemState.Disputed && p.DecideUntil <= now).Select(p => p.Id).ToListAsync(), async (w, id) =>
+        await Each("problem", (db, now) => db.Problems.Where(p => p.State == ProblemState.Disputed && p.DecideUntil <= now).OrderBy(p => p.Id).Select(p => p.Id).ToListAsync(), async (w, id) =>
         {
             var problem = await ProblemFlow.Load(w, id);
             if (problem.State == ProblemState.Disputed && problem.Order.PaidOutAt is null)
                 await ProblemFlow.AutoDecide(w, problem);
         });
-        await Each("problem", (db, now) => db.Problems.Where(p => p.State == ProblemState.PartOffered && p.PartUntil <= now).Select(p => p.Id).ToListAsync(), async (w, id) =>
+        await Each("problem", (db, now) => db.Problems.Where(p => p.State == ProblemState.PartOffered && p.PartUntil <= now).OrderBy(p => p.Id).Select(p => p.Id).ToListAsync(), async (w, id) =>
         {
             var problem = await ProblemFlow.Load(w, id);
             if (problem.State == ProblemState.PartOffered && w.Now >= problem.PartUntil)
@@ -163,14 +186,20 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
             async (w, id) => await PeriodFlow.RenewOrEnd(w, await w.Db.Periods.SingleAsync(p => p.Id == id)));
         await Each("period", (db, now) => db.Periods.Where(p => p.Kind == PeriodKind.Plus && p.ReviewedAt == null && p.EndsAt <= now).OrderBy(p => p.EndsAt).Select(p => p.Id).ToListAsync(),
             async (w, id) => await PeriodFlow.ReviewPlus(w, await w.Db.Periods.SingleAsync(p => p.Id == id)));
+        // 8b captain periods: free Plus by rule (M-13.4)
+        await Each("captain", async (db, now) =>
+        {
+            var rows = await db.Captains.Where(c => c.EndedAt == null || c.EndedAt > c.PeriodFrom).OrderBy(c => c.Id).Select(c => new { c.Id, c.PeriodFrom }).ToListAsync();
+            return [.. rows.Where(c => c.PeriodFrom.AddDays(CaptainFlow.PeriodDays) <= now).Select(c => c.Id)];
+        }, async (w, id) => await CaptainFlow.Review(w, await w.Db.Captains.SingleAsync(c => c.Id == id)));
         // 9 lift suspensions
-        await Each("supplier", (db, now) => db.Suppliers.Where(s => s.State == SupplierState.Suspended && s.SuspendedUntil <= now).Select(s => s.Id).ToListAsync(),
+        await Each("supplier", (db, now) => db.Suppliers.Where(s => s.State == SupplierState.Suspended && s.SuspendedUntil <= now).OrderBy(s => s.Id).Select(s => s.Id).ToListAsync(),
             async (w, id) => await SupplierFlow.Lift(w, await w.SupplierRow(id), byAdmin: false));
         // 10 subscriptions
         await Each("subscription", (db, now) =>
         {
             var today = Calendar.Day(now);
-            return db.Subscriptions.Where(s => s.State == SubscriptionState.Paused && s.PausedUntil <= today).Select(s => s.Id).ToListAsync();
+            return db.Subscriptions.Where(s => s.State == SubscriptionState.Paused && s.PausedUntil <= today).OrderBy(s => s.Id).Select(s => s.Id).ToListAsync();
         }, async (w, id) =>
         {
             if (await w.FindSubscription(id) is { State: SubscriptionState.Paused } subscription && subscription.PausedUntil <= w.Today)
@@ -183,6 +212,9 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
             var today = Calendar.Day(now);
             return db.Wishes.Where(w => OneTimeActive.Contains(w.State) && w.SubscriptionId == null && (w.NeededBy < today || w.LastsUntil <= now)).OrderBy(w => w.Id).Select(w => w.Id).ToListAsync();
         }, EndWish);
+        // 8.12: waiting wishes of a seasonal product whose event ended; checked in SeasonOver (the occurrence each wish waits for)
+        await Each("seasonOver", (db, _) => db.Wishes.Where(w => w.State == WishState.Waiting && w.SubscriptionId == null && w.Product!.SeasonId != null).OrderBy(w => w.Id)
+            .Select(w => w.Id).ToListAsync(), async (w, id) => await WishFlow.SeasonOver(w, await Wish(w, id)));
         await Each("wish", (db, _) => db.Wishes.Where(w => w.State == WishState.Waiting && w.ProductId != null && w.SubscriptionId == null && w.Household.ClosedAt == null).OrderBy(w => w.Id)
             .Select(w => w.Id).ToListAsync(), async (w, id) => await Placement.Place(w, await Wish(w, id)));
         await Each("freeText", (db, now) =>
@@ -192,7 +224,7 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
         }, async (w, id) => await WishFlow.FreeTextByTime(w, await w.Db.Wishes.SingleAsync(x => x.Id == id)));
         // 12 reminders
         await Each("payReminder", (db, now) => db.Groups.Where(g => g.State == GroupState.Answering && g.RemindedAt == null && g.AnswerUntil > now && g.AnswerUntil <= now.AddHours(ReminderHours))
-            .Select(g => g.Id).ToListAsync(), RemindPay);
+            .OrderBy(g => g.Id).Select(g => g.Id).ToListAsync(), RemindPay);
         await Each("subscriptionSoon", SubscriptionsToTell, TellSubscription);
         await Each("lastDayToCollect", (db, _) => db.Orders.Where(o => o.State == OrderState.ReadyForPickup && !o.LastDayTold).OrderBy(o => o.Id).Select(o => o.Id).ToListAsync(),
             async (w, id) => await OrderFlow.LastDayToCollect(w, await OrderFlow.Load(w, id)));
@@ -200,19 +232,25 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
         {
             var tomorrow = Calendar.Day(now).AddDays(1);
             return now < Calendar.At(tomorrow.AddDays(-1), DayBeforeAt) ? []
-                : await db.Orders.Where(o => !o.ToldDayBefore && o.State == OrderState.Ordered && o.NewWay == null && o.DeliveryDay == tomorrow && Delivers.Contains(o.SupplierOrder!.State)).Select(o => o.Id).ToListAsync();
+                : await db.Orders.Where(o => !o.ToldDayBefore && o.State == OrderState.Ordered && o.NewWay == null && o.DeliveryDay == tomorrow && Delivers.Contains(o.SupplierOrder!.State)).OrderBy(o => o.Id).Select(o => o.Id).ToListAsync();
         }, TellTomorrow);
         await Each("supplierTomorrow", async (db, now) =>
         {
             var tomorrow = Calendar.Day(now).AddDays(1);
             return now < Calendar.At(tomorrow.AddDays(-1), DayBeforeAt) ? []
-                : await db.SupplierOrders.Where(s => !s.ToldDayBefore && s.State == SupplierOrderState.Accepted && s.Bid.DeliveryDay == tomorrow).Select(s => s.Id).ToListAsync();
+                : await db.SupplierOrders.Where(s => !s.ToldDayBefore && s.State == SupplierOrderState.Accepted && s.Bid.DeliveryDay == tomorrow).OrderBy(s => s.Id).Select(s => s.Id).ToListAsync();
         }, TellSupplierTomorrow);
         await Each("wishEnding", (db, now) =>
         {
             var soon = now.AddDays(WishFlow.TellEndingDays);
             return db.Wishes.Where(w => OneTimeActive.Contains(w.State) && w.LastsUntil > now && w.LastsUntil <= soon && w.EndingToldFor != w.LastsUntil).OrderBy(w => w.Id).Select(w => w.Id).ToListAsync();
         }, TellEnding);
+        // 15 payers (8.9): invitations past their time end; on the 1st of a month from 10:00 each payer hears what it sent and saved
+        await Try("payers", 0, Actor.Time, async work =>
+        {
+            await PayerFlow.Expire(work);
+            await PayerFlow.TellMonth(work);
+        });
         // 14 reconciliation once a night (6.7); before 13, which writes the time of this run
         await Try("reconcile", 0, Actor.Time, Reconcile.IfDue);
         // 13 checkouts, request log, errors, last tick
@@ -324,7 +362,9 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
         order.ToldDayBefore = true;
         var point = order.PickupPointId is { } p ? await work.Db.PickupPoints.SingleAsync(x => x.Id == p) : null;
         await work.Member(order.HouseholdId, NotificationKind.Tomorrow, order.DeliveryDay, $"Tomorrow: {order.Group.Product.Name}", n => $"{n} deliveries tomorrow",
-            $"{order.Group.Product.Name}, {order.SupplierOrder!.Supplier.Name}: {(order.Way == Way.Door ? Texts.WayText(order.Way, order.DeliveryDay!.Value, order.DoorFrom, order.DoorTo, null) : Texts.CollectFrom(order.DeliveryDay!.Value, point))}. Your code: {Texts.Code(await OrderFlow.CodeOf(work, order))}.", $"/orders/{order.Id}");
+            $"{order.Group.Product.Name}, {order.SupplierOrder!.Supplier.Name}: {(order.Way is Way.Door or Way.Captain or Way.Visit ? Texts.WayText(order.Way, order.DeliveryDay!.Value, order.DoorFrom, order.DoorTo, null) : Texts.CollectFrom(order.DeliveryDay!.Value, point))}. "
+            + (order.Way == Way.Visit ? $"{(order.WorkerName is { } worker ? $"{worker} comes. " : "")}{Texts.CodeBeforeWork} " : "")
+            + $"Your code: {Texts.Code(await OrderFlow.MemberCode(work, order))}.", $"/orders/{order.Id}");
     }
 
     private static async Task TellSupplierTomorrow(Work work, int id)
@@ -384,7 +424,7 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
     {
         var rows = await db.Wishes.Where(w => w.State == WishState.Asked && (w.DemoAnswer ?? w.Household.DemoAnswer) != null && (w.DemoAnswer ?? w.Household.DemoAnswer) != Data.DemoAnswer.None
                 && w.Group!.State == GroupState.Answering && w.Group.AnswerUntil > now)
-            .Select(w => new { w.Id, w.Group!.AnswerUntil, w.Group.Rules, UserId = w.Household.Members.OrderBy(m => m.Id).Select(m => m.Id).First() }).ToListAsync();
+            .OrderBy(w => w.Id).Select(w => new { w.Id, w.Group!.AnswerUntil, w.Group.Rules, UserId = w.Household.Members.OrderBy(m => m.Id).Select(m => m.Id).First() }).ToListAsync();
         return [.. rows.Where(r => r.AnswerUntil!.Value.AddHours(-(r.Rules ?? Rules.Default).AnswerHours + DemoAnswerHours) <= now).Select(r => new AnswerPlan(r.Id, r.UserId))];
     }
 
@@ -400,13 +440,13 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
             return;
         }
         var card = wish.Household.CardRef ?? await work.Payments.Test.AddMethod(MethodKind.Card, $"household:{wish.HouseholdId}");
-        var ways = WishFlow.Ways(wish.Group!.WinningBid!);
+        var ways = await WishFlow.WaysFor(work.Db, wish.Group!.WinningBid!, wish.Household);
         var way = ways.Contains(wish.Household.Prefers) && (wish.Household.Prefers == Way.Pickup || wish.Household.Address is not null) ? wish.Household.Prefers : ways.Contains(Way.Pickup) ? Way.Pickup : ways[0];
         if (await WishFlow.Pay(work, wish, new CheckoutItem(wish.Id, wish.Group.Price!.Value, wish.Amount!.Value, way), card) is not null)
             await WishFlow.SayNo(work, wish, keepWish: true); // as a No: keeps the demo moving
     }
 
-    /// <summary>Orders handed over by plan at this time (D-3): Ordered from 18:00 of a delivery day from S on, Ready for pickup from 12:00 of a day from S on.
+    /// <summary>Orders handed over by plan at this time (D-3): Ordered from 18:05 of a delivery day from S on, Ready for pickup from 12:00 of a day from S on.
     /// Only suppliers of the seed (created before S 10:00): a supplier a visitor signs up in the demo acts by hand. The presenter's drop (story step 6) waits
     /// for the hand until 20:00 of its day (the end of its 17–20 window) and is then handed over by plan, so a skipped step gives Kartli no missed mark.</summary>
     public static IQueryable<Order> ByPlan(AppDb db, DateTimeOffset now, DateOnly seededOn)
@@ -415,23 +455,50 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
         var byHandDay = Calendar.Day(now.Add(-DemoByHandUntil.ToTimeSpan()));
         var collectDay = Calendar.Day(now.Add(-DemoCollectAt.ToTimeSpan()));
         var seededAt = Calendar.At(seededOn, Seed.Demo.SeedTime);
+        // A visit (8.11): the worker arrives by the code an hour after its window starts.
+        var visitAt = now.Add(-DemoVisitAfter).ToOffset(Calendar.Offset);
+        var (visitDay, visitClock) = (DateOnly.FromDateTime(visitAt.DateTime), TimeOnly.FromDateTime(visitAt.DateTime));
         return db.Orders.Where(o => o.SupplierOrder!.State == SupplierOrderState.Delivering && o.NewWay == null && o.SupplierOrder.Supplier.CreatedAt < seededAt
                 && (o.Household.DemoByHandDay == null || o.Household.DemoByHandDay != o.DeliveryDay || o.SupplierOrder.Supplier.DemoAccepts || o.DeliveryDay <= byHandDay)
-                && (o.State == OrderState.Ordered && o.DeliveryDay >= seededOn && o.DeliveryDay <= handoverDay
+                && (o.State == OrderState.Ordered && o.Way != Way.Visit && o.DeliveryDay >= seededOn && o.DeliveryDay <= handoverDay
+                    || o.State == OrderState.Ordered && o.Way == Way.Visit && o.DeliveryDay >= seededOn && (o.DeliveryDay < visitDay || o.DeliveryDay == visitDay && o.DoorFrom <= visitClock)
                     || o.State == OrderState.ReadyForPickup && collectDay >= seededOn && o.DeliveryDay <= collectDay))
             .OrderBy(o => o.Id);
     }
 
     private sealed record AcceptPlan(int Id, int UserId, int SupplierId);
+    private sealed record HandOnPlan(int Id, int UserId, int Captain, DateTimeOffset At);
+
+    private static readonly TimeOnly DemoHandOnAt = new(19, 0);
+
+    /// <summary>D-3 (version 5.2): orders a seeded captain (household made before S 10:00) got with the captain code, not yet handed on, at their planned hand-on time.
+    /// Every round, so the seeded captain role never ends by "no codes" in the walk; on the story's hand day (a household's demo_by_hand_day, story step 6) the
+    /// plan waits a day for the presenter.</summary>
+    private static async Task<List<HandOnPlan>> DemoHandOns(AppDb db, DateTimeOffset now, DateTimeOffset dueBy, DateOnly seededOn)
+    {
+        var seededAt = Calendar.At(seededOn, Seed.Demo.SeedTime);
+        var rows = await db.Orders.Where(o => o.State == OrderState.Confirmed && o.ConfirmedBy == ConfirmedBy.Captain && o.HandedOnAt == null && o.HandOnUntil > now)
+            .Join(db.Captains, o => o.CaptainId, c => c.Id, (o, c) => new { o.Id, ConfirmedAt = o.ConfirmedAt!.Value, c.HouseholdId, c.Household.CreatedAt,
+                UserId = c.Household.Members.OrderBy(m => m.Id).Select(m => m.Id).First(), Story = db.Households.Any(h => h.DemoByHandDay == o.DeliveryDay) })
+            .Where(x => x.CreatedAt < seededAt).ToListAsync();
+        return [.. rows.Select(r => new HandOnPlan(r.Id, r.UserId, r.HouseholdId, HandOnAt(r.ConfirmedAt).AddDays(r.Story ? 1 : 0))).Where(p => p.At <= dueBy)
+            .OrderBy(p => p.At).ThenBy(p => p.Id)];
+    }
+
+    private static DateTimeOffset HandOnAt(DateTimeOffset confirmedAt)
+    {
+        var at = Calendar.At(Calendar.Day(confirmedAt), DemoHandOnAt);
+        return confirmedAt < at ? at : confirmedAt.AddHours(1);
+    }
 
     private static async Task<List<AcceptPlan>> DemoAccepts(AppDb db, DateTimeOffset now)
     {
         var due = now.AddHours(-DemoAnswerHours);
         var winners = await db.SupplierOrders.Where(s => s.State == SupplierOrderState.WaitingToAccept && s.Supplier.DemoAccepts && !s.Supplier.AutoAccept && s.Supplier.State == SupplierState.Active
                 && s.PlacedAt <= due && !db.PassOns.Any(p => p.SupplierOrderId == s.Id))
-            .Select(s => new AcceptPlan(s.Id, s.Supplier.UserId, s.SupplierId)).ToListAsync();
+            .OrderBy(s => s.Id).Select(s => new AcceptPlan(s.Id, s.Supplier.UserId, s.SupplierId)).ToListAsync();
         var offered = await db.Bids.Where(b => b.State == BidState.Offered && b.Supplier.DemoAccepts && b.OfferedAt <= due)
-            .Select(b => new AcceptPlan(db.SupplierOrders.Where(s => s.GroupId == b.GroupId).Select(s => s.Id).First(), b.Supplier.UserId, b.SupplierId)).ToListAsync();
+            .OrderBy(b => b.Id).Select(b => new AcceptPlan(db.SupplierOrders.Where(s => s.GroupId == b.GroupId).Select(s => s.Id).First(), b.Supplier.UserId, b.SupplierId)).ToListAsync();
         return [.. winners, .. offered];
     }
 
@@ -467,11 +534,19 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
     /// <summary>The earliest time strictly after this one at which a step has something to do.</summary>
     public static async Task<NextEvent?> NextEventAsync(AppDb db, DateTimeOffset after)
     {
-        NextEvent? next = null;
-        void Add(DateTimeOffset? at, Func<string> text)
+        // D-2: every event of the earliest moment is named; the same step of several groups is one line ("Auctions open: Potatoes, Onions, +2").
+        DateTimeOffset? nextAt = null;
+        var found = new List<(string Text, string? Many, string? Name)>();
+        void Add(DateTimeOffset? at, Func<string> text, string? many = null, string? name = null)
         {
-            if (at > after && (next is null || at < next.At))
-                next = new NextEvent(at.Value, text());
+            if (at is null || at <= after || at > nextAt)
+                return;
+            if (nextAt is null || at < nextAt)
+            {
+                nextAt = at;
+                found.Clear();
+            }
+            found.Add((text(), many, name));
         }
         var settings = await db.Settings.AsNoTracking().SingleAsync();
         var rules = settings.Rules;
@@ -483,22 +558,22 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
             if (g.State == GroupState.Open)
             {
                 if (g.WaitingFor is null)
-                    Add(g.OpensAt, () => $"The auction for {g.Name} opens");
-                Add(g.ClosesAt, () => $"Joining {g.Name} ends");
+                    Add(g.OpensAt, () => $"The auction for {g.Name} opens", "Auctions open", g.Name);
+                Add(g.ClosesAt, () => $"Joining {g.Name} ends", "Joining ends", g.Name);
             }
             if (g.State == GroupState.Auction)
             {
                 if (settings.IsDemo)
-                    Add(g.EndsAt!.Value.AddMinutes(-3), () => $"The auction for {g.Name} ends in 3 minutes");
-                Add(g.EndsAt, () => $"The auction for {g.Name} ends");
+                    Add(g.EndsAt!.Value.AddMinutes(-3), () => $"The auction for {g.Name} ends in 3 minutes", "Auctions end in 3 minutes", g.Name);
+                Add(g.EndsAt, () => $"The auction for {g.Name} ends", "Auctions end", g.Name);
             }
             if (g.State == GroupState.Answering)
             {
-                Add(g.AnswerUntil, () => $"Paying for {g.Name} ends");
+                Add(g.AnswerUntil, () => $"Paying for {g.Name} ends", "Paying ends", g.Name);
                 if (g.RemindedAt is null)
-                    Add(g.AnswerUntil!.Value.AddHours(-ReminderHours), () => $"Members are reminded to pay for {g.Name}");
+                    Add(g.AnswerUntil!.Value.AddHours(-ReminderHours), () => $"Members are reminded to pay for {g.Name}", "Members are reminded to pay", g.Name);
                 if (settings.IsDemo)
-                    Add(g.AnswerUntil!.Value.AddHours(-rules.AnswerHours + DemoAnswerHours), () => $"Neighbours answer for {g.Name}");
+                    Add(g.AnswerUntil!.Value.AddHours(-rules.AnswerHours + DemoAnswerHours), () => $"Neighbours answer for {g.Name}", "Neighbours answer", g.Name);
             }
         }
         if (settings.IsDemo)
@@ -519,8 +594,10 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
                     && o.SupplierOrder.Supplier.CreatedAt < seededAt);
                 var byHand = all.Where(o => o.Household.DemoByHandDay == o.DeliveryDay && !o.SupplierOrder!.Supplier.DemoAccepts);
                 var planned = all.Where(o => o.Household.DemoByHandDay == null || o.Household.DemoByHandDay != o.DeliveryDay || o.SupplierOrder!.Supplier.DemoAccepts);
-                foreach (var day in await planned.Where(o => o.State == OrderState.Ordered && o.DeliveryDay >= s).Select(o => o.DeliveryDay!.Value).Distinct().ToListAsync())
+                foreach (var day in await planned.Where(o => o.State == OrderState.Ordered && o.Way != Way.Visit && o.DeliveryDay >= s).Select(o => o.DeliveryDay!.Value).Distinct().ToListAsync())
                     Add(Calendar.At(day, DemoHandoverAt), () => "Suppliers hand over");
+                foreach (var v in await planned.Where(o => o.State == OrderState.Ordered && o.Way == Way.Visit && o.DeliveryDay >= s).Select(o => new { o.DeliveryDay, o.DoorFrom }).Distinct().ToListAsync())
+                    Add(Calendar.At(v.DeliveryDay!.Value, v.DoorFrom!.Value).Add(DemoVisitAfter), () => "A worker arrives for a visit");
                 foreach (var day in await byHand.Where(o => o.State == OrderState.Ordered && o.DeliveryDay >= s).Select(o => o.DeliveryDay!.Value).Distinct().ToListAsync())
                     Add(Calendar.At(day, DemoByHandUntil), () => "The drop left for you to hand over is handed over by plan");
                 foreach (var day in await planned.Where(o => o.State == OrderState.ReadyForPickup).Select(o => o.DeliveryDay!.Value).Distinct().ToListAsync())
@@ -539,10 +616,13 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
             Add(Calendar.StartOf(day), () => $"Delivery day {Texts.Day(day)} starts");
             Add(Calendar.At(day.AddDays(-1), DayBeforeAt), () => $"Reminders for {Texts.Day(day)}");
         }
-        foreach (var o in await db.Orders.Where(o => Coming.Contains(o.State) || o.State == OrderState.HandedOver).Select(o => new { o.State, o.DeliveryDay, o.SecondTryDay, o.HandedOverAt, Open = o.PickupPoint == null ? null : o.PickupPoint.OpenDays }).Distinct().ToListAsync())
+        // A visit in a later window than the bid's first day is reminded the day before its own window (8.11).
+        foreach (var day in await db.Orders.Where(o => o.Way == Way.Visit && o.State == OrderState.Ordered && !o.ToldDayBefore).Select(o => o.DeliveryDay!.Value).Distinct().ToListAsync())
+            Add(Calendar.At(day.AddDays(-1), DayBeforeAt), () => $"Reminders for the visits of {Texts.Day(day)}");
+        foreach (var o in await db.Orders.Where(o => Coming.Contains(o.State) || o.State == OrderState.HandedOver).Select(o => new { o.State, o.DeliveryDay, o.SecondTryDay, o.HandedOverAt, o.Way, Open = o.PickupPoint == null ? null : o.PickupPoint.OpenDays }).Distinct().ToListAsync())
         {
             if (o.State is OrderState.Ordered or OrderState.NobodyHome)
-                Add(OrderFlow.HandoverLimit(new Order { DeliveryDay = o.DeliveryDay, SecondTryDay = o.SecondTryDay }), () => "Orders not handed over count as not delivered");
+                Add(OrderFlow.HandoverLimit(new Order { DeliveryDay = o.DeliveryDay, SecondTryDay = o.SecondTryDay, Way = o.Way }), () => "Orders not handed over count as not delivered");
             if (o.State == OrderState.ReadyForPickup)
             {
                 Add(Calendar.CollectUntil(o.DeliveryDay!.Value, rules, o.Open), () => "The pickup time ends");
@@ -553,6 +633,14 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
         }
         if (await db.Orders.Where(o => (o.State == OrderState.Confirmed || o.State == OrderState.NotCollected) && o.PaidOutAt == null && o.PayoutId == null).MinAsync(o => o.ReportUntil) is { } report)
             Add(Calendar.PayoutAt(report > after ? report : after.AddTicks(1)), () => "Payouts are made");
+        // 8.15: the 20:00 of the day an order of a supplier with early payout on was confirmed by a code, and the next 20:00 for an early order refunded in full.
+        var lastPayout = Calendar.LastPayoutAt(after);
+        if (await db.Orders.Where(o => o.State == OrderState.Confirmed && (o.ConfirmedBy == ConfirmedBy.Code || o.ConfirmedBy == ConfirmedBy.Captain) && o.ConfirmedAt > lastPayout
+                && o.EarlyAmount == null && o.PayoutId == null && db.Suppliers.Any(s => s.Id == o.HeldBy && s.EarlyPayout)).MinAsync(o => o.ConfirmedAt) is { } confirmed
+            && Calendar.PayoutAt(confirmed) is var early && Calendar.Day(early) == Calendar.Day(confirmed) && early > after)
+            Add(early, () => "Early payout 20:00");
+        if (await db.Orders.AnyAsync(o => o.State == OrderState.Refunded && o.EarlyAmount != null && o.EarlySettledAt == null))
+            Add(Calendar.PayoutAt(after.AddTicks(1)), () => "An early payout settles");
         Add(await db.Orders.Where(o => o.State == OrderState.Ordered && o.NewWay != null && o.CancelUntil > after).MinAsync(o => o.CancelUntil), () => "The time to keep a new delivery way ends");
         Add(await Payments.Payments.Unpaid(db).Where(p => p.NextTryAt > after).MinAsync(p => p.NextTryAt), () => "A failed payment is tried again");
         Add(await db.Problems.Where(p => p.State == ProblemState.Open && p.AnswerUntil > after).MinAsync(p => (DateTimeOffset?)p.AnswerUntil), () => "The time to answer a problem ends");
@@ -560,6 +648,12 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
         Add(await db.Problems.Where(p => p.State == ProblemState.Disputed && p.DecideUntil > after).MinAsync(p => p.DecideUntil), () => "The time to decide a problem ends");
         Add(await db.Periods.Where(p => p.State == PeriodState.Active && p.EndsAt > after).MinAsync(p => (DateTimeOffset?)p.EndsAt), () => "A plan period ends");
         Add(await db.Suppliers.Where(s => s.State == SupplierState.Suspended && s.SuspendedUntil > after).MinAsync(s => s.SuspendedUntil), () => "A suspension ends");
+        Add(await db.Orders.Where(o => o.State == OrderState.Confirmed && o.ConfirmedBy == ConfirmedBy.Captain && o.HandedOnAt == null && o.HandOnUntil > after)
+            .MinAsync(o => o.HandOnUntil), () => "Captain hand-on time ends");
+        foreach (var from in await db.Captains.Where(c => c.EndedAt == null || c.EndedAt > c.PeriodFrom).Select(c => c.PeriodFrom).ToListAsync())
+            Add(from.AddDays(CaptainFlow.PeriodDays), () => "A captain period is reviewed");
+        if (settings.IsDemo && settings.SeededOn is { } handOnFrom)
+            Add((await DemoHandOns(db, after, DateTimeOffset.MaxValue, handOnFrom)).Where(p => p.At > after).Select(p => (DateTimeOffset?)p.At).Min(), () => "Captain hand-on time");
 
         foreach (var day in await db.Subscriptions.Where(s => s.State == SubscriptionState.Paused && s.PausedUntil != null).Select(s => s.PausedUntil!.Value).Distinct().ToListAsync())
             Add(Calendar.StartOf(day), () => "A paused subscription goes on");
@@ -573,14 +667,46 @@ public sealed class Ticker(IServiceScopeFactory scopes, Writer writer, AppClock 
                      .Where(d => d.ToldAt == null && d.SkippedAt == null && d.WishesMadeAt != null).Select(d => d.Day).Distinct().ToListAsync())
             Add(SubscriptionFlow.Closes(day).AddDays(-2), () => $"Members are told about their next delivery {Texts.Day(day)}");
 
+        Add(await db.PayerLinks.Where(l => l.State == PayerLinkState.Invited && l.ExpiresAt > after).MinAsync(l => (DateTimeOffset?)l.ExpiresAt), () => "An invitation to pay from abroad ends");
+        if (await db.Orders.AnyAsync(o => o.PayerId != null))
+            Add(PayerFlow.MonthAt(after), () => "Payers hear what they sent last month");
+
         var oneTime = db.Wishes.Where(w => OneTimeActive.Contains(w.State) && w.SubscriptionId == null);
         foreach (var day in await oneTime.Where(w => w.NeededBy != null).Select(w => w.NeededBy!.Value).Distinct().ToListAsync())
             Add(Calendar.StartOf(day.AddDays(1)), () => "The date of a wish has passed");
         Add(await oneTime.Where(w => w.LastsUntil > after).MinAsync(w => w.LastsUntil), () => "A wish ends");
         Add((await db.Wishes.Where(w => w.State == WishState.Waiting && w.ProductId == null).MinAsync(w => (DateTimeOffset?)w.CreatedAt))?.AddDays(WishFlow.FreeTextDays), () => "A free text wish is answered by itself");
+        // 8.12: an event opens for its waiting wishes (they are placed), and ends for them (seasonOver the next day)
+        var seasons = await db.Seasons.AsNoTracking().ToDictionaryAsync(s => s.Id);
+        foreach (var w in await db.Wishes.Where(w => w.State == WishState.Waiting && w.SubscriptionId == null && w.Product!.SeasonId != null)
+                     .Select(w => new { SeasonId = w.Product!.SeasonId!.Value, w.CreatedAt }).ToListAsync())
+        {
+            var season = seasons[w.SeasonId];
+            var day = Calendar.Day(after);
+            if (!Calendar.InSeason(season, day))
+                Add(Calendar.StartOf(Calendar.NextSeasonStart(season, day)), () => $"Season starts: {season.Name}");
+            Add(Calendar.StartOf(Calendar.SeasonEndFor(season, Calendar.Day(w.CreatedAt)).AddDays(1)), () => $"Season ends: {season.Name}");
+        }
         var telling = after.AddDays(WishFlow.TellEndingDays);
         Add((await oneTime.Where(w => w.LastsUntil > telling && w.EndingToldFor != w.LastsUntil).MinAsync(w => w.LastsUntil))?.AddDays(-WishFlow.TellEndingDays),
             () => "A member is asked if a wish is still wanted");
-        return next;
+        return nextAt is { } time ? new NextEvent(time, EventText(found)) : null;
+    }
+
+    /// <summary>The products of the story of PRODUCT 13 come first when the clock names several groups; then the others by name.</summary>
+    private static readonly string[] StoryProducts = ["Potatoes", "Onions", "Boiler service", "Firewood", "Churchkhela"];
+
+    /// <summary>The events of one moment as one text (D-2): each step once; the same step of several groups as "Auctions open: A, B, C, +2".</summary>
+    public static string EventText(IEnumerable<(string Text, string? Many, string? Name)> found)
+    {
+        var parts = new List<string>();
+        foreach (var same in found.GroupBy(f => f.Many ?? f.Text))
+        {
+            var names = same.Where(f => f.Name is not null).Select(f => f.Name!).Distinct()
+                .OrderBy(n => Array.IndexOf(StoryProducts, n) is var i && i >= 0 ? i : StoryProducts.Length).ThenBy(n => n, StringComparer.Ordinal).ToList();
+            parts.Add(same.First().Many is null || names.Count <= 1 ? same.First().Text
+                : $"{same.Key}: {string.Join(", ", names.Count <= 3 ? names : [.. names.Take(3), $"+{names.Count - 3}"])}");
+        }
+        return string.Join(". ", parts.Distinct());
     }
 }

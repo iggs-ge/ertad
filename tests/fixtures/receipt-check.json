@@ -1,0 +1,127 @@
+{
+  "lines": [
+    {
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "amount": 3,
+      "paid": 5.40,
+      "lastHere": 1.53,
+      "lastDay": "2026-12-09",
+      "saving": 0.81,
+      "text": "Here on Wed 9 Dec: 1.53 ₾ per kg. On 3 kg you would have saved 0.81 ₾.",
+      "row": {
+        "written": "Potatoes",
+        "product": {
+          "id": 9,
+          "name": "Potatoes",
+          "category": "freshProduce",
+          "unit": "kg",
+          "smallest": 1.000,
+          "most": 100.000,
+          "accept": "Washed, 5 cm or larger, no green ones",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "rootVeg",
+          "season": null
+        },
+        "amount": 3.000,
+        "howOften": "once",
+        "freeText": "Potatoes",
+        "freeAmount": null,
+        "near": [],
+        "maxPrice": null,
+        "notes": [],
+        "shopPrice": {
+          "price": 1.80,
+          "source": "Demo price check",
+          "seenOn": "2026-12-08"
+        },
+        "existing": null,
+        "possible": {
+          "day": "2026-12-30",
+          "closesAt": "2026-12-24T16:00:00Z",
+          "groupCode": "66d34n9dz9",
+          "firstDay": "2026-12-30",
+          "text": "There is a group for Wed 30 Dec. Joining until Thu 24 Dec, 20:00."
+        },
+        "auto": {
+          "shopPrice": 1.80,
+          "text": "Buy automatically up to 1.80 (shop price, 8 Dec)",
+          "note": null
+        }
+      }
+    },
+    {
+      "product": {
+        "id": 24,
+        "name": "Honey",
+        "category": "dairyBreakfast",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 10.000,
+        "accept": "Flower or linden honey, this year's",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "honey",
+        "season": null
+      },
+      "amount": 1,
+      "paid": 18.00,
+      "lastHere": null,
+      "lastDay": null,
+      "saving": null,
+      "text": "Not in a group yet",
+      "row": {
+        "written": "Honey",
+        "product": {
+          "id": 24,
+          "name": "Honey",
+          "category": "dairyBreakfast",
+          "unit": "kg",
+          "smallest": 0.500,
+          "most": 10.000,
+          "accept": "Flower or linden honey, this year's",
+          "kind": "goods",
+          "groupsBy": "area",
+          "drawing": "honey",
+          "season": null
+        },
+        "amount": 1.000,
+        "howOften": "once",
+        "freeText": "Honey",
+        "freeAmount": null,
+        "near": [],
+        "maxPrice": null,
+        "notes": [],
+        "shopPrice": null,
+        "existing": null,
+        "possible": {
+          "day": "2026-12-30",
+          "closesAt": "2026-12-24T16:00:00Z",
+          "groupCode": "wejiqe5wei",
+          "firstDay": "2026-12-30",
+          "text": "There is a group for Wed 30 Dec. Joining until Thu 24 Dec, 20:00."
+        },
+        "auto": {
+          "shopPrice": null,
+          "text": "Buy automatically up to a price I set",
+          "note": null
+        }
+      }
+    }
+  ],
+  "total": 0.81,
+  "saved": false,
+  "note": "Your photo stays on this computer. Only the prices you typed are saved, without your name."
+}

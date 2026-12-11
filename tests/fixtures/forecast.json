@@ -1,0 +1,466 @@
+{
+  "rows": [
+    {
+      "product": {
+        "id": 15,
+        "name": "Apples",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Red or green, sweet, 6 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": 0.000,
+          "high": 11.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–11 kg, from past rounds"
+        },
+        {
+          "week": "2026-12-28",
+          "low": 0.000,
+          "high": 11.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–11 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-04",
+          "low": 0.000,
+          "high": 11.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–11 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-11",
+          "low": 0.000,
+          "high": 11.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–11 kg, from past rounds"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 17,
+        "name": "Bananas",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 20.000,
+        "accept": "Yellow or nearly, no black spots",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": 0.000,
+          "high": 7.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–7 kg, from past rounds"
+        },
+        {
+          "week": "2026-12-28",
+          "low": 0.000,
+          "high": 7.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–7 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-04",
+          "low": 0.000,
+          "high": 7.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–7 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-11",
+          "low": 0.000,
+          "high": 7.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–7 kg, from past rounds"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 14,
+        "name": "Cabbage",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "White, 1 to 3 kg heads",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2026-12-28",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-04",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-11",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 13,
+        "name": "Carrots",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 30.000,
+        "accept": "Washed, without leaves",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2026-12-28",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-04",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-11",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 12,
+        "name": "Cucumbers",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 30.000,
+        "accept": "Firm, short or long",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": 0.000,
+          "high": 12.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–12 kg, from past rounds"
+        },
+        {
+          "week": "2026-12-28",
+          "low": 0.000,
+          "high": 12.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–12 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-04",
+          "low": 0.000,
+          "high": 12.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–12 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-11",
+          "low": 0.000,
+          "high": 12.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–12 kg, from past rounds"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 16,
+        "name": "Lemons",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 10.000,
+        "accept": "Yellow and firm",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "fruit",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": 0.000,
+          "high": 9.500,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9.5 kg, from past rounds"
+        },
+        {
+          "week": "2026-12-28",
+          "low": 0.000,
+          "high": 9.500,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9.5 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-04",
+          "low": 0.000,
+          "high": 9.500,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9.5 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-11",
+          "low": 0.000,
+          "high": 9.500,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9.5 kg, from past rounds"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 10,
+        "name": "Onions",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 50.000,
+        "accept": "Yellow, dry, 5 cm or larger",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2026-12-28",
+          "low": 2.000,
+          "high": 11.000,
+          "subscriptions": 1,
+          "inGroup": true,
+          "text": "2–11 kg, from 1 subscription"
+        },
+        {
+          "week": "2027-01-04",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-11",
+          "low": 2.000,
+          "high": 11.000,
+          "subscriptions": 1,
+          "inGroup": false,
+          "text": "2–11 kg, from 1 subscription"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 9,
+        "name": "Potatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 100.000,
+        "accept": "Washed, 5 cm or larger, no green ones",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2026-12-28",
+          "low": 78.000,
+          "high": 110.000,
+          "subscriptions": 1,
+          "inGroup": true,
+          "text": "78–110 kg: 110 kg already wished in the coming group"
+        },
+        {
+          "week": "2027-01-04",
+          "low": 0.000,
+          "high": 9.000,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–9 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-11",
+          "low": 36.000,
+          "high": 45.000,
+          "subscriptions": 4,
+          "inGroup": false,
+          "text": "36–45 kg, from 4 subscriptions"
+        }
+      ]
+    },
+    {
+      "product": {
+        "id": 11,
+        "name": "Tomatoes",
+        "category": "freshProduce",
+        "unit": "kg",
+        "smallest": 0.500,
+        "most": 40.000,
+        "accept": "Ripe and firm, any red kind",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "rootVeg",
+        "season": null
+      },
+      "areaName": "Green Hill",
+      "place": null,
+      "weeks": [
+        {
+          "week": "2026-12-21",
+          "low": 0.000,
+          "high": 11.500,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–11.5 kg, from past rounds"
+        },
+        {
+          "week": "2026-12-28",
+          "low": 4.000,
+          "high": 11.500,
+          "subscriptions": 0,
+          "inGroup": true,
+          "text": "4–11.5 kg: 4 kg already wished in the coming group"
+        },
+        {
+          "week": "2027-01-04",
+          "low": 0.000,
+          "high": 11.500,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–11.5 kg, from past rounds"
+        },
+        {
+          "week": "2027-01-11",
+          "low": 0.000,
+          "high": 11.500,
+          "subscriptions": 0,
+          "inGroup": false,
+          "text": "0–11.5 kg, from past rounds"
+        }
+      ]
+    }
+  ],
+  "pro": true,
+  "upsell": null,
+  "note": "From subscriptions and the last 4 rounds. Households can still change them."
+}

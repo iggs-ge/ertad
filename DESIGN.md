@@ -30,6 +30,7 @@ In `web/src/index.css`, each with a light and a dark value (`light-dark()`). Use
 | `line`, `edge` | | Line between things, border of something that can be used |
 | `wall`, `wall-more`, `on-wall`, `on-wall-soft` | #4a1d44 / #2a1628 | Header, the strip with the windows, the area header, the collect code |
 | `accent`, `accent-press`, `on-accent`, `accent-soft` | #6f2a66 / #e6b5dd | What can be done, what is chosen, where you are |
+| `accent-mid` *v5.2* | #ad6ea1 / #9b5590 | **Only** the second part of a stacked bar in a chart. Solid, 3:1 on the canvas; parts are 2 px apart |
 | `lamp` | #f7c548 | **Only** a lit window and the logo. The one exception is the focus ring on the wall |
 | `far` *v5* | #9fd3f5 | **Only** the window lit from abroad (a payer's home) |
 | `season`, `season-soft` *v5* | #5a5f0f / #d5dc7c | The seasonal chip and mark |
@@ -96,7 +97,7 @@ Weight makes the difference, not capitals. No text in capitals, no small label a
 | Small form or question | `Dialog`, `ConfirmDialog`, buttons in `Actions` |
 | It worked | `useToast`, with "Undo" where the API can undo. Never for mistakes |
 | Share, collect | `CopyField`, `QrCode`, `CollectCode`, `CodeChip`; the share page's three buttons (Copy link, Copy text, Download picture: `lib/shareCard.ts`) |
-| Numbers over time, by name | `MonthBars`, `NameBars`, `PriceBars` (paid against the shop price, v5). One colour, values written next to the bars (dataviz rules: no legend where a label can stand at the mark) |
+| Numbers over time, by name | `MonthBars`, `NameBars`, `PriceBars` (paid against the shop price, v5), `WeekBars` (admin stops per week: the largest reason dark, the rest light, a two-line key, v5.2). One colour, values written next to the bars (dataviz rules: no legend where a label can stand at the mark) |
 | Icon | `Icon`, 20 px. Next to a word. Alone only in `IconButton`, which needs a label |
 
 A part that only one page needs stays in that page. A part that two pages of one side need goes to `components/member`, `components/supplier` or `components/admin`.

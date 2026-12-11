@@ -18,13 +18,26 @@ public sealed class TestProvider(AppDb db) : IPaymentProvider
     public string HostedPath(Checkout checkout) => $"/test-pay/{checkout.Id}";
 
     /// <summary>A saved test card or payout account, made by "Approve (test)".</summary>
-    public async Task<string> AddMethod(MethodKind kind, string owner)
+    /// <param name="cardName">A typed test-card name: the same name gives the same fingerprint (6.2), so two households can share one card on purpose. Null: the owner's own
+    /// test card, the same fingerprint each time it is approved again (a real card approved twice keeps its fingerprint).</param>
+    /// <param name="foreign">A payer's foreign test card, approved with the "3-D Secure (test)" tick (6.2, M-12.2).</param>
+    public async Task<string> AddMethod(MethodKind kind, string owner, string? cardName = null, bool foreign = false)
     {
-        var method = new TestProviderMethod { Ref = NewRef("tpm_"), Kind = kind, Owner = owner };
+        var fingerprint = cardName is null ? "tpf_" + Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("owner:" + owner)))[..20]
+            : "tpf_" + Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(cardName.Trim().ToLowerInvariant())))[..20];
+        var method = new TestProviderMethod { Ref = NewRef("tpm_"), Kind = kind, Owner = owner, Fingerprint = fingerprint, Foreign = foreign, ThreeDs = foreign };
         db.Add(method);
         await db.SaveChangesAsync();
         return method.Ref;
     }
+
+    /// <summary>The fingerprint of a saved or one-time card; null: unknown.</summary>
+    public async Task<string?> FingerprintOf(string? methodRef) =>
+        methodRef is null ? null : await db.TestProviderMethods.AsNoTracking().Where(m => m.Ref == methodRef).Select(m => m.Fingerprint).SingleOrDefaultAsync();
+
+    /// <summary>Fingerprint, foreign and 3-D Secure of a saved or one-time card (6.1 Card); null: unknown.</summary>
+    public async Task<CardInfo?> CardOf(string methodRef) =>
+        await db.TestProviderMethods.AsNoTracking().Where(m => m.Ref == methodRef).Select(m => new CardInfo(m.Fingerprint, m.Foreign, m.ThreeDs)).SingleOrDefaultAsync();
 
     public async Task RemoveMethod(string methodRef, DateTimeOffset now)
     {
@@ -46,7 +59,10 @@ public sealed class TestProvider(AppDb db) : IPaymentProvider
     public Task<ProviderResult> Release(string key, string holdRef, decimal amount) => Op(TestOpKind.Release, key, null, holdRef, null, amount);
     public Task<ProviderResult> Take(string key, string holdRef, decimal amount, string heldAccountRef) => Op(TestOpKind.Take, key, null, holdRef, heldAccountRef, amount);
     public Task<ProviderResult> Move(string key, string takeRef, decimal amount, string toHeldAccountRef) => Op(TestOpKind.Move, key, null, takeRef, toHeldAccountRef, amount);
-    public Task<ProviderResult> Refund(string key, string takeRef, decimal amount) => Op(TestOpKind.Refund, key, null, takeRef, null, amount);
+    /// <summary>Out of the held account that holds the take now (6.2: at most what is left of the take and what that account still holds; after an early payout the
+    /// supplier's other money there, P-22), or with fromErtad out of Ertad's own balance, never a held account (M-13.6).</summary>
+    public Task<ProviderResult> Refund(string key, string takeRef, decimal amount, bool fromErtad = false) =>
+        Op(TestOpKind.Refund, key, null, takeRef, null, amount, fromErtad: fromErtad);
     public Task<ProviderResult> Charge(string key, string methodRef, decimal amount) => Op(TestOpKind.Charge, key, methodRef, null, null, amount);
     public Task<ProviderResult> Payout(string key, string heldAccountRef, PayoutSplit split) =>
         Op(TestOpKind.Payout, key, null, null, heldAccountRef, split.Supplier + split.Ertad + split.Returns.Sum(r => r.Amount), split);
@@ -91,7 +107,7 @@ public sealed class TestProvider(AppDb db) : IPaymentProvider
             {
                 TestOpKind.Take when o.AccountRef == accountRef => o.Amount,
                 TestOpKind.Move => (o.AccountRef == accountRef ? o.Amount : 0) - (AccountBefore(ops, o) == accountRef ? o.Amount : 0),
-                TestOpKind.Refund when AccountAt(ops, o.ParentRef!, o) == accountRef => -o.Amount,
+                TestOpKind.Refund when !o.FromErtad && AccountAt(ops, o.ParentRef!, o) == accountRef => -o.Amount,
                 TestOpKind.Dispute when o.AccountRef == accountRef => -o.Amount,
                 TestOpKind.DisputeReturned when o.AccountRef == accountRef => o.Amount,
                 TestOpKind.Payout when o.AccountRef == accountRef => -o.Amount,
@@ -111,6 +127,7 @@ public sealed class TestProvider(AppDb db) : IPaymentProvider
             TestOpKind.Charge => o.Amount,
             TestOpKind.Dispute when o.AccountRef is null => -o.Amount,
             TestOpKind.DisputeReturned when o.AccountRef is null => o.Amount,
+            TestOpKind.Refund when o.FromErtad => -o.Amount,
             _ => 0,
         });
     }
@@ -146,20 +163,21 @@ public sealed class TestProvider(AppDb db) : IPaymentProvider
     private async Task<ProviderResult?> Stored(string key) =>
         await db.TestProviderOps.AsNoTracking().SingleOrDefaultAsync(o => o.Key == key) is { } op ? new ProviderResult(op.Ok, op.Ok ? op.Ref : null, op.Error) : null;
 
-    private async Task<ProviderResult> Op(TestOpKind kind, string key, string? methodRef, string? parentRef, string? accountRef, decimal amount, PayoutSplit? split = null)
+    private async Task<ProviderResult> Op(TestOpKind kind, string key, string? methodRef, string? parentRef, string? accountRef, decimal amount, PayoutSplit? split = null,
+        bool fromErtad = false)
     {
         if (await Stored(key) is { } done)
             return done; // the same key again: the stored result
-        return await Write(kind, key, methodRef, parentRef, accountRef, amount, split, await Why(kind, methodRef, parentRef, accountRef, amount));
+        return await Write(kind, key, methodRef, parentRef, accountRef, amount, split, await Why(kind, methodRef, parentRef, accountRef, amount, fromErtad), fromErtad: fromErtad);
     }
 
     private async Task<ProviderResult> Write(TestOpKind kind, string key, string? methodRef, string? parentRef, string? accountRef, decimal amount, PayoutSplit? split,
-        string? error = null, string? record = null)
+        string? error = null, string? record = null, bool fromErtad = false)
     {
         var op = new TestProviderOp
         {
             Key = key, Kind = kind, MethodRef = methodRef, ParentRef = parentRef, AccountRef = accountRef, Amount = amount, Split = split, Record = record, Ref = NewRef("tpo_"),
-            Ok = error is null, Error = error,
+            Ok = error is null, Error = error, FromErtad = fromErtad,
         };
         db.Add(op);
         await db.SaveChangesAsync();
@@ -171,9 +189,10 @@ public sealed class TestProvider(AppDb db) : IPaymentProvider
     private async Task<bool> Usable(string? methodRef) =>
         methodRef is not null && await db.TestProviderMethods.AsNoTracking().AnyAsync(m => m.Ref == methodRef && m.RemovedAt == null);
 
-    private async Task<string?> Why(TestOpKind kind, string? methodRef, string? parentRef, string? accountRef, decimal amount)
+    private async Task<string?> Why(TestOpKind kind, string? methodRef, string? parentRef, string? accountRef, decimal amount, bool fromErtad = false)
     {
-        if (amount <= 0)
+        // A payout may be 0 or below 0 in total: Ertad's line below 0 when an early payout settles after a large refund (6.1) is taken from Ertad's balance.
+        if (amount <= 0 && kind != TestOpKind.Payout)
             return "The amount must be above 0.";
         switch (kind)
         {
@@ -199,6 +218,9 @@ public sealed class TestProvider(AppDb db) : IPaymentProvider
         // A dispute decided for the supplier gives its amount back to the take (its DisputeReturned has the dispute as parent).
         used -= await db.TestProviderOps.Where(o => o.Ok && o.Kind == TestOpKind.DisputeReturned
             && db.TestProviderOps.Any(d => d.Ref == o.ParentRef && d.Kind == TestOpKind.Dispute && d.ParentRef == parentRef)).SumAsync(o => o.Amount);
-        return used + amount > parent.Amount ? MoreThanHeld : null;
+        if (used + amount > parent.Amount)
+            return MoreThanHeld;
+        // A refund also never takes more than the account that holds the take still has (6.2): after an early payout (P-22) the cover rule keeps it there.
+        return kind == TestOpKind.Refund && !fromErtad && await AccountOf(parentRef!) is { } account && amount > await Balance(account) ? MoreThanHeld : null;
     }
 }

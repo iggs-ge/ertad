@@ -95,7 +95,7 @@ function BasketDialog({ basket, onClose }: { basket: BasketRow; onClose: () => v
         <ul className="divide-y divide-line border-y border-line">
           {items.map((x, i) => (
             <li key={x.product.id} className="grid grid-cols-2 items-center gap-x-3 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_9rem_11rem_auto]">
-              <span className="min-w-0 font-medium break-words">{x.product.name}</span>
+              <span className="min-w-0 font-medium wrap-anywhere">{x.product.name}</span>
               <IconButton icon="remove" label={`Remove ${x.product.name}`} className="justify-self-end sm:order-last" onClick={() => setItems(items.filter((_, n) => n !== i))} />
               <NumberField
                 hideLabel

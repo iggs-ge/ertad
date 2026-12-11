@@ -69,14 +69,16 @@ public class DemoTests(DemoApp app) : IClassFixture<DemoApp>
     private static readonly DateOnly S = Calendar.Day(ApiFactory.Start);
     private static DateTimeOffset At(int day, int hour, int minute = 0) => Calendar.At(S.AddDays(day), new TimeOnly(hour, minute));
 
-    private static async Task To(Caller admin, DateTimeOffset time, bool isEvent = false)
+    /// <returns>The clock's last answer (null when it was there already).</returns>
+    private static async Task<ClockAnswer?> To(Caller admin, DateTimeOffset time, bool isEvent = false)
     {
+        ClockAnswer? last = null;
         for (var i = 0; i < 500; i++)
         {
             var now = (await admin.Get<Session>("/session")).Now;
             if (now >= time)
-                return;
-            await admin.Post<ClockAnswer>("/admin/clock", new ClockInput(!isEvent || time - now >= TimeSpan.FromHours(1) ? ClockStep.Hour : ClockStep.NextEvent));
+                return last;
+            last = await admin.Post<ClockAnswer>("/admin/clock", new ClockInput(!isEvent || time - now >= TimeSpan.FromHours(1) ? ClockStep.Hour : ClockStep.NextEvent));
         }
         throw new InvalidOperationException("The clock did not get there.");
     }
@@ -87,6 +89,24 @@ public class DemoTests(DemoApp app) : IClassFixture<DemoApp>
     {
         var (nino, keti, kartli, admin) = (await app.As(DemoPerson.Nino), await app.As(DemoPerson.Keti), await app.As(DemoPerson.Kartli), await app.As(DemoPerson.Admin));
         Assert.Equal(At(0, 10), (await admin.Get<Session>("/session")).Now, TimeSpan.FromMinutes(1));
+
+        // PRODUCT 13 story steps 1 and 2 at S: the start line, the Home header with its one Due and one more, Eka's present period, the share text.
+        var startPage = await app.Visitor().Get<StartPage>("/start");
+        Assert.Equal("Last 30 days: 24 households in Green Hill paid on average 15 % less than the shop price.", startPage.Line?.Text);
+        Assert.Equal($"Your first delivery: about {Texts.Day(S.AddDays(12))}. After that, every week on {S.AddDays(12).DayOfWeek}.", startPage.FirstDelivery);
+        var ninoHome = await nino.Get<HomePage>("/member/home");
+        Assert.Equal("Green Hill · 25 households this week", ninoHome.Header);
+        Assert.Equal((1, 2, 0), (ninoHome.Collect.Count, ninoHome.ToPay?.Count, ninoHome.Decide.Count)); // the Due and "1 more needs you"
+        var ekaProgress = (await (await app.As(DemoPerson.Eka)).Get<CaptainAnswer>("/member/captain")).Page!.Progress;
+        Assert.Equal("Reached: Plus is free for your next period.", ekaProgress.Text);
+        Assert.StartsWith("Flats 15 and 17 do not count toward free Plus", ekaProgress.NotCounted); // version 5.2: one flat (Lela, Nodar), one card (Ana)
+        var storyGroup = (await nino.Get<List<GroupCard>>("/member/groups")).Single(g => g.Product.Name == "Potatoes");
+        Assert.Equal($"Potatoes, Green Hill · 110 kg · 13 households · bidding ends {Texts.Day(S.AddDays(6))}, 20:00 · last time 1.53 ₾, shop 1.80 ₾",
+            (await nino.Get<SharePage>($"/share/{storyGroup.Code}")).Text.Split(" · http")[0]);
+        // Admin Payments: every held account agrees with the test provider, White Cow Dairy's early payouts included.
+        async Task HeldAgrees() => Assert.Empty((await admin.Get<PaymentsPage>("/admin/payments?limit=1")).Held.Where(h => h.Ours != h.Provider)
+            .Select(h => $"{h.SupplierName} {h.Ours} {h.Provider}"));
+        await HeldAgrees();
 
         // 1. Nino pays for milk and eggs on the test provider page.
         var pay = await nino.Get<PayPage>("/member/pay");
@@ -100,13 +120,20 @@ public class DemoTests(DemoApp app) : IClassFixture<DemoApp>
         Assert.All(paid.Items, i => Assert.Equal(PayAnswer.Yes, i.Answer));
         // The paid milk row offers "Next time buy automatically up to …" (decision 8a); one tap, and the row no longer offers it.
         var milk = paid.Items.Single(i => i.Product.Name == "Milk");
-        Assert.Equal($"Next time buy automatically up to {Texts.Plain(milk.Price)} (this price)", milk.NextTime?.Text);
+        Assert.Equal($"Next time buy automatically up to {Texts.Money(milk.Price)} (this price)", milk.NextTime?.Text);
         var tapped = await nino.Post<PayPage>($"/member/pay/{milk.WishId}/next-time");
         Assert.Null(tapped.Items.Single(i => i.WishId == milk.WishId).NextTime);
         Assert.Equal("notFound", (await keti.Refused(HttpMethod.Post, $"/member/pay/{milk.WishId}/next-time")).Code); // another household
 
         // 2. The auction opens at S + 4, 20:00; Mountain Root bids by plan; Kartli bids 1.40.
-        await To(admin, At(4, 20), isEvent: true);
+        // D-2: the clock names every auction that opens at that moment, the story's products first (PRODUCT 13 story step 3).
+        var opened = (await To(admin, At(4, 20), isEvent: true))!;
+        Assert.Equal(At(4, 20), opened.Now, TimeSpan.FromSeconds(1));
+        int opening;
+        await using (var db = app.Db())
+            opening = await db.Groups.Where(g => g.OpensAt == At(4, 20)).Select(g => g.Product.Name).Distinct().CountAsync();
+        Assert.True(opening >= 6, $"{opening} auctions open"); // the 5 story products, Honey and the subscription groups of S + 12
+        Assert.StartsWith($"It is {Texts.Time(At(4, 20))} now. Auctions open: Potatoes, Onions, Boiler service, +{opening - 3}.", opened.Text);
         var live = (await kartli.Get<AuctionsPage>("/supplier/auctions")).Live;
         var row = live.Single(r => r.Product.Name == "Potatoes");
         // Kartli Fields' price-list row bids on the onions at once and is the only bidder (D-3, S-8.2): alone, it opens at the last winning price there, below the ceiling.
@@ -135,6 +162,7 @@ public class DemoTests(DemoApp app) : IClassFixture<DemoApp>
 
         // 3. Keti joins with 10 kg; the clock stops at 19:57 of the last day; Kartli bids 1.31 and the end moves to 20:02.
         await To(admin, At(5, 12));
+        Assert.Equal(2m, (await keti.Get<GroupPage>($"/groups/{row.Code}")).SuggestedAmount); // M-5.7: 1 kg per person in the vegetables basket × her 2 people
         // The Join dialog asks her address or pickup (M-5.7): she prefers the door and has no address; she picks pickup.
         Assert.True((await keti.Get<Session>("/session")).Household!.AskDelivery);
         await keti.Post<JsonElement>("/member/household/delivery", new DeliveryChoice(Way.Pickup, null, null));
@@ -167,6 +195,13 @@ public class DemoTests(DemoApp app) : IClassFixture<DemoApp>
         var so = (await kartli.Get<SupplierOrderLists>("/supplier/orders")).Active.Single(o => o.Product.Name == "Potatoes");
         Assert.Equal((102m, 133.62m, SupplierOrderState.Accepted), (so.Quantity, so.Total, so.State));
         Assert.StartsWith("Accepted automatically", so.Status.Text);
+        // PRODUCT 13 step 5: Tamar's 5 kg taken from Dato's card; Eka and her 4 neighbours bought automatically, the neighbours through her.
+        await using (var db = app.Db())
+        {
+            var bought = await db.Orders.Where(o => o.Group.Id == row.GroupId).Select(o => new { o.Household.Name, o.Total, o.PayerId, o.Way, o.State }).ToListAsync();
+            Assert.Contains(bought, o => o.Name == "Tamar" && o.Total == 6.55m && o.PayerId != null);
+            Assert.Equal(4, bought.Count(o => o.Way == Way.Captain));
+        }
 
         // 5. Delivery day: Kartli types Nino's code; Nino reports 2 kg rotten; Kartli accepts: 2.62 back.
         var order = (await nino.Get<OrderLists>("/member/orders")).Coming.SelectMany(d => d.Orders).Single(o => o.Product.Name == "Potatoes");
@@ -176,6 +211,26 @@ public class DemoTests(DemoApp app) : IClassFixture<DemoApp>
         var both = (await nino.Get<OrderLists>("/member/orders")).Coming.Single(d => d.Id == page.DropId);
         Assert.Equal(["Onions", "Potatoes"], both.Orders.Select(o => o.Product.Name).Order());
         await kartli.Post<JsonElement>($"/supplier/drops/{page.DropId}/handover", new HandoverInput(page.Code!, [.. both.Orders.Select(o => new HandoverItem(o.Id, o.Amount))]));
+        // The order's own product first, then the rest of the drop (story step 6: "potatoes 10 kg, onions 2 kg").
+        Assert.EndsWith(": potatoes 10 kg, onions 2 kg", (await nino.Get<OrderPage>($"/member/orders/{order.Id}")).ConfirmedText);
+        // Story step 6, Eka: her captain drop of potatoes was confirmed with the captain code at 18:05 by plan (D-3); signed in, she hands on with each neighbour's code.
+        await To(admin, At(12, 19));
+        var eka = await app.As(DemoPerson.Eka);
+        var potatoDrop = (await eka.Get<CaptainAnswer>("/member/captain")).Page!.Drops.Single(d => d.Day == S.AddDays(12) && d.Orders.Any(o => o.Product == "Potatoes"));
+        Assert.StartsWith("Confirmed with your captain code at 18:05", potatoDrop.Text, StringComparison.Ordinal);
+        await using (var db = app.Db())
+        {
+            var captainOrders = await db.Orders.Where(o => o.GroupId == row.GroupId && o.Way == Way.Captain).ToListAsync();
+            Assert.Equal(4, captainOrders.Count);
+            Assert.All(captainOrders, o => Assert.Equal(ConfirmedBy.Captain, o.ConfirmedBy));
+            // In the demo the page gives the presenter each neighbour's own code (the neighbours are no one-tap people).
+            Assert.Equal(captainOrders.Select(o => (o.Id, o.HandOnCode)).OrderBy(x => x.Id), potatoDrop.Orders.Where(o => o.Product == "Potatoes").Select(o => (o.Id, o.DemoCode)).OrderBy(x => x.Id));
+        }
+        foreach (var o in potatoDrop.Orders.Where(o => o.Product == "Potatoes"))
+            await eka.Post<JsonElement>("/member/captain/hand-on", new HandOnInput(o.Id, o.DemoCode!));
+        Assert.All((await eka.Get<CaptainAnswer>("/member/captain")).Page!.Drops.SelectMany(d => d.Orders).Where(o => o.Until is null), o => Assert.Null(o.DemoCode));
+        await using (var db = app.Db())
+            Assert.All(await db.Orders.Where(o => o.GroupId == row.GroupId && o.Way == Way.Captain).ToListAsync(), o => Assert.Equal(HandOn.Code, o.HandOn));
         await To(admin, At(13, 10));
         await nino.Post<OrderPage>($"/member/orders/{order.Id}/problem", new ProblemInput(ProblemKind.Damaged, 2, "Two kilos were rotten."));
         var problem = (await kartli.Get<SupplierProblems>("/supplier/problems")).Rows.Single(p => p.OrderId == order.Id);
@@ -195,6 +250,7 @@ public class DemoTests(DemoApp app) : IClassFixture<DemoApp>
         // Kartli Fields has no missed mark, no seeded order from S on is Not collected, and no job failed.
         while ((await admin.Get<Session>("/session")).Now < At(28, 10))
             await admin.Post<ClockAnswer>("/admin/clock", new ClockInput(ClockStep.Day));
+        await HeldAgrees();
         await using (var db = app.Db())
         {
             var kartliId = await db.Suppliers.Where(x => x.Name == "Kartli Fields").Select(x => x.Id).SingleAsync();
@@ -205,10 +261,16 @@ public class DemoTests(DemoApp app) : IClassFixture<DemoApp>
             Assert.Empty(await db.Orders.Where(o => o.DeliveryDay >= S && db.Payments.Any(p => p.OrderId == o.Id && p.Reason == RefundReason.NotDelivered))
                 .Select(o => $"{o.Group.Product.Name} {o.SupplierOrder!.Supplier.Name} {o.DeliveryDay} {o.Way} household {o.HouseholdId}").ToListAsync());
             Assert.False(await db.PassOns.AnyAsync(p => p.SupplierId == kartliId && p.CountsAsMissed));
+            // D-3: no late or missed mark for Kartli Fields in the walk.
+            Assert.Empty(await db.RecordEvents.Where(r => r.SupplierId == kartliId).Join(db.SupplierOrders, r => r.SupplierOrderId, so => so.Id, (r, so) => new { r.Kind, so.Group.Product.Name, so.Group.Day, Late = db.Orders.Where(o => o.SupplierOrderId == so.Id && o.Late).Select(o => o.Way + " " + o.State + " " + o.HandedOverAt + " " + o.ReadyAt + " " + o.ConfirmedAt).ToList() }).ToListAsync());
             Assert.Empty(await db.Orders.Where(o => o.State == OrderState.NotCollected && o.DeliveryDay >= S.AddDays(-2))
                 .Select(o => $"{o.Group.Product.Name} {o.SupplierOrder!.Supplier.Name} {o.DeliveryDay} household {o.HouseholdId} {o.ConfirmedAt}").ToListAsync());
             Assert.Empty(await db.JobErrors.Select(e => e.Key + " " + e.Text).ToListAsync());
             Assert.Equal(SupplierState.Active, await db.Suppliers.Where(x => x.Id == kartliId).Select(x => x.State).SingleAsync());
+            // D-3 (version 5.2): every captain drop is handed on with the neighbours' codes (by plan, or by the presenter at step 6), so Eka is still captain.
+            var ekaHome = await db.Users.Where(u => u.Name == "Eka Beridze").Select(u => u.HouseholdId!.Value).SingleAsync();
+            Assert.Null(await db.Captains.Where(c => c.HouseholdId == ekaHome).Select(c => c.EndedAt).SingleAsync());
+            Assert.Empty(await db.Orders.Where(o => o.CaptainId != null && o.HandOn == HandOn.NoCode).Select(o => $"{o.Group.Product.Name} {o.DeliveryDay}").ToListAsync());
         }
 
         // The clock never goes back.
@@ -227,6 +289,9 @@ public class DemoResetAndAccessTests(DemoApp app) : IClassFixture<DemoApp>
         await using (var db = app.Db())
             Assert.True(await db.Settings.AnyAsync(s => s.IsDemo));
         var first = await app.PictureAsync();
+        // The first seed ran with real time at 60 times its speed: past 12 real minutes (a loaded machine) real time had reached the next day, and a reset then
+        // takes that day as S, with other weekdays and so other rounds. "The same demo" means a reset on the same day: real time back to the first seed's start.
+        app.Clock.Now = ApiFactory.Start;
         await Ertad.Seed.Demo.SeedAsync(app.Services);
         var (a, b) = (first.Split('\n'), (await app.PictureAsync()).Split('\n'));
         var at = Enumerable.Range(0, Math.Min(a.Length, b.Length)).FirstOrDefault(i => a[i] != b[i], -1);
@@ -244,11 +309,12 @@ public class DemoResetAndAccessTests(DemoApp app) : IClassFixture<DemoApp>
         var people = new Dictionary<string, Caller>
         {
             ["visitor"] = app.Visitor(), ["member"] = await app.As(DemoPerson.Nino), ["supplier"] = await app.As(DemoPerson.Kartli), ["admin"] = await app.As(DemoPerson.Admin),
+            ["payer"] = await app.As(DemoPerson.Dato),
         };
         var allowed = new Dictionary<string, string[]>
         {
-            [Endpoints.Access.SignedIn] = ["member", "supplier", "admin"], [Endpoints.Access.SignedInMember] = ["member"], [Endpoints.Access.Member] = ["member"],
-            [Endpoints.Access.Supplier] = ["supplier"], [Endpoints.Access.Admin] = ["admin"],
+            [Endpoints.Access.SignedIn] = ["member", "supplier", "admin", "payer"], [Endpoints.Access.SignedInMember] = ["member"], [Endpoints.Access.Member] = ["member"],
+            [Endpoints.Access.Supplier] = ["supplier"], [Endpoints.Access.Admin] = ["admin"], [Endpoints.Access.Payer] = ["payer"],
         };
         var endpoints = app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
             .Where(e => e.RoutePattern.RawText!.StartsWith("/api/") && !e.RoutePattern.RawText.Contains("**")).ToList();
@@ -313,7 +379,39 @@ public class DemoResetAndAccessTests(DemoApp app) : IClassFixture<DemoApp>
             ("overview", admin, "/admin/overview"), ("cases", admin, "/admin/cases"), ("admin-suppliers", admin, "/admin/suppliers"), ("admin-supplier", admin, $"/admin/suppliers/{kartliId}"),
             ("categories", admin, "/admin/categories"), ("products", admin, "/admin/products"), ("shop-prices", admin, $"/admin/products/{product}/shop-prices"), ("basket-rows", admin, "/admin/baskets"),
             ("area-rows", admin, "/admin/areas"), ("payments", admin, "/admin/payments?limit=50"), ("settings", admin, "/admin/settings"),
+            ("seasons", admin, "/admin/seasons"),
         };
+        reads.Add(("captain", await app.As(DemoPerson.Eka), "/member/captain"));
+        reads.Add(("household-captain", await app.As(DemoPerson.Eka), "/member/household"));
+        reads.Add(("captain-none", await app.As(DemoPerson.Keti), "/member/captain")); // version 5.2: not captain is an answer, not a 404
+        reads.Add(("admin-household", admin, $"/admin/households/{await db.Users.Where(u => u.Name == "Eka Beridze").Select(u => u.HouseholdId!.Value).SingleAsync()}"));
+        // Version 5.1: Dato pays for Tamar from abroad.
+        var dato = await app.As(DemoPerson.Dato);
+        var tamar = await db.Households.Where(h => h.Name == "Tamar").Select(h => h.Id).SingleAsync();
+        var datoOrder = await db.Orders.Where(o => o.HouseholdId == tamar && o.PayerId != null && o.State != OrderState.Held).OrderByDescending(o => o.Id).Select(o => o.Id).FirstAsync();
+        reads.AddRange([("session-payer", dato, "/session"), ("payer-home", dato, "/payer/home"), ("payer-household", dato, $"/payer/h/{tamar}"),
+            ("payer-orders", dato, $"/payer/h/{tamar}/orders"), ("payer-order", dato, $"/payer/h/{tamar}/orders/{datoOrder}"), ("payer-savings", dato, $"/payer/h/{tamar}/savings"),
+            ("payer-pay", dato, $"/payer/h/{tamar}/pay"), ("payer-notifications", dato, "/notifications"),
+            ("household-payer", await app.As(DemoPerson.Nino), "/member/household/payer"),
+            // Tamar's own side: her Household page with Dato's box (holds, the limit now) and her /pay with his card named (version 5.1).
+            ("household-tamar", await app.As(DemoPerson.Tamar), "/member/household"), ("pay-tamar", await app.As(DemoPerson.Tamar), "/member/pay"),
+            // Version 5.2 (M-10.3): her Plus page counts only her own card and says that Dato's orders get no return.
+            ("plus-tamar", await app.As(DemoPerson.Tamar), "/member/plus")]);
+        // Version 5.1: Corner Cafe, a business household (M-14), and White Cow Dairy, which delivers its milk.
+        var (cafe, whiteCow) = (await app.As(DemoPerson.Cafe), await app.As(DemoPerson.WhiteCow));
+        var cafeId = await db.Households.Where(h => h.Name == "Corner Cafe").Select(h => h.Id).SingleAsync();
+        var cafeOrder = await db.Orders.Where(o => o.HouseholdId == cafeId && o.TakenAt != null).OrderBy(o => o.Id).Select(o => new { o.Id, o.SupplierOrderId }).FirstAsync();
+        var cafeToday = await db.Orders.Where(o => o.HouseholdId == cafeId && o.TakenAt != null).OrderByDescending(o => o.Id).Select(o => o.SupplierOrderId!.Value).FirstAsync();
+        var cafeGroup = await db.Wishes.Where(w => w.HouseholdId == cafeId && w.State == WishState.InGroup && w.Group!.State == GroupState.Auction).Select(w => w.Group!.Code).FirstAsync();
+        reads.AddRange([("session-business", cafe, "/session"), ("household-business", cafe, "/member/household"), ("plus-business", cafe, "/member/plus"),
+            ("order-page-business", cafe, $"/member/orders/{cafeOrder.Id}"), ("group-page-business", cafe, $"/groups/{cafeGroup}"),
+            ("auctions-business", whiteCow, "/supplier/auctions"), ("supplier-order-page-business", whiteCow, $"/supplier/orders/{cafeToday}"),
+            ("supplier-drops-business", whiteCow, "/supplier/drops")]);
+        // The cafe's counted rows on My list, and White Cow's auction page of the milk with sure and maybe (tester's findings).
+        var milkGroup = await db.Wishes.Where(w => w.HouseholdId == cafeId && w.State == WishState.InGroup && w.Product!.Name == "Milk").Select(w => w.GroupId!.Value).FirstAsync();
+        reads.AddRange([("wish-lists-business", cafe, "/member/wishes"), ("auction-page-business", whiteCow, $"/supplier/auctions/{milkGroup}")]);
+        // Version 5.1: the demand forecast (15.2), Pro (Mountain Root, 4 weeks with ranges) and Free (Kartli Fields, next week's high).
+        reads.AddRange([("forecast", await app.As(DemoPerson.MountainRoot), "/supplier/forecast"), ("forecast-free", kartli, "/supplier/forecast")]);
         if (code is not null)
             reads.Add(("code-hit", kartli, $"/supplier/codes/{code}"));
         foreach (var (name, who, path) in reads)
@@ -321,6 +419,52 @@ public class DemoResetAndAccessTests(DemoApp app) : IClassFixture<DemoApp>
             await who.Get<JsonElement>(path);
             Fixtures.Keep(name, who.LastJson);
         }
+        // Version 5.2 (M-10.3, P-20): every order of Tamar's last 30 days is on Dato's card, so her Plus page counts 0 and offers no Join.
+        var tamarPlus = await (await app.As(DemoPerson.Tamar)).Get<PlusPage>("/member/plus");
+        Assert.Equal((0m, false), (tamarPlus.Last30Days, tamarPlus.CanJoin));
+        Assert.StartsWith("Orders your payer pays get no Plus return.", tamarPlus.PayerText);
+        // Version 5.1: Keti's receipt check (14.7, a read by POST, as only the typed lines are sent).
+        var keti = await app.As(DemoPerson.Keti);
+        await keti.Post<JsonElement>("/member/receipts/check", await KetisReceipt(db));
+        Fixtures.Keep("receipt-check", keti.LastJson);
+    }
+
+    /// <summary>PRODUCT 13, Keti: potatoes 3 kg for 5.40, and honey, which was never bought here.</summary>
+    private async Task<ReceiptInput> KetisReceipt(AppDb db)
+    {
+        var products = await db.Products.Where(p => p.Name == "Potatoes" || p.Name == "Honey").ToDictionaryAsync(p => p.Name, p => p.Id);
+        return new ReceiptInput("Corner market (made up)", Calendar.Day(app.Now), [new(products["Potatoes"], 3, 5.40m), new(products["Honey"], 1, 18.00m)]);
+    }
+
+    /// <summary>PRODUCT 13 step 4, M-17: Keti reads the price Green Hill paid last for potatoes and the saving she would have had; nothing is stored by the check.</summary>
+    [Fact]
+    public async Task Keti_checks_a_receipt_against_the_price_here()
+    {
+        var keti = await app.As(DemoPerson.Keti);
+        await using var db = app.Db();
+        var reports = await db.PriceReports.CountAsync();
+        var check = await keti.Post<ReceiptCheck>("/member/receipts/check", await KetisReceipt(db));
+        var last = await db.Groups.Where(g => g.Product.Name == "Potatoes" && g.Area.Name == "Green Hill" && g.Price != null
+                && (g.State == GroupState.Ordered || g.State == GroupState.Done)).OrderByDescending(g => g.EndsAt).Select(g => new { Price = g.Price!.Value, g.Day }).FirstAsync();
+        var (potatoes, honey) = (check.Lines[0], check.Lines[1]);
+        Assert.Equal((last.Price, last.Day, 5.40m - Money.Line(last.Price, 3)), (potatoes.LastHere!.Value, potatoes.LastDay!.Value, potatoes.Saving!.Value));
+        Assert.StartsWith($"Here on {Texts.Day(last.Day)}: ", potatoes.Text);
+        Assert.Equal(Texts.NotInGroupYet, honey.Text);
+        Assert.Equal(potatoes.Saving, check.Total);
+        Assert.Equal(reports, await db.PriceReports.CountAsync());
+        Assert.DoesNotContain("Lomidze", keti.LastJson);
+    }
+
+    /// <summary>8.14: the receipt photo never reaches the server. No endpoint reads a form or a file; every body is JSON.</summary>
+    [Fact]
+    public void No_endpoint_takes_a_file()
+    {
+        var endpoints = app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Where(e => e.RoutePattern.RawText!.StartsWith("/api/")).ToList();
+        Assert.Contains(endpoints, e => e.RoutePattern.RawText == "/api/member/receipts");
+        var wrong = endpoints.Where(e => e.Metadata.GetMetadata<Microsoft.AspNetCore.Http.Metadata.IAcceptsMetadata>() is { } accepts
+                && accepts.ContentTypes.Any(t => !t.StartsWith("application/json", StringComparison.OrdinalIgnoreCase)))
+            .Select(e => e.RoutePattern.RawText).ToList();
+        Assert.True(wrong.Count == 0, string.Join(", ", wrong));
     }
 
     /// <summary>Answers never hold other households, other bidders or the highest prices of households.</summary>
@@ -341,6 +485,7 @@ public class DemoResetAndAccessTests(DemoApp app) : IClassFixture<DemoApp>
         var auctions = await kartli.Get<AuctionsPage>("/supplier/auctions");
         var rows = auctions.Coming.Concat(auctions.Live).Concat(auctions.Ended).ToList();
         Assert.NotEmpty(rows); // at S Kartli was alone in its auctions; the story test checks a page with other bidders
+        Assert.All(auctions.Ended.Where(r => r.Leading), r => Assert.True(r.Bids >= 1, $"{r.Product.Name}: won with {r.Bids} bids"));
         foreach (var row in rows)
         {
             await kartli.Get<JsonElement>($"/supplier/auctions/{row.GroupId}");
@@ -356,6 +501,32 @@ public class DemoResetAndAccessTests(DemoApp app) : IClassFixture<DemoApp>
             foreach (var hidden in others.Append("Kartli Fields").Append("Lomidze"))
                 Assert.False(visitor.LastJson.Contains(hidden), $"{hidden} on the group page {code} for a visitor");
         }
+    }
+
+    /// <summary>15.2, S-10: the forecast names no household, and potatoes in Green Hill show with numbers for Mountain Root (Pro).</summary>
+    [Fact]
+    public async Task The_forecast_shows_potatoes_in_Green_Hill_and_no_household()
+    {
+        var mountain = await app.As(DemoPerson.MountainRoot);
+        var forecast = await mountain.Get<Forecast>("/supplier/forecast");
+        Assert.True(forecast.Pro);
+        var potatoes = Assert.Single(forecast.Rows, r => r.Product.Name == "Potatoes" && r.AreaName == "Green Hill");
+        Assert.All(potatoes.Weeks, w => Assert.NotNull(w.High));
+        await using var db = app.Db();
+        foreach (var name in await db.Households.Select(h => h.Name).ToListAsync())
+            Assert.DoesNotContain($"\"{name}", mountain.LastJson);
+        Assert.Null((await (await app.As(DemoPerson.Kartli)).Get<Forecast>("/supplier/forecast")).Rows.FirstOrDefault()?.Weeks.Single().Low);
+    }
+
+    /// <summary>5.2 tester: the record's rating says it counts the last 10 rated orders and names the count households see, never "4.7 from 10" against "82 ratings".</summary>
+    [Fact]
+    public async Task The_supplier_record_says_its_rating_window_and_what_households_see()
+    {
+        var own = await (await app.As(DemoPerson.WhiteCow)).Get<SupplierOwnProfile>("/supplier/profile");
+        Assert.True(own.Public.Ratings > 10);
+        Assert.Equal(10, own.Record.Ratings);
+        var line = Assert.Single(own.Record.Thresholds, t => t.StartsWith("Rating: "));
+        Assert.Equal($"Rating: {own.Record.Rating:0.0} over your last 10 rated orders; households see {own.Public.Rating:0.0} from {own.Public.Ratings} ratings in all. Below 3.0 over the last 10, with at least 5 ratings, suspends you.", line);
     }
 
     /// <summary>TECHNICAL.md 19: an id of another household or another supplier is not found (404), also for actions.</summary>
@@ -389,6 +560,10 @@ public class DemoResetAndAccessTests(DemoApp app) : IClassFixture<DemoApp>
             (kartli, HttpMethod.Post, $"/supplier/drops/{otherDrop}/handover", new HandoverInput("000000", [new HandoverItem(otherOrder.Order, 1)])), (kartli, HttpMethod.Post, $"/supplier/deliveries/{otherOrder.Order}/without-code", null),
             (kartli, HttpMethod.Post, $"/supplier/deliveries/{otherOrder.Order}/nobody-home", null), (kartli, HttpMethod.Post, $"/supplier/deliveries/{otherOrder.Order}/ready", null),
         };
+        // A payer reads and acts only for the households of its Active links (14.5).
+        var dato = await app.As(DemoPerson.Dato);
+        calls.AddRange([(dato, HttpMethod.Get, $"/payer/h/{nino}", null), (dato, HttpMethod.Get, $"/payer/h/{nino}/orders/{order}", null), (dato, HttpMethod.Get, $"/payer/h/{nino}/pay", null),
+            (dato, HttpMethod.Post, $"/payer/h/{nino}/wishes/{wish}/remove", null), (dato, HttpMethod.Put, $"/payer/h/{nino}/limit", new LimitInput(10)), (dato, HttpMethod.Post, $"/payer/h/{nino}/end", null)]);
         if (otherProblem != 0)
             calls.Add((kartli, HttpMethod.Post, $"/supplier/problems/{otherProblem}/answer", new ProblemAnswer(ProblemAnswerKind.Accept, null, null)));
         var wrong = new List<string>();

@@ -18,7 +18,10 @@ export function ProblemDialog({ order, onClose }: { order: OrderPage; onClose: (
   const [kind, setKind] = useState<ProblemKind>(order.reportKinds[0])
   const [quantity, setQuantity] = useState<number | null>(order.reportMost)
   const [text, setText] = useState('')
-  const all = kind === 'didNotGet' || kind === 'wasAtHome' || kind === 'goodsNotThere'
+  // S-9.4: a visit is one piece of work, so a service problem concerns all of it; "Not finished" may get a part offered by the supplier (R-4).
+  const all = product.unit === 'visit' || kind === 'didNotGet' || kind === 'wasAtHome' || kind === 'goodsNotThere' || kind === 'noOneCame'
+  // R-10: after the captain's code the server names the kinds that are captain claims (no refund, on the captain's record); other kinds go to the supplier.
+  const captainClaim = order.captainClaim?.kinds.includes(kind) ? order.captainClaim.text : null
   return (
     <Dialog title={`Problem with ${product.name}`} onClose={onClose}>
       <form
@@ -31,7 +34,7 @@ export function ProblemDialog({ order, onClose }: { order: OrderPage; onClose: (
             { id: order.id, kind, quantity: amount, text: text.trim() },
             {
               onSuccess: () => {
-                toast({ text: `Your problem is reported. The supplier answers within ${hours(terms.supplierAnswerHours)}.` })
+                toast({ text: captainClaim ? 'Your report is sent. It counts on your captain’s record.' : `Your problem is reported. The supplier answers within ${hours(terms.supplierAnswerHours)}.` })
                 onClose()
               },
             },
@@ -55,11 +58,17 @@ export function ProblemDialog({ order, onClose }: { order: OrderPage; onClose: (
           />
         )}
         <TextArea label="What happened" rows={3} required value={text} onChange={setText} error={fieldError(report.error, 'text')} />
-        <p className="text-[15px] text-muted">
-          The supplier accepts it, offers a part or disputes it within {hours(terms.supplierAnswerHours)}. Without an answer you get the money back by itself. Money back goes to your test card.
-        </p>
-        {/* M-8.5: the rule of R-6 with the household's own count, as the server writes it. */}
-        <p className="text-[15px]">{order.claimRule}</p>
+        {captainClaim ? (
+          <p className="text-[15px]">{captainClaim}</p>
+        ) : (
+          <>
+            <p className="text-[15px] text-muted">
+              The supplier accepts it, offers a part or disputes it within {hours(terms.supplierAnswerHours)}. Without an answer you get the money back by itself. {order.refundTo ?? 'Money back goes to your test card.'}
+            </p>
+            {/* M-8.5: the rule of R-6 with the household's own count, as the server writes it. */}
+            <p className="text-[15px]">{order.claimRule}</p>
+          </>
+        )}
         <Actions error={report.error}>
           <Button type="submit" kind="primary" busy={report.isPending}>
             Report the problem

@@ -38,7 +38,7 @@ export default function SuppliersPage() {
               {rows.map((x) => (
                 <tr key={x.id}>
                   <th scope="row" className={`min-w-48 font-normal ${cellClass}`}>
-                    <Link to={`/admin/suppliers/${x.id}`} className={`text-[15px] font-medium ${linkClass}`}>
+                    <Link to={`/admin/suppliers/${x.id}`} className={`inline-flex min-h-11 items-center text-[15px] font-medium ${linkClass}`}>
                       {x.name}
                     </Link>
                     <span className="block text-muted tabular-nums">{x.companyCode}</span>

@@ -1,0 +1,96 @@
+{
+  "items": [
+    {
+      "wishId": 3,
+      "groupCode": "jgahc5ua6i",
+      "product": {
+        "id": 1,
+        "name": "Boiler service",
+        "category": "homeServices",
+        "unit": "visit",
+        "smallest": 1.000,
+        "most": 1.000,
+        "accept": "One visit",
+        "kind": "service",
+        "groupsBy": "building",
+        "drawing": "service",
+        "season": null
+      },
+      "amount": 1.000,
+      "price": 52.00,
+      "total": 52.00,
+      "comparison": {
+        "price": 75.00,
+        "source": "Demo price check",
+        "seenOn": "2026-12-10",
+        "percentBelow": 30,
+        "difference": 23.00,
+        "forAmount": 23.00
+      },
+      "maxPrice": 75.00,
+      "aboveBy": null,
+      "supplier": {
+        "id": 1,
+        "name": "Warm Home Service",
+        "rating": null,
+        "ratings": 0,
+        "isNew": true
+      },
+      "deliveryDay": "2026-12-25",
+      "ways": [
+        "visit"
+      ],
+      "window": null,
+      "point": null,
+      "way": "visit",
+      "payUntil": "2026-12-21T16:00:00Z",
+      "answer": "no",
+      "automatic": false,
+      "status": {
+        "tone": "warn",
+        "text": "This supplier can visit 2 homes. Your wish waits for the next group."
+      },
+      "canPay": false,
+      "canNo": false,
+      "canLower": false,
+      "canKeepWish": false,
+      "keepWish": true,
+      "result": null,
+      "pending": false,
+      "nextTime": null,
+      "calendar": null,
+      "paidBy": null,
+      "bound": false,
+      "windows": [
+        {
+          "day": "2026-12-25",
+          "from": "10:00",
+          "to": "14:00",
+          "visits": 1,
+          "index": 0,
+          "left": 0,
+          "text": "Fri 25 Dec, 10:00–14:00"
+        },
+        {
+          "day": "2026-12-26",
+          "from": "10:00",
+          "to": "14:00",
+          "visits": 1,
+          "index": 1,
+          "left": 0,
+          "text": "Sat 26 Dec, 10:00–14:00"
+        }
+      ],
+      "chosenWindow": null
+    }
+  ],
+  "toPayTotal": 0,
+  "held": 0,
+  "terms": [
+    "Your card is only held now, not charged. The payment provider takes the amount on Mon 21 Dec, 20:00, when we order; until then you can say no, and the hold is let go. From then until delivery the money waits in the supplier's held account at the payment provider, not with Ertad. After the order you cannot cancel.",
+    "If no one comes, or the work is not finished or done badly, you get the money back by the rules in How it works."
+  ],
+  "checkout": null,
+  "needsAddress": false,
+  "heldText": null
+}

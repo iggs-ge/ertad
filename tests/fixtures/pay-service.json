@@ -1,0 +1,96 @@
+{
+  "items": [
+    {
+      "wishId": 2,
+      "groupCode": "9chvq874y5",
+      "product": {
+        "id": 1,
+        "name": "Boiler service",
+        "category": "homeServices",
+        "unit": "visit",
+        "smallest": 1.000,
+        "most": 1.000,
+        "accept": "One visit",
+        "kind": "service",
+        "groupsBy": "building",
+        "drawing": "service",
+        "season": null
+      },
+      "amount": 1.000,
+      "price": 58.00,
+      "total": 58.00,
+      "comparison": {
+        "price": 75.00,
+        "source": "Demo price check",
+        "seenOn": "2026-12-10",
+        "percentBelow": 22,
+        "difference": 17.00,
+        "forAmount": 17.00
+      },
+      "maxPrice": 75.00,
+      "aboveBy": null,
+      "supplier": {
+        "id": 1,
+        "name": "Warm Home Service",
+        "rating": null,
+        "ratings": 0,
+        "isNew": true
+      },
+      "deliveryDay": "2026-12-25",
+      "ways": [
+        "visit"
+      ],
+      "window": null,
+      "point": null,
+      "way": "visit",
+      "payUntil": "2026-12-21T16:00:00Z",
+      "answer": "yes",
+      "automatic": false,
+      "status": {
+        "tone": "good",
+        "text": "You said yes. 58.00 ₾ is held on your test card, not taken. You can change to no until Mon 21 Dec, 20:00; the hold is then let go. Visit on Sat 26 Dec, 10:00–14:00."
+      },
+      "canPay": false,
+      "canNo": true,
+      "canLower": false,
+      "canKeepWish": true,
+      "keepWish": true,
+      "result": null,
+      "pending": false,
+      "nextTime": null,
+      "calendar": null,
+      "paidBy": null,
+      "bound": false,
+      "windows": [
+        {
+          "day": "2026-12-26",
+          "from": "10:00",
+          "to": "14:00",
+          "visits": 2,
+          "index": 1,
+          "left": 1,
+          "text": "Sat 26 Dec, 10:00–14:00"
+        }
+      ],
+      "chosenWindow": {
+        "day": "2026-12-26",
+        "from": "10:00",
+        "to": "14:00",
+        "visits": 2,
+        "index": 1,
+        "left": 1,
+        "text": "Sat 26 Dec, 10:00–14:00"
+      }
+    }
+  ],
+  "toPayTotal": 0,
+  "held": 58.00,
+  "terms": [
+    "Your card is only held now, not charged. The payment provider takes the amount on Mon 21 Dec, 20:00, when we order; until then you can say no, and the hold is let go. From then until delivery the money waits in the supplier's held account at the payment provider, not with Ertad. After the order you cannot cancel.",
+    "Be at home for boiler service on Sat 26 Dec, 10:00–14:00; the worker asks for your code before starting. If you are not at home twice or do not collect, the money is not returned.",
+    "If the goods do not come, are missing or bad, you get the money back by the rules in How it works."
+  ],
+  "checkout": null,
+  "needsAddress": false,
+  "heldText": "Held on your test card now, not taken"
+}

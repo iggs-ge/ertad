@@ -41,8 +41,9 @@ export const plainMoney = (value: Money) => digits(value, 2, 2)
 /** "10 kg", "0.5 l", "1 pack", "2 packs" */
 export const amount = (value: Amount, unit: Unit) => `${digits(value, 0, 3)}${NBSP}${unitName(value, unit)}`
 
-/** The unit after a number: "packs" after 2. */
-export const unitName = (value: Amount, unit: Unit) => (unit === 'kg' || unit === 'l' || value === 1 ? unit : `${unit}s`)
+/** The unit after a number: "packs" after 2; m3 is "m³". */
+export const unitName = (value: Amount, unit: Unit) =>
+  unit === 'm3' ? 'm³' : unit === 'kg' || unit === 'l' || value === 1 ? unit : `${unit}s`
 
 export const number = (value: number, maxDigits = 0) => digits(value, 0, maxDigits)
 
@@ -59,6 +60,12 @@ export function day(value: Day) {
 export function dayWithYear(value: Day) {
   const [y, m, d] = value.split('-').map(Number)
   return `${d} ${MONTHS[m - 1]} ${y}`
+}
+
+/** "1 Sep" in today's year, "1 Sep 2027" in another: when a seasonal event opens (7.9). */
+export function opensDay(value: Day, today: Day | undefined) {
+  const [y, m, d] = value.split('-').map(Number)
+  return `${d} ${MONTHS[m - 1]}${today?.slice(0, 4) === String(y) ? '' : ` ${y}`}`
 }
 
 /** "Sun 20 Dec, 20:00" */

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
 import { usePlaceBid, usePreviewBid } from '../../api/supplier'
 import type { AuctionPage, BidForm as Form, BidInput, BidView, Day, ErrorCode, Unit } from '../../api/types'
-import { amount, day, money } from '../../lib/format'
+import { amount, day, money, unitName } from '../../lib/format'
 import { Checkbox, ClockField, fieldError, MoneyField, NumberField, Segmented, SelectField, SuggestPrice } from '../forms'
 import { useToast } from '../toast'
 import { Actions, Button, ButtonLink, ConfirmDialog, IconButton, Notice, Sum } from '../ui'
@@ -38,7 +38,7 @@ export function BidForm({ auction, form, justPlaced, onPlaced }: { auction: Auct
   const [pickup, setPickup] = useState(form.points.length > 0 && (mine ? mine.pickupPoint !== null : true))
   const [pointId, setPointId] = useState(String(mine?.pickupPoint?.id ?? form.points[0]?.id ?? ''))
   // S-9.1: a service bids visit windows instead of a day, door and point.
-  const [windows, setWindows] = useState<WindowDraft[]>([{ day: form.days[form.days.length - 1] ?? '', from: '10:00', to: '14:00', visits: null }])
+  const [windows, setWindows] = useState<WindowDraft[]>(() => startWindows(mine, form))
 
   const stepsDone = steps.every((x) => x.from !== null && x.price !== null)
   const input: BidInput | null =
@@ -102,7 +102,7 @@ export function BidForm({ auction, form, justPlaced, onPlaced }: { auction: Auct
     place.mutate(bid, {
       onSuccess: () => {
         toast({
-          text: `Your bid of ${money(bid.price)} per ${unit} is placed`,
+          text: `Your bid of ${money(bid.price)} per ${unitName(1, unit)} is placed`,
         })
         setQuestion(null)
         setPrice(null)
@@ -143,7 +143,7 @@ export function BidForm({ auction, form, justPlaced, onPlaced }: { auction: Auct
           error={fieldError(error, 'price')}
         />
         <p className="text-sm text-muted">
-          All-inclusive: {form.service ? 'the work, travel' : 'goods, delivery'}, taxes and the commission. Commission {form.rateText}
+          All-inclusive: {form.service ? 'the work, travel' : 'goods, delivery'}, taxes and the commission. {form.rateText}
         </p>
       </div>
 
@@ -220,7 +220,7 @@ export function BidForm({ auction, form, justPlaced, onPlaced }: { auction: Auct
         {shown && (
           <div className="space-y-3 rounded-xl bg-well px-4 py-3.5">
             <p className="font-medium">
-              At {amount(auction.quantity, unit)} your price is {money(shown.priceNow)} per {unit}
+              At {amount(auction.quantity, unit)} your price is {money(shown.priceNow)} per {unitName(1, unit)}
             </p>
             <Sum
               lines={[
@@ -295,6 +295,12 @@ export function RefusalLink({ text, code = null }: { text: string; code?: ErrorC
 function startDay(mine: BidView | null, form: Form): Day | null {
   if (mine && form.days.includes(mine.deliveryDay)) return mine.deliveryDay
   return form.days.length === 1 ? form.days[0] : null
+}
+
+/** A lower bid starts from the own bid's windows (those on a day still open), so nothing is typed again; a first bid from one empty window. */
+function startWindows(mine: BidView | null, form: Form): WindowDraft[] {
+  const own = (mine?.windows ?? []).filter((x) => form.days.includes(x.day)).map((x) => ({ day: x.day, from: x.from, to: x.to, visits: x.visits }))
+  return own.length > 0 ? own : [{ day: form.days[form.days.length - 1] ?? '', from: '10:00', to: '14:00', visits: null }]
 }
 
 /** P-1: up to 3 "from this quantity, this lower price". */

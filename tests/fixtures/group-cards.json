@@ -1,6 +1,6 @@
 [
   {
-    "code": "gr2uj945xv",
+    "code": "85pukgdipi",
     "product": {
       "id": 1,
       "name": "Bread flour",
@@ -21,8 +21,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 2.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -37,10 +37,15 @@
     },
     "comparison": null,
     "mine": 2.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": true
   },
   {
-    "code": "chzwidnmfy",
+    "code": "bn9mhwamwv",
     "product": {
       "id": 7,
       "name": "Buckwheat",
@@ -61,8 +66,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 2.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -77,10 +82,65 @@
     },
     "comparison": null,
     "mine": null,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": "Groups this small rarely get a bid. 3 more households usually bring one.",
+    "few": true
   },
   {
-    "code": "j4r5f3i3d7",
+    "code": "5myzp5asea",
+    "product": {
+      "id": 48,
+      "name": "Churchkhela",
+      "category": "feastsSchool",
+      "unit": "kg",
+      "smallest": 0.500,
+      "most": 10.000,
+      "accept": "Walnut churchkhela, this year's",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "feast",
+      "season": {
+        "id": 5,
+        "name": "New Year feast",
+        "open": true,
+        "opensOn": null
+      }
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 4,
+    "quantity": 6.000,
+    "record": null,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+      "lastRound": null
+    },
+    "shopPrice": {
+      "price": 32.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": null,
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": "New Year feast",
+    "weak": null,
+    "few": false
+  },
+  {
+    "code": "dqccgskgdp",
     "product": {
       "id": 26,
       "name": "Dish soap",
@@ -101,8 +161,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 1.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -117,10 +177,15 @@
     },
     "comparison": null,
     "mine": 1.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": true
   },
   {
-    "code": "7ty7sfsri3",
+    "code": "b6v8cschsm",
     "product": {
       "id": 19,
       "name": "Eggs",
@@ -141,8 +206,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 2.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -157,10 +222,65 @@
     },
     "comparison": null,
     "mine": 2.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": true
   },
   {
-    "code": "w4ygjp3uay",
+    "code": "ama9sfvpgv",
+    "product": {
+      "id": 45,
+      "name": "Firewood",
+      "category": "fuelWater",
+      "unit": "m3",
+      "smallest": 1.000,
+      "most": 10.000,
+      "accept": "1 m³ of split oak or beech, dry, delivered to the yard",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "fuel",
+      "season": {
+        "id": 1,
+        "name": "Firewood and gas",
+        "open": true,
+        "opensOn": null
+      }
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 7,
+    "quantity": 14.000,
+    "record": null,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+      "lastRound": null
+    },
+    "shopPrice": {
+      "price": 180.00,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": null,
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": "Firewood and gas",
+    "weak": null,
+    "few": false
+  },
+  {
+    "code": "3vkpvzruse",
     "product": {
       "id": 27,
       "name": "Floor cleaner",
@@ -181,8 +301,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 2,
-    "quantity": 2.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -197,10 +317,15 @@
     },
     "comparison": null,
     "mine": 1.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": "Groups this small rarely get a bid. 3 more households usually bring one.",
+    "few": true
   },
   {
-    "code": "b8q6zb8mc2",
+    "code": "j4ny4ra4n7",
     "product": {
       "id": 24,
       "name": "Honey",
@@ -218,25 +343,30 @@
     "day": "2026-12-30",
     "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
     "state": "open",
-    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "stateText": "Suppliers can bid once someone gives a highest price. Add yours?",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 1.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
       "opensAt": "2026-12-22T16:00:00Z",
-      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+      "text": "Suppliers can bid once someone gives a highest price. Add yours?",
       "lastRound": null
     },
     "shopPrice": null,
     "comparison": null,
     "mine": null,
-    "waitingFor": null
+    "waitingFor": "noPriceLimit",
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": true
   },
   {
-    "code": "a3vsh6udrk",
+    "code": "y2s49nu9y8",
     "product": {
       "id": 29,
       "name": "Kitchen paper",
@@ -257,8 +387,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 2,
-    "quantity": 5.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -273,10 +403,15 @@
     },
     "comparison": null,
     "mine": null,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": "Groups this small rarely get a bid. 3 more households usually bring one.",
+    "few": true
   },
   {
-    "code": "cd2dv7ytcu",
+    "code": "n45gidwnbd",
     "product": {
       "id": 18,
       "name": "Milk",
@@ -297,8 +432,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 4.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -313,10 +448,15 @@
     },
     "comparison": null,
     "mine": 4.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": true
   },
   {
-    "code": "icpmwgtuid",
+    "code": "i5b8katb7v",
     "product": {
       "id": 10,
       "name": "Onions",
@@ -337,8 +477,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 2.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -348,15 +488,20 @@
     },
     "shopPrice": {
       "price": 1.50,
-      "source": "Demo price check",
-      "seenOn": "2026-12-08"
+      "source": "Households' receipts, 4 households",
+      "seenOn": "2026-12-16"
     },
     "comparison": null,
     "mine": 2.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": true
   },
   {
-    "code": "pjttcz5igt",
+    "code": "wfz3ywxw4b",
     "product": {
       "id": 9,
       "name": "Potatoes",
@@ -393,10 +538,15 @@
     },
     "comparison": null,
     "mine": 10.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": false
   },
   {
-    "code": "ig6susc3wn",
+    "code": "4yk622ycwk",
     "product": {
       "id": 2,
       "name": "Rice",
@@ -417,8 +567,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 1.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -433,10 +583,15 @@
     },
     "comparison": null,
     "mine": 1.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": "Groups this small rarely get a bid. 3 more households usually bring one.",
+    "few": true
   },
   {
-    "code": "ud5npb7kft",
+    "code": "htxngsham5",
     "product": {
       "id": 5,
       "name": "Salt",
@@ -457,8 +612,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 1.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -473,10 +628,15 @@
     },
     "comparison": null,
     "mine": null,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": "Groups this small rarely get a bid. 3 more households usually bring one.",
+    "few": true
   },
   {
-    "code": "zzafafsxdu",
+    "code": "bvtunnuzu3",
     "product": {
       "id": 4,
       "name": "Sugar",
@@ -497,8 +657,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 1.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -513,10 +673,15 @@
     },
     "comparison": null,
     "mine": 1.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": "Groups this small rarely get a bid. 3 more households usually bring one.",
+    "few": true
   },
   {
-    "code": "hh763mee55",
+    "code": "54gh76fqix",
     "product": {
       "id": 3,
       "name": "Sunflower oil",
@@ -553,10 +718,15 @@
     },
     "comparison": null,
     "mine": 1.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": "Groups this small rarely get a bid. 3 more households usually bring one.",
+    "few": false
   },
   {
-    "code": "4kdcbsy8tu",
+    "code": "5zdxhrvbvn",
     "product": {
       "id": 28,
       "name": "Toilet paper",
@@ -577,8 +747,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 1.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -593,10 +763,15 @@
     },
     "comparison": null,
     "mine": 1.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": true
   },
   {
-    "code": "fa86wkpcwy",
+    "code": "mdr72wcxa3",
     "product": {
       "id": 11,
       "name": "Tomatoes",
@@ -617,8 +792,8 @@
     "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
     "closesAt": "2026-12-24T16:00:00Z",
     "endsAt": null,
-    "households": 1,
-    "quantity": 2.000,
+    "households": null,
+    "quantity": null,
     "record": null,
     "price": {
       "kind": "none",
@@ -633,10 +808,15 @@
     },
     "comparison": null,
     "mine": null,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": true
   },
   {
-    "code": "mdgsyiqv3r",
+    "code": "cyjkrkjy2i",
     "product": {
       "id": 25,
       "name": "Washing powder",
@@ -673,6 +853,56 @@
     },
     "comparison": null,
     "mine": 1.000,
-    "waitingFor": null
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": "Groups this small rarely get a bid. 3 more households usually bring one.",
+    "few": false
+  },
+  {
+    "code": "k3jzfazf55",
+    "product": {
+      "id": 20,
+      "name": "Yoghurt",
+      "category": "dairyBreakfast",
+      "unit": "kg",
+      "smallest": 0.500,
+      "most": 20.000,
+      "accept": "Plain, 2 to 4 % fat",
+      "kind": "goods",
+      "groupsBy": "area",
+      "drawing": "dairy",
+      "season": null
+    },
+    "areaName": "Green Hill",
+    "day": "2026-12-30",
+    "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
+    "state": "open",
+    "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
+    "closesAt": "2026-12-24T16:00:00Z",
+    "endsAt": null,
+    "households": 4,
+    "quantity": 4.000,
+    "record": null,
+    "price": {
+      "kind": "none",
+      "opensAt": "2026-12-22T16:00:00Z",
+      "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
+      "lastRound": "Last price: 3.91 ₾ per kg (Thu 19 Nov)"
+    },
+    "shopPrice": {
+      "price": 4.60,
+      "source": "Demo price check",
+      "seenOn": "2026-12-08"
+    },
+    "comparison": null,
+    "mine": null,
+    "waitingFor": null,
+    "place": null,
+    "windows": null,
+    "season": null,
+    "weak": null,
+    "few": false
   }
 ]

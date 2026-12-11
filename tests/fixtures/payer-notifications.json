@@ -1,0 +1,178 @@
+[
+  {
+    "id": 1940,
+    "kind": "yesForYou",
+    "at": "2026-12-17T16:00:00Z",
+    "title": "Tamar · Milk: 5.68 ₾ held",
+    "lines": [
+      "Tamar: milk: 5.68 ₾ held."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": false
+  },
+  {
+    "id": 1613,
+    "kind": "codeUsed",
+    "at": "2026-12-02T14:00:00Z",
+    "title": "Tamar · Your code was used",
+    "lines": [
+      "Tamar: a delivery was confirmed by code."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 1547,
+    "kind": "payerMonth",
+    "at": "2026-12-01T06:00:00Z",
+    "title": "November for your family",
+    "lines": [
+      "November: you sent 24.56 ₾ and saved 4.34 ₾."
+    ],
+    "link": "/payer",
+    "read": true
+  },
+  {
+    "id": 1509,
+    "kind": "ordered",
+    "at": "2026-11-27T17:00:00Z",
+    "title": "Tamar · Eggs: ordered",
+    "lines": [
+      "Tamar: eggs: ordered."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 1479,
+    "kind": "paid",
+    "at": "2026-11-27T16:00:00Z",
+    "title": "Tamar · Eggs: paid",
+    "lines": [
+      "Tamar: eggs: paid."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 1440,
+    "kind": "yesForYou",
+    "at": "2026-11-26T16:00:00Z",
+    "title": "Tamar · Eggs: 4.16 ₾ held",
+    "lines": [
+      "Tamar: eggs: 4.16 ₾ held."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 996,
+    "kind": "codeUsed",
+    "at": "2026-11-11T14:00:00Z",
+    "title": "Tamar · Your code was used",
+    "lines": [
+      "Tamar: a delivery was confirmed by code."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 902,
+    "kind": "ordered",
+    "at": "2026-11-06T17:00:00Z",
+    "title": "Tamar · Butter: ordered",
+    "lines": [
+      "Tamar: butter: ordered."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 871,
+    "kind": "paid",
+    "at": "2026-11-06T16:00:00Z",
+    "title": "Tamar · Butter: paid",
+    "lines": [
+      "Tamar: butter: paid."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 837,
+    "kind": "yesForYou",
+    "at": "2026-11-05T16:00:00Z",
+    "title": "Tamar · Butter: 20.40 ₾ held",
+    "lines": [
+      "Tamar: butter: 20.40 ₾ held."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 797,
+    "kind": "codeUsed",
+    "at": "2026-11-04T14:00:00Z",
+    "title": "Tamar · Your code was used",
+    "lines": [
+      "Tamar: a delivery was confirmed by code."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 718,
+    "kind": "payerMonth",
+    "at": "2026-11-01T06:00:00Z",
+    "title": "October for your family",
+    "lines": [
+      "October: you sent 4.08 ₾ and saved 0.72 ₾."
+    ],
+    "link": "/payer",
+    "read": true
+  },
+  {
+    "id": 712,
+    "kind": "ordered",
+    "at": "2026-10-30T17:00:00Z",
+    "title": "Tamar · Oats: ordered",
+    "lines": [
+      "Tamar: oats: ordered."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 675,
+    "kind": "paid",
+    "at": "2026-10-30T16:00:00Z",
+    "title": "Tamar · Oats: paid",
+    "lines": [
+      "Tamar: oats: paid."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 630,
+    "kind": "yesForYou",
+    "at": "2026-10-29T16:00:00Z",
+    "title": "Tamar · Oats: 4.08 ₾ held",
+    "lines": [
+      "Tamar: oats: 4.08 ₾ held."
+    ],
+    "link": "/payer/h/31/orders",
+    "read": true
+  },
+  {
+    "id": 349,
+    "kind": "payerAdded",
+    "at": "2026-10-19T05:00:00Z",
+    "title": "You pay for Tamar",
+    "lines": [
+      "You pay for Tamar, up to 200.00 ₾ in any 30 days."
+    ],
+    "link": "/payer/h/31",
+    "read": true
+  }
+]

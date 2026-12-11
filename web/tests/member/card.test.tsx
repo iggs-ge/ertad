@@ -51,3 +51,11 @@ test('M-4: households and quantity stand in one line under the name, with no wal
   expect(now).not.toMatch(/·\s*$|No price yet ·/)
   expect(show({ ...g, few: true, households: null, quantity: null, mine: null })).toContain('A few neighbours')
 })
+
+test('firewood is priced per m³, never "per m3" (unitName)', () => {
+  const nappies = of('nappies')
+  const firewood = { ...nappies, product: { ...nappies.product, name: 'Firewood', unit: 'm3' as const }, shopPrice: nappies.shopPrice && { ...nappies.shopPrice, price: 180 } }
+  const now = show(firewood)
+  expect(now).toContain('180.00 ₾ per m³ in the shop')
+  expect(now).not.toContain('m3')
+})

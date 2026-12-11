@@ -13,7 +13,61 @@
   ],
   "groups": [
     {
-      "code": "3wen9dsrwk",
+      "code": "6kuaqgdv8h",
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 40.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "areaName": "River Side",
+      "day": "2026-12-25",
+      "deliveryText": "Delivery between Wed 23 Dec and Fri 25 Dec; the day and time are known after the auction",
+      "state": "auction",
+      "stateText": "Live price 2.84 ₾ per l. You can join until Sat 19 Dec, 20:00 (a little later if bids come at the end).",
+      "closesAt": "2026-12-19T16:00:00Z",
+      "endsAt": "2026-12-19T16:00:00Z",
+      "households": 7,
+      "quantity": 32.000,
+      "record": null,
+      "price": {
+        "kind": "live",
+        "price": 2.84,
+        "bids": 1,
+        "ceiling": 3.23,
+        "ceilingText": "Never above 3.23, 5 % below the shop price",
+        "next": null
+      },
+      "shopPrice": {
+        "price": 3.40,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08"
+      },
+      "comparison": {
+        "price": 3.40,
+        "source": "Demo price check",
+        "seenOn": "2026-12-08",
+        "percentBelow": 16,
+        "difference": 0.56,
+        "forAmount": null
+      },
+      "mine": null,
+      "waitingFor": null,
+      "place": null,
+      "windows": null,
+      "season": null,
+      "weak": null,
+      "few": false
+    },
+    {
+      "code": "9dcvbk26ga",
       "product": {
         "id": 2,
         "name": "Rice",
@@ -59,10 +113,15 @@
         "forAmount": null
       },
       "mine": null,
-      "waitingFor": null
+      "waitingFor": null,
+      "place": null,
+      "windows": null,
+      "season": null,
+      "weak": null,
+      "few": false
     },
     {
-      "code": "3vb52jf475",
+      "code": "zhh6fqtun8",
       "product": {
         "id": 35,
         "name": "Cat food",
@@ -83,8 +142,8 @@
       "stateText": "Waiting for the first bid. You can join until Sat 19 Dec, 20:00 (a little later if bids come at the end).",
       "closesAt": "2026-12-19T16:00:00Z",
       "endsAt": "2026-12-19T16:00:00Z",
-      "households": 2,
-      "quantity": 4.000,
+      "households": null,
+      "quantity": null,
       "record": null,
       "price": {
         "kind": "live",
@@ -101,51 +160,16 @@
       },
       "comparison": null,
       "mine": null,
-      "waitingFor": null
-    },
-    {
-      "code": "62ycn6eqwd",
-      "product": {
-        "id": 9,
-        "name": "Potatoes",
-        "category": "freshProduce",
-        "unit": "kg",
-        "smallest": 1.000,
-        "most": 100.000,
-        "accept": "Washed, 5 cm or larger, no green ones",
-        "kind": "goods",
-        "groupsBy": "area",
-        "drawing": "rootVeg",
-        "season": null
-      },
-      "areaName": "Green Hill",
-      "day": "2026-12-30",
-      "deliveryText": "Delivery between Mon 28 Dec and Wed 30 Dec; the day and time are known after the auction",
-      "state": "open",
-      "stateText": "No price yet. You can join until Thu 24 Dec, 20:00.",
-      "closesAt": "2026-12-24T16:00:00Z",
-      "endsAt": null,
-      "households": 13,
-      "quantity": 110.000,
-      "record": null,
-      "price": {
-        "kind": "none",
-        "opensAt": "2026-12-22T16:00:00Z",
-        "text": "No price yet. Suppliers bid from Tue 22 Dec, 20:00.",
-        "lastRound": "Last price: 1.53 ₾ per kg (Thu 3 Dec)"
-      },
-      "shopPrice": {
-        "price": 1.80,
-        "source": "Demo price check",
-        "seenOn": "2026-12-08"
-      },
-      "comparison": null,
-      "mine": null,
-      "waitingFor": null
+      "waitingFor": null,
+      "place": null,
+      "windows": null,
+      "season": null,
+      "weak": null,
+      "few": true
     }
   ],
   "line": {
-    "text": "Last 30 days: 19 households in Green Hill paid on average 15 % less than the shop price.",
+    "text": "Last 30 days: 24 households in Green Hill paid on average 15 % less than the shop price.",
     "areaId": 1
   },
   "firstDelivery": "Your first delivery: about Wed 30 Dec. After that, every week on Wednesday."

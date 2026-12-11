@@ -1,0 +1,188 @@
+{
+  "viewer": "ownArea",
+  "otherAreaText": null,
+  "canJoin": true,
+  "suggestedAmount": 20.000,
+  "myWishes": [
+    {
+      "id": 357,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "Your 20 l counts for the price. When the auction ends on Sat 19 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 3.40 ₾. Once held you cannot lower it or say no, and it is taken at the pay deadline. If it cannot be held, we ask you."
+      },
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 400.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 20.000,
+      "maxPrice": 3.40,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 4,
+        "name": "My weekly list"
+      },
+      "group": {
+        "code": "r28u62rpzp",
+        "state": "auction",
+        "day": "2026-12-25",
+        "closesAt": "2026-12-19T16:00:00Z",
+        "endsAt": "2026-12-19T16:00:00Z",
+        "price": {
+          "kind": "live",
+          "price": 2.84,
+          "bids": 1,
+          "ceiling": 3.23,
+          "ceilingText": "Never above 3.23, 5 % below the shop price",
+          "next": null
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
+    }
+  ],
+  "stopReason": null,
+  "auto": {
+    "shopPrice": 3.40,
+    "text": "Buy automatically up to 3.40 (shop price, 8 Dec)",
+    "note": null
+  },
+  "winner": null,
+  "timeline": [
+    {
+      "key": "auctionOpens",
+      "label": "Auction opened",
+      "at": "2026-12-17T16:00:00Z",
+      "day": null,
+      "done": true
+    },
+    {
+      "key": "joiningEnds",
+      "label": "Joining until",
+      "at": "2026-12-19T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "payUntil",
+      "label": "Pay until",
+      "at": "2026-12-20T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "ordered",
+      "label": "Ordered",
+      "at": "2026-12-20T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "delivery",
+      "label": "Delivery",
+      "at": null,
+      "day": "2026-12-25",
+      "done": false
+    }
+  ],
+  "sharePath": "/g/r28u62rpzp",
+  "joinText": "Your 20 l counts for the price when you buy automatically. When bidding ends and your card holds it, you cannot lower it or say no. If the hold fails, or your address or phone is missing, it is not bought, and for 90 days your amounts no longer count for the price.",
+  "ways": [
+    {
+      "way": "door",
+      "text": "To my door"
+    },
+    {
+      "way": "pickup",
+      "text": "Pick up"
+    }
+  ],
+  "code": "r28u62rpzp",
+  "product": {
+    "id": 18,
+    "name": "Milk",
+    "category": "dairyBreakfast",
+    "unit": "l",
+    "smallest": 1.000,
+    "most": 400.000,
+    "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+    "kind": "goods",
+    "groupsBy": "area",
+    "drawing": "dairy",
+    "season": null
+  },
+  "areaName": "River Side",
+  "day": "2026-12-25",
+  "deliveryText": "Delivery between Wed 23 Dec and Fri 25 Dec; the day and time are known after the auction",
+  "state": "auction",
+  "stateText": "Live price 2.84 ₾ per l. You can join until Sat 19 Dec, 20:00 (a little later if bids come at the end).",
+  "closesAt": "2026-12-19T16:00:00Z",
+  "endsAt": "2026-12-19T16:00:00Z",
+  "households": 7,
+  "quantity": 32.000,
+  "record": "Last round: ordered",
+  "price": {
+    "kind": "live",
+    "price": 2.84,
+    "bids": 1,
+    "ceiling": 3.23,
+    "ceilingText": "Never above 3.23, 5 % below the shop price",
+    "next": null
+  },
+  "shopPrice": {
+    "price": 3.40,
+    "source": "Demo price check",
+    "seenOn": "2026-12-08"
+  },
+  "comparison": {
+    "price": 3.40,
+    "source": "Demo price check",
+    "seenOn": "2026-12-08",
+    "percentBelow": 16,
+    "difference": 0.56,
+    "forAmount": 11.20
+  },
+  "mine": 20.000,
+  "waitingFor": null,
+  "place": null,
+  "windows": null,
+  "season": null,
+  "weak": null,
+  "few": false
+}

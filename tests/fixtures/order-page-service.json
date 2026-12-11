@@ -1,0 +1,96 @@
+{
+  "groupCode": "7f48wj4gn6",
+  "amount": 1.000,
+  "price": 58.00,
+  "comparison": {
+    "price": 75.00,
+    "source": "Demo price check",
+    "seenOn": "2026-12-10",
+    "percentBelow": 22,
+    "difference": 17.00,
+    "forAmount": 17.00
+  },
+  "code": "096421",
+  "dropId": 1,
+  "leftCode": null,
+  "confirmedText": null,
+  "calendar": {
+    "title": "Ertad visit: Boiler service",
+    "start": "2026-12-25T06:00:00Z",
+    "end": "2026-12-25T10:00:00Z",
+    "place": null,
+    "note": "Boiler service. Have your code ready: the worker asks for it before starting."
+  },
+  "supplierPhone": "555 300 400",
+  "supplierId": 1,
+  "refunds": [],
+  "keep": null,
+  "problems": [],
+  "canGotIt": false,
+  "canReport": false,
+  "reportKinds": [],
+  "reportMost": 1.000,
+  "reportUntil": null,
+  "claimRule": "If the supplier disputes a problem, it is decided by your claim record after 3 days: you had 0 refunded disputes in 90 days, so what you claim is refunded.",
+  "dispute": null,
+  "canCancel": false,
+  "cancelUntil": null,
+  "cancelRefund": null,
+  "canRate": false,
+  "rateUntil": null,
+  "stars": null,
+  "ratingText": null,
+  "takenBack": 0,
+  "captain": null,
+  "captainClaim": null,
+  "paidBy": null,
+  "refundTo": "Money back goes to your test card.",
+  "statement": null,
+  "visit": {
+    "window": {
+      "day": "2026-12-25",
+      "from": "10:00",
+      "to": "14:00",
+      "visits": 6,
+      "index": 0,
+      "left": 3,
+      "text": "Fri 25 Dec, 10:00–14:00"
+    },
+    "worker": "Giorgi",
+    "text": "Giorgi from Warm Home Service comes Fri 25 Dec, 10:00–14:00. Have your code ready: the worker asks for it before starting."
+  },
+  "id": 1,
+  "product": {
+    "id": 1,
+    "name": "Boiler service",
+    "category": "homeServices",
+    "unit": "visit",
+    "smallest": 1.000,
+    "most": 1.000,
+    "accept": "One visit",
+    "kind": "service",
+    "groupsBy": "building",
+    "drawing": "service",
+    "season": null
+  },
+  "supplierName": "Warm Home Service",
+  "state": "ordered",
+  "status": {
+    "tone": "good",
+    "text": "Ordered. 58.00 ₾ paid. Warm Home Service comes: visit on Fri 25 Dec, 10:00–14:00. The worker's first name follows the day before."
+  },
+  "delivery": {
+    "way": "visit",
+    "day": "2026-12-25",
+    "window": {
+      "from": "10:00",
+      "to": "14:00"
+    },
+    "point": null,
+    "collectUntil": null,
+    "text": "visit on Fri 25 Dec, 10:00–14:00",
+    "collectBy": null
+  },
+  "total": 58.00,
+  "refunded": 0.00
+}

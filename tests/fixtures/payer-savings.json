@@ -1,0 +1,84 @@
+{
+  "thisMonth": 0.74,
+  "notCollected": 0,
+  "total": 5.06,
+  "months": [
+    {
+      "month": "2026-01",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-02",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-03",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-04",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-05",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-06",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-07",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-08",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-09",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-10",
+      "saved": 0,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-11",
+      "saved": 4.32,
+      "plusFees": 0
+    },
+    {
+      "month": "2026-12",
+      "saved": 0.74,
+      "plusFees": 0
+    }
+  ],
+  "categories": [
+    {
+      "category": "dairyBreakfast",
+      "saved": 5.06
+    }
+  ],
+  "plusReturns": 0,
+  "plusFees": 0,
+  "costMore": 0,
+  "notCompared": 0,
+  "method": [
+    "For each order we compare the price you paid with the normal shop price that we noted with its source and date.",
+    "The difference times the amount you kept is what you saved. It can be below zero.",
+    "It counts in the month in which the supplier was paid.",
+    "Plus returns count as saved; Plus fees you paid are subtracted from the total and shown apart for each month.",
+    "Orders without a shop price of the last 45 days are listed, but not compared."
+  ]
+}

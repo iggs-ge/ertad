@@ -106,8 +106,8 @@ public class Version3NextTests(TestDatabase database) : FlowTest(database)
         await GoTo(At(21, 21));
         await Accept(seller, group);
         var plus = await Look(home.UserId, HouseholdViews.Plus);
-        Assert.Equal("0.00 returned, 2.00 coming after delivery", plus.Period!.Text); // 1.5 % of 150.00 is 2.25
-        Assert.Contains("up to 2.00 per 30 days", plus.Text);
+        Assert.Equal("0.00 ₾ returned, 2.00 ₾ coming after delivery", plus.Period!.Text); // 1.5 % of 150.00 is 2.25
+        Assert.Contains("up to 2.00 ₾ per 30 days", plus.Text);
         await GoTo(At(26, 18));
         await Handover(seller, wish);
         await GoTo(At(28, 20, 1));

@@ -16,7 +16,7 @@ public static class OrderFlow
     public static readonly OrderState[] NotEnded = [OrderState.Held, OrderState.Ordered, OrderState.ReadyForPickup, OrderState.HandedOver, OrderState.NobodyHome,
         OrderState.Confirmed, OrderState.NotCollected];
     /// <summary>Problems that say nothing was delivered (7.8).</summary>
-    public static readonly ProblemKind[] NothingDelivered = [ProblemKind.DidNotGet, ProblemKind.WasAtHome, ProblemKind.GoodsNotThere];
+    public static readonly ProblemKind[] NothingDelivered = [ProblemKind.DidNotGet, ProblemKind.WasAtHome, ProblemKind.GoodsNotThere, ProblemKind.NoOneCame];
 
     public static async Task<Order> Load(Work work, int id) =>
         await work.Db.Orders.Include(o => o.Group.Product).Include(o => o.Group.Area).Include(o => o.Group.WinningBid).Include(o => o.Wish).Include(o => o.Household)
@@ -26,7 +26,9 @@ public static class OrderFlow
 
     /// <summary>→ Held at yes (P-9). A Released order of the wish in the same group is held again; a new group always gets a new order.</summary>
     /// <returns>False: the provider refused the hold; nothing is held.</returns>
-    public static async Task<bool> Hold(Work work, Wish wish, Group group, Bid bid, string methodRef, decimal amount, Way way)
+    /// <param name="payerId">The household's payer whose card holds it (8.9); null: the household's own card.</param>
+    /// <param name="window">A service: the window of the bid this visit books (8.11).</param>
+    public static async Task<bool> Hold(Work work, Wish wish, Group group, Bid bid, string methodRef, decimal amount, Way way, int? payerId = null, int? window = null)
     {
         var order = await work.Db.Orders.Where(o => o.WishId == wish.Id && o.GroupId == group.Id).SingleOrDefaultAsync();
         if (order is { State: not OrderState.Released })
@@ -37,6 +39,7 @@ public static class OrderFlow
             work.Db.Add(order);
         }
         (order.Amount, order.Price, order.Total) = (amount, group.Price!.Value, Money.Line(group.Price.Value, amount));
+        order.WindowIndex = window;
         SetWay(order, bid, way);
         order.HoldNumber++;
         order.State = OrderState.Released;
@@ -46,6 +49,8 @@ public static class OrderFlow
         if (payment.State != PaymentState.Succeeded)
             return false;
         (order.State, order.HoldRef, order.EndedAt) = (OrderState.Held, payment.ProviderRef, null);
+        var card = await work.Payments.Test.CardOf(methodRef);
+        (order.PayerId, order.CardFingerprint, order.Foreign, order.ThreeDs) = (payerId, card?.Fingerprint, card?.Foreign ?? false, card?.ThreeDs ?? false);
         work.History($"{Texts.Money(order.Total)} held for {group.Product.Name}", group: group.Id, household: order.HouseholdId, order: order.Id);
         await work.Save();
         return true;
@@ -54,9 +59,15 @@ public static class OrderFlow
     /// <summary>The day, window or point of the bid for the order's way.</summary>
     public static void SetWay(Order order, Bid bid, Way way)
     {
+        if (way == Data.Way.Visit && bid.Windows is { Count: > 0 } windows)
+        {
+            // 8.11: the window's day and hours; after a takeover the same window number of the new bid when it has one, else its first
+            ServiceFlow.SetWindow(order, bid, order.WindowIndex is { } i && i < windows.Count ? i : 0);
+            return;
+        }
         order.Way = way;
         order.DeliveryDay = bid.DeliveryDay;
-        (order.DoorFrom, order.DoorTo) = way == Way.Door ? (bid.DoorFrom, bid.DoorTo) : (null, null);
+        (order.DoorFrom, order.DoorTo) = way is Way.Door or Way.Captain ? (bid.DoorFrom, bid.DoorTo) : (null, null); // captain: the door window at the captain's (M-13.2)
         order.PickupPointId = way == Way.Pickup ? bid.PickupPointId : null;
     }
 
@@ -108,8 +119,16 @@ public static class OrderFlow
         }
         (order.State, order.TakeRef, order.TakenAt, order.HeldBy) = (OrderState.Ordered, payment.ProviderRef, work.Now, winner.Id);
         var group = await work.Db.Groups.SingleAsync(g => g.Id == order.GroupId);
-        order.Plus = group.Rules is { PlusOn: true } && await PeriodFlow.HasPlus(work.Db, household.Id, work.Now);
-        if (order.Way == Way.Door)
+        order.Plus = group.Rules is { PlusOn: true } && order.PayerId is null && await PeriodFlow.HasPlus(work.Db, household.Id, work.Now); // no Plus return on what a payer paid (8.9)
+        if (order.Way == Way.Captain)
+        {
+            // M-13.2: a door delivery to the captain's address; a role that ended before the take was turned into the door by CaptainFlow.Fallback.
+            if (await CaptainFlow.For(work.Db, household) is { } captain)
+                (order.CaptainId, order.Address, order.Phone) = (captain.Id, captain.Household.Address, captain.Household.Phone);
+            else
+                order.Way = Way.Door;
+        }
+        if (order.Way is Way.Door or Way.Visit) // a visit: the worker comes to the home (8.11)
             (order.Address, order.Phone) = (household.Address, household.Phone);
         await work.Save();
         return true;
@@ -144,8 +163,11 @@ public static class OrderFlow
     {
         var name = order.Group.Product.Name;
         await work.Member(order.HouseholdId, NotificationKind.Ordered, null, $"{name}: ordered", n => $"{n} products ordered",
-            $"{name}: {Texts.Brings(supplier.Name, order, point)}. Your code: {Texts.Code(await CodeOf(work, order))}.", $"/orders/{order.Id}");
+            $"{name}: {Texts.Brings(supplier.Name, order, point)}. {(order.Way == Data.Way.Captain ? "Give your captain this code" : "Your code")}: {Texts.Code(await MemberCode(work, order))}.", $"/orders/{order.Id}");
     }
+
+    /// <summary>The way fits a bid: one of its ways, or the captain's door (M-13.2) when it delivers to the door.</summary>
+    public static bool Fits(Bid bid, Data.Way way) => WishFlow.Ways(bid).Contains(way) || way == Data.Way.Captain && bid.HasDoor;
 
     /// <summary>P-14: a door order moves to the pickup of a bid without door delivery by itself when that bid delivers on the same day or later; the household may cancel instead.
     /// Only a move to the door waits for "Keep it": it needs an address, and someone at home.</summary>
@@ -161,7 +183,7 @@ public static class OrderFlow
         var name = order.Group.Product.Name;
         DateTimeOffset CancelUntil(DateOnly day) => Calendar.AnswerAfterTakeover(work.Now, rules.CancelAfterTakeoverHours, day);
         var moves = MovesToPickup(order, bid);
-        if (WishFlow.Ways(bid).Contains(order.Way) || moves)
+        if (Fits(bid, order.Way) || moves)
         {
             var before = (order.Way, order.DeliveryDay, order.DoorFrom, order.DoorTo, order.PickupPointId);
             order.NewWay = null;
@@ -171,8 +193,8 @@ public static class OrderFlow
             order.CancelUntil = changed ? CancelUntil(order.DeliveryDay!.Value) : null;
             var cancel = changed ? $" You can cancel with a full refund until {Texts.Time(order.CancelUntil!.Value)}." : "";
             await work.Member(order.HouseholdId, NotificationKind.SupplierChanged, null, $"{name}: your supplier changed", n => $"{n} products have a new supplier",
-                $"{name}: {(order.Way == Data.Way.Door ? $"{supplier.Name} now brings it: {Texts.WayText(order.Way, order.DeliveryDay!.Value, order.DoorFrom, order.DoorTo, null)}"
-                    : $"{supplier.Name} took over{(moves ? " and only has pickup" : "")}. {Texts.Cap(Texts.CollectFrom(order.DeliveryDay!.Value, point))}")}. Your code: {Texts.Code(await CodeOf(work, order))}.{cancel}",
+                $"{name}: {(order.Way is Data.Way.Door or Data.Way.Captain or Data.Way.Visit ? $"{supplier.Name} {(order.Way == Data.Way.Visit ? "now comes" : "now brings it")}: {Texts.WayText(order.Way, order.DeliveryDay!.Value, order.DoorFrom, order.DoorTo, null)}"
+                    : $"{supplier.Name} took over{(moves ? " and only has pickup" : "")}. {Texts.Cap(Texts.CollectFrom(order.DeliveryDay!.Value, point))}")}. Your code: {Texts.Code(await MemberCode(work, order))}.{cancel}",
                 $"/orders/{order.Id}");
         }
         else
@@ -181,31 +203,34 @@ public static class OrderFlow
             order.DeliveryDay = bid.DeliveryDay;
             order.CancelUntil = CancelUntil(bid.DeliveryDay);
             await work.Member(order.HouseholdId, NotificationKind.SupplierChanged, null, $"{name}: your supplier changed", n => $"{n} products have a new supplier",
-                $"{name}: {Texts.OnlyWay(supplier.Name, order.NewWay.Value)} {Texts.Keep(order.NewWay.Value, bid, point)}. Tap it by {Texts.Time(order.CancelUntil.Value)}. Without it, {Texts.Money(order.Kept)} comes back to your card.",
+                await PayerFlow.OnCard(work, order, $"{name}: {Texts.OnlyWay(supplier.Name, order.NewWay.Value)} {Texts.Keep(order.NewWay.Value, bid, point)}. Tap it by {Texts.Time(order.CancelUntil.Value)}. Without it, {Texts.Money(order.Kept)} comes back to your card."),
                 $"/orders/{order.Id}");
         }
         await work.Save();
     }
 
     /// <summary>M: "Keep it" after a takeover with another way (P-14), until the cancel time.</summary>
-    public static async Task Keep(Work work, Order order, string? address, string? phone)
+    public static async Task Keep(Work work, Order order, Contract.AddressInput? address, string? phone)
     {
-        if (order.State != OrderState.Ordered || order.NewWay is not { } way || order.SupplierOrder is not { State: SupplierOrderState.Accepted } so || work.Now >= order.CancelUntil)
+        // Delivering too: a captain's role can end on the delivery day (M-13.1).
+        if (order.State != OrderState.Ordered || order.NewWay is not { } way || order.SupplierOrder is not { State: SupplierOrderState.Accepted or SupplierOrderState.Delivering } so
+            || work.Now >= order.CancelUntil)
             throw DomainException.NotNow("There is no new delivery way to keep now.");
         var household = order.Household;
         if (way == Data.Way.Door)
         {
             Validation.Run(v =>
             {
-                v.OptionalText(address, "address");
+                HouseholdFlow.CheckAddress(v, address);
                 v.Phone(Validation.Trim(phone));
             });
-            var newAddress = Validation.Trim(address) ?? household.Address;
             var newPhone = Validation.Trim(phone) ?? household.Phone;
-            if (newAddress is null || newPhone is null)
-                throw DomainException.Invalid(newAddress is null ? "address" : "phone", "Add your address and phone for door delivery");
-            (household.Address, household.Phone) = (newAddress, newPhone);
-            (order.Address, order.Phone) = (newAddress, newPhone);
+            if ((address is null && household.Address is null) || newPhone is null)
+                throw DomainException.Invalid(newPhone is not null ? "address" : "phone", "Add your address and phone for door delivery");
+            if (address is not null)
+                await HouseholdFlow.SetAddress(work, household, address);
+            household.Phone = newPhone;
+            (order.Address, order.Phone) = (household.Address, newPhone);
         }
         SetWay(order, so.Bid, way);
         order.NewWay = null;
@@ -229,10 +254,12 @@ public static class OrderFlow
 
     // ---- Delivery ----
 
-    /// <summary>Delivered late or not delivered: after the delivery day, or after the second-try day.</summary>
-    private static DateTimeOffset LateFrom(Order order) => Calendar.EndOf(order.SecondTryDay ?? order.DeliveryDay!.Value);
-    /// <summary>From here it is Not delivered.</summary>
-    public static DateTimeOffset HandoverLimit(Order order) => order.SecondTryDay is { } second ? Calendar.EndOf(second) : Calendar.LateUntil(order.DeliveryDay!.Value);
+    /// <summary>Delivered late or not delivered: after the delivery day, or after the second-try day; a visit after the end of its window (8.11).</summary>
+    private static DateTimeOffset LateFrom(Order order) => order.Way == Data.Way.Visit ? ServiceFlow.VisitEnd(order) : Calendar.EndOf(order.SecondTryDay ?? order.DeliveryDay!.Value);
+    /// <summary>From here it is Not delivered: the next day 12:00, a second door try at its day's end; a visit's second visit also the next day 12:00 (S-9.3).</summary>
+    public static DateTimeOffset HandoverLimit(Order order) => order.SecondTryDay is { } second
+        ? order.Way == Data.Way.Visit ? Calendar.LateUntil(second) : Calendar.EndOf(second)
+        : Calendar.LateUntil(order.DeliveryDay!.Value);
 
     private static void CheckSupplier(Work work, Order order)
     {
@@ -242,7 +269,7 @@ public static class OrderFlow
             throw DomainException.NotNow($"The household has not kept the new delivery way yet. It can until {Texts.Time(order.CancelUntil!.Value)}.");
     }
 
-    private static void CheckLimit(Work work, Order order)
+    internal static void CheckLimit(Work work, Order order)
     {
         // Ready for pickup: the household may collect until the end of its last collect day (R-7), not only until the delivery limit.
         if (order.State == OrderState.ReadyForPickup)
@@ -255,8 +282,13 @@ public static class OrderFlow
             throw DomainException.NotNow($"This is too late: the order counts as not delivered from {Texts.Time(HandoverLimit(order))}, and the household gets its money back.");
     }
 
-    private static void CheckDay(Work work, Order order)
+    internal static void CheckDay(Work work, Order order)
     {
+        if (order.Way == Data.Way.Visit)
+        {
+            ServiceFlow.CheckStarted(work, order); // a visit: from the window's start (S-9.3)
+            return;
+        }
         if (work.Now < Calendar.StartOf(order.DeliveryDay!.Value))
             throw DomainException.NotNow($"This is possible from the delivery day, {Texts.Day(order.DeliveryDay.Value)}.");
     }
@@ -267,7 +299,12 @@ public static class OrderFlow
         CheckSupplier(work, order);
         if (order.DropId is not { } dropId)
             throw DomainException.NotNow($"This order is {Texts.OrderStateName(order.State)} already.");
-        return (await Handover(work, await work.Db.Drops.SingleAsync(d => d.Id == dropId), code, [new(order.Id, delivered)])).Result;
+        var drop = await work.Db.Drops.SingleAsync(d => d.Id == dropId);
+        List<Contract.HandoverItem> items = [new(order.Id, delivered)];
+        if (drop.CaptainId is not null) // a captain code hands over the whole captain drop at once (8.10): its other orders in full
+            items.AddRange(await work.Db.Orders.Where(o => o.DropId == dropId && o.Id != order.Id && CodeStates.Contains(o.State) && o.NewWay == null).OrderBy(o => o.Id)
+                .Select(o => new Contract.HandoverItem(o.Id, o.Amount)).ToListAsync());
+        return (await Handover(work, drop, code, items)).Result;
     }
 
     /// <summary>8.5: the household's code confirms the ticked orders of its drop (S-4.3, R-3 per order); unticked orders move to a new drop with a new code.
@@ -296,6 +333,12 @@ public static class OrderFlow
             CheckSupplier(work, order);
             if (order.State is not (OrderState.Ordered or OrderState.ReadyForPickup or OrderState.NobodyHome) || order.NewWay is not null)
                 throw DomainException.NotNow($"{order.Group.Product.Name} is {Texts.OrderStateName(order.State)} already.");
+            if (order.Way == Data.Way.Visit)
+            {
+                ServiceFlow.CheckStarted(work, order); // the worker arrives by the code from the window's start (S-9.3)
+                // A visit is one unit: the code confirms all of it; a part is only a "Not finished" offer the household answers (S-9.4, Y-9).
+                Validation.Run(v => v.Check(item.Delivered == order.Amount, "delivered", "A visit is confirmed whole. If the work is not finished, the household reports it and you offer a part."));
+            }
             CheckLimit(work, order);
             Validation.Run(v => v.Check(item.Delivered > 0 && item.Delivered <= order.Amount && decimal.Round(item.Delivered, 3) == item.Delivered, "delivered",
                 $"Enter what you handed over, at most {Texts.Amount(order.Amount, order.Group.Product.Unit)}."));
@@ -304,9 +347,15 @@ public static class OrderFlow
         foreach (var (order, item) in orders.Zip(items))
         {
             order.Delivered = item.Delivered;
-            order.Late |= work.Now >= LateFrom(order);
-            (order.ConfirmedBy, order.HandoverCount) = (Data.ConfirmedBy.Code, orders.Count);
+            order.Late |= order.State != OrderState.ReadyForPickup && work.Now >= LateFrom(order); // a pickup order made ready in time is collected when the household comes
+            (order.ConfirmedBy, order.HandoverCount) = (drop.CaptainId is null ? Data.ConfirmedBy.Code : Data.ConfirmedBy.Captain, orders.Count);
             await Confirm(work, order);
+            if (drop.CaptainId is not null)
+            {
+                // R-10, 8.10: the captain code closes the supplier's part; the neighbour's report and rating time start at its hand-on.
+                (order.ReportUntil, order.RateFrom) = (null, null);
+                order.HandOnUntil = Calendar.HandOnUntil(work.Now, work.RulesOf(order.Group));
+            }
             if (item.Delivered < order.Amount)
                 await Refund(work, order, RefundReason.ShortHandover, order.Amount - item.Delivered);
             work.History($"handed over {Texts.Amount(item.Delivered, order.Group.Product.Unit)} with the code", group: order.GroupId, household: order.HouseholdId, order: order.Id);
@@ -327,10 +376,15 @@ public static class OrderFlow
             drop.NextDropId = left.Id;
         drop.ClosedAt = work.Now;
         await work.Save();
-        var report = orders.Select(o => o.ReportUntil!.Value).Max();
-        var products = string.Join(", ", orders.Select(o => $"{o.Group.Product.Name.ToLowerInvariant()} {Texts.Amount(o.Delivered!.Value, o.Group.Product.Unit)}"));
         var supplierName = await work.Db.Suppliers.Where(s => s.Id == drop.SupplierId).Select(s => s.Name).SingleAsync();
         var newCode = left is null ? "" : $" Your new code for {string.Join(", ", rest.Select(o => o.Group.Product.Name.ToLowerInvariant()))}: {Texts.Code(left.Code)}.";
+        if (drop.CaptainId is not null)
+        {
+            await CaptainFlow.HandedToCaptain(work, drop, orders, supplierName, newCode);
+            return (HandoverResult.Done, left, orders);
+        }
+        var report = orders.Select(o => o.ReportUntil!.Value).Max();
+        var products = string.Join(", ", orders.Select(o => $"{o.Group.Product.Name.ToLowerInvariant()} {Texts.Amount(o.Delivered!.Value, o.Group.Product.Unit)}"));
         await work.Member(drop.HouseholdId, NotificationKind.CodeUsed, null, "Your code was used", n => "Your code was used",
             $"{supplierName} confirmed with your code at {work.Now.ToOffset(Calendar.Offset):H:mm}: {products}. Not received? Tell us by {Texts.Time(report)}.{newCode}", $"/orders/{orders[0].Id}");
         await work.Save();
@@ -363,6 +417,14 @@ public static class OrderFlow
         work.History("handed over without code", group: order.GroupId, household: order.HouseholdId, order: order.Id);
         await work.Member(order.HouseholdId, NotificationKind.HandedOverWithoutCode, null, $"{order.Group.Product.Name}: did you get it?", n => $"{n} deliveries: did you get them?",
             $"{order.Group.Product.Name}: {supplier} says it delivered on {Texts.Time(work.Now)}. Did you get it? No answer: confirmed on {Texts.Time(confirms)}.", $"/orders/{order.Id}");
+        // A captain drop without the captain code (M-13): the captain is told; the neighbour's "I did not get it" goes to the supplier, never the captain (R-10).
+        if (order.CaptainId is { } captainId && order.Way == Data.Way.Captain)
+        {
+            var flat = await work.Db.Households.Where(h => h.Id == order.HouseholdId).Select(h => h.Flat).SingleAsync();
+            await CaptainFlow.TellCaptain(work, captainId, "Left with you without your captain code",
+                $"{supplier} says it left flat {flat}'s {order.Group.Product.Name.ToLowerInvariant()} with you on {Texts.Time(work.Now)}, without your captain code. Give it to the flat. "
+                + "If you did not get it, your neighbour can say so: it does not count on your record.");
+        }
         await work.Save();
     }
 
@@ -372,9 +434,29 @@ public static class OrderFlow
         CheckSupplier(work, order);
         var rules = work.RulesOf(order.Group);
         var supplier = order.SupplierOrder!.Supplier;
-        if (order.Way != Data.Way.Door)
-            throw DomainException.NotNow("Nobody at home is for door delivery.");
-        if (order.State == OrderState.Ordered)
+        if (order.Way == Data.Way.Captain && order.Drop?.CaptainId is not null)
+        {
+            await CaptainFlow.NobodyHome(work, order);
+            return;
+        }
+        if (order.Way is not (Data.Way.Door or Data.Way.Visit))
+            throw DomainException.NotNow("Nobody at home is for door delivery and visits.");
+        if (order.Way == Data.Way.Visit)
+        {
+            // S-9.3: only inside the window; the second visit is the next day in the same hours, nobody at home again → Not collected
+            if (order.State is not (OrderState.Ordered or OrderState.NobodyHome))
+                throw DomainException.NotNow($"This order is {Texts.OrderStateName(order.State)} already.");
+            ServiceFlow.CheckInside(work, order);
+            if (order.State == OrderState.Ordered)
+            {
+                (order.State, order.NobodyHomeAt, order.SecondTryDay) = (OrderState.NobodyHome, work.Now, order.DeliveryDay!.Value.AddDays(1));
+                await work.Member(order.HouseholdId, NotificationKind.NobodyHome, null, $"{order.Group.Product.Name}: nobody was at home", n => $"{n} visits: nobody was at home",
+                    $"{order.Group.Product.Name}: " + Texts.NobodyHomeVisit(supplier.Name, order, supplier.Phone), $"/orders/{order.Id}");
+            }
+            else
+                await SetNotCollected(work, order, rules);
+        }
+        else if (order.State == OrderState.Ordered)
         {
             CheckDay(work, order);
             CheckLimit(work, order);
@@ -403,7 +485,9 @@ public static class OrderFlow
         if (order.DropId is { } dropId)
             await CloseIfEmpty(work, dropId);
         await WishFlow.OrderEnded(work, order.Wish, order.Group, WishEnd.NotCollected);
-        await work.Member(order.HouseholdId, NotificationKind.NotCollected, null, $"{order.Group.Product.Name}: not collected", n => $"{n} orders not collected",
+        if (order.Way == Data.Way.Visit && order.Wish.State == WishState.Ended)
+            order.Wish.EndText = Texts.NobodyHomeTwice;
+        await work.Member(order.HouseholdId, NotificationKind.NotCollected, null, $"{order.Group.Product.Name}: {(order.Way == Data.Way.Visit ? "nobody at home twice" : "not collected")}", n => $"{n} orders not collected",
             $"{order.Group.Product.Name}: {Texts.NotCollected(order.Way, order.ReportUntil.Value)}", $"/orders/{order.Id}");
     }
 
@@ -446,6 +530,9 @@ public static class OrderFlow
     {
         if (order.State != OrderState.HandedOver)
             throw DomainException.NotNow($"This order is {Texts.OrderStateName(order.State)} already.");
+        if (await work.Db.Problems.AnyAsync(p => p.OrderId == order.Id && NothingDelivered.Contains(p.Kind)
+                && (p.State == ProblemState.Open || p.State == ProblemState.PartOffered || p.State == ProblemState.Disputed)))
+            throw DomainException.NotNow("You reported that nothing came. It is decided by that report now.");
         work.History("confirmed that it arrived", group: order.GroupId, household: order.HouseholdId, order: order.Id);
         order.ConfirmedBy = Data.ConfirmedBy.GotIt;
         await Confirm(work, order);
@@ -455,7 +542,7 @@ public static class OrderFlow
     public static async Task AutoConfirm(Work work, Order order)
     {
         if (order.State != OrderState.HandedOver || work.Now < order.HandedOverAt!.Value.AddHours(work.RulesOf(order.Group).ConfirmWithoutCodeHours)
-            || await work.Db.Problems.AnyAsync(p => p.OrderId == order.Id && p.Kind == ProblemKind.DidNotGet && (p.State == ProblemState.Open || p.State == ProblemState.Disputed)))
+            || await work.Db.Problems.AnyAsync(p => p.OrderId == order.Id && (p.Kind == ProblemKind.DidNotGet || p.Kind == ProblemKind.NoOneCame) && (p.State == ProblemState.Open || p.State == ProblemState.Disputed)))
             return;
         work.History("confirmed by time", group: order.GroupId, household: order.HouseholdId, order: order.Id);
         order.ConfirmedBy = Data.ConfirmedBy.Time;
@@ -525,15 +612,27 @@ public static class OrderFlow
         if (amount > 0)
         {
             var key = $"refund:{order.Id}:{reason}:{problem?.Id ?? 0}{keyTail}";
-            done = (await work.Payments.Run(PaymentKind.Refund, key, amount, p => p.Refund(key, order.TakeRef, amount),
-                row => (row.OrderId, row.HouseholdId, row.ProblemId, row.Reason, row.Quantity) = (order.Id, order.HouseholdId, problem?.Id, reason, quantity))).State == PaymentState.Succeeded;
+            // P-22, 8.15: an order paid early and not settled has only K − E left in the held account. What a refund takes below that comes out of
+            // Ertad's own balance (key ":ertad"), so the household is paid at once whatever the supplier's other held money is; the supplier owes it at settlement.
+            var fronted = FrontedByErtad(order, order.Kept - amount) - FrontedByErtad(order, order.Kept);
+            var held = amount - fronted;
+            if (held > 0)
+                done = (await work.Payments.Run(PaymentKind.Refund, key, held, p => p.Refund(key, order.TakeRef, held),
+                    row => (row.OrderId, row.HouseholdId, row.ProblemId, row.Reason, row.Quantity) = (order.Id, order.HouseholdId, problem?.Id, reason, quantity))).State == PaymentState.Succeeded;
+            if (fronted > 0)
+            {
+                var ertadKey = key + ErtadPart;
+                done &= (await work.Payments.Run(PaymentKind.Refund, ertadKey, fronted, p => p.Refund(ertadKey, order.TakeRef, fronted, fromErtad: true),
+                    row => (row.OrderId, row.HouseholdId, row.ProblemId, row.Reason, row.Quantity) = (order.Id, order.HouseholdId, problem?.Id, reason, held > 0 ? 0 : quantity))).State == PaymentState.Succeeded;
+            }
         }
         var stateBefore = order.State;
         order.Refunded += amount;
         order.RefundedQuantity += quantity;
         var name = order.Group.Product.Name;
-        var money = (done ? Texts.RefundDone(amount) : Texts.RefundOnItsWay(amount)) + ".";
-        var why = reason == RefundReason.WayNotKept ? Texts.WayNotKept(order.SupplierOrder?.Supplier.Name ?? "The new supplier") : $"{Texts.Cap(Texts.RefundName(reason))}.";
+        var money = Texts.OnPayerCard((done ? Texts.RefundDone(amount) : Texts.RefundOnItsWay(amount)) + ".", order.PayerId is { } payer ? await PayerFlow.NameOf(work.Db, payer) : null); // 8.9: back to the payer's card
+        var why = reason == RefundReason.WayNotKept && order.CaptainId is not null ? "Your captain's role ended, and you did not keep door delivery."
+            : reason == RefundReason.WayNotKept ? Texts.WayNotKept(order.SupplierOrder?.Supplier.Name ?? "The new supplier") : $"{Texts.Cap(Texts.RefundName(reason))}.";
         work.History($"{Texts.Money(amount)} refunded: {Texts.RefundName(reason)}", group: order.GroupId, household: order.HouseholdId, order: order.Id);
         if (order.Kept <= 0)
         {
@@ -541,7 +640,7 @@ public static class OrderFlow
             await work.Save();
             if (order.DropId is { } dropId)
                 await CloseIfEmpty(work, dropId);
-            if (problem is { Kind: ProblemKind.DidNotGet or ProblemKind.WasAtHome or ProblemKind.GoodsNotThere } && stateBefore is OrderState.HandedOver or OrderState.NotCollected)
+            if (problem is { Kind: ProblemKind.DidNotGet or ProblemKind.WasAtHome or ProblemKind.GoodsNotThere or ProblemKind.NoOneCame } && stateBefore is OrderState.HandedOver or OrderState.NotCollected)
                 order.RateFrom = work.Now;
             await WishFlow.OrderEnded(work, order.Wish, order.Group, WishEnd.Refunded);
             var waits = order.Wish.State is WishState.Waiting or WishState.InGroup;
@@ -556,6 +655,14 @@ public static class OrderFlow
         await work.Save();
         return amount;
     }
+
+    /// <summary>The key ending of a refund's part out of Ertad's own balance (P-22).</summary>
+    public const string ErtadPart = ":ertad";
+
+    /// <summary>P-22: of an order paid early and not settled with kept K, what refunds took beyond the K − E left in the held account: max(0, E − K),
+    /// paid out of Ertad's balance. At settlement it goes back to Ertad's line, and the supplier owes it (EarlySettle).</summary>
+    public static decimal FrontedByErtad(Order order, decimal kept) =>
+        order.EarlyAmount is { } early && order.EarlySettledAt is null ? Math.Max(0, early - Math.Max(0, kept)) : 0;
 
     public static Task<decimal> RefundAll(Work work, Order order, RefundReason reason) => Refund(work, order, reason, order.Amount - order.RefundedQuantity);
 
@@ -577,7 +684,7 @@ public static class OrderFlow
         {
             PaymentKind.Payout when account is not null => async (p, key) => await p.Payout(key, account, await PayoutFlow.Split(work.Db, root.PayoutId!.Value)),
             PaymentKind.Move when account is not null && order?.TakeRef is { } take => (p, key) => p.Move(key, take, root.Amount, account),
-            PaymentKind.Refund when order?.TakeRef is { } take => (p, key) => p.Refund(key, take, root.Amount),
+            PaymentKind.Refund when order?.TakeRef is { } take => (p, key) => p.Refund(key, take, root.Amount, root.Reason == RefundReason.CaptainMiss || root.Key.EndsWith(ErtadPart)),
             PaymentKind.Release when released is { } hold => (p, key) => p.Release(key, hold, root.Amount),
             _ => null,
         };
@@ -649,31 +756,52 @@ public static class OrderFlow
         }
     }
 
-    /// <summary>8.5: the open, unused drop of (household, supplier, day, way, window or point), else a new one with a new code.</summary>
+    /// <summary>8.5: the open, unused drop of (household, supplier, day, way, window or point), else a new one with a new code.
+    /// A captain order (M-13) joins the captain drop of (captain household, supplier, day, window): one captain code; the neighbour gets its own hand-on code,
+    /// the same for all its orders of that drop.</summary>
     public static async Task JoinDrop(Work work, Order order, int supplierId)
     {
+        if (order.Way == Data.Way.Captain && order.CaptainId is null)
+        {
+            var household = order.Household ?? await work.Household(order.HouseholdId);
+            if (await CaptainFlow.For(work.Db, household) is { } captain)
+                (order.CaptainId, order.Address, order.Phone) = (captain.Id, captain.Household.Address, captain.Household.Phone);
+            else
+                order.Way = Data.Way.Door;
+        }
+        if (order.Way != Data.Way.Captain)
+            (order.CaptainId, order.HandOnCode) = (null, null);
         var (day, way, from, to, point) = (order.DeliveryDay!.Value, order.Way, order.DoorFrom, order.DoorTo, order.PickupPointId);
+        var owner = order.CaptainId is { } captainId ? await work.Db.Captains.Where(c => c.Id == captainId).Select(c => c.HouseholdId).SingleAsync() : order.HouseholdId;
         if (order.DropId is { } current)
         {
             var now = order.Drop ?? await work.Db.Drops.SingleAsync(d => d.Id == current);
-            if (now.SupplierId == supplierId && now.DeliveryDay == day && now.Way == way && now.DoorFrom == from && now.DoorTo == to && now.PickupPointId == point && now.ClosedAt is null)
+            if (now.SupplierId == supplierId && now.DeliveryDay == day && now.Way == way && now.DoorFrom == from && now.DoorTo == to && now.PickupPointId == point && now.ClosedAt is null
+                && now.HouseholdId == owner && now.CaptainId == order.CaptainId)
                 return;
             await LeaveDrop(work, order);
         }
-        var drop = await work.Db.Drops.Where(d => d.HouseholdId == order.HouseholdId && d.SupplierId == supplierId && d.DeliveryDay == day && d.Way == way && d.DoorFrom == from
-                && d.DoorTo == to && d.PickupPointId == point && d.ClosedAt == null && d.UsedAt == null).OrderBy(d => d.Id).FirstOrDefaultAsync();
+        var drop = await work.Db.Drops.Where(d => d.HouseholdId == owner && d.SupplierId == supplierId && d.DeliveryDay == day && d.Way == way && d.DoorFrom == from
+                && d.DoorTo == to && d.PickupPointId == point && d.CaptainId == order.CaptainId && d.ClosedAt == null && d.UsedAt == null).OrderBy(d => d.Id).FirstOrDefaultAsync();
         if (drop is null)
         {
             drop = new Drop
             {
-                HouseholdId = order.HouseholdId, SupplierId = supplierId, DeliveryDay = day, Way = way, DoorFrom = from, DoorTo = to, PickupPointId = point, Code = await NewCode(work),
+                HouseholdId = owner, SupplierId = supplierId, DeliveryDay = day, Way = way, DoorFrom = from, DoorTo = to, PickupPointId = point, Code = await NewCode(work),
+                CaptainId = order.CaptainId,
             };
             work.Db.Add(drop);
             await work.Save();
         }
         (order.DropId, order.Drop) = (drop.Id, drop);
+        if (order.CaptainId is not null)
+            order.HandOnCode = await work.Db.Orders.Where(o => o.DropId == drop.Id && o.HouseholdId == order.HouseholdId && o.Id != order.Id && o.HandOnCode != null)
+                .Select(o => o.HandOnCode).FirstOrDefaultAsync() ?? order.HandOnCode ?? RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("000000");
         await work.Save();
     }
+
+    /// <summary>The code a member is shown and told: its drop's code, or for a captain order its own hand-on code (the captain code is the captain's, M-13.3).</summary>
+    public static async Task<string> MemberCode(Work work, Order order) => order.Way == Data.Way.Captain && order.HandOnCode is { } own ? own : await CodeOf(work, order);
 
     /// <summary>8.5: the order leaves its drop; a drop left without orders in a code state closes.</summary>
     public static async Task LeaveDrop(Work work, Order order)

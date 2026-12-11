@@ -181,9 +181,9 @@ public class Version3Tests(TestDatabase database) : FlowTest(database)
         var orderId = (await OrderOf(b.PickupWish)).Id;
         var page = await Look(b.Pickup.UserId, v => OrderViews.Page(v, orderId));
         Assert.Equal([KeepNeed.Address, KeepNeed.Phone], page.Keep!.Needs);
-        var refused = await Assert.ThrowsAsync<DomainException>(() => OnOrder(b.Pickup.Actor, b.PickupWish, (work, o) => OrderFlow.Keep(work, o, "7 Hill Street", null)));
+        var refused = await Assert.ThrowsAsync<DomainException>(() => OnOrder(b.Pickup.Actor, b.PickupWish, (work, o) => OrderFlow.Keep(work, o, new AddressInput("Hill Street", "7", null), null)));
         Assert.Equal(ErrorCode.Invalid, refused.Code);
-        await OnOrder(b.Pickup.Actor, b.PickupWish, (work, o) => OrderFlow.Keep(work, o, "7 Hill Street", "555 111 222"));
+        await OnOrder(b.Pickup.Actor, b.PickupWish, (work, o) => OrderFlow.Keep(work, o, new AddressInput("Hill Street", "7", null), "555 111 222"));
         var order = await OrderOf(b.PickupWish);
         Assert.Equal(("7 Hill Street", "555 111 222"), (order.Address, order.Phone));
     }
@@ -413,7 +413,7 @@ public class Version3Tests(TestDatabase database) : FlowTest(database)
         var plus = await Look(home.UserId, HouseholdViews.Plus);
         Assert.Equal(134m, plus.PaysOffFrom);
         Assert.Equal("Pays off from about 134 ₾ of orders per 30 days. Your last 30 days: 13.10 ₾", plus.PaysOffText);
-        Assert.Equal("0.00 returned, 0.19 coming after delivery", plus.Period!.Text);
+        Assert.Equal("0.00 ₾ returned, 0.19 ₾ coming after delivery", plus.Period!.Text);
         await GoTo(At(26, 18));
         await Handover(seller, wish);
         await GoTo(At(28, 20, 1));
@@ -423,7 +423,7 @@ public class Version3Tests(TestDatabase database) : FlowTest(database)
         Assert.DoesNotContain("commission", line, StringComparison.OrdinalIgnoreCase);
         plus = await Look(home.UserId, HouseholdViews.Plus); // the return of the daily payout counts as got back (no PlusReturn payment in v3)
         Assert.Equal(0.19m, plus.GotBack);
-        Assert.Equal($"Paid {plus.Paid:0.00}, got back 0.19: {plus.Paid - 0.19m:0.00} more paid than returned", plus.NetText);
+        Assert.Equal($"Paid {plus.Paid:0.00} ₾, got back 0.19 ₾: {plus.Paid - 0.19m:0.00} ₾ more paid than returned", plus.NetText);
     }
 
     [Fact]
@@ -434,7 +434,7 @@ public class Version3Tests(TestDatabase database) : FlowTest(database)
         await Run(home.Actor, async work => await PeriodFlow.JoinPlus(work, await work.Household(home.Id)));
         await GoTo(Clock.Now.AddDays(30).AddMinutes(1)); // the period ended and renewed; no order taken in it: reviewed, below the fee
         var review = Assert.Single(await Told(NotificationKind.PlusReview, home.Id));
-        Assert.EndsWith("returned 0.00 for a fee of 2.00. Stop Plus?", review.Lines.Single());
+        Assert.EndsWith("returned 0.00 ₾ for a fee of 2.00 ₾. Stop Plus?", review.Lines.Single());
         Assert.NotNull((await Look(home.UserId, HouseholdViews.Plus)).Review);
         await GoTo(Clock.Now.AddDays(1));
         Assert.Single(await Told(NotificationKind.PlusReview, home.Id));
@@ -471,7 +471,7 @@ public class Version3Tests(TestDatabase database) : FlowTest(database)
         var group = await Now(await GroupOf(product));
         Assert.Equal((1.71m, true), (group.Ceiling, group.CeilingFromShop));
         var page = await Look(home.UserId, v => GroupViews.Page(v, group.Code));
-        Assert.Equal("Never above 1.71, 5 % below the shop price", Assert.IsType<LivePrice>(page.Price).CeilingText);
+        Assert.Equal("Never above 1.71 ₾, 5 % below the shop price", Assert.IsType<LivePrice>(page.Price).CeilingText);
     }
 
     [Fact]
@@ -483,7 +483,7 @@ public class Version3Tests(TestDatabase database) : FlowTest(database)
         Task<Wish> Add(decimal max, bool auto) => Run(home.Actor, async work =>
             await WishFlow.Add(work, await work.Household(home.Id), await work.Db.Products.SingleAsync(p => p.Id == product.Id), 10, max, auto, null, LimitFrom.ShopPrice));
         Assert.Equal(ErrorCode.Invalid, (await Assert.ThrowsAsync<DomainException>(() => Add(1.80m, false))).Code);
-        Assert.Equal("The shop price is now 1.80. Tick the offer again.", (await Assert.ThrowsAsync<DomainException>(() => Add(1.70m, true))).Message);
+        Assert.Equal("The shop price is now 1.80 ₾. Tick the offer again.", (await Assert.ThrowsAsync<DomainException>(() => Add(1.70m, true))).Message);
         var wish = await Add(1.80m, true);
         await ShopPrice(product, 2.00m);
         var changed = await Run(home.Actor, async work =>
@@ -515,7 +515,7 @@ public class Version3Tests(TestDatabase database) : FlowTest(database)
             await work.Save();
         });
         Assert.True((await Look(home.UserId, HouseholdViews.Page)).AskDelivery);
-        await Refused(ErrorCode.Invalid, home.Actor, async work => await HouseholdFlow.SetDelivery(work, await work.Household(home.Id), new DeliveryChoice(Way.Door, "1 Hill Street", null)));
+        await Refused(ErrorCode.Invalid, home.Actor, async work => await HouseholdFlow.SetDelivery(work, await work.Household(home.Id), new DeliveryChoice(Way.Door, new AddressInput("Hill Street", "1", null), null)));
         await Run(home.Actor, async work => await HouseholdFlow.SetDelivery(work, await work.Household(home.Id), new DeliveryChoice(Way.Pickup, null, null)));
         var page = await Look(home.UserId, HouseholdViews.Page);
         Assert.Equal((Way.Pickup, false), (page.Prefers, page.AskDelivery));
@@ -579,7 +579,7 @@ public class Version3Tests(TestDatabase database) : FlowTest(database)
         var usage = (await Look(seller.UserId, SupplierViews.AuctionsPage)).Usage!;
         Assert.Equal((5, 5, 0m), (usage.Counted, usage.Free, usage.Fees));
         var page = await Look(seller.UserId, v => SupplierViews.AuctionPage(v, group.Id));
-        Assert.Equal("If you win this and it ends as your 6th or later counted win this month (50.00 or more), 3.00 comes off its payout. Counted wins so far: 5; live auctions you lead: 1.",
+        Assert.Equal("If you win this and it ends as your 6th or later counted win this month (50.00 ₾ or more), 3.00 ₾ comes off its payout. Counted wins so far: 5; live auctions you lead: 1.",
             page.Form!.ExtraWinText);
     }
 
@@ -633,5 +633,16 @@ public class Version3Tests(TestDatabase database) : FlowTest(database)
             foreach (var word in new[] { "commission", "Ertad's share", "Ertad's share", "7.77" })
                 Assert.DoesNotContain(word, text, StringComparison.OrdinalIgnoreCase);
         }
+    }
+
+    [Fact]
+    public async Task The_sign_up_terms_have_every_section_of_S_1_3()
+    {
+        var terms = await Look(null, SupplierViews.Terms);
+        Assert.Contains("on a captain drop, after the neighbour's hand-on", terms.PayoutText);
+        Assert.Contains("80 % of an order's payout", terms.EarlyText);
+        Assert.Contains("1.5 %", terms.EarlyText);
+        Assert.Equal("No direct deals with households met through Ertad.", terms.NoDirectDeals);
+        Assert.All(new[] { terms.PayoutText, terms.NewSupplierText, terms.EarlyText, terms.NoDirectDeals }, t => Assert.False(string.IsNullOrWhiteSpace(t)));
     }
 }

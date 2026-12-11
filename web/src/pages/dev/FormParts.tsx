@@ -3,6 +3,7 @@ import type { HowOften } from '../../api/types'
 import { Combobox } from '../../components/Combobox'
 import { AmountField, Checkbox, ChoiceCards, MoneyField, NumberField, Segmented, SelectField, SuggestPrice, Switch, TextArea, TextField } from '../../components/forms'
 import { Actions, Button, Section } from '../../components/ui'
+import { unitName } from '../../lib/format'
 import { howOftenName } from '../../lib/labels'
 import { groups } from './data'
 
@@ -67,7 +68,7 @@ export function FormParts() {
             onChange={setSearch}
             placeholder="Potatoes, milk, nappies…"
             empty="Nothing found. You can keep it as you wrote it."
-            options={found.map((x) => ({ key: x.code, text: x.product.name, note: `per ${x.product.unit}`, onPick: () => setSearch(x.product.name) }))}
+            options={found.map((x) => ({ key: x.code, text: x.product.name, note: `per ${unitName(1, x.product.unit)}`, onPick: () => setSearch(x.product.name) }))}
           />
           <TextField label="Name" value={name} onChange={setName} required autoComplete="name" />
           <TextField label="Email" type="email" value="nino@example.com" onChange={() => {}} error="This email is in use. Sign in instead." />

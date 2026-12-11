@@ -19,7 +19,7 @@ namespace Ertad.Endpoints;
 /// <summary>Who may call what (TECHNICAL.md 3.4, 10). The cookie holds only the user and the session number, everything else comes from the database at each request.</summary>
 public static class Access
 {
-    public const string SignedIn = "SignedIn", SignedInMember = "SignedInMember", Member = "Member", Supplier = "Supplier", Admin = "Admin";
+    public const string SignedIn = "SignedIn", SignedInMember = "SignedInMember", Member = "Member", Supplier = "Supplier", Admin = "Admin", Payer = "Payer";
     /// <summary>Rate limit of the endpoints that take passwords or secret links.</summary>
     public const string Guarded = "Guarded";
     private const string UserItem = "ertad.user", SessionNumber = "session";
@@ -44,7 +44,8 @@ public static class Access
             .AddPolicy(SignedInMember, p => Allow(p, u => u.Role == Role.Member))
             .AddPolicy(Member, p => Allow(p, u => u is { Role: Role.Member, HouseholdId: not null }))
             .AddPolicy(Supplier, p => Allow(p, u => u.Role == Role.Supplier))
-            .AddPolicy(Admin, p => Allow(p, u => u.Role == Role.Admin));
+            .AddPolicy(Admin, p => Allow(p, u => u.Role == Role.Admin))
+            .AddPolicy(Payer, p => Allow(p, u => u.Role == Role.Payer));
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, Refusal>();
         services.AddSingleton<SignInGuard>();
         services.AddSingleton<CodeGuard>();

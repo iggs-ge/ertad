@@ -10,8 +10,9 @@ import { draftOfProduct, draftOfRow, forgetList, keptList, type Draft } from '..
 import { SavedThings } from '../../components/member/SavedThings'
 import { useDebounced } from '../../components/member/useDebounced'
 import { Icon } from '../../components/icons'
-import { Actions, Button, EmptyState, linkClass, Loaded, Page, RowList, Skeleton } from '../../components/ui'
-import { amount, day, money } from '../../lib/format'
+import { Actions, Button, EmptyState, linkClass, Loaded, Page, ProductSeason, RowList, Skeleton } from '../../components/ui'
+import { useMe } from '../../layouts/AppShell'
+import { amount, day, money, unitName } from '../../lib/format'
 
 /** /want, also "Wish again", "Wish for this" and "Order again" with the values filled in: PRODUCT.md M-3 */
 export default function WantPage() {
@@ -59,7 +60,10 @@ function Write({ start, onSaved }: { start: string; onSaved: (saved: Saved) => v
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (text.trim()) parse.mutate(text, { onSuccess: (rows) => setDrafts(rows.map(draftOfRow)) })
+          if (text.trim())
+            parse.mutate(text, {
+              onSuccess: (rows) => setDrafts(rows.map(draftOfRow)),
+            })
         }}
       >
         <TextArea
@@ -114,15 +118,23 @@ function Write({ start, onSaved }: { start: string; onSaved: (saved: Saved) => v
 
 /** Unit, shop price if recent, and the open group in the area if there is one (M-3.1). */
 function Hit({ hit: { product, shopPrice, group }, onPick }: { hit: ProductHit; onPick: () => void }) {
+  const { today } = useMe()
   return (
-    <button type="button" onClick={onPick} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors duration-150 hover:bg-well/60 sm:px-5">
+    <button
+      type="button"
+      onClick={onPick}
+      className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors duration-150 hover:bg-well/60 sm:px-5"
+    >
       <ProductTile product={product} className="size-11" />
       <span className="min-w-0 flex-1">
-        <span className="block text-lg leading-snug font-semibold break-words">{product.name}</span>
+        <span className="block text-lg leading-snug font-semibold wrap-anywhere">{product.name}</span>
         <span className="block text-[15px] text-muted">
-          From {amount(product.smallest, product.unit)}. {shopPrice ? `Normal shop price ${money(shopPrice.price)} per ${product.unit}.` : 'No recent shop price.'}
+          From {amount(product.smallest, product.unit)}. {shopPrice ? `Normal shop price ${money(shopPrice.price)} per ${unitName(1, product.unit)}.` : 'No recent shop price.'}
         </span>
         {group && <span className="block text-[15px] text-good">Group open for {day(group.day)}</span>}
+        <span className="mt-1 block empty:hidden">
+          <ProductSeason product={product} today={today} />
+        </span>
       </span>
       <Icon name="next" className="size-4 text-muted" />
     </button>
@@ -151,7 +163,10 @@ function OneProduct({ id, params, onSaved, onBack }: { id: number; params: URLSe
             )
           }
           const wanted = Number(params.get('amount'))
-          const draft = draftOfProduct(hit, { ...(wanted > 0 ? { amount: wanted } : {}), maxPrice: Number(params.get('max')) || null })
+          const draft = draftOfProduct(hit, {
+            ...(wanted > 0 ? { amount: wanted } : {}),
+            maxPrice: Number(params.get('max')) || null,
+          })
           return <CheckList start={[draft]} onSaved={onSaved} onBack={onBack} />
         }}
       </Loaded>

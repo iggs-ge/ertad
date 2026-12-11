@@ -12,8 +12,8 @@
   "debt": null,
   "coming": [
     {
-      "groupId": 122,
-      "code": "kthbe5b9um",
+      "groupId": 126,
+      "code": "4pc8ybk7aq",
       "product": {
         "id": 9,
         "name": "Potatoes",
@@ -47,7 +47,7 @@
       "waiting": null,
       "trip": [
         {
-          "groupId": 124,
+          "groupId": 129,
           "product": {
             "id": 11,
             "name": "Tomatoes",
@@ -61,11 +61,11 @@
             "drawing": "rootVeg",
             "season": null
           },
-          "quantity": 2.000,
+          "quantity": 4.000,
           "state": "open"
         },
         {
-          "groupId": 131,
+          "groupId": 136,
           "product": {
             "id": 10,
             "name": "Onions",
@@ -82,11 +82,14 @@
           "quantity": 2.000,
           "state": "open"
         }
-      ]
+      ],
+      "sure": 78.000,
+      "maybe": 32.000,
+      "place": null
     },
     {
-      "groupId": 124,
-      "code": "b4mne2p2zy",
+      "groupId": 129,
+      "code": "ag4cm6carg",
       "product": {
         "id": 11,
         "name": "Tomatoes",
@@ -105,9 +108,9 @@
       "state": "open",
       "opensAt": "2026-12-22T16:00:00Z",
       "endsAt": null,
-      "households": 1,
-      "quantity": 2.000,
-      "automaticAtLowest": 2.000,
+      "households": 2,
+      "quantity": 4.000,
+      "automaticAtLowest": 4.000,
       "ceiling": null,
       "lowest": null,
       "bids": 0,
@@ -120,7 +123,7 @@
       "waiting": null,
       "trip": [
         {
-          "groupId": 122,
+          "groupId": 126,
           "product": {
             "id": 9,
             "name": "Potatoes",
@@ -138,7 +141,7 @@
           "state": "open"
         },
         {
-          "groupId": 131,
+          "groupId": 136,
           "product": {
             "id": 10,
             "name": "Onions",
@@ -155,11 +158,14 @@
           "quantity": 2.000,
           "state": "open"
         }
-      ]
+      ],
+      "sure": 4.000,
+      "maybe": 0.000,
+      "place": null
     },
     {
-      "groupId": 131,
-      "code": "5p9avat27u",
+      "groupId": 136,
+      "code": "87v96gewm7",
       "product": {
         "id": 10,
         "name": "Onions",
@@ -193,7 +199,7 @@
       "waiting": null,
       "trip": [
         {
-          "groupId": 122,
+          "groupId": 126,
           "product": {
             "id": 9,
             "name": "Potatoes",
@@ -211,7 +217,7 @@
           "state": "open"
         },
         {
-          "groupId": 124,
+          "groupId": 129,
           "product": {
             "id": 11,
             "name": "Tomatoes",
@@ -225,10 +231,13 @@
             "drawing": "rootVeg",
             "season": null
           },
-          "quantity": 2.000,
+          "quantity": 4.000,
           "state": "open"
         }
-      ]
+      ],
+      "sure": 2.000,
+      "maybe": 0.000,
+      "place": null
     }
   ],
   "live": [],

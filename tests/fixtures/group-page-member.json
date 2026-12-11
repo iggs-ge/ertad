@@ -2,10 +2,10 @@
   "viewer": "ownArea",
   "otherAreaText": null,
   "canJoin": true,
-  "suggestedAmount": 1.000,
+  "suggestedAmount": 4.000,
   "myWishes": [
     {
-      "id": 313,
+      "id": 376,
       "state": "inGroup",
       "status": {
         "tone": "neutral",
@@ -38,7 +38,7 @@
         "name": "My 2-week list"
       },
       "group": {
-        "code": "kthbe5b9um",
+        "code": "fhh3ap372u",
         "state": "open",
         "day": "2026-12-30",
         "closesAt": "2026-12-24T16:00:00Z",
@@ -62,8 +62,17 @@
         "keep": false,
         "pay": false,
         "sayNo": false,
-        "wishAgain": false
-      }
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
     }
   ],
   "stopReason": null,
@@ -110,8 +119,19 @@
       "done": false
     }
   ],
-  "sharePath": "/g/kthbe5b9um",
-  "code": "kthbe5b9um",
+  "sharePath": "/g/fhh3ap372u",
+  "joinText": null,
+  "ways": [
+    {
+      "way": "door",
+      "text": "To my door"
+    },
+    {
+      "way": "pickup",
+      "text": "Pick up"
+    }
+  ],
+  "code": "fhh3ap372u",
   "product": {
     "id": 9,
     "name": "Potatoes",
@@ -148,5 +168,10 @@
   },
   "comparison": null,
   "mine": 10.000,
-  "waitingFor": null
+  "waitingFor": null,
+  "place": null,
+  "windows": null,
+  "season": null,
+  "weak": null,
+  "few": false
 }

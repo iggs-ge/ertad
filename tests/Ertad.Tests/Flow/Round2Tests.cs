@@ -181,7 +181,7 @@ public class Round2Tests(TestDatabase database) : FlowTest(database)
         await OnProblem(sale.Seller.Actor, problem, (work, p) => ProblemFlow.Dispute(work, p, "All was there."));
         await GoTo(At(29, 19)); // decideDays = 3 (R-6)
         var member = (await Told(NotificationKind.ProblemAnswered, home.UserId)).Last().Lines.Single();
-        Assert.Equal($"{sale.Product.Name}: Decided by the rule: you had 0 refunded disputes in 90 days, so what you claimed is refunded: 3.00.", member);
+        Assert.Equal($"{sale.Product.Name}: Decided by the rule: you had 0 refunded disputes in 90 days, so what you claimed is refunded: 3.00 ₾.", member);
         var supplier = Assert.Single(await Told(NotificationKind.ProblemDecided, sale.Seller.UserId));
         Assert.Equal($"Problem decided: {sale.Product.Name}", supplier.Title);
         Assert.Contains("decided by the household's claim record", supplier.Lines.Single());

@@ -2,7 +2,7 @@
   "rows": [
     {
       "id": 2,
-      "orderId": 241,
+      "orderId": 265,
       "product": {
         "id": 10,
         "name": "Onions",
@@ -28,11 +28,12 @@
       "canAnswer": false,
       "canOfferPart": false,
       "part": null,
-      "byTime": false
+      "byTime": false,
+      "captainDrop": null
     },
     {
       "id": 1,
-      "orderId": 107,
+      "orderId": 119,
       "product": {
         "id": 15,
         "name": "Apples",
@@ -58,7 +59,8 @@
       "canAnswer": false,
       "canOfferPart": false,
       "part": null,
-      "byTime": false
+      "byTime": false,
+      "captainDrop": null
     }
   ],
   "rule": "A disputed problem is decided by the household's claim record after 3 days: with at most 1 refunded dispute in 90 days the claimed quantity is refunded, with 2 half of it, with 3 or more nothing. A part you offered and the household declined is always refunded.",

@@ -210,7 +210,7 @@ public static class SupplierOrderFlow
                 .OrderBy(b => b.At(q1)).ThenBy(b => b.Seq)
                 .FirstOrDefault(b => b.Supplier.State == SupplierState.Active && b.DeliveryDay <= winner.DeliveryDay
                     && !Calendar.TooLate(Calendar.In(work.Now, rules.TakeoverHours), b.DeliveryDay)
-                    && (b.Minimum ?? 0) <= orders.Where(o => WishFlow.Ways(b).Contains(o.Way)).Sum(o => o.Amount));
+                    && (b.Minimum ?? 0) <= orders.Where(o => OrderFlow.Fits(b, o.Way)).Sum(o => o.Amount));
             if (next is not null)
             {
                 await BidFlow.Offer(work, next, so);

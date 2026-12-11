@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useAddShopPrice, useDeleteShopPrice, useProducts, useShopPrices } from '../../api/admin'
 import type { Category, ProductRow } from '../../api/types'
 import { useMe } from '../../layouts/AppShell'
-import { amount, dayWithYear, money } from '../../lib/format'
+import { amount, dayWithYear, money, unitName } from '../../lib/format'
 import { useCategoryInfo } from '../supplier/categories'
 import { Checkbox, fieldError, MoneyField, SelectField, TextField } from '../forms'
 import { useToast } from '../toast'
@@ -56,7 +56,7 @@ export function Products() {
               {products.map((x) => (
                 <tr key={x.id}>
                   <th scope="row" className={`min-w-52 font-normal ${cellClass}`}>
-                    <button type="button" className={`text-left text-[15px] font-medium ${linkClass}`} onClick={() => setOpen({ kind: 'edit', id: x.id })}>
+                    <button type="button" className={`inline-flex min-h-11 items-center text-left text-[15px] font-medium ${linkClass}`} onClick={() => setOpen({ kind: 'edit', id: x.id })}>
                       {x.name}
                     </button>
                     {x.accept && <span className="block text-muted">{x.accept}</span>}
@@ -70,13 +70,13 @@ export function Products() {
                   <td className={numberCellClass}>{amount(x.smallest, x.unit)}</td>
                   <td className={numberCellClass}>{amount(x.most, x.unit)}</td>
                   <td className={`min-w-44 ${cellClass}`}>
-                    <button type="button" aria-label={`Shop price of ${x.name}`} className={`text-left ${linkClass}`} onClick={() => setOpen({ kind: 'prices', id: x.id })}>
-                      {x.shopPrice ? `${money(x.shopPrice.price)} per ${x.unit}` : x.unit === 'visit' ? 'Add a reference price' : 'Add a price'}
+                    <button type="button" aria-label={`Shop price of ${x.name}`} className={`inline-flex min-h-11 items-center text-left ${linkClass}`} onClick={() => setOpen({ kind: 'prices', id: x.id })}>
+                      {x.shopPrice ? `${money(x.shopPrice.price)} per ${unitName(1, x.unit)}` : x.unit === 'visit' ? 'Add a reference price' : 'Add a price'}
                     </button>
                     {x.shopPrice && (
                       <span className={`block ${x.shopPriceIsOld ? 'text-warn' : 'text-muted'}`}>
                         {x.shopPriceIsOld && 'Too old: '}
-                        {dayWithYear(x.shopPrice.seenOn)}
+                        {dayWithYear(x.shopPrice.seenOn)}, {x.shopPrice.source}
                       </span>
                     )}
                   </td>
@@ -158,7 +158,13 @@ function ShopPricesDialog({ product, onClose }: { product: ProductRow; onClose: 
         </Actions>
       </form>
       <h3 className="mt-6 mb-1 text-lg font-semibold">Prices until now</h3>
-      <p className="mb-2 text-sm text-muted">The newest one counts, for 45 days. One that a group uses cannot be removed.</p>
+      {product.shopPrice && (
+        <p className={`mb-2 ${product.shopPriceIsOld ? 'text-warn' : ''}`}>
+          Counts now: {money(product.shopPrice.price)} per {unitName(1, product.unit)}, {product.shopPrice.source}, {dayWithYear(product.shopPrice.seenOn)}
+          {product.shopPriceIsOld && ' (too old)'}
+        </p>
+      )}
+      <p className="mb-2 text-sm text-muted">The newest of these counts for 45 days, unless the households' receipts give a newer price close to it. One that a group uses cannot be removed.</p>
       <ActionError error={remove.error} />
       <Loaded query={history} rows={1}>
         {(prices) =>
@@ -166,10 +172,12 @@ function ShopPricesDialog({ product, onClose }: { product: ProductRow; onClose: 
             <ul className="divide-y divide-line border-y border-line">
               {prices.map((x) => (
                 <li key={x.id} className="flex min-h-12 items-center justify-between gap-3 py-1.5">
-                  <span className="min-w-0 break-words">
+                  <span className="min-w-0 wrap-anywhere">
                     <strong className="font-semibold tabular-nums">{money(x.price)}</strong>, {x.source}, {dayWithYear(x.seenOn)}
                   </span>
-                  {x.canRemove && <IconButton icon="remove" label={`Remove ${money(x.price)} of ${dayWithYear(x.seenOn)}`} disabled={remove.isPending} onClick={() => remove.mutate(x.id)} />}
+                  {x.canRemove && (
+                    <IconButton icon="remove" label={`Remove ${money(x.price)} of ${dayWithYear(x.seenOn)}`} disabled={remove.isPending} onClick={() => remove.mutate(x.id)} />
+                  )}
                 </li>
               ))}
             </ul>

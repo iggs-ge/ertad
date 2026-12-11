@@ -1,0 +1,156 @@
+{
+  "window": null,
+  "point": null,
+  "deliveries": [
+    {
+      "orderId": 1,
+      "dropId": 1,
+      "amount": 1.000,
+      "way": "visit",
+      "household": "Person's home",
+      "address": "14 Vine Street, flat 1",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "state": "ordered",
+      "status": {
+        "tone": "neutral",
+        "text": "Visit on Fri 25 Dec, 10:00–14:00. Ask for the code before you start."
+      },
+      "delivered": null,
+      "secondTryDay": null,
+      "can": {
+        "handover": true,
+        "withoutCode": true,
+        "nobodyHome": true,
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": {
+        "day": "2026-12-25",
+        "from": "10:00",
+        "to": "14:00",
+        "visits": 6
+      },
+      "worker": "Giorgi",
+      "workerUntil": null
+    },
+    {
+      "orderId": 2,
+      "dropId": 2,
+      "amount": 1.000,
+      "way": "visit",
+      "household": "Person's home",
+      "address": "14 Vine Street, flat 2",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "state": "ordered",
+      "status": {
+        "tone": "neutral",
+        "text": "Visit on Fri 25 Dec, 10:00–14:00. Ask for the code before you start."
+      },
+      "delivered": null,
+      "secondTryDay": null,
+      "can": {
+        "handover": true,
+        "withoutCode": true,
+        "nobodyHome": true,
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": {
+        "day": "2026-12-25",
+        "from": "10:00",
+        "to": "14:00",
+        "visits": 6
+      },
+      "worker": null,
+      "workerUntil": null
+    },
+    {
+      "orderId": 3,
+      "dropId": 3,
+      "amount": 1.000,
+      "way": "visit",
+      "household": "Person's home",
+      "address": "14 Vine Street, flat 3",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "state": "ordered",
+      "status": {
+        "tone": "neutral",
+        "text": "Visit on Fri 25 Dec, 10:00–14:00. Ask for the code before you start."
+      },
+      "delivered": null,
+      "secondTryDay": null,
+      "can": {
+        "handover": true,
+        "withoutCode": true,
+        "nobodyHome": true,
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": {
+        "day": "2026-12-25",
+        "from": "10:00",
+        "to": "14:00",
+        "visits": 6
+      },
+      "worker": null,
+      "workerUntil": null
+    }
+  ],
+  "can": {
+    "accept": false,
+    "decline": false,
+    "cannotDeliver": false
+  },
+  "declineText": "Declining counts as a missed order.",
+  "passedOn": null,
+  "waitingForPayout": false,
+  "offerText": null,
+  "id": 1,
+  "groupId": 1,
+  "product": {
+    "id": 1,
+    "name": "Boiler service",
+    "category": "homeServices",
+    "unit": "visit",
+    "smallest": 1.000,
+    "most": 1.000,
+    "accept": "One visit",
+    "kind": "service",
+    "groupsBy": "building",
+    "drawing": "service",
+    "season": null
+  },
+  "areaName": "Green Hill",
+  "state": "delivering",
+  "takeover": false,
+  "quantity": 3.000,
+  "households": 3,
+  "price": 58.00,
+  "total": 174.00,
+  "commission": 13.92,
+  "payout": 160.08,
+  "deliveryDay": "2026-12-25",
+  "ways": [
+    "visit"
+  ],
+  "acceptUntil": null,
+  "status": {
+    "tone": "good",
+    "text": "Delivering: 0 of 3 done."
+  }
+}

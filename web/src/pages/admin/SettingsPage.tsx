@@ -61,7 +61,7 @@ const auction: Field[] = [
     label: 'Ceiling below the shop price',
     unit: '%',
     decimals: 2,
-    hint: 'The ceiling is never above the shop price less this, rounded down (P-3).',
+    hint: 'The ceiling is never above the shop price less this, rounded down.',
   },
   {
     key: 'minGroupValue',
@@ -76,7 +76,7 @@ const auction: Field[] = [
     decimals: 2,
     min: 1,
     max: 90,
-    hint: 'No price, also of a step, below this (P-4).',
+    hint: 'No price, also of a step, below this.',
   },
   {
     key: 'confirmBelowPercent',
@@ -85,7 +85,7 @@ const auction: Field[] = [
     decimals: 2,
     min: 1,
     max: 90,
-    hint: 'Below the lowest price, or the ceiling without a bid (P-4).',
+    hint: 'Below the lowest price, or the ceiling without a bid.',
   },
   {
     key: 'antiSnipingMinutes',
@@ -126,13 +126,13 @@ const deadlines: Field[] = [
     key: 'partAnswerHours',
     label: 'Household answers an offered part',
     unit: 'hours',
-    hint: 'Without an answer the part counts as accepted (R-4).',
+    hint: 'Without an answer the part counts as accepted.',
   },
   {
     key: 'decideDays',
     label: 'A disputed problem is decided by rule after',
     unit: 'days',
-    hint: 'Unless the admin decides first (R-6).',
+    hint: 'Unless the admin decides first.',
   },
   { key: 'rateDays', label: 'Rate an order within', unit: 'days' },
   {
@@ -163,7 +163,7 @@ const suspension: Field[] = [
   { key: 'suspendMinRatings', label: 'Ratings needed for that' },
   { key: 'warnRatingBelow', label: 'Warning at a rating below', decimals: 1 },
   { key: 'suspendDays', label: 'Suspension lasts', unit: 'days' },
-  { key: 'newSupplierDeliveries', label: 'A supplier is new until', unit: 'deliveries', hint: 'Of 50.00 or more. The limit per category is under Commission per category (P-4a).' },
+  { key: 'newSupplierDeliveries', label: 'A supplier is new until', unit: 'deliveries', hint: 'Each worth at least "Free: a win counts from" under Revenue. The limit per category is under Commission per category.' },
 ]
 
 const plans: Field[] = [
@@ -182,7 +182,7 @@ const plans: Field[] = [
 
 // Version 5 (TECHNICAL 7): every new key with its range.
 const commission: Field[] = [
-  { key: 'minCommission', label: 'Commission at least per household order', money: true, hint: '0 switches the minimum off (P-12).' },
+  { key: 'minCommission', label: 'Commission at least per household order', money: true, hint: '0 switches the minimum off.' },
 ]
 
 const early: Field[] = [
@@ -202,7 +202,7 @@ const households: Field[] = [
   { key: 'captainMinOrders', label: "Captain's neighbours order at least", money: true, hint: 'In the period, for Free Plus.' },
   { key: 'handOnHours', label: 'A captain hands on within', unit: 'hours' },
   { key: 'serviceMinHouseholds', label: 'A service group needs', unit: 'households' },
-  { key: 'publicMinHouseholds', label: 'Numbers are shown from', unit: 'households', min: 2, hint: 'Fewer, and no count is shown anywhere (G-18).' },
+  { key: 'publicMinHouseholds', label: 'Numbers are shown from', unit: 'households', min: 2, hint: 'Fewer, and no count is shown anywhere.' },
 ]
 
 const prices: Field[] = [

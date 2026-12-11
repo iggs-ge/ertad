@@ -38,6 +38,7 @@ public static partial class Texts
         RefundReason.NoSupplier => "no supplier took the order",
         RefundReason.CancelledAfterTakeover => "you cancelled after the supplier changed",
         RefundReason.BelowMinimum => "too little was paid for the supplier's minimum",
+        RefundReason.CaptainMiss => "your captain was not at home twice, refunded by Ertad",
         _ => "it became too late to deliver on time",
     };
 
@@ -55,9 +56,13 @@ public static partial class Texts
         _ => "refunded",
     };
 
-    public static string WayText(Way way, DateOnly day, TimeOnly? from, TimeOnly? to, string? point) => way == Way.Door
-        ? $"{Day(day)}, {(from is { } f && to is { } t ? Window(f, t) + " " : "")}at your door"
-        : $"{Day(day)} at {point ?? "the pickup point"}";
+    public static string WayText(Way way, DateOnly day, TimeOnly? from, TimeOnly? to, string? point) => way switch
+    {
+        Way.Door => $"{Day(day)}, {(from is { } f && to is { } t ? Window(f, t) + " " : "")}at your door",
+        Way.Captain => $"{Day(day)}, {(from is { } f2 && to is { } t2 ? Window(f2, t2) + " " : "")}with your building's captain",
+        Way.Visit when from is { } f3 && to is { } t3 => $"{Visit(day, f3, t3)} at your home",
+        _ => $"{Day(day)} at {point ?? "the pickup point"}",
+    };
 
     public static string PayNeeded(Group group, decimal amount) =>
         $"{group.Product.Name}: {PricePer(group.Price!.Value, group.Product.Unit)}, {Price(Domain.Money.Line(group.Price.Value, amount))} in total. Pay until {Time(group.AnswerUntil!.Value)} to say yes. No answer means no.";
@@ -68,8 +73,12 @@ public static partial class Texts
     public static string NobodyHome(string supplier, Order order, string phone) =>
         $"{supplier} came and nobody was at home. They try again on {Day(order.SecondTryDay!.Value)}. Call {phone} to agree a time. If nobody is at home again, the money is not refunded.";
 
+    /// <summary>The start of the asked reasons of WishFlow.AtEnd about a missing address or phone.</summary>
+    public const string AddressReason = "Add your address and phone for door delivery";
+
     /// <summary>The status of a wish for its household (product 7.1).</summary>
-    public static Status WishStatus(Wish wish, Group? group, Order? order, DateTimeOffset now)
+    /// <param name="addressGiven">The household has an address and phone now: an asked reason about adding them, saved at the end of bidding, is stale and not shown (version 5.2).</param>
+    public static Status WishStatus(Wish wish, Group? group, Order? order, DateTimeOffset now, bool addressGiven = false)
     {
         var price = group?.Price;
         switch (wish.State)
@@ -83,17 +92,23 @@ public static partial class Texts
                     return new(Tone.Warn, Waiting(waiting));
                 var end = Time(group.JoinUntil);
                 if (wish.AutoBuy && wish.MaxPrice is { } max)
-                    return new(Tone.Neutral, $"You are not bound yet. When the auction ends on {end} or a little later, we hold the price on your saved test card if it is at or below {Price(max)}. You then have 24 hours to change it. Otherwise we ask you.");
+                    return new(Tone.Neutral, $"You are not bound yet. When the auction ends on {end} or a little later, we hold the price on your saved test card if it is at or below {Price(max)}. You then have 24 hours to change it. Otherwise we ask you."
+                        + (group.PlaceKey is null ? "" : " When bidding ends we also book the first visit time with room; you can change it."));
                 return new(Tone.Neutral, $"You are not bound. The auction ends {end} (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you.");
             case WishState.Asked when group is not null && price is not null:
                 return new(Tone.Warn, $"{PricePer(price.Value, group.Product.Unit)}, {Price(Domain.Money.Line(price.Value, wish.Amount!.Value))} in total. Pay until {Time(group.AnswerUntil!.Value, now)} to say yes. No answer means no."
-                    + (wish.AskedReason is { } why ? $" {why}." : ""));
+                    + (wish.AskedReason is { } why && !(addressGiven && why.StartsWith(AddressReason, StringComparison.Ordinal)) ? $" {why}." : ""));
             case WishState.Yes when group is not null:
                 var held = Price(order?.Total ?? Domain.Money.Line(price ?? 0, wish.Amount ?? 0));
-                var change = $"You can change to no until {Time(group.AnswerUntil!.Value, now)}; the hold is then let go.";
+                if (wish.Bound)
+                    return new(Tone.Good, Bound(wish.Amount ?? 0, group.Product.Unit, held, group.AnswerUntil!.Value, now));
+                var change = $"You can change to no until {Time(group.AnswerUntil!.Value, now)}; the hold is then let go."
+                    + (order is { Way: Way.Visit, DeliveryDay: { } visitDay, DoorFrom: { } from, DoorTo: { } to } ? $" Visit on {Visit(visitDay, from, to)}." : "");
                 return SaidYesForYou(wish, order) && price is { } p && wish.MaxPrice is { } highest
                     ? new(Tone.Good, $"We said yes for you at {Price(p)} (your highest {Price(highest)}). {held} is held on your test card, not taken. {change}")
                     : new(Tone.Good, $"You said yes. {held} is held on your test card, not taken. {change}");
+            case WishState.No when group?.WinningBid?.Windows is not null && wish.AskedReason == Flow.ServiceFlow.FullText(group.WinningBid):
+                return new(Tone.Warn, wish.AskedReason!); // S-9.1: every visit time was booked before this wish's turn
             case WishState.No:
                 return new(Tone.Neutral, "You said no. Nothing is held. " + (wish.KeepWish && wish.SubscriptionId is null ? "Your wish waits for the next group." : "Your wish ends."));
             case WishState.Ordered:
@@ -106,6 +121,10 @@ public static partial class Texts
         }
         return new(Tone.Neutral, "Waiting for a group. You are not bound.");
     }
+
+    /// <summary>P-10: a bound business row (no No, no lower), also the answer to a No or a lower amount.</summary>
+    public static string Bound(decimal amount, Unit unit, string held, DateTimeOffset takenAt, DateTimeOffset? now = null) =>
+        $"Bound: your {Amount(amount, unit)} counted for the price. {held} is held and taken on {(now is { } n ? Time(takenAt, n) : Time(takenAt))}.";
 
     /// <summary>The household did not answer itself: Ertad held the price automatically at the end of the auction (product 7.1), and nothing changed since.</summary>
     public static bool SaidYesForYou(Wish wish, Order? order) =>
@@ -157,10 +176,13 @@ public static partial class Texts
                     ? $"Waiting for the first bid. You can join until {Time(group.JoinUntil)} (a little later if bids come at the end)."
                     : $"Live price {PricePer(live.Value, group.Product.Unit)}. You can join until {Time(group.JoinUntil)} (a little later if bids come at the end).";
             case Data.GroupState.Answering:
-                return $"Final price {PricePer(group.Price!.Value, group.Product.Unit)}. Pay until {Time(group.AnswerUntil!.Value)}.";
+                return $"Final price {PricePer(group.Price!.Value, group.Product.Unit)}. "
+                    + (group.WinningBid?.Windows is { } windows ? $"{Flow.ServiceFlow.VisitText(windows)}. " : "") + $"Pay until {Time(group.AnswerUntil!.Value)}.";
             case Data.GroupState.Ordered:
                 if (acceptUntil is { } until)
                     return $"Paid. Waiting for the supplier to confirm by {Time(until)}.";
+                if (group.WinningBid?.Windows is { } visits)
+                    return $"Ordered. {(supplierName is null ? "" : $"{supplierName}. ")}{Flow.ServiceFlow.VisitText(visits)}";
                 return supplierName is null ? $"Ordered. Delivery on {Day(group.Day)}" : $"Ordered. {supplierName} delivers on {Day(group.WinningBid?.DeliveryDay ?? group.Day)}";
             case Data.GroupState.Done:
                 return "Delivered.";

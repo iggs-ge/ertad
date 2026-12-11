@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import type { Session } from '../api/types'
+import { RecoveryDueNotice } from '../components/member/RecoveryDue'
 import { helpItems } from './MemberShell'
 import { PlacesFrame, type NavItem } from './parts'
 
@@ -18,7 +19,11 @@ export function PayerShell({ session, children }: { session: Session; children: 
   const { pathname } = useLocation()
   const id = payerHouseholdId(session, pathname)
   const places: NavItem[] = [
-    { to: id && (session.payer?.households.length ?? 0) === 1 ? `/payer/h/${id}` : '/payer', text: 'Home', icon: 'home' },
+    {
+      to: id && (session.payer?.households.length ?? 0) === 1 ? `/payer/h/${id}` : '/payer',
+      text: 'Home',
+      icon: 'home',
+    },
     ...(id
       ? ([
           { to: `/payer/h/${id}/orders`, text: 'Orders', icon: 'orders' },
@@ -29,6 +34,8 @@ export function PayerShell({ session, children }: { session: Session; children: 
   ]
   return (
     <PlacesFrame session={session} places={places} menu={helpItems} menuText={session.user?.name}>
+      {/* M-1: a payer's recovery code is shown once, on the first payer page after sign-up (kept in memory only; Card makes a new one). */}
+      <RecoveryDueNotice />
       {children}
     </PlacesFrame>
   )

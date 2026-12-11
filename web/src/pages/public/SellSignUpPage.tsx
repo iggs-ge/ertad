@@ -4,6 +4,7 @@ import { useSellTerms, useSupplierSignUp } from '../../api/account'
 import type { SupplierTerms } from '../../api/types'
 import { ApiError } from '../../api/client'
 import { Checkbox, fieldError, TextField } from '../../components/forms'
+import { useCategoryInfo } from '../../components/supplier/categories'
 import { commissionText } from '../../components/supplier/commission'
 import { emptyProfile, ProfileFields, profileProblem, type ProfileDraft } from '../../components/supplier/ProfileFields'
 import { Actions, Button, Loaded, Notice, Page, Section } from '../../components/ui'
@@ -28,12 +29,13 @@ export default function SellSignUpPage() {
   const [password, setPassword] = useState('')
   const [step, setStep] = useState<1 | 2>(1)
   const [accepted, setAccepted] = useState(false)
+  const categories = useCategoryInfo()
 
   // Signed in already: away. Signed up just now: send takes the person to Auctions, so nothing here meanwhile.
   if (user) return signUp.isIdle ? <Navigate replace to={user.role === 'supplier' ? '/supplier' : '/'} /> : null
 
   const free = terms.data?.plans?.find((x) => x.plan === 'free')
-  const problem = profileProblem(draft)
+  const problem = profileProblem(draft, categories.list)
 
   function next(e: FormEvent) {
     e.preventDefault()

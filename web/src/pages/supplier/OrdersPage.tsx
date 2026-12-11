@@ -3,8 +3,8 @@ import { useSupplierOrders } from '../../api/supplier'
 import type { SupplierOrderRow } from '../../api/types'
 import { ButtonLink, EmptyState, Folds, LinkRow, Loaded, Page, RowList, Section, StatusText, Tag } from '../../components/ui'
 import { count, StateTag } from '../../components/work'
-import { amount, day, money, month } from '../../lib/format'
-import { deliveredState, passedOnState, supplierOrderState, wayName } from '../../lib/labels'
+import { amount, day, money, month, unitName } from '../../lib/format'
+import { passedOnState, supplierOrderState, wayName } from '../../lib/labels'
 
 /** /supplier/orders: PRODUCT.md S-4. What waits for an answer first, with its deadline. */
 export default function OrdersPage() {
@@ -30,7 +30,10 @@ export default function OrdersPage() {
           ) : (
             <div className="space-y-8 lg:space-y-10">
               {x.toAccept.length > 0 && (
-                <Section title="To accept" hint="Paid by the households. Accept before the time given, or the order goes to the next bid. With automatic accept on, won orders skip this list.">
+                <Section
+                  title="To accept"
+                  hint="Paid by the households. Accept before the time given, or the order goes to the next bid. With automatic accept on, won orders skip this list."
+                >
                   <Rows rows={x.toAccept} />
                 </Section>
               )}
@@ -71,7 +74,8 @@ function byMonth(rows: SupplierOrderRow[]) {
 }
 
 /**
- * `handedOver`: the "Waiting for payout" list, whose orders are still Delivering to the server but have nothing left to deliver.
+ * `handedOver`: the "Waiting for payout" list, whose orders are still Delivering to the server but have nothing left to deliver. They carry no tag:
+ * the heading and the server's line ("All delivered. A payout …") say it.
  * `past`: an order this supplier passed on is still Waiting to accept for the next bids; to it, it is passed on.
  */
 function Rows({ rows, handedOver = false, past = false }: { rows: SupplierOrderRow[]; handedOver?: boolean; past?: boolean }) {
@@ -86,15 +90,15 @@ function Rows({ rows, handedOver = false, past = false }: { rows: SupplierOrderR
               <Tag tone="warn" icon="info">
                 Offered to you
               </Tag>
-            ) : (
-              <StateTag state={handedOver ? deliveredState : past && x.state === 'waitingToAccept' ? passedOnState : supplierOrderState[x.state]} status={x.status} />
+            ) : handedOver ? null : (
+              <StateTag state={past && x.state === 'waitingToAccept' ? passedOnState : supplierOrderState[x.state]} status={x.status} />
             )}
           </span>
           <span className="mt-0.5 block text-[15px]">
             {x.areaName}, {day(x.deliveryDay)}, {x.ways.map((w) => wayName[w].toLowerCase()).join(' and ')}
           </span>
           <span className="block text-[15px] text-muted tabular-nums">
-            {amount(x.quantity, x.product.unit)} for {count(x.households, 'household')} at {money(x.price)}. {x.payout === null ? '' : `You get ${money(x.payout)}.`}
+            {amount(x.quantity, x.product.unit)} for {count(x.households, 'household')} at {money(x.price)} per {unitName(1, x.product.unit)}. {x.payout === null ? '' : `You get ${money(x.payout)}.`}
           </span>
           {/* Under "Past" a plain "Done." says nothing new; another end (cancelled, passed on, refunds) is still said. */}
           {!(past && x.state === 'done' && x.status.text === 'Done.') && (

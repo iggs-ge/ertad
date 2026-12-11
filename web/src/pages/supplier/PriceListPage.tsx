@@ -7,7 +7,7 @@ import { Checkbox, fieldError, MoneyField, NumberField, Segmented, SelectField, 
 import { useToast } from '../../components/toast'
 import { ActionError, Actions, Button, ConfirmDialog, Dialog, EmptyState, Facts, linkClass, Loaded, Notice, Page, Tag } from '../../components/ui'
 import { ServiceWindows, windowsReady, type WindowDraft } from '../../components/supplier/ServiceWindows'
-import { amount, money, slot } from '../../lib/format'
+import { amount, money, slot, unitName } from '../../lib/format'
 
 /**
  * /supplier/price-list: PRODUCT.md S-8, standing bids. A row bids by itself in each auction of its product and areas, and lowers each time
@@ -70,7 +70,7 @@ function Row({ row, onEdit }: { row: PriceRow; onEdit: () => void }) {
     <div className="space-y-3 rounded-xl border border-line bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-lg font-semibold break-words">{row.product.name}</p>
+          <p className="text-lg font-semibold wrap-anywhere">{row.product.name}</p>
           <p className="text-sm text-muted">{row.areaNames.join(', ')}</p>
         </div>
         <Switch checked={row.on} disabled={switchRow.isPending} onChange={(on) => switchRow.mutate({ id: row.id, on }, { onSuccess: () => toast({ text: on ? `${row.product.name}: bids by itself again` : `${row.product.name}: bids no more; its bids stay` }) })}>
@@ -79,7 +79,7 @@ function Row({ row, onEdit }: { row: PriceRow; onEdit: () => void }) {
       </div>
       <Facts
         items={[
-          { label: 'My limit', value: `${money(row.limit)} per ${unit}` },
+          { label: 'My limit', value: `${money(row.limit)} per ${unitName(1, unit)}` },
           ...(row.windows
             ? [{ label: 'Visit windows', value: windowsText(row.windows) }]
             : [
@@ -96,7 +96,7 @@ function Row({ row, onEdit }: { row: PriceRow; onEdit: () => void }) {
           <ul className="mt-1 space-y-1 text-[15px]">
             {row.live.map((l) => (
               <li key={l.groupId} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Link to={`/supplier/auctions/${l.groupId}`} className={linkClass}>
+                <Link to={`/supplier/auctions/${l.groupId}`} className={`inline-flex min-h-11 items-center ${linkClass}`}>
                   {l.areaName}
                 </Link>
                 <span className="tabular-nums">

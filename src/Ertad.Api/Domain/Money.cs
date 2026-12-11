@@ -102,6 +102,8 @@ public static class Money
     public static int? PercentBelow(decimal shop, decimal price) => (int)decimal.Floor((shop - price) * 100 / shop) is var percent and >= 1 ? percent : null;
 
     public static decimal RoundUpTo(decimal amount, decimal smallest) => decimal.Ceiling(amount / smallest) * smallest;
+    /// <summary>The forecast's low and high (15.2): down to the product's step.</summary>
+    public static decimal RoundDownTo(decimal amount, decimal smallest) => decimal.Floor(amount / smallest) * smallest;
 
     /// <summary>Sorted; odd: the middle value; even: the mean of the two middle values, not rounded.</summary>
     public static decimal Median(IReadOnlyList<decimal> xs)
@@ -123,13 +125,17 @@ public static class Money
     public static decimal UnitPrice(decimal paid, decimal amount) => Half(paid / amount);
 
     /// <summary>P-16: the median of the unit prices without outliers (more than receiptOutlierPercent from the first median); null with too few.</summary>
-    public static decimal? ReceiptsMedian(IReadOnlyList<decimal> unitPrices, Data.Rules r)
+    public static decimal? ReceiptsMedian(IReadOnlyList<decimal> unitPrices, Data.Rules r) =>
+        ReceiptsKept(unitPrices, p => p, r) is { Count: > 0 } kept ? Half(Median(kept)) : null;
+
+    /// <summary>P-16: the reports the receipts median is made of, outliers left out; empty with too few. Only these give the median's households and date.</summary>
+    public static List<T> ReceiptsKept<T>(IReadOnlyList<T> reports, Func<T, decimal> unitPrice, Data.Rules r)
     {
-        if (unitPrices.Count == 0 || unitPrices.Count < r.ReceiptMinHouseholds)
-            return null;
-        var m1 = Median(unitPrices);
-        var kept = unitPrices.Where(p => Math.Abs(p - m1) * 100 <= r.ReceiptOutlierPercent * m1).ToList();
-        return kept.Count < r.ReceiptMinHouseholds ? null : Half(Median(kept));
+        if (reports.Count == 0 || reports.Count < r.ReceiptMinHouseholds)
+            return [];
+        var m1 = Median([.. reports.Select(unitPrice)]);
+        var kept = reports.Where(x => Math.Abs(unitPrice(x) - m1) * 100 <= r.ReceiptOutlierPercent * m1).ToList();
+        return kept.Count < r.ReceiptMinHouseholds ? [] : kept;
     }
 
     /// <summary>P-16: the receipts median counts only within this percent of the admin's price.</summary>

@@ -1,0 +1,123 @@
+[
+  {
+    "name": "Firewood and gas",
+    "rule": "fixed",
+    "from": "09-01",
+    "to": "12-31",
+    "productIds": [
+      45,
+      46
+    ],
+    "id": 1,
+    "thisYear": {
+      "from": "2026-09-01",
+      "to": "2026-12-31"
+    },
+    "open": true,
+    "waitingWishes": 0,
+    "next": {
+      "from": "2026-09-01",
+      "to": "2026-12-31"
+    }
+  },
+  {
+    "name": "Bottled water",
+    "rule": "fixed",
+    "from": "06-01",
+    "to": "08-31",
+    "productIds": [
+      47
+    ],
+    "id": 2,
+    "thisYear": {
+      "from": "2026-06-01",
+      "to": "2026-08-31"
+    },
+    "open": false,
+    "waitingWishes": 0,
+    "next": {
+      "from": "2027-06-01",
+      "to": "2027-08-31"
+    }
+  },
+  {
+    "name": "Back to school",
+    "rule": "fixed",
+    "from": "08-15",
+    "to": "09-15",
+    "productIds": [
+      50
+    ],
+    "id": 3,
+    "thisYear": {
+      "from": "2026-08-15",
+      "to": "2026-09-15"
+    },
+    "open": false,
+    "waitingWishes": 0,
+    "next": {
+      "from": "2027-08-15",
+      "to": "2027-09-15"
+    }
+  },
+  {
+    "name": "Easter feast",
+    "rule": "easter",
+    "from": "-21",
+    "to": "-1",
+    "productIds": [
+      49
+    ],
+    "id": 4,
+    "thisYear": {
+      "from": "2026-03-22",
+      "to": "2026-04-11"
+    },
+    "open": false,
+    "waitingWishes": 0,
+    "next": {
+      "from": "2027-04-11",
+      "to": "2027-05-01"
+    }
+  },
+  {
+    "name": "New Year feast",
+    "rule": "fixed",
+    "from": "12-01",
+    "to": "12-31",
+    "productIds": [
+      48
+    ],
+    "id": 5,
+    "thisYear": {
+      "from": "2026-12-01",
+      "to": "2026-12-31"
+    },
+    "open": true,
+    "waitingWishes": 0,
+    "next": {
+      "from": "2026-12-01",
+      "to": "2026-12-31"
+    }
+  },
+  {
+    "name": "Grape harvest",
+    "rule": "fixed",
+    "from": "09-01",
+    "to": "10-31",
+    "productIds": [
+      51
+    ],
+    "id": 6,
+    "thisYear": {
+      "from": "2026-09-01",
+      "to": "2026-10-31"
+    },
+    "open": false,
+    "waitingWishes": 0,
+    "next": {
+      "from": "2027-09-01",
+      "to": "2027-10-31"
+    }
+  }
+]

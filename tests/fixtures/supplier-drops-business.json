@@ -1,0 +1,200 @@
+{
+  "day": "2026-12-18",
+  "days": [
+    "2026-12-18"
+  ],
+  "drops": [
+    {
+      "dropId": 274,
+      "household": "Corner Cafe",
+      "way": "door",
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "address": "2 Mill Square",
+      "phone": "555 100 300",
+      "addressFrom": null,
+      "orders": [
+        {
+          "orderId": 295,
+          "supplierOrderId": 59,
+          "product": {
+            "id": 18,
+            "name": "Milk",
+            "category": "dairyBreakfast",
+            "unit": "l",
+            "smallest": 1.000,
+            "most": 40.000,
+            "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "dairy",
+            "season": null
+          },
+          "amount": 20.000,
+          "state": "ordered",
+          "secondTry": false,
+          "can": {
+            "handover": true,
+            "withoutCode": true,
+            "nobodyHome": true,
+            "ready": false,
+            "nameWorker": false
+          },
+          "flat": null,
+          "paidFromAbroad": false,
+          "invoiceTo": "Issue your invoice to: Corner Cafe, ID 400000001",
+          "window": null,
+          "worker": null
+        }
+      ],
+      "captain": null
+    },
+    {
+      "dropId": 275,
+      "household": "Dato's home",
+      "way": "door",
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "address": "6 River Lane",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "orders": [
+        {
+          "orderId": 296,
+          "supplierOrderId": 59,
+          "product": {
+            "id": 18,
+            "name": "Milk",
+            "category": "dairyBreakfast",
+            "unit": "l",
+            "smallest": 1.000,
+            "most": 40.000,
+            "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "dairy",
+            "season": null
+          },
+          "amount": 2.000,
+          "state": "ordered",
+          "secondTry": false,
+          "can": {
+            "handover": true,
+            "withoutCode": true,
+            "nobodyHome": true,
+            "ready": false,
+            "nameWorker": false
+          },
+          "flat": null,
+          "paidFromAbroad": false,
+          "invoiceTo": null,
+          "window": null,
+          "worker": null
+        }
+      ],
+      "captain": null
+    },
+    {
+      "dropId": 276,
+      "household": "Keto's home",
+      "way": "door",
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "address": "7 River Lane",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "orders": [
+        {
+          "orderId": 297,
+          "supplierOrderId": 59,
+          "product": {
+            "id": 18,
+            "name": "Milk",
+            "category": "dairyBreakfast",
+            "unit": "l",
+            "smallest": 1.000,
+            "most": 40.000,
+            "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "dairy",
+            "season": null
+          },
+          "amount": 2.000,
+          "state": "ordered",
+          "secondTry": false,
+          "can": {
+            "handover": true,
+            "withoutCode": true,
+            "nobodyHome": true,
+            "ready": false,
+            "nameWorker": false
+          },
+          "flat": null,
+          "paidFromAbroad": false,
+          "invoiceTo": null,
+          "window": null,
+          "worker": null
+        }
+      ],
+      "captain": null
+    },
+    {
+      "dropId": 277,
+      "household": "Vakho's home",
+      "way": "door",
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "point": null,
+      "address": "8 River Lane",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "orders": [
+        {
+          "orderId": 298,
+          "supplierOrderId": 59,
+          "product": {
+            "id": 18,
+            "name": "Milk",
+            "category": "dairyBreakfast",
+            "unit": "l",
+            "smallest": 1.000,
+            "most": 40.000,
+            "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+            "kind": "goods",
+            "groupsBy": "area",
+            "drawing": "dairy",
+            "season": null
+          },
+          "amount": 2.000,
+          "state": "ordered",
+          "secondTry": false,
+          "can": {
+            "handover": true,
+            "withoutCode": true,
+            "nobodyHome": true,
+            "ready": false,
+            "nameWorker": false
+          },
+          "flat": null,
+          "paidFromAbroad": false,
+          "invoiceTo": null,
+          "window": null,
+          "worker": null
+        }
+      ],
+      "captain": null
+    }
+  ]
+}

@@ -32,6 +32,10 @@ public static class HouseholdFlow
     {
         v.Check(areaExists, path + "areaId", "Choose your area.");
         v.Check(input.People is >= 1 and <= 8, path + "people", "Choose 1 to 8 people.");
+        if (input.Kind == HouseholdKind.Business)
+            BusinessFlow.Check(v, input.Company, path); // M-14
+        else
+            v.Check(input.Company is null, path + "company", "Only a business gives a company.");
     }
 
     public static async Task<Household> Create(Work work, User user, NewHousehold input, string path = "")
@@ -41,7 +45,13 @@ public static class HouseholdFlow
         var area = await work.Db.Areas.SingleOrDefaultAsync(a => a.Id == input.AreaId);
         Validation.Run(v => Check(v, input, area is not null, path));
         // A new household prefers the door without address or phone (askDelivery): the first tick, Join or pay asks in place (M-3.9, M-5.7, M-6.6).
-        var household = new Household { Name = NameFor(user.Name), Area = area!, AreaId = area!.Id, People = input.People, HasBaby = input.HasBaby, HasPets = input.HasPets, Prefers = Way.Door };
+        var household = new Household { Name = NameFor(user.Name), Area = area!, AreaId = area!.Id, People = input.People, HasBaby = input.HasBaby, HasPets = input.HasPets, Prefers = Way.Door,
+            Kind = input.Kind };
+        if (input.Kind == HouseholdKind.Business)
+        {
+            await BusinessFlow.Save(work, household, input.Company!);
+            (household.Name, household.People, household.HasBaby, household.HasPets) = (household.CompanyName!, 1, false, false);
+        }
         work.Db.Add(household);
         await work.Save();
         Enter(work, user, household);
@@ -157,6 +167,7 @@ public static class HouseholdFlow
         work.History("The household is closed", household: household.Id);
         // Nobody belongs to it any more, so nobody could delete this later (M-10.5).
         (household.Name, household.Address, household.Phone) = ("A closed household", null, null);
+        (household.Street, household.HouseNumber, household.Flat, household.BuildingKey, household.StreetKey) = (null, null, null, null, null);
         foreach (var order in await work.Db.Orders.Where(o => o.HouseholdId == household.Id).ToListAsync())
             (order.Address, order.Phone) = (null, null);
         await work.Save();
@@ -234,16 +245,23 @@ public static class HouseholdFlow
         {
             v.Text(input.Name, "name");
             v.Check(input.People is >= 1 and <= 8, "people", "Choose 1 to 8 people.");
-            v.OptionalText(input.Address, "address");
+            CheckAddress(v, input.Address);
             v.Phone(Validation.Trim(input.Phone));
+            if (household.Kind == HouseholdKind.Business && input.Company is not null)
+                BusinessFlow.Check(v, input.Company, "");
+            v.Check(household.Kind == HouseholdKind.Business || input.Company is null, "company", "Only a business gives a company; the kind is fixed at sign-up.");
             if (input.Prefers == Way.Door)
             {
-                v.Check(!string.IsNullOrWhiteSpace(input.Address), "address", "For door delivery we need your address.");
+                v.Check(input.Address is not null || (household.Street is null && household.Address is not null), "address", "For door delivery we need your address.");
                 v.Check(!string.IsNullOrWhiteSpace(input.Phone), "phone", "For door delivery we need a phone number.");
             }
         });
+        if (household.Kind == HouseholdKind.Business && input.Company is not null)
+            await BusinessFlow.Save(work, household, input.Company);
+        await SetAddress(work, household, input.Address);
+        await CheckCaptainWay(work, household, input.Prefers);
         (household.Name, household.People, household.HasBaby, household.HasPets) = (input.Name.Trim(), input.People, input.HasBaby, input.HasPets);
-        (household.Address, household.Phone, household.Prefers) = (Validation.Trim(input.Address), Validation.Trim(input.Phone), input.Prefers);
+        (household.Phone, household.Prefers) = (Validation.Trim(input.Phone), input.Prefers);
         work.History("changed the household", household: household.Id);
         await work.Save();
     }
@@ -253,17 +271,62 @@ public static class HouseholdFlow
     {
         Validation.Run(v =>
         {
-            v.OptionalText(input.Address, "address");
+            CheckAddress(v, input.Address);
             v.Phone(Validation.Trim(input.Phone));
         });
-        var address = Validation.Trim(input.Address) ?? household.Address;
         var phone = Validation.Trim(input.Phone) ?? household.Phone;
-        if (input.Prefers == Way.Door && (address is null || phone is null))
-            throw DomainException.Invalid(address is null ? "address" : "phone", "Add your address and phone for door delivery");
-        (household.Prefers, household.Address, household.Phone) = (input.Prefers, address, phone);
+        if (input.Prefers == Way.Door && ((input.Address is null && household.Address is null) || phone is null))
+            throw DomainException.Invalid(phone is not null ? "address" : "phone", "Add your address and phone for door delivery");
+        if (input.Address is not null)
+            await SetAddress(work, household, input.Address);
+        await CheckCaptainWay(work, household, input.Prefers);
+        (household.Prefers, household.Phone) = (input.Prefers, phone);
         work.History("changed the delivery", household: household.Id);
         await work.Save();
     }
+
+    /// <summary>"Collect from my captain" (M-13.2) only with a captain of the own building, never the household itself.</summary>
+    private static async Task CheckCaptainWay(Work work, Household household, Way prefers)
+    {
+        if (prefers == Way.Captain && await CaptainFlow.For(work.Db, household) is null)
+            throw DomainException.Invalid("prefers", household.Flat is null ? "Add your flat to collect from your building's captain." : "Your building has no captain now.");
+    }
+
+    // ---- Address (M-10.1): street, number and flat ----
+
+    public static void CheckAddress(Validation v, AddressInput? address)
+    {
+        if (address is null)
+            return;
+        v.Text(address.Street, "address.street", Addresses.MaxStreet);
+        v.Check(address.Street is null || Addresses.StreetKey(address.Street) != "", "address.street", "Enter the name of the street.");
+        v.Text(address.Number, "address.number", Addresses.MaxNumber);
+        v.OptionalText(address.Flat, "address.flat", Addresses.MaxFlat);
+    }
+
+    /// <summary>Street, number and flat → shown text and keys. Null clears the fields; an old free-text address without fields stays (M-10.1).
+    /// A captain does not change its building while its role is active.</summary>
+    public static async Task SetAddress(Work work, Household household, AddressInput? address)
+    {
+        var (street, number, flat) = address is null ? (null, null, null) : (address.Street.Trim(), address.Number.Trim(), Validation.Trim(address.Flat));
+        var buildingKey = street is null ? null : Addresses.BuildingKey(household.AreaId, street, number!);
+        if (buildingKey != household.BuildingKey && household.BuildingKey is not null
+            && await work.Db.Captains.AnyAsync(c => c.HouseholdId == household.Id && c.EndedAt == null))
+            throw DomainException.NotNow("You are your building's captain. Stop being captain before you change the street or number.");
+        if (street is null && household.Street is null)
+            return; // an old free-text address stays until fields are saved
+        (household.Street, household.HouseNumber, household.Flat) = (street, number, flat);
+        (household.BuildingKey, household.StreetKey) = (buildingKey, street is null ? null : Addresses.StreetKeyOf(household.AreaId, street));
+        household.Address = street is null ? null : Addresses.Text(street, number!, flat);
+        if (household.Prefers == Way.Captain && await CaptainFlow.For(work.Db, household) is null)
+            household.Prefers = Way.Door; // another building: its captain is not this one's (M-13.2)
+    }
+
+    /// <summary>The keys hold the area: they follow a change of area.</summary>
+    private static void AddressKeys(Household household) =>
+        (household.BuildingKey, household.StreetKey) = household.Street is { } street
+            ? (Addresses.BuildingKey(household.AreaId, street, household.HouseNumber!), Addresses.StreetKeyOf(household.AreaId, street))
+            : (null, null);
 
     // ---- Area (M-10.4) ----
 
@@ -282,6 +345,7 @@ public static class HouseholdFlow
             throw new DomainException(ErrorCode.AnswersOpen, refused);
         work.History($"moved from {household.Area.Name} to {area.Name}", household: household.Id);
         (household.Area, household.AreaId) = (area, area.Id);
+        AddressKeys(household);
 
         await LeaveGroups(work, household, WishEnd.MovedArea);
         var subscriptions = await SubscriptionFlow.OfHousehold(work, household.Id);
@@ -323,6 +387,7 @@ public static class HouseholdFlow
     public static async Task SaveCard(Work work, Household household, string cardRef)
     {
         household.CardRef = cardRef;
+        household.CardFingerprint = await work.Payments.Test.FingerprintOf(cardRef); // records follow cards (decision 16), captain neighbours (M-13.4)
         household.CardSavedAt = work.Now;
         work.History("saved a test card", household: household.Id);
         await work.Save();

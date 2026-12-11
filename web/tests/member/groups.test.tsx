@@ -176,3 +176,14 @@ test('G-13: a long list shows 8 groups, then "Show more" brings the rest in plac
   expect(screen.getAllByRole('article')).toHaveLength(11)
   expect(screen.queryByRole('button', { name: /^Show \d+ more$/ })).toBeNull()
 })
+
+// M-5.7: right after joining, "Add to my calendar" (the pay deadline) is the main action.
+test('after joining, Add to my calendar is the main button', async () => {
+  const { user } = renderApp('/g/catfood?join=1', sessions.member, {
+    'GET /groups/catfood': group('catfood', { suggestedAmount: 2 }),
+    'POST /member/groups/catfood/join': saved('You want 2 kg of Cat food, dry.'),
+  })
+  await user.click(await screen.findByRole('button', { name: /^Join for 2.kg/ }))
+  await screen.findByText('You are in the group')
+  expect(screen.getByRole('button', { name: 'Add to my calendar' }).dataset.kind).toBe('primary')
+})

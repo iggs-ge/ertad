@@ -14,8 +14,8 @@ public interface IPaymentProvider
     Task<ProviderResult> Take(string key, string holdRef, decimal amount, string heldAccountRef);
     /// <summary>P-14: the order's money still held, to the new supplier's held account.</summary>
     Task<ProviderResult> Move(string key, string takeRef, decimal amount, string toHeldAccountRef);
-    /// <summary>To the card, out of the held account that holds that take now.</summary>
-    Task<ProviderResult> Refund(string key, string takeRef, decimal amount);
+    /// <summary>To the card, out of the held account that holds that take now. fromErtad: out of Ertad's own balance, never a held account (captain miss, M-13.6).</summary>
+    Task<ProviderResult> Refund(string key, string takeRef, decimal amount, bool fromErtad = false);
     /// <summary>P-13: one release of the held account, split into the supplier's share, Ertad's commission and the Plus returns to the cards.</summary>
     Task<ProviderResult> Payout(string key, string heldAccountRef, PayoutSplit split);
     Task<ProviderResult> Charge(string key, string methodRef, decimal amount);
@@ -30,3 +30,5 @@ public interface IPaymentProvider
 /// <param name="Error">A sentence.</param>
 public sealed record ProviderResult(bool Ok, string? Ref, string? Error);
 public sealed record ProviderOp(string Key, PaymentKind Kind, decimal Amount, bool Ok, string Ref, string? ParentRef, DateTimeOffset At);
+/// <summary>A card as the provider knows it (6.1, version 5): fingerprint "tpf_" + 20, foreign, 3-D Secure.</summary>
+public sealed record CardInfo(string Fingerprint, bool Foreign, bool ThreeDs);

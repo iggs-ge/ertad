@@ -35,7 +35,9 @@ public sealed partial class Demo
 
     private Dictionary<string, Product> _products = [];
     private readonly Dictionary<string, SupplierInfo> _suppliers = [];
-    private readonly List<Home> _green = [], _river = [];
+    private readonly List<Home> _green = [], _river = [], _vine = [];
+    private Home _eka = null!;
+    private IEnumerable<Home> Homes => _green.Concat(_river).Concat(_vine).Concat(_service).Concat(_cafe is null ? [] : [_cafe]);
     private Home _nino = null!;
     private Area _greenHill = null!, _riverSide = null!;
     private int _adminUser;
@@ -70,7 +72,15 @@ public sealed partial class Demo
     {
         DemoPerson.Nino => "nino@example.com",
         DemoPerson.Keti => "keti@example.com",
+        DemoPerson.Eka => "eka@example.com",
+        DemoPerson.Dato => "dato@example.com",
+        DemoPerson.Tamar => "tamar@example.com",
+        DemoPerson.Cafe => "corner-cafe@example.com",
+        DemoPerson.Office => "hill-office@example.com",
+        DemoPerson.WhiteCow => "white-cow-dairy@example.invalid",
         DemoPerson.Kartli => "kartli-fields@example.invalid",
+        DemoPerson.WarmHome => "warm-home-service@example.invalid",
+        DemoPerson.MountainRoot => "mountain-root@example.invalid",
         _ => "admin@example.com",
     };
 
@@ -135,6 +145,7 @@ public sealed partial class Demo
         // The made-up history is from before the minimum group value (7.2); it counts from S on (FinishAsync).
         db.Add(new Settings { Id = 1, Phone = "555 000 000", Email = "help@example.com", IsDemo = true, SeededOn = _s, ClockOffsetSeconds = Offset(start), Rules = Rules.Default with { MinGroupValue = 0 } });
         await Catalogue.AddAsync(db);
+        await DemoSeasonsAsync(db);
         // The made-up history has no new suppliers (P-4a): the limits count from S on (FinishAsync).
         await db.Categories.ExecuteUpdateAsync(c => c.SetProperty(x => x.NewSupplierLimit, 100000m));
         db.Add(new Area { Name = "Green Hill", FirstDeliveryDay = GreenFirst });
@@ -211,6 +222,14 @@ public sealed partial class Demo
         PlanDays();
         PlanPast();
         PlanPresent();
+        PlanCaptain();
+        PlanPayer();
+        PlanBusiness();
+        PlanEarly();
+        PlanService();
+        PlanSeasons();
+        PlanForecast();
+        PlanReceipts();
         await RunUntil(End);
         await FinishAsync();
     }
@@ -219,7 +238,8 @@ public sealed partial class Demo
 
     private static readonly string PasswordHash = SignInGuard.Hash(Tokens.New()); // nobody knows it: demo people sign in with one tap
 
-    private async Task<Home> HouseholdAsync(string name, string email, Area area, int people, bool baby, bool pets, Way prefers, string? address, bool card, DemoAnswer? answer)
+    private async Task<Home> HouseholdAsync(string name, string email, Area area, int people, bool baby, bool pets, Way prefers, AddressInput? address, bool card, DemoAnswer? answer,
+        string? cardName = null)
     {
         var home = await Do(Actor.Time, async work =>
         {
@@ -229,19 +249,21 @@ public sealed partial class Demo
             if (address is not null || prefers != Way.Door) // door without address: as a new household (Keti)
                 await HouseholdFlow.Change(work, household, new HouseholdInput(household.Name, people, baby, pets, address, address is null ? null : "555 100 200", prefers));
             if (card)
-                await HouseholdFlow.SaveCard(work, household, await work.Payments.Test.AddMethod(MethodKind.Card, $"household:{household.Id}"));
+                await HouseholdFlow.SaveCard(work, household, await work.Payments.Test.AddMethod(MethodKind.Card, $"household:{household.Id}", cardName));
             household.DemoAnswer = answer;
             return new Home(household.Id, user.Id, name, people);
         });
         return home;
     }
 
-    private async Task<SupplierInfo> SupplierAsync(string name, string contact, string code, string[] categories, Area[] areas, bool door, bool pro, int[] stars)
+    private async Task<SupplierInfo> SupplierAsync(string name, string contact, string code, string[] categories, Area[] areas, bool door, bool pro, int[] stars,
+        bool visitsOnly = false)
     {
         var info = await Do(Actor.Time, async work =>
         {
             var slug = name.ToLowerInvariant().Replace(' ', '-');
-            var points = door ? [] : new List<PointInput> { new(null, $"{name} store", $"{12 + name.Length} Depot Road, {areas[0].Name} (made up)",
+            door &= !visitsOnly; // a supplier of services only: neither door nor pickup (S-9)
+            var points = door || visitsOnly ? [] : new List<PointInput> { new(null, $"{name} store", $"{12 + name.Length} Depot Road, {areas[0].Name} (made up)",
                 [Weekday.Mon, Weekday.Tue, Weekday.Wed, Weekday.Thu, Weekday.Fri, Weekday.Sat], new TimeOnly(9, 0), new TimeOnly(19, 0)) };
             if (name == "Kartli Fields")
                 points = [new(null, "Kartli Fields shop", "5 Market Street, Green Hill (made up)", [.. Enum.GetValues<Weekday>()], new TimeOnly(9, 0), new TimeOnly(20, 0))];
@@ -267,7 +289,7 @@ public sealed partial class Demo
     private async Task PeopleAsync()
     {
         _adminUser = await Do(Actor.Time, async work => (await HouseholdFlow.AddUser(work, "Admin (demo)", EmailOf(DemoPerson.Admin), PasswordHash, Role.Admin)).Id);
-        _nino = await HouseholdAsync("Nino Lomidze", EmailOf(DemoPerson.Nino), _greenHill, 4, true, true, Way.Door, "7 Pear Street, flat 3, Green Hill (made up)", true, DemoAnswer.Pay);
+        _nino = await HouseholdAsync("Nino Lomidze", EmailOf(DemoPerson.Nino), _greenHill, 4, true, true, Way.Door, new AddressInput("Pear Street", "7", "3"), true, DemoAnswer.Pay);
         await Do(_nino.Actor, async work =>
         {
             var home = await work.Household(_nino.Id);
@@ -277,15 +299,19 @@ public sealed partial class Demo
             await HouseholdFlow.AcceptInvitation(work, levan, path.Split('/')[^1]);
         });
         _green.Add(_nino);
-        string[] green = ["Ana Beridze", "Giorgi Kapanadze", "Tamar Gelashvili", "David Chikovani", "Mariam Tsereteli", "Irakli Jgenti", "Eka Nadiradze", "Luka Abashidze",
+        string[] green = ["Ana Beridze", "Giorgi Kapanadze", "Tamar Gelashvili", "David Chikovani", "Mariam Tsereteli", "Irakli Jgenti", "Rusudan Nadiradze", "Luka Abashidze",
             "Salome Kvaratskhelia", "Nika Gogua", "Natia Japaridze", "Sandro Mchedlidze", "Lika Bakradze", "Zura Kiknadze", "Maia Dolidze", "Beka Tsiklauri", "Nana Shengelia", "Gia Lortkipanidze"];
         foreach (var (name, i) in green.Select((n, i) => (n, i)))
             _green.Add(await HouseholdAsync(name, $"{name.Split(' ')[0].ToLowerInvariant()}.{i}@example.com", _greenHill, 1 + i % 5, i % 6 == 0, i % 4 == 1,
-                i % 3 == 0 ? Way.Door : Way.Pickup, $"{20 + i} Hill Road, Green Hill (made up)", true,
+                i % 3 == 0 ? Way.Door : Way.Pickup, new AddressInput("Hill Road", $"{20 + i}", null), true,
                 i == 10 ? DemoAnswer.No : i == 11 ? DemoAnswer.None : DemoAnswer.Pay));
         string[] river = ["Teona Gabunia", "Levani Kurdadze", "Sopho Melia", "Dato Gvaramia", "Keto Lagvilava", "Vakho Chanturia"];
         foreach (var (name, i) in river.Select((n, i) => (n, i)))
-            _river.Add(await HouseholdAsync(name, $"{name.Split(' ')[0].ToLowerInvariant()}.r{i}@example.com", _riverSide, 2 + i % 3, false, i % 2 == 0, Way.Pickup, $"{3 + i} River Lane, River Side (made up)", true, DemoAnswer.Pay));
+            _river.Add(await HouseholdAsync(name, $"{name.Split(' ')[0].ToLowerInvariant()}.r{i}@example.com", _riverSide, 2 + i % 3, false, i % 2 == 0, Way.Pickup, new AddressInput("River Lane", $"{3 + i}", null), true, DemoAnswer.Pay));
+
+        await CaptainPeopleAsync();
+        await PayerPeopleAsync();
+        await BusinessPeopleAsync();
 
         Area[] both = [_greenHill, _riverSide];
         await SupplierAsync("Kartli Fields", "Mamuka Kartvelishvili", "000100001", [FreshProduce], [_greenHill], false, false, [5, 5, 4, 5, 5, 4, 5, 5, 4, 5]);
@@ -298,10 +324,11 @@ public sealed partial class Demo
         await SupplierAsync("Mountain Root", "Eter Maglakelidze", "000100002", [FreshProduce], both, true, true, [4, 5, 4, 4, 5, 4, 4, 5, 4, 4]);
         await SupplierAsync("Big Barn Wholesale", "Rezo Tskhadadze", "000100004", [FoodBasics, FreshProduce, Pets], both, true, false, [3, 4, 3]);
         await SupplierAsync("White Cow Dairy", "Nato Kobakhidze", "000100005", [DairyBreakfast], both, true, true, [5, 5, 4, 5]);
-        await SupplierAsync("Sunny Pantry", "Gela Shonia", "000100006", [FoodBasics, DairyBreakfast], both, true, false, [4, 3, 4, 4, 5]);
+        await SupplierAsync("Sunny Pantry", "Gela Shonia", "000100006", [FoodBasics, DairyBreakfast, FeastsSchool], both, true, false, [4, 3, 4, 4, 5]);
         await SupplierAsync("Clean Corner Supply", "Inga Rukhadze", "000100007", [Cleaning, Baby], both, true, false, [5, 4, 5, 4]);
         await SupplierAsync("Little Steps Trade", "Tea Mikadze", "000100008", [Baby, Pets], both, false, false, [5, 4]);
         await SupplierAsync("Bright Screen House", "Otar Kharaishvili", "000100009", [HomeElectronics], both, true, true, [5, 4, 5]);
+        await ServicePeopleAsync();
     }
 
     // ---- What the seed does each day ----
@@ -314,6 +341,8 @@ public sealed partial class Demo
         ["Washing powder"] = 32.00m, ["Dish soap"] = 6.90m, ["Floor cleaner"] = 7.50m, ["Toilet paper"] = 9.80m, ["Kitchen paper"] = 7.20m, ["Bin bags"] = 4.90m,
         ["Nappies"] = 48.00m, ["Wet wipes"] = 4.20m, ["Baby soap"] = 3.10m, ["Baby shampoo"] = 9.90m, ["Cat food"] = 9.50m, ["Cat litter"] = 2.40m, ["Dog food"] = 7.80m,
         ["Television, 55 inch"] = 1499.00m, ["Vacuum cleaner"] = 389.00m, ["Kettle"] = 79.00m, ["Microwave"] = 289.00m,
+        ["Boiler service"] = 75.00m, ["Window cleaning"] = 40.00m, // the reference prices of services (8.11)
+        ["Firewood"] = 180.00m, ["Churchkhela"] = 32.00m, // seasonal (8.12): the groups of S + 12
         // Honey has no shop price: its group shows the admin case "no recent shop price".
     };
 
@@ -362,18 +391,20 @@ public sealed partial class Demo
     {
         foreach (var o in await DueAsync(day, OrderState.Ordered, OrderState.ReadyForPickup))
         {
-            if (_late.Contains(o.Group) != late || _notCollected.Contains((o.Group, o.Household)))
+            if (_late.Contains(o.Group) != late || _notCollected.Contains((o.Group, o.Household)) || o.Way == Way.Visit) // visits: in their window (DemoService)
                 continue;
             var delivered = _short.Remove(o.Group) && o.Amount > o.Smallest ? o.Amount - o.Smallest : o.Amount;
             await Do(SupplierOf(o.Supplier).Actor, async work =>
             {
                 var order = await OrderFlow.Load(work, o.Order);
+                if (order.State is not (OrderState.Ordered or OrderState.ReadyForPickup))
+                    return HandoverResult.Done; // handed over with the captain code of its drop already
                 return await OrderFlow.Handover(work, order, await OrderFlow.CodeOf(work, order), delivered); // the drop's code now: an earlier order of the drop moved this one to a new drop
             });
             if (_problemFor.Remove(o.Group))
             {
                 var supplier = SupplierOf(o.Supplier);
-                var home = _green.Concat(_river).Single(h => h.Id == o.Household);
+                var home = Homes.Single(h => h.Id == o.Household);
                 Plan(At(day.DayNumber - _s.DayNumber + 1, 11), "problem", () => Do(home.Actor, async work =>
                     await ProblemFlow.Report(work, await OrderFlow.Load(work, o.Order), ProblemKind.Damaged, o.Smallest, "Some of them were bruised and soft.")));
                 Plan(At(day.DayNumber - _s.DayNumber + 1, 13), "problem answer", () => Do(supplier.Actor, async work =>
@@ -392,13 +423,15 @@ public sealed partial class Demo
         await using var scope = _services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
         var (from, to) = (Calendar.StartOf(confirmedOn), Calendar.EndOf(confirmedOn));
-        var orders = await db.Orders.Where(o => o.ConfirmedAt >= from && o.ConfirmedAt < to && o.Stars == null && o.State == OrderState.Confirmed)
+        var orders = await db.Orders.Where(o => o.ConfirmedAt >= from && o.ConfirmedAt < to && o.Stars == null && o.State == OrderState.Confirmed && o.RateFrom != null) // a captain order: from its hand-on
             .Select(o => new { o.Id, o.HouseholdId, o.SupplierOrder!.SupplierId }).OrderBy(o => o.Id).ToListAsync();
         string?[] texts = ["Fresh and on time.", null, "Friendly and quick.", null, null, "Good quality, will order again."];
         foreach (var o in orders)
         {
+            if (o.HouseholdId == _tamar.Id || o.SupplierId == _suppliers[WarmHome].Id)
+                continue; // Tamar does not rate (version 5.1), so every other rating stays as before; visits are rated by DemoService
             var stars = SupplierOf(o.SupplierId).Stars;
-            var home = _green.Concat(_river).Single(h => h.Id == o.HouseholdId);
+            var home = Homes.Single(h => h.Id == o.HouseholdId);
             var n = _rating++;
             await Do(home.Actor, async work => await OrderFlow.Rate(work, await OrderFlow.Load(work, o.Id), stars[n % stars.Length], texts[n % texts.Length]));
         }
@@ -435,12 +468,13 @@ public sealed partial class Demo
             .OrderBy(g => g.Id).ToListAsync(); // in a fixed order: each plan counts towards the Free limit of the next (PolicyWins)
         foreach (var g in groups.Where(g => !_noBid.Contains($"{g.Product.Name}/{g.AreaId}/{g.Day}")))
         {
+            var story = g.AreaId == _greenHill.Id && (g.Day == _s.AddDays(5) && g.Product.Name is "Rice" or "Bread flour" or "Sugar" || g.Day == _s.AddDays(-2) && g.Product.Name is "Onions" or "Apples");
             var name = Usual(g.Product.Category, g.AreaId);
-            if (name is null || !GroupFlow.Serves(await db.Suppliers.AsNoTracking().SingleAsync(s => s.Id == _suppliers[name].Id), g.Product.Category, g.AreaId))
+            // Kartli's record is the story's (D-5): a wish carried on from a stopped group never adds a win to it, whatever the day.
+            if (name is null || name == "Kartli Fields" && !story || !GroupFlow.Serves(await db.Suppliers.AsNoTracking().SingleAsync(s => s.Id == _suppliers[name].Id), g.Product.Category, g.AreaId))
                 continue;
             // A Free supplier wins at most 3 auctions in a month by policy bids (18), so the story's bids are never refused by the win limit, whatever the day of the month.
             var id = _suppliers[name].Id;
-            var story = g.AreaId == _greenHill.Id && (g.Day == _s.AddDays(5) && g.Product.Name is "Rice" or "Bread flour" or "Sugar" || g.Day == _s.AddDays(-2) && g.Product.Name is "Onions" or "Apples");
             if (!story && await BidFlow.PlanOf(db, id, now) == Data.Plan.Free
                 && Math.Max(await PolicyWins(db, id, g.EndsAt!.Value), await PolicyWins(db, id, now.AddMinutes(30))) >= PolicyWinsMost)
                 continue;
@@ -458,6 +492,8 @@ public sealed partial class Demo
         DairyBreakfast => "White Cow Dairy",
         Cleaning or Baby => "Clean Corner Supply",
         Pets => "Little Steps Trade",
+        HomeServices => null, // services bid by Warm Home Service's own steps and price list (DemoService)
+        FuelWater or FeastsSchool => null, // seasonal products bid by the price lists of Forest Edge Wood and Sunny Pantry (DemoSeason)
         _ => "Bright Screen House",
     };
 
@@ -467,7 +503,7 @@ public sealed partial class Demo
         return new DemoBid
         {
             GroupId = g.Id, SupplierId = s.Id, At = at, Price = price, Steps = steps ?? [], DeliveryDay = g.Day, Door = supplier.DoorAreaIds.Contains(g.AreaId),
-            PickupPointId = supplier.PickupPoints.FirstOrDefault(p => p.Active)?.Id,
+            PickupPointId = supplier.PickupPoints.Where(p => p.Active).OrderBy(p => p.Id).FirstOrDefault()?.Id,
         };
     }
 

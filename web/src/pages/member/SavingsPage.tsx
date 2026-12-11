@@ -8,7 +8,7 @@ import { savedMonth, sinceFirst } from '../../components/member/parts'
 import { Icon } from '../../components/icons'
 import { ButtonLink, EmptyState, linkClass, Loaded, Page, rowClass, Section, useShowMore } from '../../components/ui'
 import { useMe } from '../../layouts/AppShell'
-import { amount, dayWithYear, money, month } from '../../lib/format'
+import { amount, dayWithYear, money, month, unitName } from '../../lib/format'
 import { categoryName } from '../../lib/labels'
 
 /** /savings: PRODUCT.md M-9 */
@@ -75,6 +75,8 @@ function Numbers({ savings }: { savings: Savings }) {
           <div key={label}>
             <dt className="text-muted">{label}</dt>
             <dd className="text-[1.75rem] leading-tight font-semibold">{money(Number(value))}</dd>
+            {/* The same total and words as Home's "Saved" row: one number, one meaning. */}
+            {label === 'In total' && savings.plusFees < 0 && <dd className="text-[15px] text-muted">After Plus fees of {money(savings.plusFees)}</dd>}
           </div>
         ))}
       </dl>
@@ -192,7 +194,7 @@ function PlusFeeRow({ fees, chosen }: { fees: number; chosen: string }) {
   return (
     <p className="flex justify-between gap-4 border-t border-line pt-2 text-[15px]">
       <span className="text-muted">Plus fee paid in {month(chosen, true)}, not in the bar</span>
-      <span className="font-medium tabular-nums">{money(fees)}</span>
+      <span className="shrink-0 font-medium whitespace-nowrap tabular-nums">{money(fees)}</span>
     </p>
   )
 }
@@ -202,7 +204,7 @@ function LineRow({ line }: { line: SavingsLine }) {
   return (
     <div className="flex justify-between gap-4">
       <div className="min-w-0">
-        <p className="font-medium break-words">
+        <p className="font-medium wrap-anywhere">
           {line.orderId !== null ? (
             <Link to={`/orders/${line.orderId}`} className={linkClass}>
               {line.name}
@@ -213,7 +215,7 @@ function LineRow({ line }: { line: SavingsLine }) {
         </p>
         <p className="text-[15px] text-muted">
           {dayWithYear(line.date)}
-          {product && line.amount !== null && line.unit && line.price !== null && `, ${amount(line.amount, line.unit)} at ${money(line.price)}`}
+          {product && line.amount !== null && line.unit && line.price !== null && `, ${amount(line.amount, line.unit)} at ${money(line.price)} per ${unitName(1, line.unit)}`}
         </p>
         {product && (
           <p className="text-[15px] text-muted">

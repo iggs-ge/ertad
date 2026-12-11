@@ -1,0 +1,1 @@
+Request bodies exactly as the web sends them (TECHNICAL.md, `AddressInput`). `web/tests/requests.test.tsx` checks that the web sends this form; the server's `RequestShapesTests` posts these files unchanged and expects them taken. A change of a request shape changes the file, and both tests follow.

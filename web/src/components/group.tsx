@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Comparison, GroupCard as GroupCardData, GroupPage, GroupPrice, Money, ShopPrice, Unit } from '../api/types'
-import { amount, day, dayWithYear, money, time } from '../lib/format'
+import { amount, day, dayWithYear, money, time, unitName } from '../lib/format'
 import { ProductTile } from './drawings'
 import { Icon } from './icons'
 import { ButtonLink, SeasonChip, WindowChip } from './ui'
-import { v5Live } from '../lib/v5'
 
 // ---- households as lit windows ----
 
@@ -77,10 +76,8 @@ export function Windows({
 export function Price({ price, unit, size = 'normal' }: { price: Money; unit: Unit; size?: 'normal' | 'large' }) {
   return (
     <span className="whitespace-nowrap">
-      <span className={`font-semibold tracking-[-0.015em] ${size === 'large' ? 'text-[2.5rem] leading-none' : 'text-[1.75rem] leading-none'}`}>
-        {money(price)}
-      </span>{' '}
-      <span className="text-muted">per {unit}</span>
+      <span className={`font-semibold tracking-[-0.015em] ${size === 'large' ? 'text-[2.5rem] leading-none' : 'text-[1.75rem] leading-none'}`}>{money(price)}</span>{' '}
+      <span className="text-muted">per {unitName(1, unit)}</span>
     </span>
   )
 }
@@ -133,7 +130,7 @@ export function GroupPriceBlock({
         <p>
           {shopPrice ? (
             <>
-              <span className="text-xl leading-8 font-semibold">{money(shopPrice.price)}</span> <span className="text-muted">per {unit} in the shop</span>
+              <span className="text-xl leading-8 font-semibold">{money(shopPrice.price)}</span> <span className="text-muted">per {unitName(1, unit)} in the shop</span>
             </>
           ) : (
             <span className="text-xl leading-8 font-semibold">No price yet</span>
@@ -149,7 +146,7 @@ export function GroupPriceBlock({
       <div>
         <LiveMark />
         <p className="text-xl leading-8 font-semibold">Waiting for the first bid</p>
-        <p className="text-[15px] text-muted">{shopPrice ? `Shop price ${money(shopPrice.price)} per ${unit}` : 'No recent shop price to compare with'}</p>
+        <p className="text-[15px] text-muted">{shopPrice ? `Shop price ${money(shopPrice.price)} per ${unitName(1, unit)}` : 'No recent shop price to compare with'}</p>
       </div>
     )
   }
@@ -164,8 +161,7 @@ export function GroupPriceBlock({
       </p>
       {price.kind === 'live' && price.next && (
         <p className="text-[15px]">
-          From {amount(price.next.from, unit)}: <strong className="font-semibold">{money(price.next.price)}</strong> ({amount(price.next.missing, unit)} more
-          needed)
+          From {amount(price.next.from, unit)}: <strong className="font-semibold">{money(price.next.price)}</strong> ({amount(price.next.missing, unit)} more needed)
         </p>
       )}
     </div>
@@ -179,17 +175,16 @@ export function GroupPriceBlock({
 export function GroupCard({ group, action, showArea = false }: { group: GroupCardData; action?: ReactNode; showArea?: boolean }) {
   const { product } = group
   const until = group.state === 'auction' && group.endsAt ? group.endsAt : group.closesAt
-  const marks = [group.season && <SeasonChip key="s">{group.season}</SeasonChip>, group.windows && <WindowChip key="w">{group.windows}</WindowChip>].filter(
-    Boolean,
-  )
+  const marks = [group.season && <SeasonChip key="s">{group.season}</SeasonChip>, group.windows && <WindowChip key="w">{group.windows}</WindowChip>].filter(Boolean)
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface">
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div className="flex items-start gap-3">
           <ProductTile product={product} />
           <div className="min-w-0 flex-1">
-            <h3 className="text-lg leading-snug font-semibold break-words">
-              <Link to={`/g/${group.code}`} className="hover:underline">
+            <h3 className="text-lg leading-snug font-semibold wrap-anywhere">
+              {/* Stretched over the card (DESIGN 4: 44 px targets): the name alone is 22 px high, the whole card is the way to the group page. */}
+              <Link to={`/g/${group.code}`} className="hover:underline after:absolute after:inset-0 after:rounded-xl">
                 {product.name}
               </Link>
             </h3>
@@ -199,13 +194,7 @@ export function GroupCard({ group, action, showArea = false }: { group: GroupCar
           </div>
         </div>
         {marks.length > 0 && <div className="-mt-1 flex flex-wrap gap-2">{marks}</div>}
-        <GroupPriceBlock
-          price={group.price}
-          unit={product.unit}
-          shopPrice={group.shopPrice}
-          comparison={group.comparison}
-          waiting={group.waitingFor !== null}
-        />
+        <GroupPriceBlock price={group.price} unit={product.unit} shopPrice={group.shopPrice} comparison={group.comparison} waiting={group.waitingFor !== null} />
         {group.state !== 'open' && group.state !== 'auction' && <p className="text-[15px]">{group.stateText}</p>}
         {/* M-4: no round history on household cards; the join dialog says it only when it matters (M-5.7). */}
         {group.weak && <p className="text-[15px]">{group.weak}</p>}
@@ -225,15 +214,16 @@ export function GroupCard({ group, action, showArea = false }: { group: GroupCar
           ) : (
             group.mine !== null && <p className="text-[15px] font-semibold">You want {amount(group.mine, product.unit)}</p>
           )}
-          {v5Live && group.weak ? (
-            <span className="flex flex-wrap justify-end gap-2">
+          {/* The text wraps, never the button (5.1 findings round 3: "See" broke into "Se" over "e" at 390 px). `relative` keeps the buttons above the card's stretched link. */}
+          {group.weak ? (
+            <span className="relative flex flex-wrap justify-end gap-2 whitespace-nowrap">
               <ButtonLink kind="primary" icon="share" to={`/s/${group.code}`}>
                 Share
               </ButtonLink>
               {action}
             </span>
           ) : (
-            action
+            action && <span className="relative shrink-0 whitespace-nowrap">{action}</span>
           )}
         </div>
       </div>
@@ -284,9 +274,7 @@ export function Timeline({ steps, beforeEnd = false }: { steps: GroupPage['timel
           <span className={i === next ? 'font-semibold' : x.done ? '' : 'text-muted'}>
             {x.label}
             {(x.at || x.day) && (
-              <span className="block text-[15px] font-normal text-muted">
-                {x.at ? time(x.at) : `${beforeEnd && x.key === 'delivery' ? 'by ' : ''}${day(x.day!)}`}
-              </span>
+              <span className="block text-[15px] font-normal text-muted">{x.at ? time(x.at) : `${beforeEnd && x.key === 'delivery' ? 'by ' : ''}${day(x.day!)}`}</span>
             )}
           </span>
         </li>
@@ -295,8 +283,11 @@ export function Timeline({ steps, beforeEnd = false }: { steps: GroupPage['timel
   )
 }
 
-/** A payer's home (v5, M-12): the household's window lit from abroad, in moonlight blue, on the wall of the house. */
-export function FarWindow({ name, area, children }: { name: string; area: string; children?: ReactNode }) {
+/**
+ * A payer's home (v5, M-12): the household's window lit from abroad, in moonlight blue, on the wall of the house, with the words "paid from abroad" (DESIGN.md).
+ * Without `name` when the heading above already names the home (the payer's household page), so the name is not said twice in a row.
+ */
+export function FarWindow({ name, area, children }: { name?: string; area: string; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-wall px-4 py-3 text-on-wall sm:px-5">
       <span aria-hidden="true" className="relative h-5.5 w-4 shrink-0 rounded-t-full bg-far outline-2 outline-offset-2 outline-on-wall">
@@ -304,8 +295,16 @@ export function FarWindow({ name, area, children }: { name: string; area: string
         <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-wall/80" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="font-medium">{name}</span>
-        <span className="text-on-wall-soft">, {area} · lit from abroad</span>
+        {name ? (
+          <>
+            <span className="font-medium">{name}</span>
+            <span className="text-on-wall-soft">, {area} · paid from abroad</span>
+          </>
+        ) : (
+          <span className="text-on-wall-soft">
+            <span className="font-medium text-on-wall">{area}</span> · paid from abroad
+          </span>
+        )}
       </span>
       {children}
     </div>

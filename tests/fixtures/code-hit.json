@@ -1,5 +1,5 @@
 {
-  "dropId": 238,
+  "dropId": 250,
   "household": "The Lomidze family",
   "day": "2026-12-16",
   "way": "pickup",
@@ -12,7 +12,7 @@
   },
   "orders": [
     {
-      "orderId": 243,
+      "orderId": 267,
       "product": {
         "id": 15,
         "name": "Apples",
@@ -27,7 +27,8 @@
         "season": null
       },
       "amount": 2.000,
-      "state": "readyForPickup"
+      "state": "readyForPickup",
+      "flat": null
     }
   ]
 }

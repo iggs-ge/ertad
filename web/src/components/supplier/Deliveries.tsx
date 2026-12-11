@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useSession } from '../../api/account'
 import { useNameWorker, useNobodyHome, useReady, useWithoutCode } from '../../api/supplier'
 import type { DeliveryRow, ServiceWindow, Statement, SupplierOrderPage, Time, Way } from '../../api/types'
-import { amount, day, money, slot, time } from '../../lib/format'
-import { orderState, wayName } from '../../lib/labels'
+import { amount, day, money, slot, time, unitName } from '../../lib/format'
+import { orderLabel, supplierWayName } from '../../lib/labels'
 import { TextField } from '../forms'
 import { useToast } from '../toast'
 import { Actions, Button, ButtonLink, ConfirmDialog, Dialog, Facts, StatusText, Tag } from '../ui'
@@ -35,22 +35,22 @@ export function Deliveries({ order }: { order: SupplierOrderPage }) {
         <li key={x.orderId} className="space-y-2 px-4 py-4 sm:px-5 print:break-inside-avoid print:px-0">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             {/* M-13: a captain drop names the captain and the flat label, never the neighbour. */}
-            <p className="text-[17px] font-semibold break-words">
+            <p className="text-[17px] font-semibold wrap-anywhere">
               {x.flat ? `${x.flat.charAt(0).toUpperCase()}${x.flat.slice(1)}, via captain ${x.household ?? ''}` : (x.household ?? `Order ${x.orderId}`)}
             </p>
             <p className="text-[17px] font-semibold tabular-nums">{amount(x.amount, unit)}</p>
           </div>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
             <span>
-              {wayName[x.way]}
+              {supplierWayName[x.way]}
               {(x.way === 'door' || x.way === 'captain') && order.window && `, ${slot(order.window)}`}
               {x.way === 'pickup' && order.point && `, ${order.point.name}`}
               {x.window && `, ${windowText(x.window)}`}
             </span>
-            <StateTag state={orderState[x.state]} status={x.status} />
+            <StateTag state={orderLabel(x.state, x.way === 'visit')} status={x.status} />
           </p>
           <PaidBy paidFromAbroad={x.paidFromAbroad} invoiceTo={x.invoiceTo} />
-          {x.address && <p className="text-[15px] break-words">{x.address}</p>}
+          {x.address && <p className="text-[15px] wrap-anywhere">{x.address}</p>}
           <AddressFrom at={x.addressFrom} hidden={x.way === 'door' && x.address === null} />
           {x.phone && (
             <p className="text-[15px]">
@@ -90,18 +90,30 @@ function Worker({ row }: { row: DeliveryRow }) {
       { orderId: row.orderId, firstName: first.trim() },
       {
         onSuccess: () => {
-          toast({ text: `${first.trim()} is named for this visit. Only this household sees it.` })
+          toast({
+            text: `${first.trim()} is named for this visit. Only this household sees it.`,
+          })
           setOpen(false)
         },
       },
     )
   }
+  // Only a visit still to come can get or change its worker (`can.nameWorker`); after the window started the name stays as history.
+  const can = row.can.nameWorker === true
+  if (!can && !row.worker) return null
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] print:hidden">
-      {row.worker ? <span>Worker: {row.worker}</span> : <span className="font-medium text-warn">Name the worker{row.workerUntil ? ` by ${time(row.workerUntil)}` : ''}</span>}
-      <Button kind={row.worker ? 'plain' : 'secondary'} onClick={() => setOpen(true)}>
-        {row.worker ? 'Change' : 'Name the worker'}
-      </Button>
+      {/* The label says the state, the button the action. */}
+      {row.worker ? (
+        <span>Worker: {row.worker}</span>
+      ) : (
+        <span className="font-medium text-warn">{row.workerUntil ? `Worker due by ${time(row.workerUntil)}` : 'No worker named yet'}</span>
+      )}
+      {can && (
+        <Button kind={row.worker ? 'plain' : 'secondary'} onClick={() => setOpen(true)}>
+          {row.worker ? 'Change' : 'Name the worker'}
+        </Button>
+      )}
       {open && (
         <Dialog title="Who comes for this visit?" onClose={() => setOpen(false)}>
           <form onSubmit={submit} className="space-y-4">
@@ -128,8 +140,11 @@ export function StatementPart({ statement: s }: { statement: Statement }) {
         <Facts
           items={[
             { label: 'Day', value: day(s.day) },
-            { label: 'Product', value: `${s.product}, ${amount(s.amount, s.unit)}` },
-            { label: 'Price', value: `${money(s.unitPrice)} per ${s.unit}` },
+            {
+              label: 'Product',
+              value: `${s.product}, ${amount(s.amount, s.unit)}`,
+            },
+            { label: 'Price', value: `${money(s.unitPrice)} per ${unitName(1, s.unit)}` },
             { label: 'Total', value: money(s.total) },
             { label: 'Supplier', value: s.supplier },
             { label: 'Buyer', value: `${s.company}, ID ${s.companyCode}` },
@@ -144,7 +159,15 @@ export function StatementPart({ statement: s }: { statement: Statement }) {
 }
 
 /** "Without code", "Nobody at home" and "Ready" stay per order (S-4.3). A visit says "Arrived without code" (S-9.3). */
-export function RowActions({ row, byDrop = false }: { row: Pick<DeliveryRow, 'orderId' | 'household' | 'secondTryDay' | 'can'> & { way?: Way }; byDrop?: boolean }) {
+export function RowActions({
+  row,
+  byDrop = false,
+}: {
+  row: Pick<DeliveryRow, 'orderId' | 'household' | 'secondTryDay' | 'can'> & {
+    way?: Way
+  }
+  byDrop?: boolean
+}) {
   const [open, setOpen] = useState<'without' | 'nobody' | 'ready' | null>(null)
   const hours = useSession().data?.terms.confirmWithoutCodeHours
   const visit = row.way === 'visit'
@@ -182,14 +205,29 @@ export function RowActions({ row, byDrop = false }: { row: Pick<DeliveryRow, 'or
           kind="nobody"
           title="Nobody at home"
           confirm="Nobody was at home"
-          done="Saved. The household is told when you come again."
+          done={
+            row.secondTryDay
+              ? visit
+                ? 'Saved. There is no further visit; the household is told.'
+                : row.way === 'captain'
+                  ? 'Saved. The captain and the flats are told.'
+                  : 'Saved. The order counts as not collected; the household is told.'
+              : 'Saved. The household is told when you come again.'
+          }
           onClose={() => setOpen(null)}
           text={
             row.secondTryDay
-              ? 'This is the second try. The order counts as not collected and the household gets no refund.'
-              : visit
-                ? 'Only inside the window, and before any work. You come again the next day in the same hours. The household is told.'
-                : 'You come again the next day in the same window. The household is told.'
+              ? row.way === 'captain'
+                ? // M-13.6: the neighbours are refunded by Ertad, the supplier is paid as for Not collected; the captain may answer "I was at home".
+                  'This is the second try. The captain’s neighbours get their money back from Ertad, and you are paid as for not collected, with no missed mark. If the captain says “I was at home”, you answer that.'
+                : visit
+                  ? 'This is the second visit. There is no further one: the household was not at home twice and gets no refund.'
+                  : 'This is the second try. The order counts as not collected and the household gets no refund.'
+              : row.way === 'captain'
+                ? 'This counts for every flat of the drop. You come again the next day in the same window, to the captain’s door. The captain and the flats are told.'
+                : visit
+                  ? 'Only inside the window, and before any work. You come again the next day in the same hours. The household is told.'
+                  : 'You come again the next day in the same window. The household is told.'
           }
         />
       )}
@@ -201,7 +239,12 @@ export function RowActions({ row, byDrop = false }: { row: Pick<DeliveryRow, 'or
           confirm={visit ? 'I arrived' : 'I handed it over'}
           done="Saved. The household is asked to confirm."
           onClose={() => setOpen(null)}
-          text={`The household is asked to confirm. Without an answer it is confirmed${hours ? ` after ${hours} hours` : ' by itself'}. If it says ${visit ? 'no one came' : 'it did not get them'}, this is a problem you answer.`}
+          text={
+            row.way === 'captain'
+              ? // M-13, R-10: left with the captain without the captain code; the flat confirms, and its "I did not get it" comes to the supplier.
+                `Left with the captain without the captain code. The captain is told, and the flat is asked to confirm. Without an answer it is confirmed${hours ? ` after ${hours} hours` : ' by itself'}. If the flat says it did not get it, this is a problem you answer.`
+              : `The household is asked to confirm. Without an answer it is confirmed${hours ? ` after ${hours} hours` : ' by itself'}. If it says ${visit ? 'no one came' : 'it did not get them'}, this is a problem you answer.`
+          }
         />
       )}
     </div>

@@ -4,7 +4,6 @@ import { answersItself, useCases } from '../api/admin'
 import type { Session } from '../api/types'
 import { Icon, Logo } from '../components/icons'
 import { DemoMark, Main, Menu, MenuEnd, MenuLinks, SkipLink, type NavItem } from './parts'
-import { v5Live } from '../lib/v5'
 
 // G-9: Overview, Cases, Suppliers, Catalogue, Areas, Seasons, Payments, Settings.
 const main: NavItem[] = [
@@ -13,7 +12,7 @@ const main: NavItem[] = [
   { to: '/admin/suppliers', text: 'Suppliers', icon: 'suppliers' },
   { to: '/admin/catalogue', text: 'Catalogue', icon: 'catalogue' },
   { to: '/admin/areas', text: 'Areas', icon: 'areas' },
-  ...(v5Live ? [{ to: '/admin/seasons', text: 'Seasons', icon: 'calendar' } as const] : []),
+  { to: '/admin/seasons', text: 'Seasons', icon: 'calendar' },
   { to: '/admin/payments', text: 'Payments', icon: 'money' },
   { to: '/admin/settings', text: 'Settings', icon: 'settings' },
 ]
@@ -26,7 +25,7 @@ export function AdminShell({ session, children }: { session: Session; children: 
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[14rem_minmax(0,1fr)]">
       <SkipLink />
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-wall px-3 py-4 text-on-wall lg:flex print:!hidden">
-        <Link to="/admin" aria-label="Ertad, overview" className="mb-5 self-start rounded-lg px-3 py-1">
+        <Link to="/admin" aria-label="Ertad, overview" className="mb-5 inline-flex min-h-11 items-center self-start rounded-lg px-3">
           <Logo />
         </Link>
         <nav aria-label="Main" className="flex-1">
@@ -36,12 +35,12 @@ export function AdminShell({ session, children }: { session: Session; children: 
                 <NavLink
                   to={x.to}
                   end={x.to === '/admin'}
-                  className="flex min-h-10 items-center gap-3 rounded-lg px-3 font-medium text-on-wall-soft transition-colors duration-150 hover:bg-wall-more hover:text-on-wall aria-[current=page]:bg-wall-more aria-[current=page]:text-on-wall"
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium text-on-wall-soft transition-colors duration-150 hover:bg-wall-more hover:text-on-wall aria-[current=page]:bg-wall-more aria-[current=page]:text-on-wall"
                 >
                   <Icon name={x.icon} />
                   {x.text}
                   {x.to === '/admin/cases' && cases > 0 && (
-                    <span className="ml-auto rounded-full bg-on-wall px-1.5 text-xs leading-5 font-semibold text-wall-ink tabular-nums">
+                    <span className="ml-auto min-w-6 rounded-full bg-on-wall px-1.5 text-center text-sm leading-6 font-semibold text-wall-ink tabular-nums">
                       <span className="sr-only">, </span>
                       {cases}
                     </span>
@@ -63,7 +62,7 @@ export function AdminShell({ session, children }: { session: Session; children: 
             </nav>
             <MenuEnd session={session} />
           </Menu>
-          <Link to="/admin" aria-label="Ertad, overview" className="rounded-lg py-1">
+          <Link to="/admin" aria-label="Ertad, overview" className="inline-flex min-h-11 items-center rounded-lg">
             <Logo />
           </Link>
           {cases > 0 && (

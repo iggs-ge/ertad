@@ -1,0 +1,48 @@
+{
+  "rows": [
+    {
+      "id": 7,
+      "kind": "payout",
+      "state": "succeeded",
+      "amount": 9.95,
+      "key": "payout:1:2026-12-26",
+      "reference": "tpo_5jFCznM4JPHaucKkenHg",
+      "error": null,
+      "at": "2026-12-26T16:00:00Z",
+      "orderId": null,
+      "supplierId": 1,
+      "supplierName": "Kartli Fields",
+      "household": null,
+      "canRetry": false,
+      "tries": 1,
+      "nextTryAt": null,
+      "provider": "Test provider",
+      "payoutDay": "2026-12-26",
+      "canDispute": false,
+      "disputeId": null,
+      "disputeCaptain": false
+    }
+  ],
+  "held": [
+    {
+      "supplierId": 1,
+      "supplierName": "Kartli Fields",
+      "ours": 0,
+      "provider": 0.00
+    }
+  ],
+  "ertad": 2.17,
+  "ertadOwes": 0,
+  "day": {
+    "day": "2026-12-26",
+    "payouts": [
+      {
+        "supplierName": "Kartli Fields",
+        "supplier": 9.95,
+        "ertad": 0.00,
+        "returns": 0.00,
+        "early": 9.95
+      }
+    ]
+  }
+}

@@ -118,7 +118,7 @@ test('an auction that is not there for this supplier', async () => {
   await screen.findByText('This is not here, or not any more.')
 })
 
-test('payouts still to come show whatever days are chosen, and the summary does not pretend to add up (S-6)', async () => {
+test('payouts still to come show whatever days are chosen (S-6)', async () => {
   const { user } = renderApp('/supplier/money', kartli, {
     ...common,
     'GET /supplier/money': d.money,
@@ -129,10 +129,116 @@ test('payouts still to come show whatever days are chosen, and the summary does 
   within(open).getByText('Apples')
   within(open).getByText(/^5.84.₾ to you$/)
   expect(within(open).queryByText('Onions')).toBeNull()
-  screen.getByText('Paid out for orders taken in these days')
+  screen.getByText('Paid out for these orders')
   screen.getByRole('heading', { name: 'Paid out' })
   screen.getByText('Tue 1 Dec to Thu 31 Dec 2026')
   expect(screen.queryByText('Your payout')).toBeNull()
+})
+
+const text = (x: Element | null) => x?.textContent?.replace(/\s/g, ' ')
+
+test('Together is one sum down to the payout, with the fees named and outside it (5.1 findings, web 2)', async () => {
+  const money = {
+    ...d.money,
+    totals: {
+      ...d.money.totals,
+      taken: 632.85,
+      refunds: 2.89,
+      disputes: 0,
+      notPaidOut: 94.68,
+      commission: 21.49,
+      payout: 513.79,
+      fees: 3.53,
+    },
+  }
+  renderApp('/supplier/money', kartli, {
+    ...common,
+    'GET /supplier/money': money,
+  })
+  const together = (await screen.findByRole('heading', { name: 'Together' })).closest('section')!
+  const rows = within(together)
+    .getAllByRole('term')
+    .map((t) => [text(t), text(t.nextElementSibling)])
+  expect(rows).toEqual([
+    ['Taken from households', '632.85 ₾'],
+    ['Refunds', '− 2.89 ₾'],
+    ['Card disputes before payout', '0.00 ₾'],
+    ['Not paid out yet', '− 94.68 ₾'],
+    ['Commission on orders paid out', '− 21.49 ₾'],
+    ['Paid out for these orders', '513.79 ₾'],
+    ['Extra-win and early-payout fees, taken from your payouts', '3.53 ₾'],
+  ])
+  expect(within(together).queryByText('Extra-win fees')).toBeNull()
+  within(together).getByText(/counts by payout night/)
+})
+
+test('Together names a captain-miss amount that went to Ertad, so the sum still adds up (5.1 findings, 8.10)', async () => {
+  const money = {
+    ...d.money,
+    totals: {
+      ...d.money.totals,
+      taken: 45,
+      refunds: 0,
+      disputes: 0,
+      notPaidOut: 0,
+      back: 15,
+      commission: 3,
+      payout: 27,
+      fees: 0,
+    },
+  }
+  renderApp('/supplier/money', kartli, {
+    ...common,
+    'GET /supplier/money': money,
+  })
+  const together = (await screen.findByRole('heading', { name: 'Together' })).closest('section')!
+  const rows = within(together)
+    .getAllByRole('term')
+    .map((t) => [text(t), text(t.nextElementSibling)])
+  expect(rows).toEqual([
+    ['Taken from households', '45.00 ₾'],
+    ['Refunds', '0.00 ₾'],
+    ['Card disputes before payout', '0.00 ₾'],
+    ['Not paid out yet', '0.00 ₾'],
+    ['To Ertad for captain misses', '− 15.00 ₾'],
+    ['Commission on orders paid out', '− 3.00 ₾'],
+    ['Paid out for these orders', '27.00 ₾'],
+  ])
+})
+
+test('Together names money paid early apart from money not paid out yet (5.1 findings, backend 1)', async () => {
+  const money = {
+    ...d.money,
+    totals: {
+      ...d.money.totals,
+      taken: 39.3,
+      refunds: 0,
+      disputes: 0,
+      notPaidOut: 29.35,
+      paidEarly: 9.95,
+      back: 0,
+      commission: 0,
+      payout: 0,
+      fees: 0,
+    },
+  }
+  renderApp('/supplier/money', kartli, {
+    ...common,
+    'GET /supplier/money': money,
+  })
+  const together = (await screen.findByRole('heading', { name: 'Together' })).closest('section')!
+  const rows = within(together)
+    .getAllByRole('term')
+    .map((t) => [text(t), text(t.nextElementSibling)])
+  expect(rows).toEqual([
+    ['Taken from households', '39.30 ₾'],
+    ['Refunds', '0.00 ₾'],
+    ['Card disputes before payout', '0.00 ₾'],
+    ['Not paid out yet', '− 29.35 ₾'],
+    ['Paid early, settled at the report time', '− 9.95 ₾'],
+    ['Commission on orders paid out', '0.00 ₾'],
+    ['Paid out for these orders', '0.00 ₾'],
+  ])
 })
 
 test('door windows are written as everywhere in Ertad', async () => {
@@ -186,7 +292,9 @@ test('a bid binds, so a tap before its totals are shown asks for them and places
 })
 
 test('Your bid says its money, not only the rate', async () => {
-  renderApp('/supplier/auctions/11', kartli, { 'GET /supplier/auctions/11': d.auction })
+  renderApp('/supplier/auctions/11', kartli, {
+    'GET /supplier/auctions/11': d.auction,
+  })
   await screen.findByText(d.auction.myBid!.totals!)
 })
 
@@ -336,7 +444,10 @@ test('handover: a wrong code says so, the right one hands over less and says the
   const { user, calls } = renderApp('/supplier/handover?code=482913', kartli, {
     'GET /supplier/codes/111111': problem(409, 'wrongCode', 'This code belongs to no delivery of yours that waits for a handover.'),
     'GET /supplier/codes/482913': d.codeHit,
-    'POST /supplier/drops/601/handover': { text: 'You confirmed apples 3 kg.', left: null },
+    'POST /supplier/drops/601/handover': {
+      text: 'You confirmed apples 3 kg.',
+      left: null,
+    },
   })
   const code = await screen.findByLabelText('Delivery code')
   await user.clear(code)
@@ -469,7 +580,7 @@ test('orders with everything handed over wait for payout, not under To deliver',
   screen.getByText('Nothing to deliver now.')
 })
 
-test('a handed-over order waiting for payout is tagged Delivered, and a state the sentence already says is not tagged again', async () => {
+test('a handed-over order waiting for payout has no tag: the heading and the sentence say it; a state the sentence already says is not tagged again', async () => {
   const waiting = {
     ...d.activeOrder,
     state: 'delivering' as const,
@@ -487,7 +598,9 @@ test('a handed-over order waiting for payout is tagged Delivered, and a state th
     },
   })
   const section = (await screen.findByRole('heading', { name: 'Waiting for payout' })).closest('section')!
-  within(section).getByText('Delivered')
+  within(section).getByText(/^All delivered\./)
+  expect(within(section).queryByText('Delivered')).toBeNull()
+  expect(within(section).getAllByText('Waiting for payout')).toHaveLength(1) // the heading only
   expect(screen.queryByText('Delivering')).toBeNull()
   screen.getByText('Done. Every order is paid out.')
   expect(screen.queryByText('Done')).toBeNull()
@@ -498,7 +611,17 @@ test('payouts to come: one line per day with the sentence of the server, its ord
   const second = { ...day.orders[0], orderId: 106, payout: 4.2 }
   const { user } = renderApp('/supplier/money', kartli, {
     ...common,
-    'GET /supplier/money': { ...d.money, coming: [{ ...day, amount: 10.04, text: 'Mon 21 Dec, 20:00', orders: [day.orders[0], second] }] },
+    'GET /supplier/money': {
+      ...d.money,
+      coming: [
+        {
+          ...day,
+          amount: 10.04,
+          text: 'Mon 21 Dec, 20:00',
+          orders: [day.orders[0], second],
+        },
+      ],
+    },
   })
   const open = (await screen.findByRole('heading', { name: 'Coming payouts' })).closest('section')!
   within(open).getByText('Mon 21 Dec, 20:00')
@@ -507,22 +630,25 @@ test('payouts to come: one line per day with the sentence of the server, its ord
   within(open).getByText(/^4.20.₾ to you$/)
 })
 
-test('before the start the automatic quantity says the ceiling is not fixed yet, on the card and the auction page alike', async () => {
+test('before the start the card says the automatic quantity at the ceiling; the Coming section above says once that it is fixed at the opening (DESIGN 8)', async () => {
   const coming = { ...d.comingRows[0], automaticAtLowest: 43 }
   renderApp('/supplier', kartli, {
     ...common,
     'GET /supplier/auctions': { ...d.auctions, coming: [coming] },
   })
-  const card = (await screen.findByText(/would buy automatically at the ceiling, which is fixed when the auction opens/)).closest('a')!
+  const card = (await screen.findByText(/^43.kg would buy automatically at the ceiling$/)).closest('a')!
   within(card).getByText('Onions')
+  screen.getByText(/The ceiling is fixed when bidding opens/)
+  expect(screen.queryByText(/which is fixed when the auction opens/)).toBeNull()
 })
 
-test('the auction page before the start uses the same sentence as the card', async () => {
+test('the auction page before the start says the card’s sentence, without the “fixed” clause its top box already says (DESIGN 8)', async () => {
   renderApp('/supplier/auctions/13', kartli, {
     'GET /supplier/auctions/13': { ...d.comingAuction, automaticAtLowest: 43 },
   })
-  await screen.findByText(/would buy automatically at the ceiling, which is fixed when the auction opens/)
+  await screen.findByText(/^43.kg would buy automatically at the ceiling$/)
   expect(screen.queryByText(/at the lowest price/)).toBeNull()
+  expect(screen.queryByText(/which is fixed when the auction opens/)).toBeNull()
 })
 
 test('a payout held by a problem says so instead of a time, and what was paid out in the chosen days is listed (S-6)', async () => {
@@ -531,7 +657,21 @@ test('a payout held by a problem says so instead of a time, and what was paid ou
     ...common,
     'GET /supplier/money': {
       ...d.money,
-      coming: [{ ...d.money.coming[0], at: null, text: 'Waits until the problem ends', orders: [{ ...d.money.coming[0].orders[0], state: 'held', until: null, held }] }],
+      coming: [
+        {
+          ...d.money.coming[0],
+          at: null,
+          text: 'Waits until the problem ends',
+          orders: [
+            {
+              ...d.money.coming[0].orders[0],
+              state: 'held',
+              until: null,
+              held,
+            },
+          ],
+        },
+      ],
     },
   })
   const open = (await screen.findByRole('heading', { name: 'Coming payouts' })).closest('section')!
@@ -541,12 +681,12 @@ test('a payout held by a problem says so instead of a time, and what was paid ou
   within(open).getByText(/at most 5.84.₾ to you/)
   // G-14: paid out by payout day, its orders under it.
   const paid = screen.getByRole('heading', { name: 'Paid out' }).closest('section')!
-  within(paid).getByText(/Of it 3.00.₾ covered what you owed/)
+  within(paid).getByText(/Before it was sent, 3.00.₾ covered what you owed/)
   await user.click(within(paid).getAllByText(/orders?: show$/)[0])
   within(paid).getByText('Onions')
 })
 
-test('the order page tags a fully handed-over order Delivered, as the list does', async () => {
+test('the order page tags a fully handed-over order "Waiting for payout", with the clock of waiting', async () => {
   const page = {
     ...d.activeOrderPage,
     state: 'delivering' as const,
@@ -560,7 +700,7 @@ test('the order page tags a fully handed-over order Delivered, as the list does'
     [`GET /supplier/orders/${page.id}`]: page,
   })
   const order = (await screen.findByRole('heading', { name: 'The order' })).closest('section')!
-  within(order).getByText('Delivered')
+  within(order).getByText('Waiting for payout')
   expect(screen.queryByText('Delivering')).toBeNull()
 })
 

@@ -1,0 +1,184 @@
+{
+  "viewer": "ownArea",
+  "otherAreaText": null,
+  "canJoin": false,
+  "suggestedAmount": 1.000,
+  "myWishes": [
+    {
+      "id": 1,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "You are not bound. The auction ends Sun 20 Dec, 20:00 (a little later if bids come at the end). Then you have 24 hours to pay. Without paying we buy nothing for you."
+      },
+      "product": {
+        "id": 1,
+        "name": "Churchkhela",
+        "category": "feastsSchool",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 10.000,
+        "accept": "This year's",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "feast",
+        "season": {
+          "id": 1,
+          "name": "Churchkhela season",
+          "open": true,
+          "opensOn": null
+        }
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 2.000,
+      "maxPrice": null,
+      "autoBuy": false,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2027-02-11T06:00:00Z",
+      "subscription": null,
+      "group": {
+        "code": "dik85rs4df",
+        "state": "open",
+        "day": "2026-12-26",
+        "closesAt": "2026-12-20T16:00:00Z",
+        "endsAt": null,
+        "price": {
+          "kind": "none",
+          "opensAt": "2026-12-18T16:00:00Z",
+          "text": "No price yet. Suppliers bid from Fri 18 Dec, 20:00.",
+          "lastRound": null
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
+    }
+  ],
+  "stopReason": null,
+  "auto": {
+    "shopPrice": 32.00,
+    "text": "Buy automatically up to 32.00 (shop price, 10 Dec)",
+    "note": null
+  },
+  "winner": null,
+  "timeline": [
+    {
+      "key": "auctionOpens",
+      "label": "Auction opens",
+      "at": "2026-12-18T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "joiningEnds",
+      "label": "Joining until",
+      "at": "2026-12-20T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "payUntil",
+      "label": "Pay until",
+      "at": "2026-12-21T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "ordered",
+      "label": "Ordered",
+      "at": "2026-12-21T16:00:00Z",
+      "day": null,
+      "done": false
+    },
+    {
+      "key": "delivery",
+      "label": "Delivery",
+      "at": null,
+      "day": "2026-12-26",
+      "done": false
+    }
+  ],
+  "sharePath": "/g/dik85rs4df",
+  "joinText": null,
+  "ways": [
+    {
+      "way": "door",
+      "text": "To my door"
+    },
+    {
+      "way": "pickup",
+      "text": "Pick up"
+    }
+  ],
+  "code": "dik85rs4df",
+  "product": {
+    "id": 1,
+    "name": "Churchkhela",
+    "category": "feastsSchool",
+    "unit": "kg",
+    "smallest": 1.000,
+    "most": 10.000,
+    "accept": "This year's",
+    "kind": "goods",
+    "groupsBy": "area",
+    "drawing": "feast",
+    "season": {
+      "id": 1,
+      "name": "Churchkhela season",
+      "open": true,
+      "opensOn": null
+    }
+  },
+  "areaName": "Green Hill",
+  "day": "2026-12-26",
+  "deliveryText": "Delivery between Thu 24 Dec and Sat 26 Dec; the day and time are known after the auction",
+  "state": "open",
+  "stateText": "No price yet. You can join until Sun 20 Dec, 20:00.",
+  "closesAt": "2026-12-20T16:00:00Z",
+  "endsAt": null,
+  "households": null,
+  "quantity": null,
+  "record": null,
+  "price": {
+    "kind": "none",
+    "opensAt": "2026-12-18T16:00:00Z",
+    "text": "No price yet. Suppliers bid from Fri 18 Dec, 20:00.",
+    "lastRound": null
+  },
+  "shopPrice": {
+    "price": 32.00,
+    "source": "Demo price check",
+    "seenOn": "2026-12-10"
+  },
+  "comparison": null,
+  "mine": 2.000,
+  "waitingFor": null,
+  "place": null,
+  "windows": null,
+  "season": "Churchkhela season",
+  "weak": null,
+  "few": true
+}

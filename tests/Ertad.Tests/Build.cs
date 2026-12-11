@@ -60,14 +60,14 @@ public sealed class FlakyProvider(TestProvider inner, Failures fail) : IPaymentP
     }
     public Task<ProviderResult?> Find(string key) => inner.Find(key);
 
-    public async Task<ProviderResult> Refund(string key, string takeRef, decimal amount)
+    public async Task<ProviderResult> Refund(string key, string takeRef, decimal amount, bool fromErtad = false)
     {
         if (fail.Refunds > 0)
         {
             fail.Refunds--;
             return new ProviderResult(false, null, "The test provider failed on purpose.");
         }
-        return await Lose(inner.Refund(key, takeRef, amount));
+        return await Lose(inner.Refund(key, takeRef, amount, fromErtad));
     }
 
     public async Task<ProviderResult> Payout(string key, string accountRef, PayoutSplit split)
@@ -298,7 +298,7 @@ public abstract class FlowTest(TestDatabase database) : IClassFixture<TestDataba
         return await db.Wishes.AsNoTracking().Include(w => w.Product).Include(w => w.Group).SingleAsync(w => w.Id == wish.Id);
     }
 
-    private static IQueryable<Wish> Full(AppDb db) =>
+    protected static IQueryable<Wish> Full(AppDb db) =>
         db.Wishes.Include(w => w.Household).Include(w => w.Product).Include(w => w.Group!.WinningBid).Include(w => w.Group!.Product).Include(w => w.Group!.Area);
 
     /// <summary>"Approve (test)" on the hosted page for these wishes, at the price and way given.</summary>

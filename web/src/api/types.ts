@@ -77,7 +77,7 @@ export type ErrorCode =
 // ---- 12.3 Enums ----
 
 export type Role = 'member' | 'payer' | 'supplier' | 'admin'
-export type DemoPerson = 'nino' | 'keti' | 'eka' | 'dato' | 'kartli' | 'admin'
+export type DemoPerson = 'nino' | 'keti' | 'eka' | 'dato' | 'tamar' | 'kartli' | 'whiteCow' | 'admin' | 'cafe' | 'office' | 'warmHome' | 'mountainRoot'
 export type Category = string // a key of the categories table ('foodBasics', 'homeServices', …); names and kinds in Session.categories (A-4)
 export type CategoryKind = 'goods' | 'service'
 export type Drawing =
@@ -104,7 +104,7 @@ export type PayerLinkState = 'invited' | 'active' | 'ended'
 export type CaptainEnd = 'stopped' | 'claims' | 'noCodes' | 'misses'
 export type SeasonRule = 'fixed' | 'easter'
 export type DisputeKind = 'fraud' | 'notReceived'
-export type Unit = 'kg' | 'l' | 'pack' | 'piece' | 'visit'
+export type Unit = 'kg' | 'l' | 'pack' | 'piece' | 'visit' | 'm3' // m3: cubic metres, shown "m³" (firewood)
 export type Rhythm = 'weekly' | 'every2Weeks' | 'every4Weeks'
 export type HowOften = 'once' | Rhythm // only in lists and forms
 export type BasketFor = 'everyone' | 'baby' | 'pets' | 'cleaning' | 'dairyBreakfast' | 'freshProduce'
@@ -190,6 +190,7 @@ export type NotificationKind =
   | 'captainEnded'
   | 'freePlus'
   | 'handOnAgain'
+  | 'captainRecord' // a captain: a neighbour's captain claim or a hand-on without code counts on its record (M-13.5)
   | 'workerNamed'
   | 'seasonOver' // member, version 5
   | 'payerMonth' // payer (it also gets the member kinds of 8.9)
@@ -252,7 +253,7 @@ export interface ServiceWindow {
 }
 export interface WindowChoice extends ServiceWindow {
   index: number
-  left: number /* visits not yet booked */
+  left: number /* visits free for this household (its own booked visit counts as free); 0: full, shown but not choosable */
   text: string /* "Sat 19 Dec, 10:00–14:00" */
 }
 export interface AddressInput {
@@ -357,7 +358,7 @@ export interface Household {
   name: string
   areaId: number
   areaName: string
-  kind?: HouseholdKind
+  kind: HouseholdKind
   prefers: Way
   askDelivery: boolean /* prefers door or captain and address or phone missing: list, Join dialog and pay page ask in place (M-3.9, M-5.7, M-6.6) */
   buildingName?: string | null /* "14 Vine Street" when street and number are set */
@@ -534,7 +535,7 @@ export interface GroupPage extends GroupCard {
   otherAreaText: string | null
   canJoin: boolean
   suggestedAmount: Amount /* M-5.7: basket amount per person × people when a basket has the product per person; a business: its last amount; else smallest */
-  joinText?: string | null /* M-14: a business that would count: "Your 100 kg counts for the price. When bidding ends …"; a captain way offered: the R-10 sentence */
+  joinText: string | null /* M-14: a business that would count: "Your 100 kg counts for the price. When bidding ends …"; a captain way offered: the R-10 sentence */
   ways?: { way: Way; text: string }[] /* the ways a join may prefer here: door, pickup, and "Collect from your building's captain (flat 3)" when the building has one */
   myWishes: Wish[]
   stopReason: StopReason | null
@@ -600,8 +601,8 @@ export interface SupplierTerms {
   newSupplierText: string /* P-4a */
   refundRules: string[] /* R-1 to R-10, with the claim record of R-6 and captain drops */
   thresholds: string[] /* SU-1 with missed and late as in 7.8 */
-  earlyText?: string /* P-22 */
-  noDirectDeals?: string /* "No direct deals with households met through Ertad." */
+  earlyText: string /* P-22 */
+  noDirectDeals: string /* "No direct deals with households met through Ertad." */
 }
 
 // ---- 14.1 Member: home, groups, wishes, subscriptions ----
@@ -618,6 +619,7 @@ export interface HomePage {
     orderId: number
     text: string /* product, last day and point, without the code */
     code?: string | null /* the drop's code: the web shows it as a CodeChip, never at the end of the sentence (M-2.1) */
+    calendar?: CalendarEvent /* v5.2 "Add to my calendar" (M-11): the order page's event, up to the closing time of the last collect day */
   }[] /* pickup orders ReadyForPickup on their last collect day (M-2.1), shown first */
   decide: {
     orderId: number
@@ -694,9 +696,10 @@ export interface Wish {
   endedAt: Time | null
   addedBy?: string | null /* "Added by Dato" (M-12.4) */
   paidBy?: string | null /* "Dato pays" */
-  bound?: boolean /* P-10 */
+  bound: boolean /* P-10 */
   window?: WindowChoice | null /* a service Yes */
   place?: string | null /* a service: "14 Vine Street" */
+  windows?: WindowChoice[] | null /* while can.changeWindow: all the winner's windows; a full one has left 0, the booked one counts its own visit as free */
   can: {
     change: boolean
     limits: boolean
@@ -840,8 +843,9 @@ export interface PayPage {
   items: PayItem[] /* to answer first, then yes, then ended */
   toPayTotal: Money /* items with canPay that are not answered yet (a No is not pushed again) */
   held: Money
+  heldText?: string | null /* v5.1: labels held, naming the card(s): "Held on Dato's card now, not taken"; under /api/payer "Held on your card now, not taken" */
   terms: string[] /* M-6.5 */
-  checkout: { state: CheckoutState; text: string } | null
+  checkout: { state: CheckoutState; text: string; held: boolean /* 5.2: false when nothing was held (all refused, declined, expired): warn tone */ } | null
   needsAddress: boolean
 }
 export interface PayItem {
@@ -875,10 +879,10 @@ export interface PayItem {
     text: string /* "Next time buy automatically up to 2.84 (this price)" or the shop-price offer */
   } | null /* a subscription item, paid or not bought for no payment, not already automatic at or above that number */
   calendar: CalendarEvent | null /* Asked: the pay deadline */
-  windows?: WindowChoice[] | null /* a service: the winner's windows with room; the chosen one in window */
+  windows?: WindowChoice[] | null /* a service: all the winner's windows (a full one has left 0, shown but not choosable); the booked one in chosenWindow */
   chosenWindow?: WindowChoice | null /* the chosen service window (TECHNICAL 14.2 names it "window" twice; see DECISIONS, web v5) */
   paidBy?: string | null /* "Dato pays: 13.10 is held on his card, not taken. You pay nothing." */
-  bound?: boolean /* P-10: no No, no lower */
+  bound: boolean /* P-10: no No, no lower */
 }
 export interface PayInput {
   items: {
@@ -962,6 +966,7 @@ export interface OrderPage extends OrderCard {
   reportMost: Amount
   reportUntil: Time | null
   claimRule: string /* M-8.5: the R-6 line with the household's count n */
+  refundTo?: string /* v5.1, the problem form: "Money back goes to your test card." or "Money back goes to Dato's card." */
   dispute: { state: DisputeState; text: string } | null /* R-9 */
   canCancel: boolean
   cancelUntil: Time | null
@@ -977,9 +982,13 @@ export interface OrderPage extends OrderCard {
     text: string /* "With your captain" / "Handed on by your code at 19:02" / "Handed on without code. Not received? Tell us by …" */
     canOwnDoor: boolean
   } | null /* way captain */
+  captainClaim?: {
+    kinds: ProblemKind[]
+    text: string /* R-10, shown before sending in place of the supplier's answer time and the claim record */
+  } | null /* confirmed by a captain code: a problem of these kinds is a captain claim */
   visit?: { window: WindowChoice; worker: string | null /* "Giorgi" */; text: string } | null /* a service */
   paidBy?: string | null /* "Paid by Dato" */
-  statement?: Statement | null /* a business: the printable statement, M-14 */
+  statement: Statement | null /* a business: the printable statement, M-14 */
 }
 export interface Statement {
   day: Day
@@ -1026,13 +1035,13 @@ export interface HouseholdPage extends Household {
   hasBaby: boolean
   hasPets: boolean
   saveOn: Category[]
-  address: AddressInput | string | null /* an older server sends one line of text (addressDraftOf) */
-  addressText?: string | null /* "14 Vine Street, flat 3" */
+  address: AddressInput | null /* null: no fields yet (an old one-line address that could not be read stays in addressText, M-10.1) */
+  addressText: string | null /* "14 Vine Street, flat 3" */
   phone: string | null
   prefers: Way
   area: Area
   card: { savedAt: Time } | null
-  company?: Company | null /* a business */
+  company: Company | null /* a business */
   payer?: PayerBox
   captain?: CaptainBox
   persons: {
@@ -1070,8 +1079,11 @@ export interface PayerBox {
     text: string
     canAccept: boolean
     canEnd: boolean
+    id: number /* the link shown; Accept sends it */
   } | null
   canInvite: boolean /* no Active link */
+  holds?: string | null /* v5.1, an Active link: where automatic yeses are held (Payment box and payer section) */
+  ended?: string | null /* v5.1: no Active link and one ended in the last 30 days: "Dato no longer pays for you since Mon 21 Dec, 10:00. …" */
 }
 export interface CaptainBox {
   isCaptain: boolean
@@ -1115,6 +1127,8 @@ export interface PlusPage {
   charging: boolean /* a join or renewal charge is Pending (6.4) */
   text: string /* M-10.3 */
   endedText: string | null /* also "Plus ended: the charge failed. You owe nothing." */
+  freeText?: string | null /* M-13.4: an earned captain period waives the next fee: "Your next 30 days of Plus are free … Nothing is charged when you join." */
+  payerText?: string | null /* v5.2, M-10.3: while a payer link is active: "Orders your payer pays get no Plus return." (+ why Join is not offered when every order of 30 days was the payer's) */
 }
 
 // ---- 14.4 Test provider ----
@@ -1128,6 +1142,7 @@ export interface TestCheckout {
   canSaveCard: boolean
   state: CheckoutState
   returnPath: string
+  foreign?: boolean /* v5: a payer's checkout (its card, or paying for its household): "Foreign test card", approving needs the "3-D Secure (test)" tick */
 } // returnPath: "/pay?checkout=<id>", "/household", "/plus", "/list", "/pay", "/g/<code>", "/supplier/money", "/supplier" (payout account, asked before the first bid)
 
 // ---- 14.5 Payer ----
@@ -1142,6 +1157,9 @@ export interface PayerHome {
     used: Money
     toPay: number
     text: string /* "Tamar: 2 prices to pay by Mon 21 Dec, 20:02" */
+    ended?: string | null /* v5.1: the link ended; listed 30 days and while an order on this card goes on */
+    cap?: Money | null /* v5.2: the limit that applies now (the new-payer cap while new) */
+    limitText?: string | null /* v5.2, M-12.2: the Card page's line: "While you are new: 0.00 ₾ used of 150.00 ₾ in the last 30 days. Your limit of 400.00 ₾ …" */
   }[]
   invitations: { householdName: string; expiresAt: Time }[] /* Invited by a household with this payer's email, to accept */
   card: { savedAt: Time; foreign: boolean } | null
@@ -1153,6 +1171,7 @@ export interface PayerHome {
     disputes: { at: Time; householdName: string; product: string; state: DisputeState; text: string }[] /* its card disputes, 90 days */
     autosStopped: { until: Time; text: string } | null
   }
+  recoveryAt?: Time | null /* v5.2, M-1: when the payer's recovery code was made */
 }
 export interface PayerHousehold {
   id: number
@@ -1161,39 +1180,61 @@ export interface PayerHousehold {
   limit: Money
   used: Money
   room: Money
-  text: string /* "34.20 left of 200.00 in the last 30 days" */
+  text: string /* "34.20 ₾ left of 200.00 ₾ in the last 30 days" */
   wishes: Wish[] /* can.* only remove and pay for the payer */
   subscriptions: SubscriptionCard[]
   savedThisMonth: Money
+  ended?: string | null /* v5.1: "You no longer pay for Tamar since …": only the orders on this card are read; wishes and subscriptions [] */
 }
 /** G /payer/h/{householdId}/orders (payer nulls of 14.5). */
 export interface PayerOrders {
   coming: DropCard[]
-  months: { month: string; orders: OrderCard[] }[]
+  months: OrdersPage['months']
+  waiting: OrderCard[] /* ordered, not yet in a drop (as OrdersPage) */
 }
 
 // ---- 14.6 Captain ----
 
+/** G /captain, P /captain/hand-on, P /captain/was-home (v5.2): never a 404 for "not captain". */
+export interface CaptainAnswer {
+  page: CaptainPage | null /* null: not captain, and nothing is left with the household from an ended role */
+  text: string | null /* with a null page: "You are not your building's captain now. …" */
+}
 export interface CaptainPage {
   building: string
   since: Day
-  progress: { neighbours: number; neededNeighbours: number; sum: Money; neededSum: Money; text: string }
+  active: boolean /* false: the role ended (stopped or M-13.5); the page stays for drops still to hand on or to report */
+  progress: {
+    neighbours: number
+    neededNeighbours: number
+    sum: Money
+    neededSum: Money
+    text: string /* "3 of 4 neighbours, 225.00 of 300.00 ₾"; both met (v5.2): "Reached: Plus is free for your next period." */
+    notCounted: string | null /* version 5.2: "Flat 5 does not count toward free Plus: two households on one flat, or one card used by two households, count for neither." Names no household and no card */
+  }
   freePeriods: number
   drops: {
     id: number
     supplierName: string
     day: Day
-    window: Window
+    window: Window | null
     captainCode: string | null /* until used */
     wasHomeUntil: Time | null /* a drop missed twice, not yet reported: "Were you at home? Tell us by Mon 21 Dec, 18:10" */
     orders: {
       id: number
-      flat: string
+      flat: string /* "flat 5" */
       product: string
       amount: Amount
-      handedOn: string | null /* "Code 19:02" / "Without code" */
-      until: Time | null
+      unit: Unit
+      state: OrderState
+      handedOn: string | null /* "by code at 19:02" / "without code"; null while still to hand on */
+      until: Time | null /* the end of the hand-on time while it is with the captain */
+      text: string /* the flat's status: "Coming", "With you: hand on by …", "Handed on by code at 19:02", "Refunded by Ertad: not at home twice" */
+      demoCode?:
+        | string
+        | null /* v5.1, demo only: the neighbour's own hand-on code while the order is with the captain (story step 6; the neighbours are no one-tap people); null outside the demo */
     }[]
+    text: string /* the drop's status: "Confirmed with your captain code at 18:10", "Not at home twice: …", "You said you were at home. The supplier answers by …" */
   }[]
   rule: string /* R-10 for captains */
 }
@@ -1315,8 +1356,10 @@ export interface AuctionRow {
   quantity: Amount
   automaticAtLowest: Amount
   ceiling: Money | null
-  sure?: Amount /* P-10: business amounts; sure counts for the price, maybe does not ("+ 40 kg maybe from 1 business") */
-  maybe?: Amount
+  /* M-14 (as built, TECHNICAL 5): sure = automatic yes with a card (home) + counted business amounts; maybe = every interested amount − sure.
+     So sure + maybe − quantity is the business amount that does not count for the price ("+ 15 l maybe from businesses"). */
+  sure: Amount
+  maybe: Amount
   place?: string | null /* a service: "14 Vine Street" or "Vine Street" */
   due?: string | null /* "Delivery within 2 days of the auction end" (P-2) */
   lowest: Money | null
@@ -1383,13 +1426,14 @@ export interface BidView {
   placedAt: Time
   priceNow: Money
   totals: string | null /* while Open or Auction and Active: Texts.BidTotals */
+  windows?: ServiceWindow[] | null /* a service bid: its visit windows in time order; goods null */
 }
 export interface BidForm {
   maxPrice: Money /* allowed now */
   minPrice: Money /* BidFloor */
   askAtOrBelow: Money /* the form asks P-4's confirmation at or below this price */
   commissionPercent: Percent
-  rateText: string /* with the minimum commission: "5 %, at least 0.50 per order" */
+  rateText: string /* a sentence with the rate and the minimum commission (P-12): "Your commission here is 5 %, at least 0.15 per household order. It is fixed at your first bid …" */
   extraWinText: string | null /* 8.3 */
   days: Day[]
   door: Window | null /* own usual window, null: no door here */
@@ -1506,8 +1550,8 @@ export interface DeliveryRow {
   window?: ServiceWindow | null /* a visit */
   worker?: string | null
   workerUntil?: Time | null /* a visit without worker: AddressFrom(window day) */
-  invoiceTo?: string | null /* a business: "Issue your invoice to: Corner Cafe, ID 400000001" */
-  statement?: Statement | null
+  invoiceTo: string | null /* a business: "Issue your invoice to: Corner Cafe, ID 400000001" */
+  statement: Statement | null
   paidFromAbroad?: boolean
   household: string | null /* current supplier, from Accepted */
   address: string | null /* door, from AddressFrom(day) until the report time ends (10), else null */
@@ -1522,6 +1566,7 @@ export interface DeliveryRow {
     withoutCode: boolean /* from StartOf(delivery_day) */
     nobodyHome: boolean
     ready: boolean
+    nameWorker?: boolean /* a visit still to come: name or change the worker (8.11) */
   } /* all false while new_way is set */
 }
 export interface DropList {
@@ -1551,7 +1596,7 @@ export interface DropList {
       secondTry: boolean /* NobodyHome, second_try_day = day */
       can: DeliveryRow['can']
       flat?: string | null
-      invoiceTo?: string | null
+      invoiceTo: string | null
       paidFromAbroad?: boolean
       window?: ServiceWindow | null
       worker?: string | null /* as DeliveryRow */
@@ -1590,6 +1635,9 @@ export interface SupplierProblem {
   canOfferPart: boolean /* not for non-delivery kinds */
   part: { quantity: Amount; refund: Money; until: Time } | null
   byTime: boolean /* accepted because this supplier did not answer in time (R-5) */
+  /** Version 5.1, M-13.6: the captain's one "I was at home" for a drop is one row for all its flats (answering it answers every flat).
+   * The neighbours were refunded by Ertad, so an accepted refund goes from the payout to Ertad; acceptText replaces the household refund sentence. */
+  captainDrop?: { day: Day; flats: { orderId: number; flat: string; product: string; amount: Amount; unit: Unit; toErtad: Money }[]; acceptText: string } | null
 }
 export interface SupplierProblems {
   rows: SupplierProblem[]
@@ -1612,6 +1660,7 @@ export interface MoneyOrder {
   held: string | null /* held only: why the payout waits and until when */
   early?: { amount: Money; fee: Money; rest: Money | null; settledAt: Time | null; text: string } | null /* 8.15 */
   earlyText?: string | null /* 8.15: why this order is not paid early */
+  note?: string | null /* why the payout is lower than taken − refunds − disputes − commission (M-13.6): "7.20 to Ertad: the building's captain was at home, …" */
 }
 export interface SupplierMoney {
   from: Day
@@ -1621,9 +1670,13 @@ export interface SupplierMoney {
     refunds: Money
     commission: Money
     payout: Money
-    fees: Money
-    disputes: Money
+    fees: Money /* extra-win fees charged in these days + early-payout fees of these orders; taken from payouts, outside the sum */
+    disputes: Money /* card disputes taken from these orders before their payout; one charged after a payout is under `owed` */
     waiting: Money /* sum of coming payouts, whatever days */
+    /* v5.1: taken − refunds − disputes of the orders not paid out yet, so taken − refunds − disputes − notPaidOut − paidEarly − back − commission = payout */
+    notPaidOut: Money
+    back: Money /* v5.1: of the orders paid out, the captain-miss amounts that went to Ertad (PayoutFlow 8.10; the row's note) */
+    paidEarly: Money /* v5.1: early lines (8.15) already sent for orders that settle at their report time; taken out of notPaidOut */
   }
   orders: MoneyOrder[]
   payoutFailed: string | null /* S-6: "Payout failed: connect your payout account again. We try again by ourselves on Tue 29 Dec, 18:25." */
@@ -1640,7 +1693,11 @@ export interface SupplierMoney {
     text: string /* only when: "Tue 5 Jan, 20:00"; the amount and the orders are beside it */
   }[] /* nearest first, whatever from/to say */
   payouts: { at: Time; supplier: Money; orders: number; covered: Money; state: PaymentState }[] /* in from..to, newest first */
-  paidDays?: { day: Day; total: Money; orders: MoneyOrder[] }[] /* G-14: orders paid out in from..to by the day of paid_out_at, newest first */
+  paidDays?: { day: Day; total: Money /* what that payout sent */
+    orders: MoneyOrder[] /* paid out, paid early or settled in it */
+    early: Money /* of total, early lines (P-22) */
+    covered: Money /* what it covered of what was owed */
+  }[] /* G-14: the payouts sent in from..to, one per day, newest first (version 5.1) */
   paidOut?: MoneyOrder[] /* v3: the orders paid out in from..to; v5 sends paidDays instead */
   paidOutTotal: Money
   next?: { at: Time; amount: Money; text: string /* "Next payout: tonight 20:00, 81.13 ₾" */ } | null /* the first of coming */
@@ -1680,8 +1737,6 @@ export interface RecordView {
   thresholds: string[]
   warning: string | null
   suspended: { reason: string; until: Time; byAdmin: boolean; lifts: string } | null
-  missedText?: string /* SU-1a: "2 missed of 84 supplier orders, 2.4 %; 5 % suspends" */
-  countedRatings?: number /* SU-1c: ratings from different households counted */
 }
 
 // 15.2 Forecast (S-10)
@@ -1690,7 +1745,8 @@ export interface ForecastWeek {
   low: Amount | null
   high: Amount | null
   subscriptions: number
-  text: string /* "40–55 kg, from 9 subscriptions"; Free: "up to 55 kg next week" */
+  inGroup: boolean /* wishes already in a coming or live group of that week: demand that is there, not a guess from past rounds */
+  text: string /* "40–55 kg, from 9 subscriptions"; Free: "up to 55 kg for deliveries from Mon 14 Dec" */
 }
 export interface Forecast {
   rows: {
@@ -1741,13 +1797,16 @@ export interface Overview {
     plusFees: Money
     plusReturns: Money /* <= 0 */
     disputesReversed: Money /* <= 0 */
-    captainRefunds?: Money /* <= 0, M-13.6 */
+    captainRefunds?: Money /* <= 0, M-13.6: captain misses and captain-drop card disputes, paid by Ertad */
+    captainPlus?: Money /* <= 0, M-13.4: Plus fees not charged for free captain periods */
     total: Money
     how: string
   }
   providerFees?: {
     guess: Money
     afterFees: Money /* revenue.total − guess */
+    perOrder: Money /* per order paid out: commission − Plus return − its guessed fees, on average */
+    byCategory: { category: string; name: string; orders: number; commission: Money; guess: Money; afterFees: Money }[] /* largest commission first */
     how: string /* P-21: "A guess at 2 % per take and 0.30 per payout; the test provider charges nothing." */
   }
   ertadOwes?: Money /* > 0 when Ertad's provider balance is below 0 ("Owed by Ertad", 6.2) */
@@ -1771,6 +1830,8 @@ export interface Case {
     supplierReason: string
     part: Amount | null /* a declined part: the decision is never below it */
     byRule: string /* what AutoDecide gives at refundsBy */
+    captainDrop: boolean /* version 5.2: a captain's "I was at home" for a whole drop: for the captain (every flat in full) or for the supplier, never in part */
+    unit: Unit | null /* version 5.2: of quantity and part; null for a captain drop (its products have different units) */
   } | null
   wish: { freeText: string; freeAmount: string | null; household: string; areaName: string } | null
   email: string | null /* password request: the email that asked */
@@ -1820,6 +1881,7 @@ export interface SeasonInput {
 export interface SeasonRow extends SeasonInput {
   id: number
   thisYear: { from: Day; to: Day }
+  next?: { from: Day; to: Day } | null /* v5.1: open → the dates running now; closed → the next dates it opens */
   open: boolean
   waitingWishes: number
 }
@@ -1851,6 +1913,7 @@ export interface PaymentRow {
   payoutDay: Day | null
   canDispute: boolean /* a take of an order with no open dispute */
   disputeId: number | null /* an Open dispute of its order: the decide buttons */
+  disputeCaptain?: boolean /* R-10: disputeId is a captain-drop dispute decided for the supplier at once; only "Decide for the household (test)" */
 }
 export interface PaymentsPage {
   rows: PaymentRow[]
@@ -1914,4 +1977,5 @@ export interface AdminHousehold {
   claims: number
   payer: string | null
   captain: boolean
+  captainText: string | null /* version 5.2, null for a household never captain: "Captain of 14 Vine Street since Mon 19 Oct. Captain claims in 90 days: 0." or "… until Wed 23 Dec: ended by rule, … can start again on Tue 23 Mar." */
 }

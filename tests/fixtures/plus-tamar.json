@@ -1,0 +1,20 @@
+{
+  "fee": 2.00,
+  "returnPercent": 1.5,
+  "member": null,
+  "paysOffFrom": 134,
+  "last30Days": 0,
+  "paysOffText": "Pays off from about 134 ₾ of orders per 30 days. Your last 30 days: 0.00 ₾",
+  "paid": 0.0,
+  "gotBack": 0.0,
+  "netText": "Paid 0.00 ₾, got back 0.00 ₾",
+  "period": null,
+  "review": null,
+  "canJoin": false,
+  "needsCard": false,
+  "charging": false,
+  "text": "1.5 % of what you pay for orders back to your card, up to 10.00 ₾ per 30 days, for 2.00 ₾ per 30 days.",
+  "endedText": null,
+  "freeText": null,
+  "payerText": "Orders your payer pays get no Plus return. Every order of your last 30 days was paid by Dato Lomidze, so Plus would return nothing on them."
+}

@@ -62,7 +62,7 @@ public static class Catalogue
         (HomeServices, "Window cleaning", Visit, 1, 1, "All windows of one flat, inside and outside, up to 8 windows", "windows, ფანჯრის წმენდა"),
         (HomeServices, "Pest control", Visit, 1, 1, "Cockroaches and ants, one flat, with a second visit if needed", "insects, cockroach, დეზინსექცია"),
 
-        (FuelWater, "Firewood", Pack, 1, 10, "1 m³ of split oak or beech, dry, delivered to the yard", "wood, shesha, შეშა"),
+        (FuelWater, "Firewood", M3, 1, 10, "1 m³ of split oak or beech, dry, delivered to the yard", "wood, shesha, შეშა"),
         (FuelWater, "Gas cylinder", Piece, 1, 4, "27 l propane cylinder, refill in exchange for an empty one", "gas, propane, gazi, გაზის ბალონი"),
         (FuelWater, "Bottled water", Pack, 1, 20, "Pack of 6 × 1.5 l, still mineral water", "water, tskali, წყალი"),
 
@@ -101,7 +101,7 @@ public static class Catalogue
     /// <summary>Product → (season, groups by, drawing) where not the default.</summary>
     private static readonly Dictionary<string, (string? Season, GroupsBy By, string? Drawing)> Extra = new()
     {
-        ["Boiler service"] = (null, GroupsBy.Building, null), ["Window cleaning"] = (null, GroupsBy.Building, null), ["Pest control"] = (null, GroupsBy.Building, null),
+        ["Boiler service"] = (null, GroupsBy.Building, null), ["Window cleaning"] = (null, GroupsBy.Building, null), ["Pest control"] = (null, GroupsBy.Street, null),
         ["Firewood"] = ("Firewood and gas", GroupsBy.Area, null), ["Gas cylinder"] = ("Firewood and gas", GroupsBy.Area, null),
         ["Bottled water"] = ("Bottled water", GroupsBy.Area, "water"), ["Churchkhela"] = ("New Year feast", GroupsBy.Area, null),
         ["Paska bread"] = ("Easter feast", GroupsBy.Area, null), ["School supplies set"] = ("Back to school", GroupsBy.Area, "school"),

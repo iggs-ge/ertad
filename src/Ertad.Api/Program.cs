@@ -63,6 +63,7 @@ api.MapAccount();
 api.MapMember();
 api.MapSupplier();
 api.MapAdmin();
+api.MapPayer();
 api.MapTestProvider();
 app.Map("/api/{**path}", () => Results.NotFound());
 

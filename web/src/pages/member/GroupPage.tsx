@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useGroupPage } from '../../api/account'
-import type { GroupPage as Group, Saved } from '../../api/types'
+import type { CalendarEvent, GroupPage as Group, Saved } from '../../api/types'
 import { ProductTile } from '../../components/drawings'
 import { ComparisonText, LiveMark, Price, shopSource, Timeline, Windows } from '../../components/group'
 import { hasKeptJoin, JoinDialog } from '../../components/member/JoinDialog'
-import { SupplierLink, wayText } from '../../components/member/parts'
+import { CalendarButton, SupplierLink, wayText } from '../../components/member/parts'
 import { highestPrice } from '../../components/member/SavedThings'
 import { wantProduct } from '../../components/member/wantLink'
 import { WishActions } from '../../components/member/WishItem'
 import { Button, ButtonLink, Card, Facts, Loaded, Notice, Page, SeasonChip, Section, StatusText, WindowChip } from '../../components/ui'
 import { useMe } from '../../layouts/AppShell'
-import { amount, day, money, time } from '../../lib/format'
+import { amount, day, money, time, unitName } from '../../lib/format'
 
 /** /g/:code, also for visitors with the link: PRODUCT.md M-5 */
 export default function GroupPage() {
@@ -64,6 +64,7 @@ function GroupContent({ group }: { group: Group }) {
   // ?join=1: the person pressed "Join" as a visitor and has signed in since. The form stays open when the group closes meanwhile, and says so.
   // Back from saving a test card for the offer of the dialog (M-5.7): it opens again with what was filled in.
   const [joining, setJoining] = useState((new URLSearchParams(location.search).has('join') || hasKeptJoin(group.code)) && group.canJoin && group.viewer === 'ownArea')
+  const deadline = joined ? payDeadline(group) : null
   useEffect(() => {
     if (location.state || location.search) void navigate(location.pathname, { replace: true, state: null })
   }, [location, navigate])
@@ -95,7 +96,9 @@ function GroupContent({ group }: { group: Group }) {
                   </Notice>
                 </div>
               )}
-              <Own group={group} onJoin={() => setJoining(true)} />
+              {/* M-5.7: right after joining, the pay deadline in the calendar is the main action; "Change" steps back for that visit. */}
+              {deadline && <CalendarButton kind="primary" event={deadline} />}
+              <Own group={group} onJoin={() => setJoining(true)} justJoined={deadline !== null} />
             </div>
           </div>
           <Windows households={group.few ? null : group.households} mine={group.mine !== null} justJoined={joined !== null}>
@@ -119,13 +122,13 @@ function GroupContent({ group }: { group: Group }) {
               items={[
                 {
                   label: 'Shop price',
-                  value: `${money(comparison.price)} per ${unit}`,
+                  value: `${money(comparison.price)} per ${unitName(1, unit)}`,
                 },
                 { label: 'Seen', value: shopSource(comparison) },
                 // Nothing is saved before the order is paid out (P-17), so this says less or more, never "saved"; live, at the price of now.
                 {
                   label: `${comparison.difference < 0 ? 'More than the shop' : 'Below the shop'}${group.price.kind === 'live' ? ' at the live price' : ''}`,
-                  value: `${money(Math.abs(comparison.difference))} per ${unit}`,
+                  value: `${money(Math.abs(comparison.difference))} per ${unitName(1, unit)}`,
                 },
                 ...(comparison.forAmount !== null && group.mine !== null
                   ? [
@@ -142,7 +145,7 @@ function GroupContent({ group }: { group: Group }) {
               items={[
                 {
                   label: 'Shop price',
-                  value: `${money(shopPrice.price)} per ${unit}`,
+                  value: `${money(shopPrice.price)} per ${unitName(1, unit)}`,
                 },
                 { label: 'Seen', value: shopSource(shopPrice) },
               ]}
@@ -151,8 +154,17 @@ function GroupContent({ group }: { group: Group }) {
             <p className="text-muted">No recent shop price to compare with.</p>
           )}
         </Section>
-        <Section title="Delivery">
-          {group.winner ? (
+        <Section title={product.kind === 'service' ? 'Visit' : 'Delivery'}>
+          {group.winner && product.kind === 'service' ? (
+            // S-9.1: the worker visits; the household's own window is booked at yes and shown on /pay and /list.
+            <div className="space-y-1">
+              <p>
+                {/* The winner's windows stand once, in the chip of the price card (G-13); on a desk this part is in the other column, so it does not point at them. */}
+                Done by <SupplierLink supplier={group.winner.supplier} />{group.windows ? '' : `, visit on ${day(group.winner.deliveryDay)}`}.
+              </p>
+              <p className="text-[15px] text-muted">Each household gets one of the visit times, booked when it says yes. The worker asks for your code before starting.</p>
+            </div>
+          ) : group.winner ? (
             <div className="space-y-2">
               <p>
                 <SupplierLink supplier={group.winner.supplier} /> delivers on {day(group.winner.deliveryDay)}.
@@ -199,7 +211,7 @@ function GroupPrice({ group }: { group: Group }) {
         {group.waitingFor ? <p>{price.text}</p> : group.state !== 'stopped' && <p>Suppliers bid from {time(price.opensAt)}.</p>}
         {price.lastRound && <p className="text-[15px]">{price.lastRound}</p>}
         {group.waitingFor === 'noPriceLimit' && group.myWishes.some((x) => x.can.limits) && <p className="text-[15px]">Give your highest price with “Change” below.</p>}
-        <p className="text-[15px] text-muted">{shopPrice ? `Shop price ${money(shopPrice.price)} per ${unit}` : 'No recent shop price to compare with'}</p>
+        <p className="text-[15px] text-muted">{shopPrice ? `Shop price ${money(shopPrice.price)} per ${unitName(1, unit)}` : 'No recent shop price to compare with'}</p>
       </>
     )
   }
@@ -237,7 +249,15 @@ function GroupPrice({ group }: { group: Group }) {
 }
 
 /** The own amount, bound or not, and the one main button. */
-function Own({ group, onJoin }: { group: Group; onJoin: () => void }) {
+/** M-5.7: the pay deadline of the group's timeline as a calendar event, until the auction has ended (then /pay has its own). */
+function payDeadline(group: Group): CalendarEvent | null {
+  const at = group.timeline.find((x) => x.key === 'payUntil')?.at
+  if (!at || (group.state !== 'open' && group.state !== 'auction')) return null
+  const start = new Date(new Date(at).getTime() - 30 * 60_000).toISOString()
+  return { title: `Ertad: pay for ${group.product.name}`, start, end: at, place: null, note: `${group.product.name}. Pay by ${time(at)}.` }
+}
+
+function Own({ group, onJoin, justJoined }: { group: Group; onJoin: () => void; justJoined: boolean }) {
   const { household, user } = useMe()
   const { product, myWishes, viewer, canJoin } = group
   if (viewer === 'admin' || viewer === 'supplier') {
@@ -248,7 +268,8 @@ function Own({ group, onJoin }: { group: Group; onJoin: () => void }) {
       <div className="space-y-3">
         <p>{group.otherAreaText}</p>
         <ButtonLink kind="primary" to={wantProduct(product)} className="max-sm:w-full">
-          Wish for this in my area
+          {/* S-9: a service group is per building or street; the wish joins the group of the household's own place. */}
+          {product.kind === 'service' ? `Wish for this for my ${product.groupsBy === 'street' ? 'street' : 'building'}` : 'Wish for this in my area'}
         </ButtonLink>
       </div>
     )
@@ -266,7 +287,9 @@ function Own({ group, onJoin }: { group: Group; onJoin: () => void }) {
             {highestPrice(x) && <p className="text-[15px] text-muted">{highestPrice(x)}</p>}
             {/* A wish in a waiting group says what the price block above says already (7.1, 7.2). */}
             {!(group.waitingFor && x.state === 'inGroup') && <StatusText status={x.status} />}
-            <WishActions wish={x} main={i === 0} />
+            {/* M-14, P-10: until bidding ends a business is told, with its amount in, when that amount binds. */}
+            {household?.kind === 'business' && x.state === 'inGroup' && group.joinText && <p className="text-[15px]">{group.joinText}</p>}
+            <WishActions wish={x} main={i === 0 && !justJoined} />
           </div>
         ))}
         {canJoin && !oneTime && <Button onClick={onJoin}>Add some, one time</Button>}
@@ -283,10 +306,13 @@ function Own({ group, onJoin }: { group: Group; onJoin: () => void }) {
   const back = encodeURIComponent(`/g/${group.code}?join=1`)
   return (
     <div className="space-y-3">
-      <p>
-        {group.mine === null && `You can join until ${time(group.closesAt)}. `}
-        Joining does not bind you.
-      </p>
+      {/* A business is told by joinText when its amount binds (P-10), not that joining does not bind it. */}
+      {(group.mine === null || household?.kind !== 'business') && (
+        <p>
+          {group.mine === null && `You can join until ${time(group.closesAt)}. `}
+          {household?.kind !== 'business' && 'Joining does not bind you.'}
+        </p>
+      )}
       {group.joinText && <p className="text-[15px]">{group.joinText}</p>}
       {household ? (
         <Button kind={group.weak ? 'secondary' : 'primary'} onClick={onJoin} className="w-full sm:w-auto">

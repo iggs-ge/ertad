@@ -107,7 +107,7 @@ let nextCheckout = 1
 
 function checkout(purpose: TestCheckout['purpose'], title: string, lines: TestCheckout['lines'], total: number | null, returnPath: string, items?: PayItem[]) {
   const id = `t${nextCheckout++}`
-  state.checkouts.set(id, { id, purpose, title, lines, total, canSaveCard: purpose === 'pay' || purpose === 'saveCard', state: 'open', returnPath: purpose === 'pay' ? `/pay?checkout=${id}` : returnPath, items })
+  state.checkouts.set(id, { id, purpose, title, lines, total, canSaveCard: purpose === 'pay' || purpose === 'saveCard', state: 'open', foreign: purpose === 'payerCard', returnPath: purpose === 'pay' ? `/pay?checkout=${id}` : returnPath, items })
   return ok({ checkoutPath: `/test-pay/${id}` })
 }
 
@@ -210,8 +210,8 @@ export function handle(method: string, path: string, body: Record<string, unknow
     if (method === 'GET' && p === '/h/1') return ok(v5.payerHousehold(state.wishes))
     if (method === 'GET' && p === '/h/1/pay') return ok({ ...payItems(), items: payItems().items.map((x) => ({ ...x, calendar: null })) })
     if (method === 'GET' && p === '/h/1/orders') {
-      const dropped = d.drops(state.orders).map((x) => ({ ...x, code: null, codeFor: null }))
-      return ok({ coming: dropped, months: v5.byMonth(state.orders.filter((x) => !coming(x)).map(d.orderCard)) })
+      const dropped = d.drops(state.orders).map((x) => ({ ...x, code: null, codeFor: null, text: x.text.replace(/\. Code [\d ]+/, '') }))
+      return ok({ coming: dropped, waiting: [], months: v5.byMonth(state.orders.filter((x) => !coming(x)).map(d.orderCard)) })
     }
     const order = p.match(/^\/h\/1\/orders\/(\d+)$/)
     if (method === 'GET' && order) {
@@ -221,6 +221,8 @@ export function handle(method: string, path: string, body: Record<string, unknow
     if (method === 'GET' && p === '/h/1/savings') return ok({ ...d.savings(), plusReturns: 0, plusFees: 0 })
     if (method === 'POST' && p === '/h/1/pay') return checkout('pay', 'Pay for the Lomidze family', [], payItems().toPayTotal, '/payer/h/1/pay')
     if (method === 'POST' && p === '/h/1/wishes') return ok({ things: [], note: 'They see it on their list as added by you.' })
+    if (method === 'POST' && p === '/h/1/subscriptions') return ok(v5.payerHousehold(state.wishes))
+    if (method === 'POST' && p === '/invite') return ok({ text: 'If this email belongs to a household on Ertad, it sees your invitation on its Household page.' })
     if (method === 'PUT' && p === '/h/1/limit') return ok({ ...v5.payerHousehold(state.wishes), limit: Number(body.limit) })
     if (method === 'POST' && p === '/card') return checkout('payerCard', 'Save a foreign test card', [], null, '/payer/card')
     return problem(404, 'notFound', 'Not in the member mock.')
@@ -261,7 +263,7 @@ export function handle(method: string, path: string, body: Record<string, unknow
     }
     state.pay = {
       ...state.pay,
-      checkout: found.purpose === 'pay' ? { state: found.state, text: approved ? 'Paid. The amounts are held on your test card, not taken.' : 'The test payment was declined. Nothing is held.' } : state.pay.checkout,
+      checkout: found.purpose === 'pay' ? { state: found.state, text: approved ? 'Paid. The amounts are held on your test card, not taken.' : 'The test payment was declined. Nothing is held.', held: approved } : state.pay.checkout,
     }
     return ok({ returnPath: found.returnPath })
   }
@@ -280,14 +282,14 @@ export function handle(method: string, path: string, body: Record<string, unknow
     )
 
   // ---- v5: captain (14.6), receipts (14.7), the household's payer (14.3) ----
-  if (mis('GET', /^\/captain$/)) return isEka ? ok(state.captain) : problem(404, 'notFound', 'You are not a captain.')
+  if (mis('GET', /^\/captain$/)) return ok(isEka ? { page: state.captain, text: null } : { page: null, text: "You are not your building's captain." })
   if (mis('POST', /^\/captain\/hand-on$/)) {
     const code = String(body.code ?? '')
     if (code !== '1234567') return problem(400, 'invalid', 'This is not the neighbour’s code.', { code: ['This is not the code of this order. Ask again; after 5 wrong tries the order waits for the supplier.'] })
-    state.captain = { ...state.captain, drops: state.captain.drops.map((x) => ({ ...x, orders: x.orders.map((o) => (o.id === body.orderId ? { ...o, handedOn: 'Code 09:14', until: null } : o)) })) }
-    return ok(state.captain)
+    state.captain = { ...state.captain, drops: state.captain.drops.map((x) => ({ ...x, orders: x.orders.map((o) => (o.id === body.orderId ? { ...o, handedOn: 'by code at 09:14', until: null, text: 'Handed on by code at 09:14' } : o)) })) }
+    return ok({ page: state.captain, text: null })
   }
-  if (mis('POST', /^\/captain\/was-home$/)) return ok(state.captain)
+  if (mis('POST', /^\/captain\/was-home$/)) return ok({ page: state.captain, text: null })
   if (mis('POST', /^\/captain\/(start|stop)$/)) return problem(409, 'notPossibleNow', 'Not in the member mock.')
   if (mis('POST', /^\/receipts\/check$/)) return ok(v5.receipt(body as never, false))
   if (mis('POST', /^\/receipts$/)) return ok(v5.receipt(body as never, true))

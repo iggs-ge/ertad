@@ -14,7 +14,13 @@ const demoNames: Record<DemoPerson, string> = {
   keti: 'Keti, a new neighbour',
   eka: 'Eka, a building captain',
   dato: 'Dato, paying from abroad',
+  tamar: 'Tamar, paid for from abroad',
+  whiteCow: 'White Cow Dairy, a supplier',
+  cafe: 'Corner Cafe, a small business',
+  office: 'Hill Office, a business counted as maybe',
   kartli: 'Kartli Fields, a supplier',
+  warmHome: 'Warm Home Service, visits at home',
+  mountainRoot: 'Mountain Root, Pro supplier: demand ahead',
   admin: 'Admin',
 }
 
@@ -71,6 +77,12 @@ export default function SignInPage() {
             Sign up as a supplier
           </Link>
         </p>
+        <p>
+          Living abroad?{' '}
+          <Link to="/send-home" className={linkClass}>
+            Pay for a home in Georgia
+          </Link>
+        </p>
         <Forgot />
         {demo && (
           <Section title="Look around in the demo" hint="One tap, no password. All people are made up.">
@@ -97,7 +109,7 @@ function Forgot() {
   const [email, setEmail] = useState('')
   return (
     <details>
-      <summary className="min-h-9 font-medium text-accent hover:underline">Forgot your password</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center font-medium text-accent hover:underline">Forgot your password</summary>
       <p className="mt-2">
         <Link to="/recover" className={linkClass}>
           Set a new password with your recovery code

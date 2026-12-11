@@ -1,0 +1,185 @@
+{
+  "window": {
+    "from": "17:00",
+    "to": "20:00"
+  },
+  "point": null,
+  "deliveries": [
+    {
+      "orderId": 295,
+      "dropId": 274,
+      "amount": 20.000,
+      "way": "door",
+      "household": "Corner Cafe",
+      "address": "2 Mill Square",
+      "phone": "555 100 300",
+      "addressFrom": null,
+      "state": "ordered",
+      "status": {
+        "tone": "neutral",
+        "text": "To deliver on Fri 18 Dec."
+      },
+      "delivered": null,
+      "secondTryDay": null,
+      "can": {
+        "handover": true,
+        "withoutCode": true,
+        "nobodyHome": true,
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": "Issue your invoice to: Corner Cafe, ID 400000001",
+      "statement": {
+        "day": "2026-12-18",
+        "product": "Milk",
+        "amount": 20.000,
+        "unit": "l",
+        "unitPrice": 2.89,
+        "total": 57.80,
+        "supplier": "White Cow Dairy",
+        "company": "Corner Cafe",
+        "companyCode": "400000001"
+      },
+      "window": null,
+      "worker": null,
+      "workerUntil": null
+    },
+    {
+      "orderId": 296,
+      "dropId": 275,
+      "amount": 2.000,
+      "way": "door",
+      "household": "Dato's home",
+      "address": "6 River Lane",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "state": "ordered",
+      "status": {
+        "tone": "neutral",
+        "text": "To deliver on Fri 18 Dec."
+      },
+      "delivered": null,
+      "secondTryDay": null,
+      "can": {
+        "handover": true,
+        "withoutCode": true,
+        "nobodyHome": true,
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": null,
+      "worker": null,
+      "workerUntil": null
+    },
+    {
+      "orderId": 297,
+      "dropId": 276,
+      "amount": 2.000,
+      "way": "door",
+      "household": "Keto's home",
+      "address": "7 River Lane",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "state": "ordered",
+      "status": {
+        "tone": "neutral",
+        "text": "To deliver on Fri 18 Dec."
+      },
+      "delivered": null,
+      "secondTryDay": null,
+      "can": {
+        "handover": true,
+        "withoutCode": true,
+        "nobodyHome": true,
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": null,
+      "worker": null,
+      "workerUntil": null
+    },
+    {
+      "orderId": 298,
+      "dropId": 277,
+      "amount": 2.000,
+      "way": "door",
+      "household": "Vakho's home",
+      "address": "8 River Lane",
+      "phone": "555 100 200",
+      "addressFrom": null,
+      "state": "ordered",
+      "status": {
+        "tone": "neutral",
+        "text": "To deliver on Fri 18 Dec."
+      },
+      "delivered": null,
+      "secondTryDay": null,
+      "can": {
+        "handover": true,
+        "withoutCode": true,
+        "nobodyHome": true,
+        "ready": false,
+        "nameWorker": false
+      },
+      "flat": null,
+      "paidFromAbroad": false,
+      "invoiceTo": null,
+      "statement": null,
+      "window": null,
+      "worker": null,
+      "workerUntil": null
+    }
+  ],
+  "can": {
+    "accept": false,
+    "decline": false,
+    "cannotDeliver": false
+  },
+  "declineText": "Declining counts as a missed order.",
+  "passedOn": null,
+  "waitingForPayout": false,
+  "offerText": null,
+  "id": 59,
+  "groupId": 109,
+  "product": {
+    "id": 18,
+    "name": "Milk",
+    "category": "dairyBreakfast",
+    "unit": "l",
+    "smallest": 1.000,
+    "most": 40.000,
+    "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+    "kind": "goods",
+    "groupsBy": "area",
+    "drawing": "dairy",
+    "season": null
+  },
+  "areaName": "River Side",
+  "state": "delivering",
+  "takeover": false,
+  "quantity": 26.000,
+  "households": 4,
+  "price": 2.89,
+  "total": 75.14,
+  "commission": 3.00,
+  "payout": 72.14,
+  "deliveryDay": "2026-12-18",
+  "ways": [
+    "door"
+  ],
+  "acceptUntil": null,
+  "status": {
+    "tone": "good",
+    "text": "Delivering: 0 of 4 done."
+  }
+}

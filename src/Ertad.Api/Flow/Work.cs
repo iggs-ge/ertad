@@ -18,6 +18,8 @@ public sealed class Work(AppDb db, DateTimeOffset now, Actor actor, Settings set
     public DateOnly Today => Calendar.Day(now);
     /// <summary>Set again when a visitor becomes a member or supplier in this run.</summary>
     public Actor Actor { get; set; } = actor;
+    /// <summary>The payer adding wishes or subscriptions for a household (14.5): they carry added_by_payer_id.</summary>
+    public int? ActingPayer { get; set; }
     public Settings Settings => settings;
     /// <summary>The rules now. A group uses its own copy from the opening of its auction on.</summary>
     public Rules Rules => settings.Rules;
@@ -49,7 +51,30 @@ public sealed class Work(AppDb db, DateTimeOffset now, Actor actor, Settings set
             _members[householdId] = members = await Db.Users.Where(u => u.HouseholdId == householdId && u.DeletedAt == null).Select(u => u.Id).ToListAsync();
         foreach (var user in members)
             await Add(user, householdId, kind, day, title, many, line, link, Together);
+        if (!PayerKinds.Contains(kind))
+            return;
+        // 8.9: the household's Active payer gets its own line, with the household's name first and never a code, an address or a phone.
+        if (!_payers.TryGetValue(householdId, out var payer))
+            _payers[householdId] = payer = await Db.PayerLinks.Where(l => l.HouseholdId == householdId && l.State == PayerLinkState.Active)
+                .Select(l => new PayerOf(l.Payer!.UserId, l.Household.Name, l.Payer.User.Name)).SingleOrDefaultAsync();
+        if (payer is not null)
+            await Add(payer.UserId, householdId, kind, day, $"{payer.Household} · {Texts.PayerTitle(kind, title, payer.Name)}", n => $"{payer.Household} · {Texts.PayerTitle(kind, many(n), payer.Name)}", Texts.ForPayer(kind, payer.Household, title, payer.Name),
+                $"/payer/h/{householdId}/{(kind == NotificationKind.PayNeeded ? "pay" : "orders")}", Together);
     }
+
+    private sealed record PayerOf(int UserId, string Household, string Name);
+    private readonly Dictionary<int, PayerOf?> _payers = [];
+
+    /// <summary>The member kinds a household's payer also gets (8.9).</summary>
+    private static readonly HashSet<NotificationKind> PayerKinds = [NotificationKind.YesForYou, NotificationKind.PayNeeded, NotificationKind.Paid, NotificationKind.Ordered,
+        NotificationKind.SupplierChanged, NotificationKind.NotOrdered, NotificationKind.Refunded, NotificationKind.CodeUsed, NotificationKind.NobodyHome, NotificationKind.NotCollected];
+
+    /// <summary>Tells one person (a payer: payerAdded, payerEnded, payerInvited, payerMonth).</summary>
+    public Task Person(int userId, NotificationKind kind, DateOnly? day, string title, string line, string link) =>
+        Add(userId, null, kind, day, title, _ => title, line, link, Together);
+
+    /// <summary>A payer link began or ended in this run: the next notices go to the right payer.</summary>
+    public void ForgetPayer(int householdId) => _payers.Remove(householdId);
 
     /// <summary>Only for titles that name no single thing: several together keep this title.</summary>
     public Task Member(int householdId, NotificationKind kind, DateOnly? day, string title, string line, string link) =>
@@ -111,9 +136,8 @@ public sealed class Work(AppDb db, DateTimeOffset now, Actor actor, Settings set
         Db.Wishes.Include(w => w.Household).Include(w => w.Product).Include(w => w.Subscription)
             .Where(w => w.GroupId == group.Id && states.Contains(w.State)).OrderBy(w => w.JoinedGroupAt).ThenBy(w => w.Id).ToListAsync();
 
-    /// <summary>Q: the amounts of the wishes InGroup.</summary>
-    public async Task<decimal> Quantity(Group group) =>
-        await Db.Wishes.Where(w => w.GroupId == group.Id && w.State == WishState.InGroup).SumAsync(w => w.Amount ?? 0);
+    /// <summary>Q: the amounts of the wishes InGroup that count (a business only while "sure", chapter 5).</summary>
+    public Task<decimal> Quantity(Group group) => BusinessFlow.Quantity(Db, RulesOf(group), Now, group.Id);
 
     public async Task<Household> Household(int id) =>
         await Db.Households.Include(h => h.Area).Include(h => h.Members).SingleOrDefaultAsync(h => h.Id == id) ?? throw DomainException.NotFound();

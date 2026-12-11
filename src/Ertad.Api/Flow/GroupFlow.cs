@@ -14,12 +14,12 @@ public static class GroupFlow
 
     public static bool Serves(Supplier s, string category, int areaId) => s.Categories.Contains(category) && s.AreaIds.Contains(areaId);
 
-    /// <summary>The newest shop price, if it is not older than the rules allow.</summary>
-    public static Task<ShopPrice?> RecentShopPrice(Work work, int productId) => RecentShopPrice(work.Db, work.Rules, work.Now, productId);
+    /// <summary>The newest shop price (P-16: the admin's entry or the receipts median, 8.14), if it is not older than the rules allow.</summary>
+    public static Task<Contract.ShopPrice?> RecentShopPrice(Work work, int productId) => RecentShopPrice(work.Db, work.Rules, work.Now, productId);
 
-    public static async Task<ShopPrice?> RecentShopPrice(AppDb db, Rules rules, DateTimeOffset now, int productId) =>
-        await db.ShopPrices.Where(p => p.ProductId == productId && p.SeenOn >= Calendar.Day(now).AddDays(-rules.ShopPriceDays))
-            .OrderByDescending(p => p.SeenOn).ThenByDescending(p => p.Id).FirstOrDefaultAsync();
+    /// <summary>A service's reference price may be referenceDays old (8.11); receipts count only for goods.</summary>
+    public static async Task<Contract.ShopPrice?> RecentShopPrice(AppDb db, Rules rules, DateTimeOffset now, int productId) =>
+        (await Views.ShopPrices.Recent(db, rules, Calendar.Day(now), [productId])).GetValueOrDefault(productId);
 
     /// <summary>How long a winning price stands in for a missing shop price (P-3).</summary>
     public const int LastWinDays = 90;
@@ -41,8 +41,9 @@ public static class GroupFlow
                 && (g.State == GroupState.Open || g.State == GroupState.Auction))
             .Select(g => new { g.Id, g.ProductId, g.State, g.Ceiling }).ToListAsync();
         var ids = groups.Select(g => g.Id).ToList();
+        var maybe = await BusinessFlow.Maybe(db, rules, now, ids);
         var wishes = (await db.Wishes.AsNoTracking().Where(w => ids.Contains(w.GroupId!.Value) && w.State == WishState.InGroup)
-            .Select(w => new { GroupId = w.GroupId!.Value, Amount = w.Amount ?? 0, w.MaxPrice, w.LimitFrom }).ToListAsync()).ToLookup(w => w.GroupId);
+            .Select(w => new { w.Id, GroupId = w.GroupId!.Value, Amount = w.Amount ?? 0, w.MaxPrice, w.LimitFrom }).ToListAsync()).ToLookup(w => w.GroupId);
         var total = 0m;
         foreach (var g in groups)
         {
@@ -55,7 +56,7 @@ public static class GroupFlow
                     [.. own.Where(w => w.MaxPrice is not null).Select(w => (w.MaxPrice!.Value, w.Amount, w.LimitFrom))], rules.CeilingMarginPercent);
             }
             if (ceiling is { } c)
-                total += Money.Line(c, own.Sum(w => w.Amount));
+                total += Money.Line(c, own.Where(w => !maybe.Contains(w.Id)).Sum(w => w.Amount)); // Q: a business only while "sure" (chapter 5)
         }
         return total;
     }
@@ -84,10 +85,15 @@ public static class GroupFlow
         var shop = await RecentShopPrice(work, group.ProductId);
         var margin = work.Rules.CeilingMarginPercent;
         var limits = wishes.Where(w => w.MaxPrice is not null).Select(w => (w.MaxPrice!.Value, w.Amount!.Value, w.LimitFrom)).ToList();
-        var ceiling = CeilingOf(shop?.Price, shop is null ? await LastWin(work.Db, work.Now, group.ProductId, group.AreaId, group.Id) : null, limits, margin);
-        var value = ceiling is { } c ? Money.Line(c, wishes.Sum(w => w.Amount!.Value)) : 0;
+        // A service group (8.11) has no trip: it needs serviceMinHouseholds different households of its building or street, and no last win stands in for its reference price.
+        var service = await ServiceFlow.IsService(work, group.Product);
+        var ceiling = CeilingOf(shop?.Price, shop is null && !service ? await LastWin(work.Db, work.Now, group.ProductId, group.AreaId, group.Id) : null, limits, margin);
+        var maybe = await BusinessFlow.Maybe(work.Db, work.Rules, work.Now, [group.Id]);
+        var q = wishes.Where(w => !maybe.Contains(w.Id)).Sum(w => w.Amount!.Value); // Q: a business only while "sure" (chapter 5)
+        var value = ceiling is { } c ? Money.Line(c, q) : 0;
         var min = work.Rules.MinGroupValue;
         var waiting = eligible.Count == 0 ? WaitingFor.NoSupplier : ceiling is null ? WaitingFor.NoPriceLimit
+            : service ? (wishes.Select(w => w.HouseholdId).Distinct().Count() < work.Rules.ServiceMinHouseholds ? WaitingFor.MoreHouseholds : null)
             : value < min && await TripValue(work.Db, work.Rules, work.Now, group) < min ? WaitingFor.MoreHouseholds : (WaitingFor?)null;
         if (waiting is not null)
         {
@@ -111,7 +117,7 @@ public static class GroupFlow
                 $"Suppliers now bid for {group.Product.Name}. The auction ends {Texts.Time(group.ClosesAt)} or a little later.", $"/g/{group.Code}");
         foreach (var supplier in eligible)
             await work.Supplier(supplier, NotificationKind.AuctionsOpened, work.Today, "Auctions opened", n => "Auctions opened",
-                $"{group.Product.Name}, {group.Area.Name}, {Texts.Amount(wishes.Sum(w => w.Amount!.Value), group.Product.Unit)} for {Texts.Households(wishes.Select(w => w.HouseholdId).Distinct().Count())}, delivery {Texts.Day(group.Day)}: ceiling {Texts.PricePer(ceiling.Value, group.Product.Unit)}, ends {Texts.Time(group.ClosesAt)}.",
+                $"{group.Product.Name}, {group.Area.Name}, {Texts.Amount(q, group.Product.Unit)} for {Texts.Households(wishes.Select(w => w.HouseholdId).Distinct().Count())}, delivery {Texts.Day(group.Day)}: ceiling {Texts.PricePer(ceiling.Value, group.Product.Unit)}, ends {Texts.Time(group.ClosesAt)}.",
                 $"/supplier/auctions/{group.Id}", sameDay: true);
         await work.Save();
         await PriceListFlow.Settle(work, group);
@@ -144,7 +150,11 @@ public static class GroupFlow
             return;
         }
         var bids = await work.Db.Bids.Include(b => b.Supplier).Include(b => b.PickupPoint).Where(b => b.GroupId == group.Id && b.State == BidState.Active).ToListAsync();
-        var q = wishes.Sum(w => w.Amount!.Value);
+        // P-7 Q1 counts a business only while it is "sure"; each business wish keeps whether it counted (8.13).
+        var maybe = await BusinessFlow.Maybe(work.Db, work.RulesOf(group), work.Now, [group.Id]);
+        foreach (var wish in wishes.Where(w => w.Household.Kind == HouseholdKind.Business))
+            wish.CountedAtEnd = !maybe.Contains(wish.Id);
+        var q = wishes.Where(w => !maybe.Contains(w.Id)).Sum(w => w.Amount!.Value);
         var leader = Auction.Leader(bids.Select(b => b.Terms), q);
         if (leader is null)
         {
@@ -183,8 +193,10 @@ public static class GroupFlow
         }
         work.History($"auction ended at {Texts.Price(group.Price.Value)} for {Texts.Amount(q, group.Product.Unit)}", group: group.Id, supplier: winner.SupplierId);
         await work.Save();
-        foreach (var wish in wishes)
+        // 8.11: the rows that buy automatically book the windows first, in join order; an asked row books only when it pays, so it never takes a visit here
+        foreach (var wish in winner.Windows is null ? wishes : [.. wishes.OrderBy(w => !w.AutoBuy)])
             await WishFlow.AtEnd(work, wish, group, winner, winner.Supplier);
+        await ServiceFlow.CloseFull(work, group, winner); // S-9.1: every window full → the asked rows wait for the next group
         await work.Save();
     }
 

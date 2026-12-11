@@ -8,6 +8,7 @@ import { wishAmount, wishName } from '../../components/member/SavedThings'
 import { groupBy, WishGroups } from '../../components/member/WishGroups'
 import { WishItem } from '../../components/member/WishItem'
 import { Button, ButtonLink, EmptyState, LinkRow, Loaded, Page, RowList, rowClass, Section, useShowMore } from '../../components/ui'
+import { useMyHousehold } from '../../layouts/AppShell'
 import { day, dayOf, dayWithYear } from '../../lib/format'
 
 /** /list: PRODUCT.md M-7.1, M-7.2 */
@@ -81,11 +82,19 @@ function Active({ wishes }: { wishes: Wish[] }) {
 }
 
 function DaySection({ when, wishes, first }: { when: string; wishes: Wish[]; first: boolean }) {
+  // P-10: a business's counted amount binds once held; a home's yes can change until the pay deadline.
+  const business = useMyHousehold().kind === 'business'
   return (
     <Section
       title={when ? `For ${day(when)}` : 'Waiting for a group'}
       // Said once, at the first day, not under every day.
-      hint={first ? 'Joining binds you to nothing. A yes to the final price does, until you change it by the pay deadline.' : undefined}
+      hint={
+        !first
+          ? undefined
+          : business
+            ? 'A counted amount binds once it is held at the end of the auction.'
+            : 'Joining binds you to nothing. A yes to the final price does, until you change it by the pay deadline.'
+      }
     >
       <WishGroups wishes={wishes} />
     </Section>
@@ -94,14 +103,16 @@ function DaySection({ when, wishes, first }: { when: string; wishes: Wish[]; fir
 
 function Ended({ wishes }: { wishes: Wish[] }) {
   const [all, setAll] = useState(false)
+  // A wish that still asks "Keep your wish for next year?" comes first, so the seasonOver message's link finds it without "Show all".
+  const sorted = wishes.filter((x) => x.can.nextSeason).concat(wishes.filter((x) => !x.can.nextSeason))
   return (
     <Section title="Ended" hint="The last 90 days.">
       <RowList>
-        {(all ? wishes : wishes.slice(0, 3)).map((x) =>
+        {(all ? sorted : sorted.slice(0, 3)).map((x) =>
           x.state === 'received' && x.orderId !== null ? (
             <LinkRow key={x.id} to={`/orders/${x.orderId}`}>
               <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <span className="min-w-0 font-semibold break-words">
+                <span className="min-w-0 font-semibold wrap-anywhere">
                   {wishName(x)}, {wishAmount(x)}
                 </span>
                 <span className="text-[15px] text-muted">

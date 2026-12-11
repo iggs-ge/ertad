@@ -1,0 +1,209 @@
+{
+  "from": "2026-11-27",
+  "to": "2026-12-26",
+  "totals": {
+    "taken": 39.30,
+    "refunds": 0.00,
+    "commission": 0,
+    "payout": 0,
+    "fees": 0,
+    "disputes": 0.00,
+    "waiting": 27.18,
+    "notPaidOut": 29.35,
+    "back": 0,
+    "paidEarly": 9.95
+  },
+  "orders": [
+    {
+      "orderId": 1,
+      "supplierOrderId": 1,
+      "product": "Product 1",
+      "day": "2026-12-26",
+      "taken": 13.10,
+      "refunds": 0.00,
+      "disputes": 0.00,
+      "commission": null,
+      "payout": null,
+      "state": "waiting",
+      "until": "2026-12-28T14:10:00Z",
+      "paidAt": null,
+      "held": null,
+      "note": null,
+      "early": {
+        "amount": 9.95,
+        "fee": 0.19,
+        "rest": 2.30,
+        "settledAt": null,
+        "text": "9.95 paid early on Sat 26 Dec, 20:00. The rest, 2.30 after the fee of 0.19, on Mon 28 Dec, 20:00."
+      },
+      "earlyText": null
+    },
+    {
+      "orderId": 2,
+      "supplierOrderId": 1,
+      "product": "Product 1",
+      "day": "2026-12-26",
+      "taken": 13.10,
+      "refunds": 0.00,
+      "disputes": 0.00,
+      "commission": null,
+      "payout": null,
+      "state": "waiting",
+      "until": "2026-12-28T14:10:00Z",
+      "paidAt": null,
+      "held": null,
+      "note": null,
+      "early": null,
+      "earlyText": "Paid at the normal time: not enough other orders held to cover early payouts."
+    },
+    {
+      "orderId": 3,
+      "supplierOrderId": 1,
+      "product": "Product 1",
+      "day": "2026-12-26",
+      "taken": 13.10,
+      "refunds": 0.00,
+      "disputes": 0.00,
+      "commission": null,
+      "payout": null,
+      "state": "waiting",
+      "until": "2026-12-28T14:10:00Z",
+      "paidAt": null,
+      "held": null,
+      "note": null,
+      "early": null,
+      "earlyText": "Paid at the normal time: not enough other orders held to cover early payouts."
+    }
+  ],
+  "payoutFailed": null,
+  "plan": "free",
+  "plansOn": true,
+  "pro": null,
+  "proFee": 49.00,
+  "charges": [],
+  "card": null,
+  "coming": [
+    {
+      "at": "2026-12-28T16:00:00Z",
+      "amount": 27.18,
+      "orders": [
+        {
+          "orderId": 1,
+          "supplierOrderId": 1,
+          "product": "Product 1",
+          "day": "2026-12-26",
+          "taken": 13.10,
+          "refunds": 0.00,
+          "disputes": 0.00,
+          "commission": 0.66,
+          "payout": 12.44,
+          "state": "waiting",
+          "until": "2026-12-28T14:10:00Z",
+          "paidAt": null,
+          "held": null,
+          "note": null,
+          "early": {
+            "amount": 9.95,
+            "fee": 0.19,
+            "rest": 2.30,
+            "settledAt": null,
+            "text": "9.95 paid early on Sat 26 Dec, 20:00. The rest, 2.30 after the fee of 0.19, on Mon 28 Dec, 20:00."
+          },
+          "earlyText": null
+        },
+        {
+          "orderId": 2,
+          "supplierOrderId": 1,
+          "product": "Product 1",
+          "day": "2026-12-26",
+          "taken": 13.10,
+          "refunds": 0.00,
+          "disputes": 0.00,
+          "commission": 0.66,
+          "payout": 12.44,
+          "state": "waiting",
+          "until": "2026-12-28T14:10:00Z",
+          "paidAt": null,
+          "held": null,
+          "note": null,
+          "early": null,
+          "earlyText": "Paid at the normal time: not enough other orders held to cover early payouts."
+        },
+        {
+          "orderId": 3,
+          "supplierOrderId": 1,
+          "product": "Product 1",
+          "day": "2026-12-26",
+          "taken": 13.10,
+          "refunds": 0.00,
+          "disputes": 0.00,
+          "commission": 0.66,
+          "payout": 12.44,
+          "state": "waiting",
+          "until": "2026-12-28T14:10:00Z",
+          "paidAt": null,
+          "held": null,
+          "note": null,
+          "early": null,
+          "earlyText": "Paid at the normal time: not enough other orders held to cover early payouts."
+        }
+      ],
+      "text": "Mon 28 Dec, 20:00"
+    }
+  ],
+  "payouts": [
+    {
+      "at": "2026-12-26T16:00:00Z",
+      "supplier": 9.95,
+      "orders": 1,
+      "covered": 0,
+      "state": "succeeded"
+    }
+  ],
+  "paidDays": [
+    {
+      "day": "2026-12-26",
+      "total": 9.95,
+      "orders": [
+        {
+          "orderId": 1,
+          "supplierOrderId": 1,
+          "product": "Product 1",
+          "day": "2026-12-26",
+          "taken": 13.10,
+          "refunds": 0.00,
+          "disputes": 0.00,
+          "commission": null,
+          "payout": null,
+          "state": "waiting",
+          "until": "2026-12-28T14:10:00Z",
+          "paidAt": null,
+          "held": null,
+          "note": null,
+          "early": {
+            "amount": 9.95,
+            "fee": 0.19,
+            "rest": 2.30,
+            "settledAt": null,
+            "text": "9.95 paid early on Sat 26 Dec, 20:00. The rest, 2.30 after the fee of 0.19, on Mon 28 Dec, 20:00."
+          },
+          "earlyText": null
+        }
+      ],
+      "early": 9.95,
+      "covered": 0
+    }
+  ],
+  "paidOutTotal": 9.95,
+  "owed": [],
+  "debt": null,
+  "proCompare": null,
+  "proCharging": false,
+  "early": {
+    "on": true,
+    "allowed": true,
+    "why": null,
+    "feePercent": 1.5,
+    "text": "Product 1, your last order: paid at 20:00 on the day of the code instead of Mon 28 Dec: 9.95 then, 2.30 on Mon 28 Dec (fee 0.19)."
+  }
+}

@@ -101,3 +101,35 @@ public class Version5FindingsTests(TestDatabase database) : FlowTest(database)
         Assert.Equal((48, 2, 3), (session.Terms.HandOnHours, session.Terms.CollectDays, session.Terms.DecideDays));
     }
 }
+
+/// <summary>Version 5.2: the demo was not the same twice (DemoResetAndAccessTests.A_second_reset_gives_the_same_demo, one payout 12.24 or 116.31).</summary>
+public class SameOrderTests(TestDatabase database) : FlowTest(database)
+{
+    /// <summary>A subscription's items come from the database in no fixed order (here the row of the first item was written again, so it is read last). Its wishes, the new
+    /// groups they open and so the orders must still be made in the order of the items: early payout pays "in order of id" up to its cover (P-22), so another
+    /// order of ids pays other orders early.</summary>
+    [Fact]
+    public async Task A_subscription_makes_its_wishes_in_the_order_of_its_items()
+    {
+        var home = await Household();
+        var eggs = await Product("Eggs", Unit.Pack);
+        var milk = await Product("Milk", Unit.L);
+        var subscription = await Run(home.Actor, async work => await SubscriptionFlow.Create(work, await work.Household(home.Id), "Weekly", null, Rhythm.Weekly, true,
+            [new ItemInput(eggs.Id, 2, null, false, LimitFrom.Typed), new ItemInput(milk.Id, 4, null, false, LimitFrom.Typed)]));
+        var rice = await Product("Rice");
+        var other = await Run(home.Actor, async work => await SubscriptionFlow.Create(work, await work.Household(home.Id), "Other", null, Rhythm.Every4Weeks, false,
+            [new ItemInput(rice.Id, 1, null, false, LimitFrom.Typed)]));
+        await using (var db = Db())
+        {
+            // moved away and back: the row of eggs is written again at the end of the table and of the subscription's index
+            foreach (var to in new[] { other.Id, subscription.Id })
+                await db.Set<SubscriptionItem>().Where(i => i.ProductId == eggs.Id).ExecuteUpdateAsync(s => s.SetProperty(i => i.SubscriptionId, to));
+            await db.Wishes.Where(w => w.SubscriptionId == subscription.Id).ExecuteUpdateAsync(s => s.SetProperty(w => w.State, WishState.Ended));
+        }
+        await Run(home.Actor, async work => await SubscriptionFlow.MakeAgain(work, (await work.FindSubscription(subscription.Id))!));
+        await using var check = Db();
+        var made = await check.Wishes.Where(w => w.SubscriptionId == subscription.Id && w.State != WishState.Ended).OrderBy(w => w.Id).Select(w => new { w.Day, w.ProductId }).ToListAsync();
+        Assert.NotEmpty(made);
+        Assert.All(made.GroupBy(w => w.Day), day => Assert.Equal([eggs.Id, milk.Id], day.Select(w => w.ProductId))); // eggs, the first item, first on every day
+    }
+}

@@ -41,7 +41,7 @@ export function share(code: string, product: Product, households: number | null)
     few: households === null,
     endsText: 'Joining ends Fri 25 Dec, 20:00',
     lastText: 'Last time 1.31 ₾ per kg, shop 1.80 ₾',
-    text: `Neighbours in Green Hill are buying ${product.name.toLowerCase()} together on Ertad. Join until Fri 25 Dec.`,
+    text: `Neighbours in Green Hill are buying ${product.name.toLowerCase()} together on Ertad. Join until Fri 25 Dec. · http://127.0.0.1:5191/s/${code}`,
     link: `http://127.0.0.1:5191/s/${code}`,
     cardPath: `/api/share/${code}/card.svg`,
     previewNote: 'The preview shows once Ertad is on the internet. Until then, post the picture with the link.',
@@ -57,7 +57,8 @@ export const cardSvg = (x: SharePage) => `<svg xmlns="http://www.w3.org/2000/svg
 export const captain = (): CaptainPage => ({
   building: '14 Vine Street',
   since: '2026-11-04',
-  progress: { neighbours: 4, neededNeighbours: 4, sum: 318.4, neededSum: 150, text: '4 neighbours and 318.40 ₾ handed on by code this period: Plus stays free for you.' },
+  active: true,
+  progress: { neighbours: 3, neededNeighbours: 4, sum: 214, neededSum: 300, text: '3 of 4 neighbours, 214.00 of 300.00 ₾. Reach both by Sun 3 Jan and Plus is free for your next period.', notCounted: null },
   freePeriods: 1,
   drops: [
     {
@@ -67,10 +68,11 @@ export const captain = (): CaptainPage => ({
       window: { from: '17:00', to: '20:00' },
       captainCode: '615 204',
       wasHomeUntil: null,
+      text: 'Give the supplier your captain code when you have checked each flat.',
       orders: [
-        { id: 301, flat: '5', product: 'Potatoes', amount: 10, handedOn: null, until: null },
-        { id: 302, flat: '7', product: 'Potatoes', amount: 15, handedOn: null, until: null },
-        { id: 303, flat: '9', product: 'Onions', amount: 4, handedOn: null, until: null },
+        { id: 301, flat: 'flat 5', product: 'Potatoes', amount: 10, unit: 'kg', state: 'ordered', handedOn: null, until: null, text: 'Coming' },
+        { id: 302, flat: 'flat 7', product: 'Potatoes', amount: 15, unit: 'kg', state: 'ordered', handedOn: null, until: null, text: 'Coming' },
+        { id: 303, flat: 'flat 9', product: 'Onions', amount: 4, unit: 'kg', state: 'ordered', handedOn: null, until: null, text: 'Coming' },
       ],
     },
     {
@@ -80,13 +82,14 @@ export const captain = (): CaptainPage => ({
       window: { from: '09:00', to: '12:00' },
       captainCode: null,
       wasHomeUntil: null,
+      text: 'Confirmed with your captain code at 18:10',
       orders: [
-        { id: 304, flat: '12', product: 'Milk', amount: 6, handedOn: null, until: '2026-12-19T13:00:00Z' },
-        { id: 305, flat: '5', product: 'Milk', amount: 4, handedOn: 'Code 19:02', until: null },
+        { id: 304, flat: 'flat 12', product: 'Milk', amount: 6, unit: 'l', state: 'confirmed', handedOn: null, until: '2026-12-19T13:00:00Z', text: 'With you: hand on by Sat 19 Dec, 17:00' },
+        { id: 305, flat: 'flat 5', product: 'Milk', amount: 4, unit: 'l', state: 'confirmed', handedOn: 'by code at 19:02', until: null, text: 'Handed on by code at 19:02' },
       ],
     },
   ],
-  rule: 'If a neighbour says they did not get their order and you handed it on by their code, the supplier is not charged and it counts as a captain claim. Three captain claims in 90 days end the captain role.',
+  rule: 'Neighbours’ claims count on your record; 2 from different neighbours in 90 days end the role.',
 })
 
 export function receipt(input: ReceiptInput, saved: boolean): ReceiptCheck {

@@ -17,9 +17,11 @@ public static class CatalogueFlow
         var product = id is null ? new Product() : await work.Db.Products.FindAsync(id) ?? throw DomainException.NotFound();
         var taken = await work.Db.Products.AnyAsync(p => p.Id != id && p.Name.ToLower() == input.Name.Trim().ToLower());
         var known = await work.CategoryKeys();
+        var season = input.SeasonId is { } sid ? await work.Db.Seasons.AnyAsync(s => s.Id == sid) : true;
         Validation.Run(v =>
         {
             v.Text(input.Name, "name");
+            v.Check(season, "seasonId", "Choose one of the seasons.");
             v.Check(!taken, "name", NameTaken);
             v.OptionalText(input.SearchWords, "searchWords");
             v.Categories([input.Category], known, "category");
@@ -31,11 +33,72 @@ public static class CatalogueFlow
             throw new DomainException(ErrorCode.InUse, "The unit cannot change any more, because households have wished for this product.");
         (product.Name, product.SearchWords, product.Category, product.Unit) = (input.Name.Trim(), input.SearchWords.Trim(), input.Category, input.Unit);
         (product.Smallest, product.Most, product.Accept, product.Active) = (input.Smallest, input.Most, input.Accept.Trim(), input.Active);
+        product.SeasonId = input.SeasonId; // 8.12: counts from the next placement; groups keep their mark
         if (id is null)
             work.Db.Add(product);
         await work.Save();
         return product;
     }
+
+    // ---- Seasons (A-9, 8.12) ----
+
+    /// <summary>Easter offsets the admin may give: up to this many days before or after Orthodox Easter.</summary>
+    public const int EasterDaysMost = 90;
+
+    /// <summary>Saves a seasonal event and which products belong to it (a product is in one event at most: one taken from another moves here;
+    /// one left out is all year again). The dates count from the next placement; groups that exist keep running.</summary>
+    public static async Task<Season> SaveSeason(Work work, int? id, C.SeasonInput input)
+    {
+        var season = id is null ? new Season() : await work.Db.Seasons.FindAsync(id) ?? throw DomainException.NotFound();
+        var name = input.Name?.Trim() ?? "";
+        var taken = await work.Db.Seasons.AnyAsync(s => s.Id != id && s.Name.ToLower() == name.ToLower());
+        var ids = input.ProductIds ?? [];
+        var known = await work.Db.Products.Where(p => ids.Contains(p.Id)).Select(p => p.Id).ToListAsync();
+        (int Month, int Day)? from = null, to = null;
+        int? fromOffset = null, toOffset = null;
+        Validation.Run(v =>
+        {
+            v.Text(input.Name, "name");
+            v.Check(!taken, "name", NameTaken);
+            if (input.Rule == SeasonRule.Fixed)
+            {
+                from = MonthDay(input.From);
+                to = MonthDay(input.To);
+                v.Check(from is not null, "from", "Enter a date as month and day, for example 09-01.");
+                v.Check(to is not null, "to", "Enter a date as month and day, for example 12-31.");
+            }
+            else
+            {
+                fromOffset = Offset(input.From);
+                toOffset = Offset(input.To);
+                var range = $"Enter days from Easter, from -{EasterDaysMost} to {EasterDaysMost}, for example -21.";
+                if (v.Check(fromOffset is not null, "from", range) & v.Check(toOffset is not null, "to", range))
+                    v.Check(fromOffset <= toOffset, "to", "The last day cannot be before the first day.");
+            }
+            v.Check(ids.Count <= 200 && ids.Distinct().Count() == ids.Count && known.Count == ids.Count, "productIds", "Choose products of the catalogue, each once.");
+        });
+        season.Name = name;
+        season.Rule = input.Rule;
+        (season.FromMonth, season.FromDay, season.ToMonth, season.ToDay) = (from?.Month, from?.Day, to?.Month, to?.Day);
+        (season.FromOffset, season.ToOffset) = (fromOffset, toOffset);
+        if (id is null)
+            work.Db.Add(season);
+        await work.Save();
+        await work.Db.Products.Where(p => p.SeasonId == season.Id && !ids.Contains(p.Id)).ExecuteUpdateAsync(p => p.SetProperty(x => x.SeasonId, (int?)null));
+        await work.Db.Products.Where(p => ids.Contains(p.Id)).ExecuteUpdateAsync(p => p.SetProperty(x => x.SeasonId, season.Id));
+        work.History($"season saved: {name}");
+        return season;
+    }
+
+    private static (int Month, int Day)? MonthDay(string? text)
+    {
+        var parts = (text ?? "").Trim().Split('-');
+        return parts.Length == 2 && int.TryParse(parts[0], out var m) && int.TryParse(parts[1], out var d) && m is >= 1 and <= 12 && d >= 1 && d <= DateTime.DaysInMonth(2000, m)
+            ? (m, d) : null;
+    }
+
+    private static int? Offset(string? text) =>
+        int.TryParse((text ?? "").Trim(), System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var n) && Math.Abs(n) <= EasterDaysMost ? n : null;
 
     public static async Task AddShopPrice(Work work, int productId, C.ShopPriceInput input)
     {

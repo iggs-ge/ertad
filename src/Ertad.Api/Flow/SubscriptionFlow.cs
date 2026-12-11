@@ -29,7 +29,7 @@ public static class SubscriptionFlow
         if (item.AutoBuy && item.MaxPrice >= price)
             return; // already automatic at or above this price
         (item.MaxPrice, item.AutoBuy, item.LimitFrom) = (price, true, LimitFrom.LastPrice);
-        work.History($"{wish.Product!.Name}: next time buy automatically up to {Texts.Plain(price)}", household: wish.HouseholdId);
+        work.History($"{wish.Product!.Name}: next time buy automatically up to {Texts.Money(price)}", household: wish.HouseholdId);
         await work.Save();
     }
 
@@ -92,14 +92,17 @@ public static class SubscriptionFlow
             return;
 
         var have = await work.Db.Wishes.Where(w => w.SubscriptionId == subscription.Id && w.Day == day && w.State != WishState.Ended).Select(w => w.ProductId).ToListAsync();
-        foreach (var item in subscription.Items.Where(i => only is null || only.Contains(i.ProductId)))
+        foreach (var item in subscription.Items.Where(i => only is null || only.Contains(i.ProductId)).OrderBy(i => i.Id)) // in a fixed order: the wishes, their new groups and so the orders get ids in it
         {
-            if (have.Contains(item.ProductId) || !item.Product.Active)
+            var place = ServiceFlow.PlaceKey(item.Product, household);
+            if (have.Contains(item.ProductId) || !item.Product.Active || item.Product.GroupsBy != GroupsBy.Area && place is null) // a service needs the building or street (8.11)
                 continue;
+            if (await Placement.SeasonOf(work.Db, item.Product) is { } season && !Calendar.InSeason(season, day))
+                continue; // 8.12: a seasonal item only for days inside its event, without a notice
             var wish = WishFlow.New(work, household, item.Product, item.Amount, item.MaxPrice, item.AutoBuy);
             (wish.Subscription, wish.SubscriptionId, wish.LimitFrom) = (subscription, subscription.Id, item.LimitFrom); // copied without a check (M-3.9)
             work.Db.Add(wish);
-            Placement.Put(work, wish, await Placement.OpenGroup(work, item.Product, household.Area, day));
+            Placement.Put(work, wish, await Placement.OpenGroup(work, item.Product, household.Area, day, place));
         }
         DayRow(subscription, day).WishesMadeAt ??= work.Now;
         await work.Save();
@@ -128,7 +131,7 @@ public static class SubscriptionFlow
             throw DomainException.NotFound();
         var subscription = new Subscription
         {
-            Household = household, HouseholdId = household.Id, Name = name.Trim(), Rhythm = rhythm, BasketId = basketId, IsOwnList = isOwnList, State = SubscriptionState.Active,
+            Household = household, HouseholdId = household.Id, Name = name.Trim(), Rhythm = rhythm, BasketId = basketId, IsOwnList = isOwnList, State = SubscriptionState.Active, AddedByPayerId = work.ActingPayer,
             Items = [.. items.Select(i => new Data.SubscriptionItem
             {
                 Product = products[i.ProductId], ProductId = i.ProductId, Amount = i.Amount, MaxPrice = i.MaxPrice, AutoBuy = i.AutoBuy, LimitFrom = i.LimitFrom,
@@ -162,6 +165,8 @@ public static class SubscriptionFlow
                 v.HighestPrice(item.MaxPrice, item.AutoBuy, path);
             }
         });
+        foreach (var product in products.Values)
+            ServiceFlow.NeedPlace(product, household); // 8.11: a service needs the household's building or street
         for (var n = 0; n < items.Count; n++)
         {
             var known = own?.Items.SingleOrDefault(i => i.ProductId == items[n].ProductId);
@@ -196,7 +201,7 @@ public static class SubscriptionFlow
             {
                 Wish = new ExistingWish(there.ProductId, there.Product.Name, there.Amount, there.Product.Unit, null, null, list.Id, list.Name),
             };
-        await ChangeItems(work, list, list.Name, [.. list.Items.Select(i => new ItemInput(i.ProductId, i.Amount, i.MaxPrice, i.AutoBuy, i.LimitFrom)), .. items]);
+        await ChangeItems(work, list, list.Name, [.. list.Items.OrderBy(i => i.Id).Select(i => new ItemInput(i.ProductId, i.Amount, i.MaxPrice, i.AutoBuy, i.LimitFrom)), .. items]);
         return list;
     }
 
@@ -253,9 +258,9 @@ public static class SubscriptionFlow
                 await MakeWishes(work, subscription, day, added);
     }
 
-    /// <summary>The wishes of a subscription that are not ordered, for one day or all.</summary>
+    /// <summary>The wishes of a subscription that are not ordered, for one day or all; a bound business row (P-10) stays and is bought.</summary>
     public static Task<List<Wish>> Wishes(Work work, Subscription subscription, DateOnly? day) =>
-        work.Db.Wishes.Include(w => w.Group).Include(w => w.Product).Where(w => w.SubscriptionId == subscription.Id && (day == null || w.Day == day) && NotOrdered.Contains(w.State))
+        work.Db.Wishes.Include(w => w.Group).Include(w => w.Product).Where(w => w.SubscriptionId == subscription.Id && (day == null || w.Day == day) && NotOrdered.Contains(w.State) && !w.Bound)
             .OrderBy(w => w.Id).ToListAsync();
 
     /// <summary>Ends wishes; held money is let go.</summary>
@@ -369,7 +374,7 @@ public static class SubscriptionFlow
     {
         if (old.State != SubscriptionState.Cancelled)
             throw DomainException.NotNow("This subscription is not cancelled.");
-        var items = old.Items.Where(i => i.Product.Active).Select(i => new ItemInput(i.ProductId, Math.Min(Money.RoundUpTo(i.Amount, i.Product.Smallest), i.Product.MostFor(old.Household.Kind, work.Rules)), i.MaxPrice, i.AutoBuy, LimitFrom.Typed)).ToList();
+        var items = old.Items.Where(i => i.Product.Active).OrderBy(i => i.Id).Select(i => new ItemInput(i.ProductId, Math.Min(Money.RoundUpTo(i.Amount, i.Product.Smallest), i.Product.MostFor(old.Household.Kind, work.Rules)), i.MaxPrice, i.AutoBuy, LimitFrom.Typed)).ToList();
         return old.IsOwnList ? await AddToOwnList(work, old.Household, old.Rhythm, items) : await Create(work, old.Household, old.Name, old.BasketId, old.Rhythm, false, items);
     }
 }

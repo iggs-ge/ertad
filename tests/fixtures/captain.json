@@ -1,0 +1,268 @@
+{
+  "page": {
+    "building": "14 Vine Street",
+    "since": "2026-10-27",
+    "active": true,
+    "progress": {
+      "neighbours": 4,
+      "neededNeighbours": 4,
+      "sum": 316.68,
+      "neededSum": 300.00,
+      "text": "4 of 4 neighbours, 316.68 of 300.00 ₾",
+      "notCounted": "Flats 15 and 17 do not count toward free Plus: two households on one flat, or one card used by two households, count for neither."
+    },
+    "freePeriods": 1,
+    "drops": [
+      {
+        "id": 249,
+        "supplierName": "White Cow Dairy",
+        "day": "2026-12-09",
+        "window": {
+          "from": "17:00",
+          "to": "20:00"
+        },
+        "captainCode": null,
+        "wasHomeUntil": null,
+        "orders": [
+          {
+            "id": 262,
+            "flat": "flat 5",
+            "product": "Milk",
+            "amount": 13.000,
+            "unit": "l",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 263,
+            "flat": "flat 7",
+            "product": "Milk",
+            "amount": 13.000,
+            "unit": "l",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 264,
+            "flat": "flat 9",
+            "product": "Milk",
+            "amount": 13.000,
+            "unit": "l",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 265,
+            "flat": "flat 12",
+            "product": "Milk",
+            "amount": 13.000,
+            "unit": "l",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          }
+        ],
+        "text": "Confirmed with your captain code at 18:00."
+      },
+      {
+        "id": 230,
+        "supplierName": "White Cow Dairy",
+        "day": "2026-12-02",
+        "window": {
+          "from": "17:00",
+          "to": "20:00"
+        },
+        "captainCode": null,
+        "wasHomeUntil": null,
+        "orders": [
+          {
+            "id": 229,
+            "flat": "flat 5",
+            "product": "Eggs",
+            "amount": 10.000,
+            "unit": "pack",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 230,
+            "flat": "flat 7",
+            "product": "Eggs",
+            "amount": 10.000,
+            "unit": "pack",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 231,
+            "flat": "flat 9",
+            "product": "Eggs",
+            "amount": 10.000,
+            "unit": "pack",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 232,
+            "flat": "flat 12",
+            "product": "Eggs",
+            "amount": 10.000,
+            "unit": "pack",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          }
+        ],
+        "text": "Confirmed with your captain code at 18:00."
+      },
+      {
+        "id": 205,
+        "supplierName": "White Cow Dairy",
+        "day": "2026-11-25",
+        "window": {
+          "from": "17:00",
+          "to": "20:00"
+        },
+        "captainCode": null,
+        "wasHomeUntil": null,
+        "orders": [
+          {
+            "id": 196,
+            "flat": "flat 5",
+            "product": "Yoghurt",
+            "amount": 2.000,
+            "unit": "kg",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 197,
+            "flat": "flat 7",
+            "product": "Yoghurt",
+            "amount": 2.000,
+            "unit": "kg",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 198,
+            "flat": "flat 9",
+            "product": "Yoghurt",
+            "amount": 2.000,
+            "unit": "kg",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 199,
+            "flat": "flat 12",
+            "product": "Yoghurt",
+            "amount": 2.000,
+            "unit": "kg",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          }
+        ],
+        "text": "Confirmed with your captain code at 18:00."
+      },
+      {
+        "id": 161,
+        "supplierName": "White Cow Dairy",
+        "day": "2026-11-18",
+        "window": {
+          "from": "17:00",
+          "to": "20:00"
+        },
+        "captainCode": null,
+        "wasHomeUntil": null,
+        "orders": [
+          {
+            "id": 163,
+            "flat": "flat 5",
+            "product": "Cheese",
+            "amount": 2.000,
+            "unit": "kg",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 164,
+            "flat": "flat 7",
+            "product": "Cheese",
+            "amount": 2.000,
+            "unit": "kg",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 165,
+            "flat": "flat 9",
+            "product": "Cheese",
+            "amount": 2.000,
+            "unit": "kg",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          },
+          {
+            "id": 166,
+            "flat": "flat 12",
+            "product": "Cheese",
+            "amount": 2.000,
+            "unit": "kg",
+            "state": "paidOut",
+            "handedOn": "by code at 19:00",
+            "until": null,
+            "text": "Handed on by code at 19:00",
+            "demoCode": null
+          }
+        ],
+        "text": "Confirmed with your captain code at 18:00."
+      }
+    ],
+    "rule": "Check each flat's amount before you give your captain code: a shortfall is entered then. Neighbours' claims after it count on your record; 2 from different flats in 90 days end the role, and so do 2 captain drops with no neighbour's code, or 2 in which you were not at home twice."
+  },
+  "text": null
+}

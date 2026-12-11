@@ -21,7 +21,7 @@ public static class ShareViews
             : facts.Card(v, false).StateText;
         var last = await v.Db.Groups.AsNoTracking().Where(x => x.ProductId == g.ProductId && x.AreaId == g.AreaId && x.Id != g.Id && x.Day < g.Day && x.Price != null)
             .OrderByDescending(x => x.EndsAt).Select(x => x.Price).FirstOrDefaultAsync();
-        var lastText = string.Join(", ", new[] { last is { } p ? $"last time {Texts.Plain(p)}" : null, facts.Shop is { } s ? $"shop {Texts.Plain(s.Price)}" : null }.OfType<string>());
+        var lastText = string.Join(", ", new[] { last is { } p ? $"last time {Texts.Money(p)}" : null, facts.Shop is { } s ? $"shop {Texts.Money(s.Price)}" : null }.OfType<string>());
         var link = $"{origin}/s/{g.Code}";
         var counts = few ? "a few neighbours" : $"{Texts.Amount(facts.Quantity, g.Product.Unit)} · {facts.Households} households";
         var text = string.Join(" · ", new[] { $"{g.Product.Name}, {g.Area.Name}", counts, ends, lastText == "" ? null : lastText, link }.OfType<string>());

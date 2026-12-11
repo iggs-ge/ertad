@@ -5,7 +5,7 @@ import { FarWindow } from '../../components/group'
 import { ButtonLink, Due, EmptyState, LinkRow, Loaded, Notice, Page, RowList, Section } from '../../components/ui'
 import { useMe } from '../../layouts/AppShell'
 import { time } from '../../lib/format'
-import { MonthLine } from './parts'
+import { InviteHome, MonthLine, NoRecoveryNotice } from './parts'
 
 /** /payer: PRODUCT.md M-12. The homes this payer pays for; with one Active link it opens that one. */
 export default function PayerHomePage() {
@@ -32,6 +32,7 @@ function Content({ home }: { home: PayerHome }) {
           }
         />
       )}
+      <NoRecoveryNotice home={home} />
       {home.invitations.length > 0 && (
         <Notice title="Homes that asked you to pay">
           {home.invitations.map((x) => (
@@ -42,7 +43,7 @@ function Content({ home }: { home: PayerHome }) {
         </Notice>
       )}
       {home.households.length === 0 ? (
-        <EmptyState title="You pay for no home yet">Ask the family in Georgia to make a link for you in their Household page, and open it here.</EmptyState>
+        <EmptyState title="You pay for no home yet">Ask the family in Georgia to make a link for you on their Household page and open it here, or invite them below.</EmptyState>
       ) : (
         <Section title="Homes you pay for">
           <ul className="space-y-3">
@@ -51,7 +52,7 @@ function Content({ home }: { home: PayerHome }) {
                 <FarWindow name={x.name} area={x.areaName} />
                 <RowList>
                   <LinkRow to={`/payer/h/${x.id}`}>
-                    <span className="block text-[15px]">{x.text}</span>
+                    <span className="block text-[15px]">{x.ended ?? x.text}</span>
                   </LinkRow>
                 </RowList>
               </li>
@@ -60,6 +61,7 @@ function Content({ home }: { home: PayerHome }) {
         </Section>
       )}
       <MonthLine month={home.month} />
+      <InviteHome title={home.households.length === 0 ? 'Invite the family' : 'Pay for another home'} />
       {home.newText && <p className="max-w-[65ch] text-[15px] text-muted">{home.newText}</p>}
       {home.record.autosStopped && <Notice tone="warn">{home.record.autosStopped.text}</Notice>}
     </div>

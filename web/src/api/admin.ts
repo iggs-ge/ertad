@@ -112,7 +112,7 @@ export const useSaveCategory = () =>
 
 // ---- seasons (A-9) ----
 
-export const useSeasons = (enabled = true) => useGet<SeasonRow[]>('/seasons', undefined, enabled)
+export const useSeasons = () => useGet<SeasonRow[]>('/seasons')
 export const useSaveSeason = () =>
   useAction(({ id, ...body }: SeasonInput & { id: number | null }, k) => (id === null ? post<SeasonRow[]>('/seasons', body, k) : put<SeasonRow[]>(`/seasons/${id}`, body, k)), {
     side,

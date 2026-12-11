@@ -1,0 +1,281 @@
+{
+  "needAnswer": [],
+  "active": [
+    {
+      "id": 321,
+      "state": "ordered",
+      "status": {
+        "tone": "good",
+        "text": "Ordered. 57.80 ₾ paid. White Cow Dairy brings it: Fri 18 Dec, 17–20 at your door."
+      },
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 400.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 20.000,
+      "maxPrice": 3.40,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2027-02-03T16:20:00Z",
+      "subscription": null,
+      "group": {
+        "code": "wzchuezv6f",
+        "state": "ordered",
+        "day": "2026-12-18",
+        "closesAt": "2026-12-12T16:00:00Z",
+        "endsAt": "2026-12-12T16:00:00Z",
+        "price": {
+          "kind": "final",
+          "price": 2.89
+        }
+      },
+      "orderId": 295,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": true,
+      "window": null,
+      "place": null,
+      "windows": null
+    },
+    {
+      "id": 356,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "Your 25 kg counts for the price. When the auction ends on Sat 19 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 1.60 ₾. Once held you cannot lower it or say no, and it is taken at the pay deadline. If it cannot be held, we ask you."
+      },
+      "product": {
+        "id": 1,
+        "name": "Bread flour",
+        "category": "foodBasics",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 500.000,
+        "accept": "White wheat flour, highest grade, 1 to 5 kg bags",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "grains",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 25.000,
+      "maxPrice": 1.60,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 4,
+        "name": "My weekly list"
+      },
+      "group": {
+        "code": "nw46yedk6r",
+        "state": "auction",
+        "day": "2026-12-25",
+        "closesAt": "2026-12-19T16:00:00Z",
+        "endsAt": "2026-12-19T16:00:00Z",
+        "price": {
+          "kind": "live",
+          "price": 1.45,
+          "bids": 1,
+          "ceiling": 1.52,
+          "ceilingText": "Never above 1.52, 5 % below the shop price",
+          "next": null
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
+    },
+    {
+      "id": 355,
+      "state": "inGroup",
+      "status": {
+        "tone": "neutral",
+        "text": "Your 20 l counts for the price. When the auction ends on Sat 19 Dec, 20:00 or a little later, we hold the price on your saved test card if it is at or below 3.40 ₾. Once held you cannot lower it or say no, and it is taken at the pay deadline. If it cannot be held, we ask you."
+      },
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 400.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 20.000,
+      "maxPrice": 3.40,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": null,
+      "subscription": {
+        "id": 4,
+        "name": "My weekly list"
+      },
+      "group": {
+        "code": "qrb3uey88k",
+        "state": "auction",
+        "day": "2026-12-25",
+        "closesAt": "2026-12-19T16:00:00Z",
+        "endsAt": "2026-12-19T16:00:00Z",
+        "price": {
+          "kind": "live",
+          "price": 2.84,
+          "bids": 1,
+          "ceiling": 3.23,
+          "ceilingText": "Never above 3.23, 5 % below the shop price",
+          "next": null
+        }
+      },
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
+    }
+  ],
+  "ended": [
+    {
+      "id": 266,
+      "state": "received",
+      "status": {
+        "tone": "good",
+        "text": "Received"
+      },
+      "product": {
+        "id": 18,
+        "name": "Milk",
+        "category": "dairyBreakfast",
+        "unit": "l",
+        "smallest": 1.000,
+        "most": 400.000,
+        "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "dairy",
+        "season": null
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 20.000,
+      "maxPrice": 3.40,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2027-01-20T16:20:00Z",
+      "subscription": null,
+      "group": {
+        "code": "88k5rnahhc",
+        "state": "done",
+        "day": "2026-12-04",
+        "closesAt": "2026-11-28T16:00:00Z",
+        "endsAt": "2026-11-28T16:00:00Z",
+        "price": {
+          "kind": "final",
+          "price": 2.89
+        }
+      },
+      "orderId": 249,
+      "endReason": null,
+      "endText": null,
+      "endedAt": "2026-12-04T14:00:00Z",
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": true,
+      "window": null,
+      "place": null,
+      "windows": null
+    }
+  ]
+}

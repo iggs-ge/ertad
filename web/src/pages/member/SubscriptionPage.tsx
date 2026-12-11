@@ -21,7 +21,7 @@ import { useDebounced } from '../../components/member/useDebounced'
 import { WishGroups } from '../../components/member/WishGroups'
 import { ActionError, Actions, Button, Dialog, ErrorState, Loaded, Notice, Page, RowList, rowClass, Section, Skeleton, StatusText, Tag } from '../../components/ui'
 import { useMe } from '../../layouts/AppShell'
-import { amount, day, money, time } from '../../lib/format'
+import { amount, day, money, time, unitName } from '../../lib/format'
 import { howOftenName, subscriptionState } from '../../lib/labels'
 
 interface Result {
@@ -134,12 +134,12 @@ function Content({ page }: { page: Subscription }) {
                 <li key={product.id} className={`flex items-center gap-3 ${rowClass}`}>
                   <ProductTile product={product} className="size-11" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold break-words">{product.name}</p>
+                    <p className="font-semibold wrap-anywhere">{product.name}</p>
                     <p className="text-[15px] text-muted">
                       {x.autoBuy && x.maxPrice !== null
-                        ? `Automatic at ${money(x.maxPrice)} per ${product.unit} or less`
+                        ? `Automatic at ${money(x.maxPrice)} per ${unitName(1, product.unit)} or less`
                         : x.maxPrice !== null
-                          ? `We ask you. Your highest price is ${money(x.maxPrice)} per ${product.unit}`
+                          ? `We ask you. Your highest price is ${money(x.maxPrice)} per ${unitName(1, product.unit)}`
                           : 'We ask you'}
                     </p>
                   </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ApiError } from '../../../api/client'
 import { useChangeHousehold } from '../../../api/member'
 import type { HouseholdPage, Way } from '../../../api/types'
 import { AddressFields, addressDraftOf, addressInputOf, Checkbox, fieldError, NumberField, Segmented, TextField } from '../../forms'
@@ -21,6 +22,10 @@ export function HomeForm({ household }: { household: HouseholdPage }) {
   const home = prefers === 'door' || prefers === 'captain'
   // `?.`: an older server sends no captain box (v5).
   const captain = household.captain?.captainOfBuilding ?? null
+  // A company ID in use or a wrong company field is said once, under its field, not again above Save.
+  const codeInUse = save.error instanceof ApiError && save.error.code === 'companyCodeInUse' ? (save.error.problem?.detail ?? undefined) : undefined
+  const errorFields = save.error instanceof ApiError ? Object.keys(save.error.problem?.errors ?? {}) : []
+  const atCompany = codeInUse !== undefined || (errorFields.length > 0 && errorFields.every((x) => x.startsWith('company.')))
   return (
     <form
       className="space-y-8 lg:space-y-10"
@@ -38,7 +43,7 @@ export function HomeForm({ household }: { household: HouseholdPage }) {
             phone: phone.trim() || null,
             company: business ? { name: company.name.trim(), code: company.code.trim(), usualOrder: company.usualOrder.trim() } : null,
           },
-          { onSuccess: () => toast({ text: 'Your household is saved.' }) },
+          { onSuccess: () => toast({ text: business ? 'Your business is saved.' : 'Your household is saved.' }) },
         )
       }}
     >
@@ -55,7 +60,7 @@ export function HomeForm({ household }: { household: HouseholdPage }) {
                 maxLength={9}
                 value={company.code}
                 onChange={(x) => setCompany({ ...company, code: x })}
-                error={fieldError(save.error, 'company.code')}
+                error={codeInUse ?? fieldError(save.error, 'company.code')}
                 hint="9 digits. Suppliers write it on your invoice."
               />
               <TextField
@@ -121,7 +126,7 @@ export function HomeForm({ household }: { household: HouseholdPage }) {
             error={fieldError(save.error, 'phone')}
           />
         </div>
-        <Actions error={save.error}>
+        <Actions error={atCompany ? null : save.error}>
           <Button type="submit" kind="primary" busy={save.isPending}>
             Save
           </Button>

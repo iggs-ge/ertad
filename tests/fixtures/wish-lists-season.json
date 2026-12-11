@@ -1,0 +1,127 @@
+{
+  "needAnswer": [],
+  "active": [
+    {
+      "id": 2,
+      "state": "waiting",
+      "status": {
+        "tone": "neutral",
+        "text": "Opens on 1 Dec 2027. You are not bound."
+      },
+      "product": {
+        "id": 1,
+        "name": "Paska bread",
+        "category": "feastsSchool",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 10.000,
+        "accept": "This year's",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "feast",
+        "season": {
+          "id": 1,
+          "name": "Paska bread season",
+          "open": false,
+          "opensOn": "2027-12-01"
+        }
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 3.000,
+      "maxPrice": 12.00,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2028-01-29T20:00:00Z",
+      "subscription": null,
+      "group": null,
+      "orderId": null,
+      "endReason": null,
+      "endText": null,
+      "endedAt": null,
+      "can": {
+        "change": true,
+        "limits": true,
+        "lower": false,
+        "leave": true,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": false,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
+    }
+  ],
+  "ended": [
+    {
+      "id": 1,
+      "state": "ended",
+      "status": {
+        "tone": "neutral",
+        "text": "The season is over."
+      },
+      "product": {
+        "id": 1,
+        "name": "Paska bread",
+        "category": "feastsSchool",
+        "unit": "kg",
+        "smallest": 1.000,
+        "most": 10.000,
+        "accept": "This year's",
+        "kind": "goods",
+        "groupsBy": "area",
+        "drawing": "feast",
+        "season": {
+          "id": 1,
+          "name": "Paska bread season",
+          "open": false,
+          "opensOn": "2027-12-01"
+        }
+      },
+      "freeText": null,
+      "freeAmount": null,
+      "matchedFrom": null,
+      "amount": 3.000,
+      "maxPrice": 12.00,
+      "autoBuy": true,
+      "limitFrom": "typed",
+      "neededBy": null,
+      "lastsUntil": "2027-02-11T06:00:00Z",
+      "subscription": null,
+      "group": null,
+      "orderId": null,
+      "endReason": "seasonOver",
+      "endText": "The season is over.",
+      "endedAt": "2026-12-24T20:00:00Z",
+      "can": {
+        "change": false,
+        "limits": false,
+        "lower": false,
+        "leave": false,
+        "keep": false,
+        "pay": false,
+        "sayNo": false,
+        "wishAgain": true,
+        "remove": false,
+        "changeWindow": false,
+        "nextSeason": false
+      },
+      "addedBy": null,
+      "paidBy": null,
+      "bound": false,
+      "window": null,
+      "place": null,
+      "windows": null
+    }
+  ]
+}

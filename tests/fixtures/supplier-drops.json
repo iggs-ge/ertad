@@ -5,7 +5,7 @@
   ],
   "drops": [
     {
-      "dropId": 238,
+      "dropId": 266,
       "household": "The Lomidze family",
       "way": "pickup",
       "window": null,
@@ -20,8 +20,8 @@
       "addressFrom": null,
       "orders": [
         {
-          "orderId": 243,
-          "supplierOrderId": 56,
+          "orderId": 288,
+          "supplierOrderId": 58,
           "product": {
             "id": 15,
             "name": "Apples",
@@ -42,10 +42,17 @@
             "handover": false,
             "withoutCode": false,
             "nobodyHome": false,
-            "ready": false
-          }
+            "ready": false,
+            "nameWorker": false
+          },
+          "flat": null,
+          "paidFromAbroad": false,
+          "invoiceTo": null,
+          "window": null,
+          "worker": null
         }
-      ]
+      ],
+      "captain": null
     }
   ]
 }

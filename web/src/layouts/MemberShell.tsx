@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import type { Session } from '../api/types'
 import { RecoveryDueNotice } from '../components/member/RecoveryDue'
 import { PlacesFrame, type NavItem } from './parts'
-import { v5Live } from '../lib/v5'
 
 const main: NavItem[] = [
   { to: '/', text: 'Home', icon: 'home' },
@@ -22,10 +21,10 @@ export const helpItems: NavItem[] = [
 /** G-8: Plus only while it is switched on; Captain only for a captain; Payer while a payer link is Active (v5). */
 const more = ({ plusOn, household }: Session): NavItem[] => [
   { to: '/savings', text: 'Savings', icon: 'savings' },
-  ...(v5Live ? [{ to: '/receipt', text: 'Check a receipt', icon: 'receipt' } as const] : []),
-  ...(v5Live && household?.isCaptain ? [{ to: '/captain', text: 'Captain', icon: 'building' } as const] : []),
+  { to: '/receipt', text: 'Check a receipt', icon: 'receipt' },
+  ...(household?.isCaptain ? [{ to: '/captain', text: 'Captain', icon: 'building' } as const] : []),
   { to: '/household', text: 'Household', icon: 'household' },
-  ...(v5Live && household?.hasPayer ? [{ to: '/household#payer', text: 'Payer', icon: 'globe' } as const] : []),
+  ...(household?.hasPayer ? [{ to: '/household#payer', text: 'Payer', icon: 'globe' } as const] : []),
   ...(plusOn ? [{ to: '/plus', text: 'Plus', icon: 'star' } as const] : []),
   ...helpItems,
 ]

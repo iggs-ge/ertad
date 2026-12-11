@@ -1,0 +1,35 @@
+{
+  "name": "Dato Lomidze",
+  "households": [
+    {
+      "id": 33,
+      "name": "Tamar",
+      "areaName": "Green Hill",
+      "limit": 200.00,
+      "used": 9.84,
+      "toPay": 0,
+      "text": "Tamar: 190.16 ₾ left of 200.00 ₾ in the last 30 days",
+      "ended": null,
+      "cap": 200.00,
+      "limitText": "9.84 ₾ used of 200.00 ₾ in the last 30 days."
+    }
+  ],
+  "invitations": [],
+  "card": {
+    "savedAt": "2026-08-20T04:00:00Z",
+    "foreign": true
+  },
+  "isNew": false,
+  "newText": null,
+  "month": {
+    "sent": 0.0,
+    "saved": 0.74,
+    "text": "December: so far you sent 0.00 ₾ and saved 0.74 ₾."
+  },
+  "record": {
+    "claims": 0,
+    "disputes": [],
+    "autosStopped": null
+  },
+  "recoveryAt": null
+}

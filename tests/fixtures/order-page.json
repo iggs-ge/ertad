@@ -1,5 +1,5 @@
 {
-  "groupCode": "6ievwpyhyr",
+  "groupCode": "88yii7gr8n",
   "amount": 1.000,
   "price": 67.15,
   "comparison": {
@@ -35,6 +35,12 @@
   "stars": 5,
   "ratingText": "Fresh and on time.",
   "takenBack": 0,
+  "captain": null,
+  "captainClaim": null,
+  "paidBy": null,
+  "refundTo": "Money back goes to your test card.",
+  "statement": null,
+  "visit": null,
   "id": 1,
   "product": {
     "id": 40,

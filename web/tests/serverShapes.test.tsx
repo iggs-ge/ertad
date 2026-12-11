@@ -34,6 +34,18 @@ test.each([
   ['/supplier/profile', 'supplier', { 'GET /supplier/profile': 'supplier-profile-own' }],
   ['/admin', 'admin', { 'GET /admin/overview': 'overview' }],
   ['/admin/payments', 'admin', { 'GET /admin/payments': 'payments' }],
+  // Owner feature 2, services with visit windows (8.11)
+  ['/orders/1', 'member', { 'GET /member/orders/1': 'order-page-service' }],
+  ['/g/wanjafcy2k', 'member', { 'GET /groups/wanjafcy2k': 'group-page-service' }],
+  ['/pay', 'member', { 'GET /member/pay': 'pay-service', 'GET /member/household': 'household' }],
+  ['/list', 'member', { 'GET /member/wishes': 'wish-lists-service', 'GET /member/household': 'household' }],
+  ['/supplier/orders/1', 'supplier', { 'GET /supplier/orders/1': 'supplier-order-page-service' }],
+  ['/supplier/auctions/1', 'supplier', { 'GET /supplier/auctions/1': 'auction-page-service' }],
+  ['/supplier/price-list', 'supplier', { 'GET /supplier/price-list': 'price-list-service' }],
+  // Owner feature 3, seasonal events (8.12)
+  ['/list', 'member', { 'GET /member/wishes': 'wish-lists-season', 'GET /member/household': 'household' }],
+  ['/g/gg8q7thyee', 'member', { 'GET /groups/gg8q7thyee': 'group-page-season' }],
+  ['/admin/seasons', 'admin', { 'GET /admin/seasons': 'seasons', 'GET /admin/products': 'products' }],
 ] as const)('%s draws with the answers the server sends today', async (path, who, files) => {
   const session = who === 'member' ? member() : who === 'supplier' ? supplier() : { ...member(), household: null, user: sessions.admin.user }
   const answers = Object.fromEntries(Object.entries(files).map(([call, name]) => [call, fixture(name)]))
@@ -86,7 +98,8 @@ test('/orders names each past month with the server’s count and total (M-8.1)'
 })
 
 test('admin Payments against today’s server (no `day` in the answer): no day picker that does nothing, and a long list is cut', async () => {
-  const payments = fixture('payments')
+  // The fixture is today's answer without `?day=` (`day: null`); a server that ignores `day` sends no `day` at all.
+  const { day: _day, ...payments } = fixture('payments')
   renderApp('/admin/payments', { ...member(), household: null, user: sessions.admin.user }, { 'GET /admin/payments': payments })
   await screen.findByText(/newest operations of every day/)
   expect(screen.queryByRole('button', { name: 'Day before' })).toBeNull()

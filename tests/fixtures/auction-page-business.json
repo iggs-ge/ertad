@@ -1,0 +1,93 @@
+{
+  "groupId": 123,
+  "code": "qrb3uey88k",
+  "product": {
+    "id": 18,
+    "name": "Milk",
+    "category": "dairyBreakfast",
+    "unit": "l",
+    "smallest": 1.000,
+    "most": 40.000,
+    "accept": "Cow's milk, 2.5 to 3.5 % fat, at least 5 days fresh",
+    "kind": "goods",
+    "groupsBy": "area",
+    "drawing": "dairy",
+    "season": null
+  },
+  "areaName": "River Side",
+  "day": "2026-12-25",
+  "state": "auction",
+  "opensAt": "2026-12-17T16:00:00Z",
+  "endsAt": "2026-12-19T16:00:00Z",
+  "households": 7,
+  "quantity": 32.000,
+  "automaticAtLowest": 30.000,
+  "ceiling": 3.23,
+  "lowest": 2.84,
+  "bids": 1,
+  "myPrice": 2.84,
+  "leading": true,
+  "byPriceList": false,
+  "overLimit": null,
+  "record": "Last round: ordered",
+  "stateText": "Lowest price 2.84 ₾ per l. Ends Sat 19 Dec, 20:00, later if bids come in the last 5 minutes.",
+  "history": [
+    {
+      "price": 2.84,
+      "at": "2026-12-17T16:30:00Z",
+      "mine": true
+    }
+  ],
+  "ceilingText": "Never above 3.23, 5 % below the shop price",
+  "form": {
+    "maxPrice": 2.81,
+    "minPrice": 1.62,
+    "askAtOrBelow": 2.27,
+    "commissionPercent": 4.00,
+    "rateText": "Your commission here is 4 %. It is fixed at your first bid and stays when you lower it.",
+    "extraWinText": null,
+    "days": [
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25"
+    ],
+    "door": {
+      "from": "17:00",
+      "to": "20:00"
+    },
+    "points": [],
+    "minimumMost": 30.000,
+    "service": false,
+    "feeGuess": null
+  },
+  "cannotBid": null,
+  "result": null,
+  "rules": [
+    "The lowest price at the end wins. Equal prices: the bid whose present version was placed first leads.",
+    "A bid in the last 5 minutes moves the end to 5 minutes after it, at most 60 minutes after the planned end.",
+    "A bid cannot be withdrawn. It binds until the auction ends; after that only the winner is bound.",
+    "The winning price holds for any paid quantity at or above your minimum, also below the quantity of your lower price."
+  ],
+  "trip": [],
+  "sure": 30.000,
+  "maybe": 17.000,
+  "place": null,
+  "myBid": {
+    "id": 80,
+    "state": "active",
+    "price": 2.84,
+    "steps": [],
+    "minimum": null,
+    "deliveryDay": "2026-12-25",
+    "door": {
+      "from": "17:00",
+      "to": "20:00"
+    },
+    "pickupPoint": null,
+    "commissionPercent": 4.00,
+    "placedAt": "2026-12-17T16:30:00Z",
+    "priceNow": 2.84,
+    "totals": "30 l pay automatically now: 85.20, commission 3.41, you get 81.79. At 32 l, if every interested household pays: 90.88, commission 3.64, you get 87.24.",
+    "windows": null
+  }
+}

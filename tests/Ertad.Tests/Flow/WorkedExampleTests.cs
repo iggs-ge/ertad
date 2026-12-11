@@ -162,6 +162,17 @@ public class WorkedExampleTests(TestDatabase database) : FlowTest(database)
             Assert.Equal(3.92m, rows.Single(r => r.Kind == Ertad.Contract.SavingsKind.Order).Saved);
             Assert.Equal(0.15m, rows.Single(r => r.Kind == Ertad.Contract.SavingsKind.PlusReturn).Saved);
             Assert.Equal(-2.00m, rows.Single(r => r.Kind == Ertad.Contract.SavingsKind.PlusFee).Saved);
+            // P-21 (PRODUCT 6): Nino's order has a hold, a take and a refund, and its Plus return: 0.26 + 4 × 0.05 = 0.46 guessed, so 0.52 − 0.15 − 0.46 = −0.09 is left.
+            Assert.Equal(3, await db.Payments.CountAsync(p => p.OrderId == nino.Id && p.CalledAt != null && p.Kind != PaymentKind.Answer && p.Kind != PaymentKind.Payout));
+            var overview = await AdminViews.Overview(await View.LoadAsync(db, Clock.Now, false, null), Dec(1), Dec(31));
+            var fees = overview.ProviderFees!;
+            var category = Assert.Single(fees.ByCategory);
+            Assert.Equal((paid.Count, paid.Sum(o => o.Commission!.Value)), (category.Orders, category.Commission));
+            Assert.Equal(paid.Sum(o => Money.ProviderFee(o.Total, false, 2 + (o.Refunded > 0 ? 1 : 0) + (o.PlusReturn > 0 ? 1 : 0), Rules.Default)), category.Guess);
+            var others = await db.Payments.CountAsync(p => p.CalledAt != null && (p.Kind == PaymentKind.Payout || p.Kind == PaymentKind.Charge && p.OrderId == null));
+            Assert.Equal(category.Guess + others * 0.05m, fees.Guess); // the payout and the Plus and plan charges
+            Assert.Equal(overview.Revenue.Total - fees.Guess, fees.AfterFees);
+            Assert.Equal(-0.09m, 0.52m - 0.15m - Money.ProviderFee(13.10m, false, 4, Rules.Default));
         }
     }
 

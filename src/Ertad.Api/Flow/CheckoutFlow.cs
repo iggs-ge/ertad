@@ -11,11 +11,11 @@ public static class CheckoutFlow
     public const int Minutes = 30;
 
     public static async Task<Checkout> Start(Work work, CheckoutPurpose purpose, string returnPath, int? householdId = null, int? supplierId = null,
-        List<CheckoutItem>? items = null, decimal? amount = null)
+        List<CheckoutItem>? items = null, decimal? amount = null, int? payerId = null)
     {
         var checkout = new Checkout
         {
-            Id = Tokens.New(), Purpose = purpose, UserId = work.Actor.UserId!.Value, HouseholdId = householdId, SupplierId = supplierId, Items = items, Amount = amount,
+            Id = Tokens.New(), Purpose = purpose, UserId = work.Actor.UserId!.Value, HouseholdId = householdId, SupplierId = supplierId, PayerId = payerId, Items = items, Amount = amount,
             State = CheckoutState.Open, ReturnPath = returnPath, ExpiresAt = work.Now.AddMinutes(Minutes),
         };
         work.Db.Add(checkout);
@@ -40,6 +40,15 @@ public static class CheckoutFlow
         var test = work.Payments.Test;
         switch (checkout.Purpose)
         {
+            case CheckoutPurpose.Pay when checkout.PayerId is { } payerId:
+                await PayerFlow.Paid(work, checkout, payerId, saveCard);
+                break;
+            case CheckoutPurpose.PayerCard:
+            {
+                var payer = await work.Db.Payers.SingleAsync(p => p.Id == checkout.PayerId);
+                await PayerFlow.SaveCard(work, payer, await test.AddMethod(MethodKind.Card, $"payer:{payer.Id}", foreign: true));
+                break;
+            }
             case CheckoutPurpose.Pay:
             case CheckoutPurpose.SaveCard:
             {

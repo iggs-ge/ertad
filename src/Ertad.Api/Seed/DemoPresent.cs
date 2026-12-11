@@ -120,11 +120,13 @@ public sealed partial class Demo
             await work.Save();
         }));
 
-        // S + 12: the potatoes of the story, and the other groups.
-        (int Home, decimal Amount, decimal? Max, bool Auto)[] potatoes =
+        // S + 12: the potatoes of the story, and the other groups. PRODUCT 13: Eka and her 4 neighbours (who collect from her) and Tamar (paid by Dato, 5 kg) are
+        // among the 13 households; all of them buy automatically, so the story asks none of them. With Nino's 10 kg: 110 kg, ceiling 1.60, 102 kg bought with Keti's 10.
+        (Func<Home> Home, decimal Amount, decimal? Max, bool Auto)[] potatoes =
         [
-            (1, 8, 1.70m, true), (2, 8, 1.65m, true), (3, 9, 1.60m, true), (4, 8, 1.60m, true), (5, 9, 1.50m, true), (6, 9, 1.45m, true), (7, 9, 1.40m, true), (8, 8, 1.35m, true),
-            (9, 7, 1.60m, false), (10, 7, 1.60m, false), (11, 8, null, false), (12, 10, null, false),
+            (() => _eka, 8, 1.70m, true), (() => _vine[0], 8, 1.65m, true), (() => _vine[1], 9, 1.60m, true), (() => _vine[2], 8, 1.60m, true), (() => _vine[3], 9, 1.50m, true),
+            (() => _green[6], 9, 1.45m, true), (() => _green[7], 12, 1.40m, true), (() => _tamar, 5, 1.35m, true),
+            (() => _green[9], 7, 1.60m, false), (() => _green[10], 7, 1.60m, false), (() => _green[11], 8, null, false), (() => _green[12], 10, null, false),
         ];
         Plan(At(-3, 10), "potatoes", async () =>
         {
@@ -135,8 +137,8 @@ public sealed partial class Demo
             await AddBid(_potatoes, "Mountain Root", At(6, 19), 1.33m);
         });
         foreach (var (row, i) in potatoes.Select((r, i) => (r, i)))
-            Plan(At(-3, 11).AddHours(i * 4), "potatoes join", () => Do(_green[row.Home].Actor, async work =>
-                await WishFlow.Join(work, await work.Household(_green[row.Home].Id), await work.Group(_potatoes), row.Amount, row.Max, row.Auto, false)));
+            Plan(At(-3, 11).AddHours(i * 4), "potatoes join", () => Do(row.Home().Actor, async work =>
+                await WishFlow.Join(work, await work.Household(row.Home().Id), await work.Group(_potatoes), row.Amount, row.Max, row.Auto, false)));
         Plan(At(-3, 12), "Keti", async () =>
         {
             await HouseholdAsync("Keti Maisuradze", EmailOf(DemoPerson.Keti), green, 2, false, false, Way.Door, null, false, null);
@@ -216,7 +218,10 @@ public sealed partial class Demo
         var from = work.Now.AddMonths(-4);
         var wins = await work.Db.Bids.Where(b => b.State == BidState.Won && b.WonAt >= from && b.Supplier.DemoAccepts && b.Supplier.State == SupplierState.Active)
             .OrderByDescending(b => b.WonAt).Select(b => new { b.SupplierId, b.Group.ProductId, b.Group.AreaId, Price = b.Group.Price!.Value }).ToListAsync();
-        foreach (var product in wins.GroupBy(w => (w.SupplierId, w.ProductId)).OrderBy(g => g.Key.SupplierId).ThenBy(g => g.Key.ProductId))
+        ServiceRow(work);
+        SeasonRows(work);
+        var boiler = _products[Boiler].Id;
+        foreach (var product in wins.GroupBy(w => (w.SupplierId, w.ProductId)).Where(g => g.Key.ProductId != boiler).OrderBy(g => g.Key.SupplierId).ThenBy(g => g.Key.ProductId))
         {
             var supplier = await work.SupplierRow(product.Key.SupplierId);
             var areas = product.Select(w => w.AreaId).Distinct().Order().ToList();
@@ -272,6 +277,8 @@ public sealed partial class Demo
         Expect(potatoes?.State == GroupState.Open && wishes.Count == 13 && wishes.Sum(w => w.Amount) == 110, "potatoes: Open, 13 households, 110 kg");
         Expect(Money.Ceiling(Money.ShopLimit(1.80m, Rules.Default.CeilingMarginPercent), [.. wishes.Where(w => w.MaxPrice is not null).Select(w => (w.MaxPrice!.Value, w.Amount!.Value, w.LimitFrom))], Rules.Default.CeilingMarginPercent) == 1.60m,
             "potatoes: ceiling 1.60");
+        Expect(wishes.Any(w => w.HouseholdId == _eka.Id && w.AutoBuy) && _vine.All(h => wishes.Any(w => w.HouseholdId == h.Id && w.AutoBuy))
+            && wishes.Any(w => w.HouseholdId == _tamar.Id && w.Amount == 5 && w.AutoBuy), "potatoes: Eka, her 4 neighbours through her and Tamar's 5 kg, all automatic");
         Expect((await G("Milk", _greenHill, 5))?.State == GroupState.Answering, "milk S + 5: Answering");
         Expect((await G("Rice", _greenHill, 5))?.State == GroupState.Answering, "rice S + 5: Answering");
         foreach (var product in new[] { "Rice", "Bread flour", "Sugar" })
@@ -310,6 +317,14 @@ public sealed partial class Demo
         Expect(await db.SupplierOrders.CountAsync(s => s.SupplierId == kartli && s.State == SupplierOrderState.Done) == 10
             && await db.SupplierOrders.CountAsync(s => s.SupplierId == kartli && s.State == SupplierOrderState.Delivering) == 2
             && !await db.RecordEvents.AnyAsync(r => r.SupplierId == kartli), "Kartli Fields: 10 delivered and 2 delivering, none late or missed");
+        await CheckCaptainAsync(db, Expect);
+        await CheckPayerAsync(db, Expect);
+        await CheckBusinessAsync(db, Expect);
+        await CheckServiceAsync(db, Expect);
+        await CheckSeasonsAsync(db, Expect);
+        await CheckEarlyAsync(db, Expect);
+        await CheckForecastAsync(db, Expect);
+        await CheckReceiptsAsync(db, Expect);
         if (wrong.Count > 0)
             throw new InvalidOperationException($"The demo is not as described: {string.Join("; ", wrong)}. Refused: "
                 + string.Join("; ", await db.History.Where(h => h.Text.StartsWith("planned bid of")).Select(h => h.Text).Take(10).ToListAsync()));

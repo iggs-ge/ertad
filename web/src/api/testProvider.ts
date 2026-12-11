@@ -12,5 +12,5 @@ export const useCheckout = (id: string) => useQuery({ queryKey: keys.get('public
 
 /** The answer says where the browser goes back to. */
 export const useApproveCheckout = () =>
-  useAction(({ id, saveCard }: { id: string; saveCard: boolean }, k) => api.post<{ returnPath: string }>(`${path(id)}/approve`, { saveCard }, k), { side: 'public' })
+  useAction(({ id, ...input }: { id: string; saveCard: boolean; threeDs: boolean }, k) => api.post<{ returnPath: string }>(`${path(id)}/approve`, input, k), { side: 'public' })
 export const useDeclineCheckout = () => useAction((id: string, k) => api.post<{ returnPath: string }>(`${path(id)}/decline`, {}, k), { side: 'public' })

@@ -3,7 +3,12 @@
   "hasBaby": true,
   "hasPets": true,
   "saveOn": [],
-  "address": "14 Vine Street, flat 3, Green Hill (made up)",
+  "address": {
+    "street": "Pear Street",
+    "number": "7",
+    "flat": "3"
+  },
+  "addressText": "7 Pear Street, flat 3",
   "phone": "555 100 200",
   "area": {
     "id": 1,
@@ -148,12 +153,12 @@
     {
       "at": "2026-12-11T16:00:00Z",
       "who": "By time",
-      "text": "paid out 2.61 ₾"
+      "text": "paid out 2.57 ₾"
     },
     {
       "at": "2026-12-11T16:00:00Z",
       "who": "By time",
-      "text": "paid out 1.31 ₾"
+      "text": "paid out 1.21 ₾"
     },
     {
       "at": "2026-12-11T16:00:00Z",
@@ -286,10 +291,27 @@
       "text": "1.36 ₾ moved to the held account of Sunny Pantry"
     }
   ],
+  "captain": {
+    "isCaptain": false,
+    "captainOfBuilding": null,
+    "canStart": true,
+    "why": null
+  },
+  "payer": {
+    "link": null,
+    "canInvite": true,
+    "ended": null,
+    "holds": null
+  },
+  "company": null,
   "id": 1,
   "name": "The Lomidze family",
   "areaId": 1,
   "areaName": "Green Hill",
   "prefers": "door",
-  "askDelivery": false
+  "askDelivery": false,
+  "buildingName": "7 Pear Street",
+  "isCaptain": false,
+  "hasPayer": false,
+  "kind": "home"
 }

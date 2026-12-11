@@ -9,7 +9,9 @@ public static class ProblemFlow
 {
     public static readonly ProblemKind[] Delivered = [ProblemKind.Missing, ProblemKind.Damaged, ProblemKind.Wrong, ProblemKind.BadQuality];
     /// <summary>The kinds on which the supplier may offer a part (R-4).</summary>
-    public static readonly ProblemKind[] PartKinds = Delivered;
+    public static readonly ProblemKind[] PartKinds = [.. Delivered, ProblemKind.NotFinished];
+    /// <summary>A visit (8.11, S-9.3): the work was not finished (a part may be offered) or done badly.</summary>
+    public static readonly ProblemKind[] VisitDone = [ProblemKind.NotFinished, ProblemKind.DoneBadly];
 
     /// <summary>R-6: the different households a supplier lost disputes to in the last recordDays: problems of its orders decided by the admin or the claim record
     /// with the claimed quantity refunded.</summary>
@@ -26,13 +28,13 @@ public static class ProblemFlow
     /// else the household's claim record, never below a declined part.</summary>
     public static async Task<(decimal Refund, DecidedBy By)> ByRule(AppDb db, Problem p, DateTimeOffset now, Rules r)
     {
-        var claimed = Math.Min(Money.Line(p.Order.Price, p.Quantity), p.Order.Kept);
         var supplierId = await db.SupplierOrders.Where(s => s.Id == p.Order.SupplierOrderId).Select(s => s.SupplierId).SingleAsync();
-        if (await LostTo(db, supplierId, now, r) >= r.SupplierLostHouseholds)
-            return (claimed, DecidedBy.SupplierRecord);
-        var n = await ClaimRecord(db, p.HouseholdId, now, r, p.Id);
-        return (Math.Min(Money.ClaimRefund(p.Order.Price, p.Quantity, n, r, p.PartQuantity), p.Order.Kept), DecidedBy.ClaimRecord);
+        return ByRule(p, await LostTo(db, supplierId, now, r) >= r.SupplierLostHouseholds, await ClaimRecord(db, p.HouseholdId, now, r, p.Id), r);
     }
+
+    private static (decimal Refund, DecidedBy By) ByRule(Problem p, bool bySupplierRecord, int n, Rules r) => bySupplierRecord
+        ? (Math.Min(Money.Line(p.Order.Price, p.Quantity), p.Order.Kept), DecidedBy.SupplierRecord)
+        : (Math.Min(Money.ClaimRefund(p.Order.Price, p.Quantity, n, r, p.PartQuantity), p.Order.Kept), DecidedBy.ClaimRecord);
 
     /// <summary>R-6 for a disputed problem, leading with the rule and what it gives now (as the admin case says it; no person promised):
     /// "If nobody decides sooner, your claim record decides on Wed 23 Dec, 12:02: 2.88 ₾ is refunded." For the supplier "the household's claim record" or "your record".</summary>
@@ -48,11 +50,16 @@ public static class ProblemFlow
     public static async Task<int> ClaimRecord(AppDb db, int householdId, DateTimeOffset now, Rules r, int? without = null)
     {
         var since = now.AddDays(-r.RecordDays);
+        // A captain's "I was at home" has one row per flat of its drop; the drop counts once, and the drop being decided not at all (version 5.2).
+        var withoutDrop = without is null ? null : await db.Problems.Where(p => p.Id == without && p.CaptainId != null && p.Kind == ProblemKind.WasAtHome && p.HouseholdId != p.Order.HouseholdId)
+            .Select(p => p.Order.DropId).FirstOrDefaultAsync();
         var problems = await db.Problems.Where(p => p.HouseholdId == householdId && p.Id != without && p.State == ProblemState.Decided && p.DecidedAt >= since
                 && (p.DecidedBy == DecidedBy.Admin || p.DecidedBy == DecidedBy.ClaimRecord) && p.Refund > 0)
-            .Select(p => new { p.Refund, p.PartQuantity, p.Order.Price }).ToListAsync();
+            .Select(p => new { p.Id, p.Refund, p.PartQuantity, p.Order.Price,
+                Drop = p.CaptainId != null && p.Kind == ProblemKind.WasAtHome && p.HouseholdId != p.Order.HouseholdId ? p.Order.DropId : null }).ToListAsync();
         var disputes = await db.CardDisputes.CountAsync(d => d.HouseholdId == householdId && d.State == DisputeState.ForHousehold && d.CountsHousehold && d.DecidedAt >= since);
-        return problems.Count(p => p.PartQuantity is not { } part || p.Refund > Money.Line(p.Price, part)) + disputes;
+        return problems.Where(p => (withoutDrop is null || p.Drop != withoutDrop) && (p.PartQuantity is not { } part || p.Refund > Money.Line(p.Price, part)))
+            .Select(p => p.Drop is { } drop ? -drop : p.Id).Distinct().Count() + disputes;
     }
 
     public static async Task<Problem> Load(Work work, int id) =>
@@ -62,16 +69,28 @@ public static class ProblemFlow
     /// <summary>The kinds a household may report for an order in this state.</summary>
     public static List<ProblemKind> Kinds(Order order) => order.State switch
     {
+        // R-10: the neighbours report nothing on a captain miss (its captain may, WasHome); after a captain code "I did not get it" is a captain claim,
+        // never after the neighbour gave its own code.
+        OrderState.NotCollected when order.CaptainMiss => [],
+        // A visit (S-9.3): after "Arrived by your code" no "nobody came" (Y-9 l); without the code "nobody came" is all or nothing.
+        OrderState.Confirmed when order.Way == Way.Visit => [.. VisitDone],
+        OrderState.HandedOver when order.Way == Way.Visit => [ProblemKind.NoOneCame],
+        OrderState.NotCollected when order.Way == Way.Visit => [ProblemKind.WasAtHome],
+        OrderState.Confirmed when order.ConfirmedBy == ConfirmedBy.Captain => order.HandedOnAt is null ? [] : order.HandOn == HandOn.Code ? [.. Delivered] : [.. Delivered, ProblemKind.DidNotGet],
         OrderState.Confirmed => [.. Delivered],
         OrderState.NotCollected => [ProblemKind.WasAtHome, ProblemKind.GoodsNotThere],
         OrderState.HandedOver => [ProblemKind.DidNotGet],
         _ => [],
     };
 
-    /// <summary>What problems of an order may still concern (product 5.5).</summary>
+    /// <summary>What problems of an order may still concern (product 5.5).
+    /// A captain claim (decided at once, nothing refunded, R-10) uses up its quantity too, so it cannot be sent again (version 5.2).</summary>
     public static decimal Most(Order order, decimal shortHandover, IEnumerable<Problem> problems) =>
-        Math.Max(0, order.Amount - shortHandover - problems.Where(p => !(p.State == ProblemState.Decided && p.DecidedQuantity is null))
-            .Sum(p => p.State == ProblemState.Decided ? p.DecidedQuantity!.Value : p.Quantity));
+        Math.Max(0, order.Amount - shortHandover - problems.Where(p => p.CaptainClaimOn(order) || !(p.State == ProblemState.Decided && p.DecidedQuantity is null))
+            .Sum(p => p.CaptainClaimOn(order) ? p.Quantity : p.State == ProblemState.Decided ? p.DecidedQuantity!.Value : p.Quantity));
+
+    /// <summary>A neighbour's own captain claim on this order ("I did not get it" or "missing" after the captain code), not the captain-miss row.</summary>
+    private static bool CaptainClaimOn(this Problem p, Order order) => p.DecidedBy == DecidedBy.Captain && p.HouseholdId == order.HouseholdId && p.Kind != ProblemKind.WasAtHome;
 
     public static async Task<decimal> Most(AppDb db, Order order)
     {
@@ -92,7 +111,7 @@ public static class ProblemFlow
         if (await work.Db.CardDisputes.AnyAsync(d => d.OrderId == order.Id && d.State == DisputeState.Open))
             throw DomainException.NotNow("Your bank is looking at a card dispute for this order. You can report a problem once it is decided.");
         var most = await Most(work.Db, order);
-        if (kind is ProblemKind.DidNotGet or ProblemKind.WasAtHome or ProblemKind.GoodsNotThere)
+        if (kind is ProblemKind.DidNotGet or ProblemKind.WasAtHome or ProblemKind.GoodsNotThere or ProblemKind.NoOneCame)
             quantity = most;
         Validation.Run(v =>
         {
@@ -100,6 +119,8 @@ public static class ProblemFlow
             v.Check(quantity > 0 && quantity <= most && decimal.Round(quantity, 3) == quantity, "quantity", $"At most {Texts.Amount(most, order.Group.Product.Unit)} can still be reported.");
             v.Text(text, "text", Validation.MaxText);
         });
+        if (order.ConfirmedBy == ConfirmedBy.Captain && kind is ProblemKind.DidNotGet or ProblemKind.Missing)
+            return await CaptainFlow.Claim(work, order, kind, quantity, text);
         var rules = work.RulesOf(order.Group);
         var problem = new Problem
         {
@@ -129,7 +150,7 @@ public static class ProblemFlow
             throw DomainException.NotNow("The time to answer has passed.");
         problem.State = ProblemState.Accepted;
         problem.AnsweredAt = work.Now;
-        problem.Refund = await OrderFlow.Refund(work, problem.Order, RefundReason.Problem, problem.Quantity, problem);
+        problem.Refund = await RefundOf(work, problem, problem.Quantity);
         work.History(byTime ? "problem accepted by time" : "problem accepted", group: problem.Order.GroupId, household: problem.HouseholdId, order: problem.OrderId);
         await Answered(work, problem, $"{problem.Order.Group.Product.Name}: {(byTime ? "no answer from the supplier in time" : "the supplier accepted your problem")}. {await RefundLine(work, problem)}.");
         await Ended(work, problem, counts: true);
@@ -145,6 +166,18 @@ public static class ProblemFlow
             await OrderFlow.ConfirmAfterClaim(work, problem.Order);
         if (counts && problem.Refund > 0 && problem.Order.SupplierOrder is { } so)
             await SupplierFlow.Record(work, so, RecordKind.Missed);
+        if (problem.Refund > 0 && problem.Order.CaptainMiss)
+            await CaptainFlow.WasHomeRefunded(work, problem);
+    }
+
+    /// <summary>The refund a problem ends with. On a captain miss (the captain's "I was at home", 8.10) the neighbour has its money from Ertad already:
+    /// nothing goes to a card; the amount moves from the supplier's payout to Ertad's line at payout (6.5).</summary>
+    private static async Task<decimal> RefundOf(Work work, Problem problem, decimal quantity, decimal? money = null)
+    {
+        if (!problem.Order.CaptainMiss)
+            return await OrderFlow.Refund(work, problem.Order, RefundReason.Problem, quantity, problem, money);
+        var amount = quantity >= problem.Order.Amount ? problem.Order.Kept : Math.Min(Money.Line(problem.Order.Price, quantity), problem.Order.Kept);
+        return Math.Max(0, Math.Min(money ?? amount, amount));
     }
 
     /// <summary>S offers a refund for part of the claimed quantity: Open → PartOffered (R-4).</summary>
@@ -158,8 +191,10 @@ public static class ProblemFlow
         Validation.Run(v =>
         {
             v.Check(PartKinds.Contains(problem.Kind), "answer", "A part can only be offered for missing, damaged, wrong or bad-quality goods.");
-            v.Check(quantity > 0 && quantity < problem.Quantity && quantity % product.Smallest == 0, "quantity",
-                $"Offer less than {Texts.Amount(problem.Quantity, product.Unit)}, in steps of {Texts.Amount(product.Smallest, product.Unit)}.");
+            // A visit not finished (8.11): a part of the visit, such as 0.5 for half the work
+            var visit = problem.Kind == ProblemKind.NotFinished;
+            v.Check(quantity > 0 && quantity < problem.Quantity && (visit ? decimal.Round(quantity, 2) == quantity : quantity % product.Smallest == 0), "quantity",
+                visit ? $"Offer a part of the visit, such as 0.5 for half the work." : $"Offer less than {Texts.Amount(problem.Quantity, product.Unit)}, in steps of {Texts.Amount(product.Smallest, product.Unit)}.");
         });
         problem.State = ProblemState.PartOffered;
         problem.PartQuantity = quantity;
@@ -180,7 +215,7 @@ public static class ProblemFlow
         if (byTime ? work.Now < problem.PartUntil : work.Now >= problem.PartUntil)
             throw DomainException.NotNow("The time to answer has passed.");
         problem.State = ProblemState.Accepted;
-        problem.Refund = await OrderFlow.Refund(work, problem.Order, RefundReason.Problem, problem.PartQuantity!.Value, problem);
+        problem.Refund = await RefundOf(work, problem, problem.PartQuantity!.Value);
         work.History(byTime ? "part accepted by time" : "part accepted", group: problem.Order.GroupId, household: problem.HouseholdId, order: problem.OrderId);
         await work.Supplier(problem.Order.SupplierOrder!.SupplierId, NotificationKind.ProblemDecided, null, $"Part accepted: {problem.Order.Group.Product.Name}", n => $"{n} problems decided",
             $"{problem.Order.Group.Product.Name}: the household accepted your part: {Texts.Money(problem.Refund.Value)} of this order goes back.", "/supplier/problems");
@@ -225,12 +260,35 @@ public static class ProblemFlow
             return;
         var rules = work.RulesOf(problem.Order.Group);
         var n = await ClaimRecord(work.Db, problem.HouseholdId, work.Now, rules, problem.Id);
-        var (refund, by) = await ByRule(work.Db, problem, work.Now, rules);
+        var supplierId = await work.Db.SupplierOrders.Where(s => s.Id == problem.Order.SupplierOrderId).Select(s => s.SupplierId).SingleAsync();
+        var bySupplier = await LostTo(work.Db, supplierId, work.Now, rules) >= rules.SupplierLostHouseholds;
+        // A captain's "I was at home" is decided once for its drop (M-13.6): every flat by the same record, counted before the first is decided (version 5.2).
+        foreach (var report in await CaptainFlow.DropReports(work, problem))
+            await AutoDecide(work, report, rules, n, bySupplier);
+    }
+
+    private static async Task AutoDecide(Work work, Problem problem, Rules rules, int n, bool bySupplier)
+    {
+        var (refund, by) = ByRule(problem, bySupplier, n, rules);
         var reason = by == DecidedBy.SupplierRecord
-            ? $"Decided by the rule: the supplier lost disputes to {rules.SupplierLostHouseholds} or more households, so what you claimed is refunded: {Texts.Plain(refund)}."
+            ? $"Decided by the rule: the supplier lost disputes to {rules.SupplierLostHouseholds} or more households, so what you claimed is refunded: {Texts.Money(refund)}."
             : $"Decided by the rule: you had {n} refunded dispute{(n == 1 ? "" : "s")} in {rules.RecordDays} days, so "
-              + (refund == 0 ? "nothing is refunded." : refund >= Math.Min(Money.Line(problem.Order.Price, problem.Quantity), problem.Order.Kept) ? $"what you claimed is refunded: {Texts.Plain(refund)}." : $"{(problem.PartQuantity is not null && refund == Money.Line(problem.Order.Price, problem.PartQuantity.Value) ? "the part is" : "half is")} refunded: {Texts.Plain(refund)}.");
+              + (refund == 0 ? "nothing is refunded." : refund >= Math.Min(Money.Line(problem.Order.Price, problem.Quantity), problem.Order.Kept) ? $"what you claimed is refunded: {Texts.Money(refund)}." : $"{(problem.PartQuantity is not null && refund == Money.Line(problem.Order.Price, problem.PartQuantity.Value) ? "the part is" : "half is")} refunded: {Texts.Money(refund)}.");
         await Decide(work, problem, refund == 0 ? null : refund, reason, by);
+    }
+
+    /// <summary>A decides a case (16): one problem, or a captain's "I was at home" once for its whole drop (M-13.6, version 5.2): any quantity decides for the
+    /// captain, every flat in full; none refuses every flat.</summary>
+    public static async Task DecideCase(Work work, int id, decimal? quantity, string reason)
+    {
+        var problem = await Load(work, id);
+        if (!CaptainFlow.IsDropReport(problem))
+        {
+            await Decide(work, problem, quantity, reason);
+            return;
+        }
+        foreach (var report in await CaptainFlow.DropReports(work, problem))
+            await Decide(work, report, quantity is null ? null : report.Quantity, reason);
     }
 
     /// <summary>A decides (quantity null = refuse); part ≤ quantity ≤ claimed when a part was declined.</summary>
@@ -265,7 +323,7 @@ public static class ProblemFlow
         {
             var q = quantity ?? (m >= Money.Line(p, problem.Quantity) ? problem.Quantity : decimal.Round(Math.Min(problem.Quantity, m / p), 3, MidpointRounding.ToZero));
             problem.DecidedQuantity = q;
-            problem.Refund = await OrderFlow.Refund(work, problem.Order, RefundReason.Problem, q, problem, m);
+            problem.Refund = await RefundOf(work, problem, q, m);
         }
         quantity = problem.DecidedQuantity;
         work.History(quantity is null ? "problem refused" : $"problem decided: {Texts.Amount(quantity.Value, problem.Order.Group.Product.Unit)}", group: problem.Order.GroupId,
@@ -288,8 +346,10 @@ public static class ProblemFlow
     private static async Task<string> RefundLine(Work work, Problem problem)
     {
         var amount = problem.Refund ?? 0;
+        if (problem.Order.CaptainMiss)
+            return amount == 0 ? "the drop still counts on your record" : $"the drop no longer counts on your record; {Texts.Money(amount)} of the supplier's payout goes to Ertad, which refunded your neighbours";
         var done = amount == 0 || await work.Db.Payments.AnyAsync(p => p.ProblemId == problem.Id && p.Kind == PaymentKind.Refund && p.RetryOf == null && p.State == PaymentState.Succeeded);
-        return done ? Texts.RefundDone(amount) : Texts.RefundOnItsWay(amount);
+        return await PayerFlow.OnCard(work, problem.Order, done ? Texts.RefundDone(amount) : Texts.RefundOnItsWay(amount)); // 8.9: back to the payer's card
     }
 
     private static async Task Answered(Work work, Problem problem, string line)

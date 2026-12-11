@@ -9,6 +9,7 @@ import { itemInputs, ItemsEditor, type Item } from '../../components/member/Item
 import { YesNo } from '../../components/YesNo'
 import { Actions, Button, ButtonLink, linkClass, Loaded, Notice, Page, Section } from '../../components/ui'
 import { amount, day } from '../../lib/format'
+import { useMe } from '../../layouts/AppShell'
 import { howOftenName } from '../../lib/labels'
 
 const rhythms: Rhythm[] = ['weekly', 'every2Weeks', 'every4Weeks']
@@ -33,6 +34,7 @@ function StartForm({ basket }: { basket: Basket }) {
   const start = useStartSubscription()
   const navigate = useNavigate()
   const firstDays = useFirstDays()
+  const hasPayer = useMe().household?.hasPayer
   const [name, setName] = useState(basket.name)
   const [rhythm, setRhythm] = useState<Rhythm>(basket.rhythm)
   // M-7, decision 8 (b): asked once, nothing chosen before the person answers.
@@ -97,7 +99,7 @@ function StartForm({ basket }: { basket: Basket }) {
       <fieldset className="space-y-3">
         <legend className="text-lg font-semibold">Buy each item automatically up to its shop price?</legend>
         <p className="text-[15px] text-muted">
-          Yes: when the final price is at or below the item’s shop price, we hold the money on your test card and tell you; you can say no until the pay deadline. No: we
+          Yes: when the final price is at or below the item’s shop price, we hold the money on {hasPayer ? 'your payer’s card while it is within their limit (above it we ask you)' : 'your test card'} and tell you; you can say no until the pay deadline. No: we
           ask you each time, and without your answer we buy nothing.
         </p>
         <div className="max-w-md">

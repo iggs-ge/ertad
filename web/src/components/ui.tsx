@@ -1,8 +1,9 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { Component, createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { Link, type LinkProps } from 'react-router'
+import { Link, useLocation, type LinkProps } from 'react-router'
 import { ApiError, NetworkError } from '../api/client'
-import type { Status, Tone } from '../api/types'
+import type { Day, Product, Status, Tone } from '../api/types'
+import { opensDay } from '../lib/format'
 import { Icon, type IconName } from './icons'
 
 // ---- buttons and links ----
@@ -106,13 +107,13 @@ export function Page({
     <div className={narrow ? 'mx-auto max-w-2xl' : undefined}>
       <header className="mb-5 lg:mb-7">
         {back && (
-          <Link to={back.to} className="-ml-1 mb-1 inline-flex min-h-9 items-center gap-1 pr-2 text-sm font-medium text-accent hover:underline">
+          <Link to={back.to} className="-ml-1 mb-1 inline-flex min-h-11 items-center gap-1 pr-2 text-sm font-medium text-accent hover:underline">
             <Icon name="back" className="size-4" />
             {back.label}
           </Link>
         )}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <h1 className="min-w-0 text-[1.625rem] leading-tight font-semibold tracking-[-0.015em] break-words lg:text-[2rem]">{title}</h1>
+          <h1 className="min-w-0 text-[1.625rem] leading-tight font-semibold tracking-[-0.015em] wrap-anywhere lg:text-[2rem]">{title}</h1>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
         {lead && <div className="mt-1.5 max-w-[65ch] text-muted">{lead}</div>}
@@ -179,7 +180,7 @@ export function Facts({ items }: { items: { label: string; value: ReactNode }[] 
       {items.map((x) => (
         <div key={x.label} className="contents">
           <dt className="text-muted">{x.label}</dt>
-          <dd className="min-w-0 break-words">{x.value}</dd>
+          <dd className="min-w-0 wrap-anywhere">{x.value}</dd>
         </div>
       ))}
     </dl>
@@ -303,19 +304,7 @@ export function Notice({
  * What needs this person now, with its deadline and the one button that leads there. The first thing on Home, on Today, on the page of a group
  * and on the supplier link. At most two on a page.
  */
-export function Due({
-  title,
-  code,
-  deadline,
-  action,
-  children,
-}: {
-  title: string
-  code?: string | null
-  deadline?: string
-  action?: ReactNode
-  children?: ReactNode
-}) {
+export function Due({ title, code, deadline, action, children }: { title: string; code?: string | null; deadline?: string; action?: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-xl border-2 border-accent bg-accent-soft p-4 sm:p-5">
       <div className="min-w-0 flex-1 basis-72 space-y-1">
@@ -368,8 +357,7 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
 
 export function errorText(error: unknown): string {
   // Only a failed request means the app does not answer. A TypeError while drawing a page is a mistake in the page, not the network.
-  if (error instanceof NetworkError || (error instanceof ApiError && error.status === 502))
-    return 'Ertad does not answer. Check that the app is running, then try again.'
+  if (error instanceof NetworkError || (error instanceof ApiError && error.status === 502)) return 'Ertad does not answer. Check that the app is running, then try again.'
   if (error instanceof ApiError) {
     // Wrong input is shown at its field; this is for what has no field of its own.
     const errors = Object.values(error.problem?.errors ?? {}).flat()
@@ -382,22 +370,25 @@ export function errorText(error: unknown): string {
 /** A page that could not be loaded, or a thing that does not exist (any more): then one sentence and the way back of the page. */
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const gone = error instanceof ApiError && error.status === 404
+  // 5.2 walk: a checkout or order link opened while signed out answers 401; "Try again" would only fail again, signing in brings the person back here.
+  const signedOut = error instanceof ApiError && error.status === 401
+  const { pathname, search } = useLocation()
   // Not an answer of the server: the page itself broke while drawing it (a fault in the code, not the connection).
   const broken = !(error instanceof ApiError || error instanceof NetworkError)
   const back = useContext(PageBack)
   return (
     <div role="alert" className="rounded-xl border border-line bg-surface px-5 py-8 sm:px-8">
-      <h2 className="text-lg font-semibold">
-        {gone ? 'This is not here, or not any more.' : broken ? 'Something went wrong on this page' : 'This could not be loaded'}
-      </h2>
+      <h2 className="text-lg font-semibold">{gone ? 'This is not here, or not any more.' : broken ? 'Something went wrong on this page' : 'This could not be loaded'}</h2>
       {!gone && (
-        <p className="mt-1 max-w-[56ch] text-muted">
-          {broken ? 'It is a fault of this page, not of your connection. Try again, or go back.' : errorText(error)}
-        </p>
+        <p className="mt-1 max-w-[56ch] text-muted">{broken ? 'It is a fault of this page, not of your connection. Try again, or go back.' : errorText(error)}</p>
       )}
       <div className="mt-4">
         {gone ? (
           <ButtonLink to={back?.to ?? '/'}>{back ? `Back to ${back.label}` : 'Go to the start'}</ButtonLink>
+        ) : signedOut ? (
+          <ButtonLink kind="primary" to={`/sign-in?to=${encodeURIComponent(pathname + search)}`}>
+            Sign in
+          </ButtonLink>
         ) : (
           onRetry && (
             <Button kind="primary" onClick={onRetry}>
@@ -546,6 +537,19 @@ export function SeasonChip({ children }: { children: ReactNode }) {
   )
 }
 
+/**
+ * The season of a product (7.9): "New Year feast" while it is open, "Firewood and gas: opens on 1 Sep" before; an event named as the
+ * product itself ("Bottled water") is not named again. Nothing for an all-year product.
+ */
+export function ProductSeason({ product, today }: { product: Product; today: Day | undefined }) {
+  const { season } = product
+  if (!season) return null
+  const own = season.name === product.name
+  if (season.open || !season.opensOn) return own ? null : <SeasonChip>{season.name}</SeasonChip>
+  const opens = opensDay(season.opensOn, today)
+  return <SeasonChip>{own ? `Opens on ${opens}` : `${season.name}: opens on ${opens}`}</SeasonChip>
+}
+
 /** A service window: "Sat 19 Dec, 10:00–14:00". */
 export function WindowChip({ children }: { children: ReactNode }) {
   return (
@@ -587,7 +591,11 @@ export function useShowMore<T>(items: T[], first: number) {
         Show {hidden} more
       </Button>
     ) : null
-  return { shown: hidden > 0 ? items.slice(0, first) : items, more, list: (x: HTMLElement | null) => void (listRef.current = x) }
+  return {
+    shown: hidden > 0 ? items.slice(0, first) : items,
+    more,
+    list: (x: HTMLElement | null) => void (listRef.current = x),
+  }
 }
 
 // ---- long lists fold (G-14) ----
@@ -621,11 +629,16 @@ export function Folds<T>({
 
 // ---- the pay bar (v5): the total, the deadline once and the one button ----
 
-/** On a phone fixed above the bottom menu, on a desk at the end of the list. */
+/**
+ * On a phone fixed above the bottom menu. On a desk it ends the list but sticks to the bottom of the window while the list is longer
+ * than the window, so the total, the deadline and the button are in view without scrolling (DESIGN 4).
+ */
 export function PayBar({ total, deadline, children }: { total: ReactNode; deadline: ReactNode; children: ReactNode }) {
   return (
-    <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4.25rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:px-3 max-lg:pb-2">
-      <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-line bg-float p-3 shadow-float lg:shadow-none sm:p-4">
+    <div
+      className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4.25rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:px-3 max-lg:pb-2 lg:sticky lg:bottom-4 lg:z-10"
+    >
+      <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-line bg-float p-3 shadow-float sm:p-4">
         <div className="min-w-0">
           <p className="text-[1.75rem] leading-none font-semibold tabular-nums">{total}</p>
           <p className="mt-1 text-sm text-muted">{deadline}</p>

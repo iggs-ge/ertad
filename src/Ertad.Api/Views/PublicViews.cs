@@ -59,10 +59,7 @@ public static class PublicViews
         var products = orders.GroupBy(o => o.ProductId).Where(p => !Few(p.Select(o => o.HouseholdId).Distinct().Count(), v.Rules)).ToList();
         var ids = products.Select(p => p.Key).ToList();
         var rows = await v.Db.Products.AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id);
-        var oldest = to.AddDays(-v.Rules.ShopPriceDays);
-        var shops = (await v.Db.ShopPrices.AsNoTracking().Where(s => ids.Contains(s.ProductId) && s.SeenOn <= to && s.SeenOn >= oldest)
-                .OrderByDescending(s => s.SeenOn).ThenByDescending(s => s.Id).ToListAsync())
-            .DistinctBy(s => s.ProductId).ToDictionary(s => s.ProductId, s => new C.ShopPrice(s.Price, s.Source, s.SeenOn));
+        var shops = await ShopPrices.Recent(v.Db, v.Rules, to, ids); // P-16 as on the last day of that week
         var list = products.Select(p =>
             {
                 var paid = Money.Half(p.Sum(o => o.Price * o.Kept) / p.Sum(o => o.Kept));

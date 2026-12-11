@@ -2,7 +2,6 @@ import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { ButtonLink, EmptyState, Page } from './components/ui'
 import { AppShell, homeOf, MemberGate, RoleGate, useMe } from './layouts/AppShell'
-import { v5Live } from './lib/v5'
 
 // Routes as in TECHNICAL.md 2. Each page is a file of its own, loaded when it is opened. Supplier pages have an S and admin pages an A, because names repeat.
 
@@ -89,12 +88,8 @@ export function App() {
         <Route path="how" element={<HowPage />} />
         <Route path="help" element={<HelpPage />} />
         <Route path="prices" element={<PricesPage />} />
-        {v5Live && (
-          <>
-            <Route path="send-home" element={<SendHomePage />} />
-            <Route path="send-home/:token" element={<SendHomeTokenPage />} />
-          </>
-        )}
+        <Route path="send-home" element={<SendHomePage />} />
+        <Route path="send-home/:token" element={<SendHomeTokenPage />} />
 
         <Route element={<MemberGate withoutHousehold orSupplier />}>
           <Route path="notifications" element={<NotificationsPage />} />
@@ -112,11 +107,10 @@ export function App() {
           <Route path="savings" element={<SavingsPage />} />
           <Route path="household" element={<HouseholdPage />} />
           <Route path="plus" element={<PlusPage />} />
-          {v5Live && <Route path="captain" element={<CaptainPage />} />}
-          {v5Live && <Route path="receipt" element={<ReceiptPage />} />}
+          <Route path="captain" element={<CaptainPage />} />
+          <Route path="receipt" element={<ReceiptPage />} />
         </Route>
 
-        {v5Live && (
         <Route element={<RoleGate only="payer" />}>
           <Route path="payer" element={<PayerHomePage />} />
           <Route path="payer/card" element={<PayerCardPage />} />
@@ -126,7 +120,6 @@ export function App() {
           <Route path="payer/h/:householdId/orders/:orderId" element={<PayerOrderPage />} />
           <Route path="payer/h/:householdId/savings" element={<PayerSavingsPage />} />
         </Route>
-        )}
 
         <Route path="sell" element={<SellPage />} />
         <Route path="suppliers/:id" element={<SupplierProfilePage />} />
@@ -145,7 +138,7 @@ export function App() {
           <Route path="supplier/profile" element={<SProfilePage />} />
           <Route path="supplier/price-list" element={<SPriceListPage />} />
           <Route path="supplier/deliveries" element={<SDeliveriesPage />} />
-          {v5Live && <Route path="supplier/forecast" element={<SForecastPage />} />}
+          <Route path="supplier/forecast" element={<SForecastPage />} />
         </Route>
 
         <Route element={<RoleGate only="admin" />}>
@@ -157,7 +150,7 @@ export function App() {
           <Route path="admin/areas" element={<AAreasPage />} />
           <Route path="admin/payments" element={<APaymentsPage />} />
           <Route path="admin/settings" element={<ASettingsPage />} />
-          {v5Live && <Route path="admin/seasons" element={<ASeasonsPage />} />}
+          <Route path="admin/seasons" element={<ASeasonsPage />} />
           <Route path="admin/households/:id" element={<AHouseholdPage />} />
         </Route>
 

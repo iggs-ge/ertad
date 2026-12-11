@@ -3,6 +3,7 @@ import { LIVE_MS, useForgetPerson } from './account'
 import { api, type Query } from './client'
 import { keys } from './keys'
 import type {
+  AddressInput,
   Amount,
   AreaChange,
   Basket,
@@ -10,7 +11,7 @@ import type {
   CheckoutStart,
   Day,
   DeliveryChoice,
-  CaptainPage,
+  CaptainAnswer,
   Effect,
   GroupCard,
   HomePage,
@@ -146,13 +147,13 @@ export const useSaveReceipt = () => useAction((input: ReceiptInput, k) => post<R
 
 // ---- 14.6 captain ----
 
-export const useCaptain = () => useGet<CaptainPage>('/captain')
+export const useCaptain = () => useGet<CaptainAnswer>('/captain')
 const captainAnswer = { side, answers: () => key('/captain') }
 export const useStartCaptain = () => useAction((_: void, k) => post<HouseholdPage>('/captain/start', {}, k), householdAnswerOf())
 export const useStopCaptain = () => useAction((_: void, k) => post<HouseholdPage>('/captain/stop', {}, k), householdAnswerOf())
 /** The neighbour gives its own code; the captain types it. */
-export const useHandOn = () => useAction((input: { orderId: number; code: string }, k) => post<CaptainPage>('/captain/hand-on', input, k), captainAnswer)
-export const useWasHome = () => useAction((input: { dropId: number; text: string }, k) => post<CaptainPage>('/captain/was-home', input, k), captainAnswer)
+export const useHandOn = () => useAction((input: { orderId: number; code: string }, k) => post<CaptainAnswer>('/captain/hand-on', input, k), captainAnswer)
+export const useWasHome = () => useAction((input: { dropId: number; text: string }, k) => post<CaptainAnswer>('/captain/was-home', input, k), captainAnswer)
 
 // ---- 14.5 the household's payer ----
 
@@ -160,7 +161,7 @@ export const usePayerBox = () => useGet<PayerBox>('/household/payer')
 /** The link to send to the payer, shown once. */
 export const usePayerToken = () =>
   useAction((limit: Money | null, k) => post<{ path: string; expiresAt: Time }>('/household/payer/token', { limit }, k), { side, saves: () => true })
-export const useAcceptPayer = () => useAction((_: void, k) => post<HouseholdPage>('/household/payer/accept', {}, k), householdAnswerOf())
+export const useAcceptPayer = () => useAction((id: number, k) => post<HouseholdPage>('/household/payer/accept', { id }, k), householdAnswerOf())
 export const useEndPayer = () => useAction((_: void, k) => post<HouseholdPage>('/household/payer/end', {}, k), householdAnswerOf())
 
 // ---- baskets and subscriptions ----
@@ -243,10 +244,10 @@ export const useCancelOrder = () => useAction((id: number, k) => post<OrderPage>
 export const useAnswerPart = () =>
   useAction(({ problemId, accept }: { problemId: number; accept: boolean }, k) => post<OrderPage>(`/problems/${problemId}/part`, { accept }, k), orderAnswer)
 export const useKeepOrder = () =>
-  useAction(({ id, ...body }: { id: number; address: string | null; phone: string | null }, k) => post<OrderPage>(`/orders/${id}/keep`, body, k), orderAnswer)
+  useAction(({ id, ...body }: { id: number; address: AddressInput | null; phone: string | null }, k) => post<OrderPage>(`/orders/${id}/keep`, body, k), orderAnswer)
 /** A captain-way order the household takes to its own door again (8.10 `OwnDoor`). */
 export const useOwnDoor = () =>
-  useAction(({ id, ...body }: { id: number; address: string | null; phone: string | null }, k) => post<OrderPage>(`/orders/${id}/own-door`, body, k), orderAnswer)
+  useAction(({ id, ...body }: { id: number; address: AddressInput | null; phone: string | null }, k) => post<OrderPage>(`/orders/${id}/own-door`, body, k), orderAnswer)
 
 // ---- savings ----
 

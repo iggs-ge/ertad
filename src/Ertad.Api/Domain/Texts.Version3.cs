@@ -5,8 +5,9 @@ namespace Ertad.Domain;
 /// <summary>The sentences that came with version 3 (TECHNICAL.md 11, 6.3, 14.3).</summary>
 public static partial class Texts
 {
-    /// <summary>A number of money without the sign: "1.80".</summary>
-    public static string Plain(decimal money) => money.ToString("0.00", En);
+    /// <summary>The bid form's rate (P-12), with the minimum per household order when there is one.</summary>
+    public static string RateText(decimal rate, decimal minimum) =>
+        $"Your commission here is {rate.ToString("0.##", En)} %{(minimum > 0 ? $", at least {Money(minimum)} per household order" : "")}. It is fixed at your first bid and stays when you lower it.";
 
     public static string ShortDay(DateOnly day) => day.ToString("d MMM", En);
     public static string RhythmAdjective(HowOften often) => often switch { HowOften.Weekly => "weekly", HowOften.Every2Weeks => "2-weekly", _ => "4-weekly" };
@@ -34,17 +35,27 @@ public static partial class Texts
         $"collect at {(point is null ? "the pickup point" : $"{point.Name}, {point.Address} (hours: {point.Hours})")} from {Day(day)}, once we tell you it is ready";
 
     /// <summary>The way of an ordered order: "Kartli Fields brings it: Fri 18 Dec, 17–20 at your door", or for pickup <see cref="CollectFrom"/>, capitalised.</summary>
-    public static string Brings(string supplier, Order order, PickupPoint? point) => order.Way == Way.Door
-        ? $"{supplier} brings it: {WayText(Way.Door, order.DeliveryDay!.Value, order.DoorFrom, order.DoorTo, null)}"
-        : Cap(CollectFrom(order.DeliveryDay!.Value, point));
+    public static string Brings(string supplier, Order order, PickupPoint? point) => order.Way switch
+    {
+        Way.Door or Way.Captain => $"{supplier} brings it: {WayText(order.Way, order.DeliveryDay!.Value, order.DoorFrom, order.DoorTo, null)}",
+        Way.Visit => $"{supplier} comes {WayText(order.Way, order.DeliveryDay!.Value, order.DoorFrom, order.DoorTo, null)}. "
+            + (order.WorkerName is { } worker ? $"Your worker is {worker}" : "The worker's first name follows the day before"),
+        _ => Cap(CollectFrom(order.DeliveryDay!.Value, point)),
+    };
 
     public static string WayNotKept(string supplier) => $"{supplier} took over with another delivery way, and you did not keep it.";
 
-    public static string NotCollected(Way way, DateTimeOffset reportUntil) => way == Way.Door
-        ? $"Not collected. The money is not refunded. If you were at home, tell us by {Time(reportUntil)}."
-        : $"Not collected. The money is not refunded. If you came and the goods were not there, tell us by {Time(reportUntil)}.";
+    public static string NotCollected(Way way, DateTimeOffset reportUntil) => way switch
+    {
+        Way.Visit => $"Nobody was at home for both visits, so the work was not done. The money is not refunded. If you were at home, tell us by {Time(reportUntil)}.",
+        Way.Door => $"Not collected. The money is not refunded. If you were at home, tell us by {Time(reportUntil)}.",
+        _ => $"Not collected. The money is not refunded. If you came and the goods were not there, tell us by {Time(reportUntil)}.",
+    };
 
-    public const string NotCollectedPaidOut = "Not collected. The money was not refunded.";
+    public static string NotCollectedPaidOut(Way way) => way == Way.Visit ? "Nobody was at home for both visits. The money was not refunded." : "Not collected. The money was not refunded.";
+
+    /// <summary>A visit's wish ended Not collected (S-9.3): not the goods word.</summary>
+    public const string NobodyHomeTwice = "Nobody was at home for both visits.";
 
     /// <summary>Without a code on screens: the code is its own field there, shown as a chip (M-2.1); the notification keeps it.</summary>
     public static string LastDay(string product, PickupPoint point, string? code = null) =>
@@ -53,10 +64,10 @@ public static partial class Texts
     public static string PayoutFailed(DateTimeOffset? next) =>
         $"Payout failed: connect your payout account again.{(next is { } at ? $" We try again by ourselves on {Time(at)}." : "")}";
 
-    public static string RefundDone(decimal amount) => $"{Plain(amount)} refunded to your card";
-    public static string RefundOnItsWay(decimal amount) => $"{Plain(amount)} is on its way back to your card, usually within a day";
+    public static string RefundDone(decimal amount) => $"{Money(amount)} refunded to your card";
+    public static string RefundOnItsWay(decimal amount) => $"{Money(amount)} is on its way back to your card, usually within a day";
     public static string RefundDelayed(decimal amount, Settings settings) =>
-        $"Your refund of {Plain(amount)} is delayed. We are on it; you do not need to do anything. Help: {Help(settings)}.";
+        $"Your refund of {Money(amount)} is delayed. We are on it; you do not need to do anything. Help: {Help(settings)}.";
 
     public static string Help(Settings settings) => List(new[] { settings.Phone, settings.Email }.Where(s => s.Length > 0), "or") is { Length: > 0 } help ? help : "the Help page";
 }

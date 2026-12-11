@@ -164,6 +164,14 @@ test('my list: a shared sentence stands once, and the past is short until it is 
   expect(past()).toHaveLength(7)
 })
 
+test('P-10: my list of a business does not promise that joining binds nothing', async () => {
+  const inGroup = wishes(groups()).find((x) => x.state === 'inGroup')!
+  const business = { ...sessions.member, household: { ...sessions.member.household!, kind: 'business' as const } }
+  renderApp('/list', business, { 'GET /member/wishes': { needAnswer: [], active: [inGroup], ended: [] } })
+  await screen.findByText('A counted amount binds once it is held at the end of the auction.')
+  expect(screen.queryByText(/binds you to nothing/)).toBeNull()
+})
+
 test('a subscription day: a shared sentence stands once, and a passed deadline is not offered', async () => {
   const page = subscriptions(wishes(groups()))[1]
   const first = page.days[0].wishes[0]

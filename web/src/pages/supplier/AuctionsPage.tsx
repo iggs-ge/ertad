@@ -127,7 +127,7 @@ export default function AuctionsPage() {
             </Section>
             {page.coming.length > 0 && (
               <Section title="Coming" hint="Households are still joining, so the quantity can grow. The ceiling is fixed when bidding opens.">
-                <AuctionList rows={page.coming} />
+                <AuctionList rows={page.coming} openingSaid />
               </Section>
             )}
             {page.ended.length > 0 && (

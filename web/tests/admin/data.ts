@@ -138,6 +138,8 @@ export const overview: Overview = {
   providerFees: {
     guess: 61.35,
     afterFees: 338.35,
+    perOrder: 0.42,
+    byCategory: [{ category: 'freshProduce', name: 'Fresh fruit and vegetables', orders: 120, commission: 180.4, guess: 40.2, afterFees: 120.6 }],
     how: 'A guess at 2 % per take, 1 % more for a foreign card and 0.05 ₾ per operation; the test provider charges nothing. A guess, not a provider’s price.',
   },
   ertadOwes: 0,
@@ -162,7 +164,9 @@ export const cases: Case[] = [
       householdText: 'Only 4 kg came, 6 were ordered.',
       supplierReason: 'We weighed 6 kg at the door with the household.',
       part: null,
-      byRule: 'On Sun 20 Dec, 12:00 the claim record refunds half: 1.10',
+      byRule: 'On Sun 20 Dec, 12:00 the claim record refunds half: 1.10 ₾',
+      captainDrop: false,
+      unit: 'kg',
     },
     wish: null,
     email: null,
@@ -382,6 +386,7 @@ export const household: AdminHousehold = {
   claims: 0,
   payer: null,
   captain: false,
+  captainText: null,
 }
 
 export const areaRows: AreaRow[] = [

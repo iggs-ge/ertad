@@ -1,10 +1,10 @@
 import { useHome, useSavings } from '../../api/member'
-import type { DecideKind, HomePage as Home, Money } from '../../api/types'
+import type { CalendarEvent, DecideKind, HomePage as Home, Money } from '../../api/types'
 import { GroupCard } from '../../components/group'
 import { DropRow } from '../../components/member/DropCard'
 import { GroupCards } from '../../components/member/GroupCards'
 import { RecoveryCodeFromState } from '../../components/member/RecoveryOnHome'
-import { savedMonth } from '../../components/member/parts'
+import { CalendarButton, savedMonth } from '../../components/member/parts'
 import { Icon } from '../../components/icons'
 import { ButtonLink, Due, LinkRow, Loaded, Page, RowList, Section } from '../../components/ui'
 import { money, month } from '../../lib/format'
@@ -32,9 +32,12 @@ interface Need {
   to: string
   action: string
   note?: string
+  /** The last day to collect: "Add to my calendar" beside the action (PRODUCT 13 step 2, M-11). */
+  calendar?: CalendarEvent
 }
 
-const decideAction: Record<DecideKind, string> = { keep: 'Keep it or not', gotIt: 'Say if you got it', part: 'Answer' }
+// A visit's "got it" is about the worker (S-9.4): the server's sentence for a visit says "… says the worker came" (the row has no way of its own).
+const decideAction: Record<DecideKind | 'gotItVisit', string> = { keep: 'Keep it or not', gotIt: 'Say if you got it', gotItVisit: 'Say if the worker came', part: 'Answer' }
 
 /**
  * DESIGN.md 5: one Due; the others are rows under it. First the last day to collect, where all the money is lost (M-2.1);
@@ -43,11 +46,11 @@ const decideAction: Record<DecideKind, string> = { keep: 'Keep it or not', gotIt
 function needsOf(home: Home): Need[] {
   const pay = home.toPay
   const timed = [
-    ...home.decide.map((x) => ({ until: x.until, need: { key: `${x.kind}-${x.orderId}`, orderId: x.orderId, title: x.text, to: `/orders/${x.orderId}`, action: decideAction[x.kind] } })),
+    ...home.decide.map((x) => ({ until: x.until, need: { key: `${x.kind}-${x.orderId}`, orderId: x.orderId, title: x.text, to: `/orders/${x.orderId}`, action: decideAction[x.kind === 'gotIt' && /the worker came/.test(x.text) ? 'gotItVisit' : x.kind] } })),
     ...(pay ? [{ until: pay.until, need: { key: 'pay', orderId: null, title: pay.text, to: '/pay', action: 'Pay or say no', note: 'No answer means no. Nothing is taken before you say yes.' } }] : []),
   ]
   return [
-    ...home.collect.map((x) => ({ key: `collect-${x.orderId}`, orderId: x.orderId, title: x.text, code: x.code, to: `/orders/${x.orderId}`, action: 'See the order' })),
+    ...home.collect.map((x) => ({ key: `collect-${x.orderId}`, orderId: x.orderId, title: x.text, code: x.code, calendar: x.calendar, to: `/orders/${x.orderId}`, action: 'See the order' })),
     ...timed.toSorted((x, y) => Date.parse(x.until) - Date.parse(y.until)).map((x) => x.need),
   ]
 }
@@ -72,9 +75,12 @@ function HomeContent({ home }: { home: Home }) {
             title={first.title}
             code={first.code}
             action={
-              <ButtonLink kind="primary" to={first.to}>
-                {first.action}
-              </ButtonLink>
+              <>
+                <ButtonLink kind="primary" to={first.to}>
+                  {first.action}
+                </ButtonLink>
+                {first.calendar && <CalendarButton event={first.calendar} />}
+              </>
             }
           >
             {first.note}
@@ -169,7 +175,9 @@ function HomeContent({ home }: { home: Home }) {
 function SavedRow({ thisMonth }: { thisMonth: Money }) {
   const { today } = useMe()
   const savings = useSavings().data
+  // The server's one total, the same number as "In total" on Savings (DESIGN 8: the web never works out a saving); with Plus fees paid it says so.
   const total = savings?.total
+  const totalText = savings && savings.plusFees < 0 ? 'in total, after Plus fees.' : 'in total, compared with shop prices.'
   const shown = savedMonth(thisMonth, savings?.months, today.slice(0, 7))
   return (
     <LinkRow to="/savings">
@@ -179,7 +187,7 @@ function SavedRow({ thisMonth }: { thisMonth: Money }) {
       </span>
       <span className="block text-lg font-semibold">{money(shown.saved)}</span>
       <span className="block text-[15px]">
-        {shown.month === today.slice(0, 7) && shown.saved <= 0 ? 'Counted when your orders are paid out to the supplier.' : total ? `${money(total)} in total, compared with shop prices.` : 'Compared with shop prices.'}
+        {shown.month === today.slice(0, 7) && shown.saved <= 0 ? 'Counted when your orders are paid out to the supplier.' : total ? `${money(total)} ${totalText}` :'Compared with shop prices.'}
       </span>
     </LinkRow>
   )

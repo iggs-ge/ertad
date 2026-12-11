@@ -15,9 +15,10 @@ public static class BidFlow
     public static async Task<List<Bid>> Active(Work work, Group group) =>
         await work.Db.Bids.Where(b => b.GroupId == group.Id && b.State == BidState.Active).ToListAsync();
 
-    public static async Task<BidLimits> Limits(AppDb db, Group group, List<Bid> active)
+    /// <param name="now">For the business amounts that count in Q (chapter 5, M-14).</param>
+    public static async Task<BidLimits> Limits(AppDb db, Group group, List<Bid> active, DateTimeOffset now)
     {
-        var wishes = await db.Wishes.Where(w => w.GroupId == group.Id && w.State == WishState.InGroup).Select(w => new { Amount = w.Amount!.Value, w.MaxPrice, w.AutoBuy }).ToListAsync();
+        var wishes = await Counted(db, group, now);
         var q = wishes.Sum(w => w.Amount);
         var leader = Auction.Leader(active.Select(b => b.Terms), q);
         var lowest = leader?.At(q);
@@ -30,10 +31,18 @@ public static class BidFlow
 
     /// <summary>The amounts of the household orders that would pay automatically at or below <paramref name="price"/> now, and of all (the bid totals,
     /// which count the commission per order).</summary>
-    public static async Task<(List<decimal> Automatic, List<decimal> All)> AmountsAt(AppDb db, Group group, decimal price)
+    public static async Task<(List<decimal> Automatic, List<decimal> All)> AmountsAt(AppDb db, Group group, decimal price, DateTimeOffset now)
     {
-        var wishes = await db.Wishes.Where(w => w.GroupId == group.Id && w.State == WishState.InGroup).Select(w => new { Amount = w.Amount!.Value, w.MaxPrice, w.AutoBuy }).ToListAsync();
+        var wishes = await Counted(db, group, now);
         return (wishes.Where(w => w.AutoBuy && w.MaxPrice >= price).Select(w => w.Amount).ToList(), wishes.Select(w => w.Amount).ToList());
+    }
+
+    /// <summary>The InGroup wishes that count in Q: every home's, a business's only while it is "sure" (chapter 5, M-14).</summary>
+    private static async Task<List<(decimal Amount, decimal? MaxPrice, bool AutoBuy)>> Counted(AppDb db, Group group, DateTimeOffset now)
+    {
+        var maybe = await BusinessFlow.Maybe(db, group.Rules ?? Rules.Default, now, [group.Id]);
+        var wishes = await db.Wishes.Where(w => w.GroupId == group.Id && w.State == WishState.InGroup).OrderBy(w => w.JoinedGroupAt).ThenBy(w => w.Id).Select(w => new { w.Id, Amount = w.Amount!.Value, w.MaxPrice, w.AutoBuy }).ToListAsync();
+        return [.. wishes.Where(w => !maybe.Contains(w.Id)).Select(w => (w.Amount, w.MaxPrice, w.AutoBuy))];
     }
 
     /// <summary>Plan of a supplier now: Pro while an Active Pro period covers now.</summary>
@@ -78,7 +87,7 @@ public static class BidFlow
         var leading = 0;
         foreach (var g in await db.Groups.Where(g => g.State == GroupState.Auction && g.EndsAt > now && db.Bids.Any(b => b.GroupId == g.Id && b.SupplierId == supplierId && b.State == BidState.Active)).ToListAsync())
         {
-            var limits = await Limits(db, g, await db.Bids.Where(b => b.GroupId == g.Id && b.State == BidState.Active).ToListAsync());
+            var limits = await Limits(db, g, await db.Bids.Where(b => b.GroupId == g.Id && b.State == BidState.Active).ToListAsync(), now);
             if (limits.Leader is { } l && await db.Bids.AnyAsync(b => b.Id == l.BidId && b.SupplierId == supplierId) || g.Id == group.Id && includeThis)
                 leading++;
         }
@@ -89,10 +98,14 @@ public static class BidFlow
 
     /// <summary>6.6: a card-dispute share owed for more than 30 days.</summary>
     public static Task<SupplierCharge?> Debt(AppDb db, int supplierId, DateTimeOffset now) =>
-        db.SupplierCharges.Where(c => c.SupplierId == supplierId && c.Kind == ChargeKind.CardDispute && c.EndedAt == null && c.Covered < c.Amount && c.CreatedAt <= now.AddDays(-DebtDays))
+        db.SupplierCharges.Where(c => c.SupplierId == supplierId && (c.Kind == ChargeKind.CardDispute || c.Kind == ChargeKind.EarlySettle) && c.EndedAt == null && c.Covered < c.Amount && c.CreatedAt <= now.AddDays(-DebtDays))
             .OrderBy(c => c.CreatedAt).FirstOrDefaultAsync();
 
     public const int DebtDays = 30;
+
+    /// <summary>6.6: why bids stop, on Auctions and in the record: "You owe 9.95 for an early payout since Sat 26 Dec. Pay it on Money to bid again."</summary>
+    public static string DebtText(SupplierCharge debt) =>
+        $"You owe {Texts.Money(debt.Owed)} for {(debt.Kind == ChargeKind.EarlySettle ? "an early payout" : "a card dispute")} since {Texts.Day(Calendar.Day(debt.CreatedAt))}. Pay it on Money to bid again.";
 
     /// <summary>P-4a: the record is short (the order limit counts) until newSupplierDeliveries Done supplier orders without Missed, each worth at least freeWinFrom,
     /// or at least that many worth newSupplierDeliveries × freeWinFrom together (150.00), so a small farm with many small deliveries is not held back for ever.</summary>
@@ -106,21 +119,18 @@ public static class BidFlow
     }
 
     /// <summary>P-4a use of a category: Active bids (Q now × ceiling) and open supplier orders it is the current supplier of (quantity × price).</summary>
-    public static async Task<decimal> CategoryUse(AppDb db, int supplierId, string category)
+    public static async Task<decimal> CategoryUse(AppDb db, int supplierId, string category, DateTimeOffset now)
     {
         var bids = await db.Bids.Where(b => b.SupplierId == supplierId && b.State == BidState.Active && b.Group.Product.Category == category)
             .Select(b => new { b.GroupId, Ceiling = b.Group.Ceiling ?? 0 }).ToListAsync();
         var use = 0m;
         foreach (var b in bids)
-            use += Money.Worth(await Quantity(db, b.GroupId), b.Ceiling);
+            use += Money.Worth(await BusinessFlow.Quantity(db, Rules.Default, now, b.GroupId), b.Ceiling);
         var orders = await db.SupplierOrders.Where(so => so.SupplierId == supplierId && so.Group.Product.Category == category
                 && (so.State == SupplierOrderState.WaitingToAccept || so.State == SupplierOrderState.Accepted || so.State == SupplierOrderState.Delivering))
             .Select(so => new { so.Quantity, so.Price }).ToListAsync();
         return use + orders.Sum(o => Money.Worth(o.Quantity, o.Price));
     }
-
-    public static Task<decimal> Quantity(AppDb db, int groupId) =>
-        db.Wishes.Where(w => w.GroupId == groupId && w.State == WishState.InGroup).SumAsync(w => w.Amount ?? 0);
 
     /// <summary>Areas of the month (8.3): the areas of its Active bids and of the auctions it won this month.</summary>
     public static async Task<List<Data.Area>> AreasThisMonth(AppDb db, int supplierId, DateTimeOffset now)
@@ -142,17 +152,17 @@ public static class BidFlow
         if (supplier.PayoutRef is null)
             return new(ErrorCode.NoPayoutAccount, "Connect a payout account first (your profile).");
         if (await Debt(db, supplier.Id, at) is { } debt)
-            return new(ErrorCode.DebtOwed, $"You owe {Texts.Plain(debt.Amount - debt.Covered)} for a card dispute since {Texts.Day(Calendar.Day(debt.CreatedAt))}. Pay it on Money to bid again.");
+            return new(ErrorCode.DebtOwed, DebtText(debt));
         if (!newBid)
             return null;
         var rules = group.Rules ?? now;
         if (await RecordShort(db, supplier.Id, rules))
         {
             var limit = await db.Categories.Where(c => c.Key == group.Product.Category).Select(c => (decimal?)c.NewSupplierLimit).SingleOrDefaultAsync() ?? 300;
-            var with = await CategoryUse(db, supplier.Id, group.Product.Category) + Money.Worth(await Quantity(db, group.Id), group.Ceiling ?? 0);
+            var with = await CategoryUse(db, supplier.Id, group.Product.Category, at) + Money.Worth(await BusinessFlow.Quantity(db, rules, at, group.Id), group.Ceiling ?? 0);
             if (with > limit)
                 return new(ErrorCode.NewSupplierLimit, $"Limit while your record is short ({Texts.ShortRecordUntil(rules)}): your auctions and open orders in "
-                    + $"{await CategoryName(db, group.Product.Category)} can be worth up to {Texts.Plain(limit)} together. With this one: about {Texts.Plain(with)}.");
+                    + $"{await CategoryName(db, group.Product.Category)} can be worth up to {Texts.Money(limit)} together. With this one: about {Texts.Money(with)}.");
         }
         if (!now.PlansOn || await PlanOf(db, supplier.Id, at) != Plan.Free)
             return null;
@@ -192,7 +202,7 @@ public static class BidFlow
         if (bid is { State: not BidState.Active })
             throw DomainException.NotNow("Your bid in this auction was removed.");
         var active = await Active(work, group);
-        var limits = await Limits(work.Db, group, active);
+        var limits = await Limits(work.Db, group, active, work.Now);
         var steps = bid is null ? input.Steps : [.. Auction.KeptSteps(input.Price, input.Steps)];
         var checkedInput = input with { Steps = steps };
         if (Auction.WhyRefused(checkedInput, bid?.Terms, limits.Leader, limits.Quantity, group.Ceiling!.Value, rules.MinStepPercent, rules.BidFloorPercent, limits.MinimumMost, group.Product.Unit) is { } refusal)
@@ -205,12 +215,26 @@ public static class BidFlow
             var far = new[] { Money.FarBelow(at, reference, rules.ConfirmBelowPercent), Money.FarBelow(lowestStep, reference, rules.ConfirmBelowPercent) }.Max();
             if (far is { } p)
                 throw new DomainException(ErrorCode.ConfirmNeeded,
-                    $"You bid {Texts.Plain(Math.Min(at, lowestStep))}, {p} % below the {(limits.Lowest is null ? "ceiling" : "lowest price")} {Texts.Plain(reference)}. You cannot take this back.");
+                    $"You bid {Texts.Money(Math.Min(at, lowestStep))}, {p} % below the {(limits.Lowest is null ? "ceiling" : "lowest price")} {Texts.Money(reference)}. You cannot take this back.");
+        }
+        var service = await ServiceFlow.IsService(work, group.Product);
+        var windows = input.Windows?.Select(w => new BidWindow(w.Day, w.From, w.To, w.Visits)).ToList();
+        if (service)
+        {
+            // 8.11: visit windows in place of day, door and point; the delivery day is the earliest window's
+            Validation.Run(v =>
+            {
+                ServiceFlow.CheckWindows(v, windows, Calendar.BidDays(group.Day, group.ClosesAt, rules), input.Minimum);
+                v.Check(input.Door is null && input.PickupPointId is null, "door", "A service has visit windows, not door delivery or a pickup point.");
+            });
+            windows = [.. windows!.OrderBy(w => w.Day).ThenBy(w => w.From)]; // stored in time order: window_index counts in it
+            input = input with { DeliveryDay = windows[0].Day, Door = null, PickupPointId = null };
         }
         Validation.Run(v =>
         {
             v.Check(Calendar.BidDays(group.Day, group.ClosesAt, rules).Contains(input.DeliveryDay), "deliveryDay", "Choose one of the delivery days offered.");
-            v.Check(input.Door is not null || input.PickupPointId is not null, "door", "Offer door delivery, a pickup point, or both.");
+            v.Check(service || input.Windows is null, "windows", "Visit windows are for services.");
+            v.Check(service || input.Door is not null || input.PickupPointId is not null, "door", "Offer door delivery, a pickup point, or both.");
             if (input.Door is { } door)
             {
                 v.Check(supplier.DoorAreaIds.Contains(group.AreaId), "door", $"You do not deliver to the door in {group.Area.Name}.");
@@ -236,6 +260,7 @@ public static class BidFlow
         bid.DeliveryDay = input.DeliveryDay;
         (bid.DoorFrom, bid.DoorTo) = input.Door is { } w ? (w.From, w.To) : ((TimeOnly?)null, (TimeOnly?)null);
         bid.PickupPointId = input.PickupPointId;
+        bid.Windows = service ? windows : null;
         bid.PriceRowId = row?.Id;
         bid.Seq = await work.Db.NextSeqAsync();
         bid.PlacedAt = work.Now;

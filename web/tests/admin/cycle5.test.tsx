@@ -92,7 +92,7 @@ test('a provider mismatch case is marked as looked at', async () => {
 
 test('a disputed problem says what the rule decides without the admin', async () => {
   renderApp('/admin/cases', admin, { ...common })
-  await screen.findByText('On Sun 20 Dec, 12:00 the claim record refunds half: 1.10')
+  await screen.findByText('On Sun 20 Dec, 12:00 the claim record refunds half: 1.10 ₾')
 })
 
 // ---- settings and categories ----

@@ -267,7 +267,7 @@ test.each([
 
 test('the way not kept has its own reason', async () => {
   renderApp('/orders/26', sessions.member, { 'GET /member/orders/26': order(26) })
-  await screen.findByText('The new supplier delivers another way, and you did not keep it')
+  await screen.findByText('The delivery way changed, and you did not keep it')
 })
 
 // ---- 0.9: not collected ----
